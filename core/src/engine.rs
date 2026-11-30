@@ -1,20 +1,23 @@
 use crate::action::{Action, MAX_ATTACKS, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
-use crate::cards::{AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def};
+use crate::cards::{AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
     apply_weakness_resistance, can_pay_energy_cost, can_play_trainer, first_occupied_bench,
     get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
-    is_slot_cannot_retreat, query_bench_limit, query_max_hp, query_provided_energy,
-    query_retreat_cost, resolve_put_damage_hooks,
+    is_slot_cannot_retreat, matches_card_filter, matches_slot_filter, query_ability_locked,
+    query_bench_limit, query_max_hp, query_provided_energy, query_retreat_cost,
+    resolve_put_damage_hooks,
 };
-use crate::pending::{PendingStack, PendingStep, StepCtx};
+use crate::pending::{
+    DiscardDest, PendingStack, PendingStep, SearchDest, SlotFilter, SlotPurpose, StepCtx,
+};
 use crate::rng::Rng;
 use crate::state::{
     CardInst, Expiry, GameOutcome, GamePhase, GameState, ModifierKind, PlayerState, PokemonSlot,
     TimedModifier,
 };
 use crate::types::{
-    CardDefId, CardInstId, CardKind, DECK_SIZE, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, PlayerId,
-    SlotRef, SpecialConditions as SC, Stage, TOTAL_CARDS, TrainerKind, opponent,
+    CardDefId, CardFlags, CardInstId, CardKind, DECK_SIZE, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT,
+    PlayerId, SlotRef, SpecialConditions as SC, Stage, TOTAL_CARDS, TrainerKind, opponent,
 };
 
 const MAX_MULLIGAN_LOOPS: u8 = 50;
@@ -62,6 +65,69 @@ impl GameState {
         game
     }
 
+    /// Create a deterministic match with pre-ordered decks (skipping shuffle & coin flip).
+    /// Used by the differential testing harness to synchronize exact deck order with `twinleafgg`.
+    pub fn new_with_fixed_order(
+        deck0: [CardDefId; DECK_SIZE],
+        deck1: [CardDefId; DECK_SIZE],
+        first_player: PlayerId,
+        seed: u64,
+    ) -> Self {
+        let rng = Rng::from_seed(seed);
+        let mut cards = [CardInst::default(); TOTAL_CARDS];
+        let mut players = [PlayerState::new(), PlayerState::new()];
+
+        // Push in reverse so index 0 of deck slice is top of deck (popped first)
+        for i in (0..DECK_SIZE).rev() {
+            cards[i] = CardInst {
+                def_id: deck0[i],
+                owner: 0,
+            };
+            players[0].deck.push(i as CardInstId);
+
+            cards[DECK_SIZE + i] = CardInst {
+                def_id: deck1[i],
+                owner: 1,
+            };
+            players[1].deck.push((DECK_SIZE + i) as CardInstId);
+        }
+
+        let mut game = Self {
+            cards,
+            players,
+            stadium: None,
+            phase: GamePhase::Setup,
+            turn: 0,
+            active_player: first_player,
+            first_player,
+            winner: None,
+            rng,
+            pending: PendingStack::new(),
+            step_ctx: StepCtx::default(),
+            ability_lock_counter: 0,
+        };
+
+        // Draw 7 opening cards and 6 prizes without shuffling
+        for p in 0..2u8 {
+            for _ in 0..7 {
+                if let Some(c) = game.players[p as usize].deck.pop() {
+                    game.players[p as usize].hand.push(c);
+                }
+            }
+            for slot in 0..PRIZE_COUNT {
+                if let Some(c) = game.players[p as usize].deck.pop() {
+                    game.players[p as usize].prizes[slot].card = Some(c);
+                    game.players[p as usize].prizes[slot].face_up = false;
+                }
+            }
+        }
+        game.pending.push(PendingStep::SetupChooseBench { player: 1 });
+        game.pending.push(PendingStep::SetupChooseBench { player: 0 });
+        game.pending.push(PendingStep::SetupChooseActive { player: 1 });
+        game.pending.push(PendingStep::SetupChooseActive { player: 0 });
+        game
+    }
+
     /// Reseed the RNG (essential when cloning for MCTS/lookahead to prevent future leakage!).
     pub fn reseed(&mut self, new_seed: u64) {
         self.rng = Rng::from_seed(new_seed);
@@ -101,13 +167,16 @@ impl GameState {
     fn run_opening_draw_and_mulligans(&mut self) {
         for p in 0..2u8 {
             loop {
-                self.rng.shuffle(self.players[p as usize].deck.as_mut_slice());
+                self.rng
+                    .shuffle(self.players[p as usize].deck.as_mut_slice());
                 for _ in 0..7 {
                     if let Some(c) = self.players[p as usize].deck.pop() {
                         self.players[p as usize].hand.push(c);
                     }
                 }
-                if self.has_basic_in_hand(p) || self.players[p as usize].mulligans >= MAX_MULLIGAN_LOOPS {
+                if self.has_basic_in_hand(p)
+                    || self.players[p as usize].mulligans >= MAX_MULLIGAN_LOOPS
+                {
                     break;
                 }
                 self.players[p as usize].mulligans += 1;
@@ -127,10 +196,6 @@ impl GameState {
             }
         }
 
-        // Push Setup steps in reverse order onto the LIFO stack:
-        // 1. P0 chooses Active, P1 chooses Active
-        // 2. P0 chooses Bench, P1 chooses Bench
-        // 3. Optional Mulligan Draw for the player with fewer mulligans
         let m0 = self.players[0].mulligans;
         let m1 = self.players[1].mulligans;
         if m0 > m1 {
@@ -153,10 +218,14 @@ impl GameState {
             }
         }
 
-        self.pending.push(PendingStep::SetupChooseBench { player: 1 });
-        self.pending.push(PendingStep::SetupChooseBench { player: 0 });
-        self.pending.push(PendingStep::SetupChooseActive { player: 1 });
-        self.pending.push(PendingStep::SetupChooseActive { player: 0 });
+        self.pending
+            .push(PendingStep::SetupChooseBench { player: 1 });
+        self.pending
+            .push(PendingStep::SetupChooseBench { player: 0 });
+        self.pending
+            .push(PendingStep::SetupChooseActive { player: 1 });
+        self.pending
+            .push(PendingStep::SetupChooseActive { player: 0 });
     }
 
     /// Exact legal action mask over all `N_ACTIONS` discrete actions (read-only `&self`).
@@ -197,12 +266,201 @@ impl GameState {
                 }
                 PendingStep::DiscardHand { player, .. } => {
                     let len = self.players[player as usize].hand.len();
-                    for i in 0..len {
-                        mask[Action::SelectHand(i as u8).encode()] = true;
+                    if len == 0 {
+                        mask[Action::EndOrDone.encode()] = true;
+                    } else {
+                        for i in 0..len {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
+                    }
+                }
+                PendingStep::SearchDeck {
+                    player,
+                    filter,
+                    dest,
+                    allow_fail_to_find,
+                    ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    let can_dest = match dest {
+                        SearchDest::Hand => true,
+                        SearchDest::Bench => pl.first_empty_bench().is_some(),
+                        SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
+                            matches_slot_filter(
+                                self,
+                                player,
+                                SlotRef::from_index(s).unwrap(),
+                                slot_filter,
+                            )
+                        }),
+                    };
+                    let mut any_match = false;
+                    if can_dest {
+                        for (i, &c) in pl.deck.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectDeck(i as u8).encode()] = true;
+                                any_match = true;
+                            }
+                        }
+                    }
+                    if allow_fail_to_find || !any_match {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::SearchDiscard {
+                    player,
+                    filter,
+                    dest,
+                    allow_done,
+                    ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    let can_dest = match dest {
+                        DiscardDest::Hand | DiscardDest::ShuffleIntoDeck => true,
+                        DiscardDest::AttachToOwnPokemon { slot_filter, .. } => {
+                            (0..MAX_SLOTS).any(|s| {
+                                matches_slot_filter(
+                                    self,
+                                    player,
+                                    SlotRef::from_index(s).unwrap(),
+                                    slot_filter,
+                                )
+                            })
+                        }
+                    };
+                    let mut any_match = false;
+                    if can_dest {
+                        for (i, &c) in pl.discard.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectDiscard(i as u8).encode()] = true;
+                                any_match = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any_match {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::LookTopDeckPick { player, count } => {
+                    let len = self.players[player as usize].deck.len();
+                    if len == 0 {
+                        mask[Action::EndOrDone.encode()] = true;
+                    } else {
+                        let start = len.saturating_sub(count as usize);
+                        for i in start..len {
+                            mask[Action::SelectDeck(i as u8).encode()] = true;
+                        }
+                    }
+                }
+                PendingStep::GustSwitch { target_player, .. } => {
+                    let pl = &self.players[target_player as usize];
+                    let mut any = false;
+                    for b in 0..MAX_BENCH {
+                        if !pl.bench[b].is_empty() {
+                            mask[Action::SelectBench(b as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::ChooseOwnSlot { player, filter, .. } => {
+                    let mut any = false;
+                    for s in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        if matches_slot_filter(self, player, sref, filter) {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::RareCandyChooseStage2 {
+                    player,
+                    target_slot,
+                } => {
+                    let mut any = false;
+                    if let Some(top_id) = get_slot(self, player, target_slot).top_card() {
+                        let basic_def = self.cards[top_id as usize].def_id;
+                        if let Some(hooks) = script_hooks() {
+                            for (h, &c) in
+                                self.players[player as usize].hand.as_slice().iter().enumerate()
+                            {
+                                let h_def = self.cards[c as usize].def_id;
+                                if (hooks.can_rare_candy_evolve)(self, basic_def, h_def) {
+                                    mask[Action::SelectHand(h as u8).encode()] = true;
+                                    any = true;
+                                }
+                            }
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::PlaceDamageCounters {
+                    target_player,
+                    bench_only,
+                    ..
+                } => {
+                    let start = if bench_only { 1 } else { 0 };
+                    let mut any = false;
+                    for s in start..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        if !get_slot(self, target_player, sref).is_empty() {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::MoveDamageTarget { player, .. } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let opp = opponent(player);
+                    if let Some(src) = self.step_ctx.aux_slot {
+                        if get_slot(self, player, src).damage >= 10 {
+                            for s in 0..MAX_SLOTS {
+                                let sref = SlotRef::from_index(s).unwrap();
+                                if !get_slot(self, opp, sref).is_empty() {
+                                    mask[Action::SelectSlot(s as u8).encode()] = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                PendingStep::DiscardBasicEnergyFromPlay { player, .. } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    for s in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        if matches_slot_filter(self, player, sref, SlotFilter::HasBasicEnergy) {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                        }
+                    }
+                }
+                PendingStep::SnipeChooseTarget { target_player, .. } => {
+                    let mut any = false;
+                    for s in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        if !get_slot(self, target_player, sref).is_empty() {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
                     }
                 }
                 PendingStep::DiscardRetreatEnergy { player, .. } => {
-                    let len = self.players[player as usize].active.energies.len();
+                    let len = self.players[player as usize]
+                        .active
+                        .energies
+                        .len()
+                        .min(crate::action::MAX_ENERGY_SELECT);
                     for i in 0..len {
                         mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
                     }
@@ -232,6 +490,12 @@ impl GameState {
                     }
                 }
                 PendingStep::DrawCards { .. }
+                | PendingStep::DrawUpTo { .. }
+                | PendingStep::ShuffleDeck { .. }
+                | PendingStep::ShuffleHandAndDraw { .. }
+                | PendingStep::BottomHandAndDraw { .. }
+                | PendingStep::DiscardHandAndDraw { .. }
+                | PendingStep::DealAccumulatedDamage { .. }
                 | PendingStep::RunCheckState
                 | PendingStep::FinishEndTurn => {}
             }
@@ -248,7 +512,7 @@ impl GameState {
         // 1. Always legal to end turn during PlayerTurn
         mask[Action::EndOrDone.encode()] = true;
 
-        // 2. Hand cards: Play Basic to bench, play Trainer, attach Energy, or Evolve
+        // 2. Hand cards: Play Basic to bench, play Trainer, attach Tool, attach Energy, or Evolve
         let can_attach_energy = pl.energy_attached_turn != self.turn;
         let can_bench_basic = pl.first_empty_bench().is_some();
 
@@ -260,8 +524,7 @@ impl GameState {
                         if can_bench_basic {
                             mask[Action::SelectHand(h_idx as u8).encode()] = true;
                         }
-                    } else if self.turn > 1 {
-                        // Evolution: check Active (slot 0) and Bench (slots 1..=8)
+                    } else if self.turn > 2 {
                         for s_idx in 0..MAX_SLOTS {
                             let sref = SlotRef::from_index(s_idx).unwrap();
                             let slot = get_slot(self, p, sref);
@@ -290,14 +553,53 @@ impl GameState {
                     }
                 }
                 CardKind::Trainer => {
-                    if can_play_trainer(self, p, def.id) {
+                    if def.trainer_kind == Some(TrainerKind::Tool) {
+                        for s_idx in 0..MAX_SLOTS {
+                            let sref = SlotRef::from_index(s_idx).unwrap();
+                            let slot = get_slot(self, p, sref);
+                            if !slot.is_empty() && slot.tools.is_empty() {
+                                mask[Action::PlayHandOnSlot {
+                                    hand_idx: h_idx as u8,
+                                    slot_idx: s_idx as u8,
+                                }
+                                .encode()] = true;
+                            }
+                        }
+                    } else if can_play_trainer(self, p, def.id) {
                         mask[Action::SelectHand(h_idx as u8).encode()] = true;
                     }
                 }
             }
         }
 
-        // 3. Retreat
+        // 3. Activatable Abilities on own Pokémon in play
+        if let Some(hooks) = script_hooks() {
+            for s_idx in 0..MAX_SLOTS {
+                let sref = SlotRef::from_index(s_idx).unwrap();
+                let slot = get_slot(self, p, sref);
+                if let Some(top_id) = slot.top_card() {
+                    let def = card_def(self.cards[top_id as usize].def_id);
+                    if def.flags.contains(CardFlags::HAS_ACTIVE_ABILITY)
+                        && !query_ability_locked(self, p, sref)
+                        && (hooks.can_use_ability)(self, p, sref, def.id)
+                    {
+                        mask[Action::UseAbility(s_idx as u8).encode()] = true;
+                    }
+                }
+            }
+            // 4. Activatable Stadium once-per-turn effect
+            if let Some((_, stad_inst)) = self.stadium {
+                let s_def = card_def(self.cards[stad_inst as usize].def_id);
+                if s_def.script != 0
+                    && pl.stadium_used_turn != self.turn
+                    && (hooks.can_use_stadium)(self, p, s_def.id)
+                {
+                    mask[Action::UseStadium.encode()] = true;
+                }
+            }
+        }
+
+        // 5. Retreat
         if pl.retreated_turn != self.turn
             && !pl.active.is_empty()
             && !pl.active.conditions.has(SC::ASLEEP)
@@ -314,7 +616,7 @@ impl GameState {
             }
         }
 
-        // 4. Attacks
+        // 6. Attacks
         let first_turn_blocked = self.turn == 1 && p == self.first_player;
         if !first_turn_blocked
             && !pl.active.is_empty()
@@ -343,8 +645,8 @@ impl GameState {
         let Some(top_id) = slot.top_card() else {
             return false;
         };
-        let top_def_id = self.cards[top_id as usize].def_id;
-        card_def(evo_def_id).evolves_from == Some(top_def_id)
+        let top_def = card_def(self.cards[top_id as usize].def_id);
+        card_def(evo_def_id).evolves_from == Some(top_def.name_id)
     }
 
     pub fn step_index(&mut self, action_idx: usize) -> Result<(), &'static str> {
@@ -372,7 +674,11 @@ impl GameState {
         Ok(())
     }
 
-    fn apply_pending_action(&mut self, step: PendingStep, action: Action) -> Result<(), &'static str> {
+    fn apply_pending_action(
+        &mut self,
+        step: PendingStep,
+        action: Action,
+    ) -> Result<(), &'static str> {
         match (step, action) {
             (PendingStep::SetupChooseActive { player }, Action::SelectHand(h)) => {
                 self.pending.pop();
@@ -403,7 +709,6 @@ impl GameState {
                 let slot = &mut self.players[player as usize].bench[slot_idx];
                 slot.pokemon_stack.push(card);
                 slot.played_turn = 0;
-                // Stay in SetupChooseBench unless no more basics or bench is full
                 if self.players[player as usize].first_empty_bench().is_none()
                     || !self.has_basic_in_hand(player)
                 {
@@ -426,6 +731,10 @@ impl GameState {
                 }
                 Ok(())
             }
+            (PendingStep::DiscardHand { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
             (PendingStep::DiscardHand { player, remaining }, Action::SelectHand(h)) => {
                 let card = self.players[player as usize]
                     .hand
@@ -433,12 +742,395 @@ impl GameState {
                     .ok_or("bad hand idx")?;
                 self.players[player as usize].discard.push(card);
                 self.step_ctx.push_selected(card);
-                if remaining <= 1 {
+                if remaining <= 1 || self.players[player as usize].hand.is_empty() {
                     self.pending.pop();
                 } else if let Some(PendingStep::DiscardHand { remaining: r, .. }) =
                     self.pending.top_mut()
                 {
                     *r -= 1;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::SearchDeck {
+                    player,
+                    shuffle_after,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                if shuffle_after {
+                    self.rng
+                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                }
+                Ok(())
+            }
+            (
+                PendingStep::SearchDeck {
+                    player,
+                    remaining,
+                    dest,
+                    shuffle_after,
+                    ..
+                },
+                Action::SelectDeck(d_idx),
+            ) => {
+                let card = self.players[player as usize]
+                    .deck
+                    .remove_at(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                let mut done = remaining <= 1;
+                match dest {
+                    SearchDest::Hand => {
+                        self.players[player as usize].hand.push(card);
+                    }
+                    SearchDest::Bench => {
+                        let b_idx = self.players[player as usize]
+                            .first_empty_bench()
+                            .ok_or("bench full")?;
+                        let slot = &mut self.players[player as usize].bench[b_idx];
+                        slot.pokemon_stack.push(card);
+                        slot.played_turn = self.turn;
+                        if self.players[player as usize].first_empty_bench().is_none() {
+                            done = true;
+                        }
+                    }
+                    SearchDest::AttachToOwnPokemon { slot_filter } => {
+                        if done {
+                            self.pending.pop();
+                            if shuffle_after {
+                                self.pending.push(PendingStep::ShuffleDeck { player });
+                            }
+                        } else if let Some(PendingStep::SearchDeck { remaining: r, .. }) =
+                            self.pending.top_mut()
+                        {
+                            *r -= 1;
+                        }
+                        self.step_ctx.in_flight = Some(card);
+                        self.pending.push(PendingStep::ChooseOwnSlot {
+                            player,
+                            filter: slot_filter,
+                            purpose: SlotPurpose::AttachFromStepCtx {
+                                damage_counters_after: 0,
+                            },
+                        });
+                        return Ok(());
+                    }
+                }
+                if done {
+                    self.pending.pop();
+                    if shuffle_after {
+                        self.rng
+                            .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    }
+                } else if let Some(PendingStep::SearchDeck { remaining: r, .. }) =
+                    self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::SearchDiscard {
+                    player,
+                    shuffle_after,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                if shuffle_after {
+                    self.rng
+                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                }
+                Ok(())
+            }
+            (
+                PendingStep::SearchDiscard {
+                    player,
+                    remaining,
+                    dest,
+                    shuffle_after,
+                    ..
+                },
+                Action::SelectDiscard(d_idx),
+            ) => {
+                let card = self.players[player as usize]
+                    .discard
+                    .remove_at(d_idx as usize)
+                    .ok_or("bad discard idx")?;
+                let done = remaining <= 1;
+                match dest {
+                    DiscardDest::Hand => {
+                        self.players[player as usize].hand.push(card);
+                    }
+                    DiscardDest::ShuffleIntoDeck => {
+                        self.players[player as usize].deck.push(card);
+                    }
+                    DiscardDest::AttachToOwnPokemon {
+                        slot_filter,
+                        damage_counters_after,
+                    } => {
+                        if done {
+                            self.pending.pop();
+                            if shuffle_after {
+                                self.pending.push(PendingStep::ShuffleDeck { player });
+                            }
+                        } else if let Some(PendingStep::SearchDiscard { remaining: r, .. }) =
+                            self.pending.top_mut()
+                        {
+                            *r -= 1;
+                        }
+                        self.step_ctx.in_flight = Some(card);
+                        self.pending.push(PendingStep::ChooseOwnSlot {
+                            player,
+                            filter: slot_filter,
+                            purpose: SlotPurpose::AttachFromStepCtx {
+                                damage_counters_after,
+                            },
+                        });
+                        return Ok(());
+                    }
+                }
+                if done {
+                    self.pending.pop();
+                    if shuffle_after {
+                        self.rng
+                            .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    }
+                } else if let Some(PendingStep::SearchDiscard { remaining: r, .. }) =
+                    self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (PendingStep::LookTopDeckPick { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::LookTopDeckPick { player, count }, Action::SelectDeck(d_idx)) => {
+                self.pending.pop();
+                let len = self.players[player as usize].deck.len();
+                let start = len.saturating_sub(count as usize);
+                let picked = self.players[player as usize]
+                    .deck
+                    .remove_at(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                self.players[player as usize].hand.push(picked);
+                // Move remaining looked-at cards to bottom of deck (index 0)
+                let new_len = self.players[player as usize].deck.len();
+                let rem_count = new_len.saturating_sub(start);
+                if rem_count > 0 {
+                    let mut bottom_cards = [0u8; 8];
+                    let mut k = 0usize;
+                    for _ in 0..rem_count.min(8) {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            bottom_cards[k] = c;
+                            k += 1;
+                        }
+                    }
+                    self.push_to_deck_bottom(player, &bottom_cards[..k]);
+                }
+                Ok(())
+            }
+            (PendingStep::GustSwitch { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::GustSwitch { target_player, .. }, Action::SelectBench(b_idx)) => {
+                self.pending.pop();
+                let pl = &mut self.players[target_player as usize];
+                let mut old_active = pl.active;
+                old_active.clear_on_leave_active_or_evolve();
+                let new_active = pl.bench[b_idx as usize];
+                pl.active = new_active;
+                pl.bench[b_idx as usize] = old_active;
+                self.pending.push(PendingStep::RunCheckState);
+                Ok(())
+            }
+            (PendingStep::ChooseOwnSlot { player, .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                if let Some(c) = self.step_ctx.in_flight.take() {
+                    self.players[player as usize].discard.push(c);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOwnSlot {
+                    player, purpose, ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                self.pending.pop();
+                match purpose {
+                    SlotPurpose::AttachFromStepCtx {
+                        damage_counters_after,
+                    } => {
+                        if let Some(card) = self.step_ctx.in_flight.take() {
+                            let slot = get_slot_mut(self, player, sref);
+                            slot.energies.push(card);
+                            if damage_counters_after > 0 {
+                                slot.damage = slot
+                                    .damage
+                                    .saturating_add((damage_counters_after as u16) * 10);
+                                self.pending.push(PendingStep::RunCheckState);
+                            }
+                        }
+                    }
+                    SlotPurpose::RareCandySelectBasic => {
+                        self.pending.push(PendingStep::RareCandyChooseStage2 {
+                            player,
+                            target_slot: sref,
+                        });
+                    }
+                    SlotPurpose::MoveDamageSource => {
+                        self.step_ctx.aux_slot = Some(sref);
+                        let rem = self.step_ctx.last_count.max(1);
+                        self.pending.push(PendingStep::MoveDamageTarget {
+                            player,
+                            remaining: rem,
+                        });
+                    }
+                }
+                Ok(())
+            }
+            (PendingStep::RareCandyChooseStage2 { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::RareCandyChooseStage2 {
+                    player,
+                    target_slot,
+                },
+                Action::SelectHand(h_idx),
+            ) => {
+                self.pending.pop();
+                let card = self.players[player as usize]
+                    .hand
+                    .remove_at(h_idx as usize)
+                    .ok_or("bad hand idx")?;
+                let evo_def_id = self.cards[card as usize].def_id;
+                let cur_turn = self.turn;
+                let slot = get_slot_mut(self, player, target_slot);
+                slot.pokemon_stack.push(card);
+                slot.played_turn = cur_turn;
+                slot.clear_on_leave_active_or_evolve();
+                self.pending.push(PendingStep::RunCheckState);
+                self.trigger_on_evolve(player, target_slot, evo_def_id);
+                Ok(())
+            }
+            (PendingStep::PlaceDamageCounters { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::PlaceDamageCounters {
+                    target_player,
+                    remaining,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let slot = get_slot_mut(self, target_player, sref);
+                slot.damage = slot.damage.saturating_add(10);
+                if remaining <= 1 {
+                    self.pending.pop();
+                } else if let Some(PendingStep::PlaceDamageCounters { remaining: r, .. }) =
+                    self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (PendingStep::MoveDamageTarget { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                self.step_ctx.aux_slot = None;
+                self.pending.push(PendingStep::RunCheckState);
+                Ok(())
+            }
+            (PendingStep::MoveDamageTarget { player, remaining }, Action::SelectSlot(s_idx)) => {
+                let opp = opponent(player);
+                let dst = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let src = self.step_ctx.aux_slot.ok_or("missing aux_slot")?;
+                let src_slot = get_slot_mut(self, player, src);
+                src_slot.damage = src_slot.damage.saturating_sub(10);
+                let src_rem_dmg = src_slot.damage;
+                let dst_slot = get_slot_mut(self, opp, dst);
+                dst_slot.damage = dst_slot.damage.saturating_add(10);
+                if remaining <= 1 || src_rem_dmg < 10 {
+                    self.pending.pop();
+                    self.step_ctx.aux_slot = None;
+                    self.pending.push(PendingStep::RunCheckState);
+                } else if let Some(PendingStep::MoveDamageTarget { remaining: r, .. }) =
+                    self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (PendingStep::DiscardBasicEnergyFromPlay { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::DiscardBasicEnergyFromPlay { player, remaining },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let mut found_idx = None;
+                {
+                    let slot = get_slot(self, player, sref);
+                    for (i, &e) in slot.energies.as_slice().iter().enumerate() {
+                        if card_def(self.cards[e as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_BASIC_ENERGY)
+                        {
+                            found_idx = Some(i);
+                            break;
+                        }
+                    }
+                }
+                let e_idx = found_idx.ok_or("no basic energy on slot")?;
+                let card = get_slot_mut(self, player, sref)
+                    .energies
+                    .remove_at(e_idx)
+                    .unwrap();
+                self.players[player as usize].discard.push(card);
+                self.step_ctx.last_count = self.step_ctx.last_count.saturating_add(1);
+                if remaining <= 1 {
+                    self.pending.pop();
+                } else if let Some(PendingStep::DiscardBasicEnergyFromPlay {
+                    remaining: r, ..
+                }) = self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (PendingStep::SnipeChooseTarget { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::SnipeChooseTarget {
+                    attacker,
+                    target_player,
+                    damage,
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                self.pending.pop();
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if let Some(final_dmg) =
+                    resolve_put_damage_hooks(self, attacker, target_player, sref, damage, true)
+                {
+                    let slot = get_slot_mut(self, target_player, sref);
+                    slot.damage = slot.damage.saturating_add(final_dmg);
                 }
                 Ok(())
             }
@@ -497,9 +1189,7 @@ impl GameState {
             }
             (PendingStep::PromoteActive { player }, Action::SelectBench(b_idx)) => {
                 self.pending.pop();
-                self.players[player as usize]
-                    .active
-                    .reset_empty();
+                self.players[player as usize].active.reset_empty();
                 let promoted = self.players[player as usize].bench[b_idx as usize];
                 self.players[player as usize].bench[b_idx as usize].reset_empty();
                 self.players[player as usize].active = promoted;
@@ -513,7 +1203,6 @@ impl GameState {
         self.phase = GamePhase::PlayerTurn;
         self.turn = 1;
         self.active_player = self.first_player;
-        // First player skips draw on Turn 1.
     }
 
     fn apply_turn_action(&mut self, action: Action) -> Result<(), &'static str> {
@@ -538,9 +1227,11 @@ impl GameState {
                             .hand
                             .remove_at(h_idx as usize)
                             .unwrap();
+                        let def_id = self.cards[card as usize].def_id;
                         let slot = &mut self.players[p as usize].bench[b_idx];
                         slot.pokemon_stack.push(card);
                         slot.played_turn = self.turn;
+                        self.trigger_on_bench(p, SlotRef::Bench(b_idx as u8), def_id);
                         Ok(())
                     }
                     CardKind::Trainer => self.play_trainer_from_hand(p, h_idx as usize, def.id),
@@ -553,7 +1244,8 @@ impl GameState {
                     .hand
                     .remove_at(hand_idx as usize)
                     .ok_or("bad hand idx")?;
-                let def = card_def(self.cards[card as usize].def_id);
+                let def_id = self.cards[card as usize].def_id;
+                let def = card_def(def_id);
                 match def.kind {
                     CardKind::Energy => {
                         self.players[p as usize].energy_attached_turn = self.turn;
@@ -567,10 +1259,34 @@ impl GameState {
                         slot.played_turn = cur_turn;
                         slot.clear_on_leave_active_or_evolve();
                         self.pending.push(PendingStep::RunCheckState);
+                        self.trigger_on_evolve(p, sref, def_id);
+                        Ok(())
+                    }
+                    CardKind::Trainer if def.trainer_kind == Some(TrainerKind::Tool) => {
+                        get_slot_mut(self, p, sref).tools.push(card);
+                        self.pending.push(PendingStep::RunCheckState);
                         Ok(())
                     }
                     CardKind::Trainer => Err("trainer not played via PlayHandOnSlot"),
                 }
+            }
+            Action::UseAbility(s_idx) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let top_id = get_slot(self, p, sref).top_card().ok_or("empty slot")?;
+                let def_id = self.cards[top_id as usize].def_id;
+                if let Some(hooks) = script_hooks() {
+                    (hooks.use_ability)(self, p, sref, def_id);
+                }
+                Ok(())
+            }
+            Action::UseStadium => {
+                let (_, stad_inst) = self.stadium.ok_or("no stadium")?;
+                let def_id = self.cards[stad_inst as usize].def_id;
+                self.players[p as usize].stadium_used_turn = self.turn;
+                if let Some(hooks) = script_hooks() {
+                    (hooks.use_stadium)(self, p, def_id);
+                }
+                Ok(())
             }
             Action::RetreatToBench(b_idx) => {
                 let cost = query_retreat_cost(self, p);
@@ -594,6 +1310,28 @@ impl GameState {
         }
     }
 
+    fn trigger_on_evolve(&mut self, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+        let def = card_def(def_id);
+        if def.flags.contains(CardFlags::HAS_ON_EVOLVE_ABILITY)
+            && !query_ability_locked(self, player, slot)
+        {
+            if let Some(hooks) = script_hooks() {
+                (hooks.on_evolve)(self, player, slot, def_id);
+            }
+        }
+    }
+
+    fn trigger_on_bench(&mut self, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+        let def = card_def(def_id);
+        if def.flags.contains(CardFlags::HAS_ON_BENCH_ABILITY)
+            && !query_ability_locked(self, player, slot)
+        {
+            if let Some(hooks) = script_hooks() {
+                (hooks.on_bench)(self, player, slot, def_id);
+            }
+        }
+    }
+
     fn play_trainer_from_hand(
         &mut self,
         player: PlayerId,
@@ -611,13 +1349,19 @@ impl GameState {
                 if def_id == CARD_PROBE_DISCARD_DRAW {
                     self.step_ctx.reset();
                     self.step_ctx.source_card = Some(def_id);
-                    // LIFO: push DrawCards(2) first, then DiscardHand(2) on top!
                     self.pending.push(PendingStep::RunCheckState);
-                    self.pending.push(PendingStep::DrawCards { player, count: 2 });
+                    self.pending
+                        .push(PendingStep::DrawCards { player, count: 2 });
                     self.pending.push(PendingStep::DiscardHand {
                         player,
                         remaining: 2,
                     });
+                } else if def.script != 0 {
+                    if let Some(hooks) = script_hooks() {
+                        self.step_ctx.reset();
+                        self.step_ctx.source_card = Some(def_id);
+                        (hooks.play_trainer)(self, player, def_id);
+                    }
                 }
                 Ok(())
             }
@@ -627,7 +1371,6 @@ impl GameState {
                     self.players[old_owner as usize].discard.push(old_stad);
                 }
                 self.stadium = Some((player, card));
-                // Trigger SBA check_state immediately (e.g. HP aura lost -> KO, bench 8->5 shrink!)
                 self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
@@ -635,6 +1378,13 @@ impl GameState {
                 self.players[player as usize].supporter_played_turn = self.turn;
                 self.players[player as usize].playing_trainer = Some(card);
                 self.pending.push(PendingStep::RunCheckState);
+                if def.script != 0 {
+                    if let Some(hooks) = script_hooks() {
+                        self.step_ctx.reset();
+                        self.step_ctx.source_card = Some(def_id);
+                        (hooks.play_trainer)(self, player, def_id);
+                    }
+                }
                 Ok(())
             }
             _ => Err("unsupported trainer kind"),
@@ -651,33 +1401,13 @@ impl GameState {
         self.pending.push(PendingStep::RunCheckState);
     }
 
-    fn execute_attack(&mut self, attacker: PlayerId, attack_idx: usize) {
-        self.phase = GamePhase::Attack;
+    /// Public helper for custom attack scripts: route Active-vs-Active base damage through
+    /// Layer 1 (bonus + Weakness/Resistance) -> Layer 2 (PutDamage shields).
+    pub fn deal_active_damage(&mut self, attacker: PlayerId, base_damage: u16) {
         let defender = opponent(attacker);
-
-        // Always end turn after attack resolves (push FinishEndTurn then RunCheckState on top).
-        self.pending.push(PendingStep::FinishEndTurn);
-        self.pending.push(PendingStep::RunCheckState);
-
-        // Confusion check: tails places 3 damage counters (30) on self and ends attack.
-        if self.players[attacker as usize].active.conditions.has(SC::CONFUSED) {
-            if !self.rng.flip_coin() {
-                self.players[attacker as usize].active.damage =
-                    self.players[attacker as usize].active.damage.saturating_add(30);
-                return;
-            }
-        }
-
-        let Some(top_id) = self.players[attacker as usize].active.top_card() else {
-            return;
-        };
-        let def_id = self.cards[top_id as usize].def_id;
-        let atk = card_def(def_id).attacks[attack_idx];
-
-        // Layer 1: DealDamage (base + outgoing bonus -> Weakness/Resistance -> Layer 2 PutDamage)
         let bonus = has_outgoing_attack_bonus(self, attacker);
-        let raw_dmg = if atk.damage > 0 {
-            ((atk.damage as i32) + (bonus as i32)).max(0) as u16
+        let raw_dmg = if base_damage > 0 {
+            ((base_damage as i32) + (bonus as i32)).max(0) as u16
         } else {
             0
         };
@@ -690,20 +1420,66 @@ impl GameState {
                     self.players[defender as usize].active.damage.saturating_add(final_dmg);
             }
         }
+    }
 
-        // Extra attack effects
+    fn execute_attack(&mut self, attacker: PlayerId, attack_idx: usize) {
+        self.phase = GamePhase::Attack;
+        let defender = opponent(attacker);
+
+        // Always end turn after attack resolves (push FinishEndTurn then RunCheckState on top).
+        self.pending.push(PendingStep::FinishEndTurn);
+        self.pending.push(PendingStep::RunCheckState);
+
+        // Confusion check: tails places 3 damage counters (30) on self and ends attack.
+        if self.players[attacker as usize]
+            .active
+            .conditions
+            .has(SC::CONFUSED)
+        {
+            if !self.rng.flip_coin() {
+                self.players[attacker as usize].active.damage = self.players[attacker as usize]
+                    .active
+                    .damage
+                    .saturating_add(30);
+                return;
+            }
+        }
+
+        let Some(top_id) = self.players[attacker as usize].active.top_card() else {
+            return;
+        };
+        let def_id = self.cards[top_id as usize].def_id;
+        let def = card_def(def_id);
+
+        if def.script != 0 {
+            if let Some(hooks) = script_hooks() {
+                if (hooks.execute_attack)(self, attacker, def_id, attack_idx) {
+                    return;
+                }
+            }
+        }
+
+        let atk = def.attacks[attack_idx];
+        self.deal_active_damage(attacker, atk.damage);
+
+        // Extra attack effects (M1 built-in probes)
         match atk.extra {
             AttackExtra::None => {}
             AttackExtra::ApplyCondition(cond) => {
-                self.players[defender as usize].active.conditions.apply(cond);
+                self.players[defender as usize]
+                    .active
+                    .conditions
+                    .apply(cond);
             }
             AttackExtra::CoinFlipCondition(cond) => {
                 if self.rng.flip_coin() {
-                    self.players[defender as usize].active.conditions.apply(cond);
+                    self.players[defender as usize]
+                        .active
+                        .conditions
+                        .apply(cond);
                 }
             }
             AttackExtra::SnipeBenchDamage(dmg) => {
-                // Layer 2: PutDamage on Bench (blocked by Tera bench shield!)
                 if let Some(b_idx) = first_occupied_bench(self, defender) {
                     if let Some(final_dmg) = resolve_put_damage_hooks(
                         self,
@@ -721,7 +1497,6 @@ impl GameState {
                 }
             }
             AttackExtra::SnipeBenchCounters(counters) => {
-                // Layer 3: PutCounters (bypasses Weakness/Resistance & Tera bench shield!)
                 if let Some(b_idx) = first_occupied_bench(self, defender) {
                     self.players[defender as usize].bench[b_idx as usize].damage =
                         self.players[defender as usize].bench[b_idx as usize]
@@ -730,15 +1505,40 @@ impl GameState {
                 }
             }
             AttackExtra::SelfDamageReductionNextTurn(amount) => {
-                self.players[attacker as usize].active.modifiers.push(TimedModifier {
-                    kind: ModifierKind::DamageReductionNextTurn(amount),
-                    expiry: Expiry::UntilLeaveActiveOrEvolve {
-                        player: defender,
-                        turns_remaining: 1,
-                    },
-                    source_card: def_id,
-                });
+                self.players[attacker as usize]
+                    .active
+                    .modifiers
+                    .push(TimedModifier {
+                        kind: ModifierKind::DamageReductionNextTurn(amount),
+                        expiry: Expiry::UntilLeaveActiveOrEvolve {
+                            player: defender,
+                            turns_remaining: 1,
+                        },
+                        source_card: def_id,
+                    });
             }
+        }
+    }
+
+    /// Insert `cards` at the bottom (index 0) of `player`'s deck, preserving stack order.
+    pub fn push_to_deck_bottom(&mut self, player: PlayerId, cards: &[CardInstId]) {
+        if cards.is_empty() {
+            return;
+        }
+        let deck = &mut self.players[player as usize].deck;
+        let mut tmp = [0u8; DECK_SIZE];
+        let mut n = 0usize;
+        for &c in cards {
+            tmp[n] = c;
+            n += 1;
+        }
+        for &c in deck.as_slice() {
+            tmp[n] = c;
+            n += 1;
+        }
+        deck.clear();
+        for &c in &tmp[..n] {
+            deck.push(c);
         }
     }
 
@@ -763,6 +1563,76 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::DrawUpTo {
+                    player,
+                    target_hand_size,
+                } => {
+                    while self.players[player as usize].hand.len() < target_hand_size as usize {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            self.players[player as usize].hand.push(c);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                PendingStep::ShuffleDeck { player } => {
+                    self.rng
+                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                }
+                PendingStep::ShuffleHandAndDraw { player, count } => {
+                    while let Some(c) = self.players[player as usize].hand.pop() {
+                        self.players[player as usize].deck.push(c);
+                    }
+                    self.rng
+                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    for _ in 0..count {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            self.players[player as usize].hand.push(c);
+                        }
+                    }
+                }
+                PendingStep::BottomHandAndDraw { player, count } => {
+                    let mut buf = [0u8; DECK_SIZE];
+                    let mut k = 0usize;
+                    while let Some(c) = self.players[player as usize].hand.pop() {
+                        buf[k] = c;
+                        k += 1;
+                    }
+                    if k > 1 {
+                        self.rng.shuffle(&mut buf[..k]);
+                    }
+                    self.push_to_deck_bottom(player, &buf[..k]);
+                    let draw_n = if count == 0xFF {
+                        self.players[player as usize].prizes_left() as u8
+                    } else {
+                        count
+                    };
+                    for _ in 0..draw_n {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            self.players[player as usize].hand.push(c);
+                        }
+                    }
+                }
+                PendingStep::DiscardHandAndDraw { player, count } => {
+                    while let Some(c) = self.players[player as usize].hand.pop() {
+                        self.players[player as usize].discard.push(c);
+                    }
+                    for _ in 0..count {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            self.players[player as usize].hand.push(c);
+                        }
+                    }
+                }
+                PendingStep::DealAccumulatedDamage {
+                    attacker,
+                    base,
+                    per_count,
+                } => {
+                    let total = base.saturating_add(
+                        per_count.saturating_mul(self.step_ctx.last_count as u16),
+                    );
+                    self.deal_active_damage(attacker, total);
+                }
                 PendingStep::RunCheckState => {
                     self.run_check_state();
                 }
@@ -774,12 +1644,6 @@ impl GameState {
         }
     }
 
-    /// State-Based Actions (SBA) loop:
-    /// 1. KOs (damage >= query_max_hp) -> discard & tally prizes
-    /// 2. Bench limit shrink (e.g. 8 -> 5)
-    /// 3. Prizes (auto-win if remaining <= taken or opponent has no Pokémon in play)
-    /// 4. Promote Active
-    /// 5. Final win-condition count check
     fn run_check_state(&mut self) {
         let mut prizes_to_take = [0u8; 2];
 
@@ -797,6 +1661,8 @@ impl GameState {
                     let prize_val = card_def(self.cards[top_id as usize].def_id).prize_value;
                     prizes_to_take[opponent(owner) as usize] =
                         prizes_to_take[opponent(owner) as usize].saturating_add(prize_val);
+                    // Track KO turn for Fezandipiti ex (Flip the Script)
+                    self.players[owner as usize].last_ko_turn = self.turn;
                     self.discard_pokemon_slot(owner, sref);
                 }
             }
@@ -807,14 +1673,11 @@ impl GameState {
             let new_limit = query_bench_limit(self, p);
             self.players[p as usize].bench_limit = new_limit;
             if self.players[p as usize].bench_count() > new_limit as usize {
-                // Re-run SBA after player finishes discarding excess bench Pokémon
                 self.pending.push(PendingStep::RunCheckState);
                 self.pending.push(PendingStep::DiscardBenchToLimit {
                     player: p,
                     target_limit: new_limit,
                 });
-                // Preserve any prizes tallied in this pass? Wait: if KOs happened simultaneously,
-                // handle prizes before pausing or push prizes underneath!
                 for taker in [opponent(self.active_player), self.active_player] {
                     let cnt = prizes_to_take[taker as usize];
                     if cnt > 0 {
@@ -846,7 +1709,7 @@ impl GameState {
             }
         }
 
-        // Check immediate win conditions (0 prizes left OR opponent has 0 Pokémon in play)
+        // Check immediate win conditions
         if self.check_and_apply_winner() {
             return;
         }
@@ -854,10 +1717,8 @@ impl GameState {
         // 4. Queue interactive Prize picks and Active promotions
         let mut need_pause = false;
         let opp = opponent(self.active_player);
-
-        // Remember LIFO: push RunCheckState underneath so SBA verifies stability afterwards,
-        // then PromoteActive (runs AFTER prizes), then ChoosePrizes (runs FIRST).
         let mut queued_any = false;
+
         for p in [self.active_player, opp] {
             if self.players[p as usize].active.is_empty()
                 && self.players[p as usize].bench_count() > 0
@@ -893,7 +1754,6 @@ impl GameState {
             return;
         }
 
-        // Final win check if board is stable
         self.check_and_apply_winner();
     }
 
@@ -911,7 +1771,6 @@ impl GameState {
         }
     }
 
-    /// Official PTCG simultaneous win-condition count check.
     fn check_and_apply_winner(&mut self) -> bool {
         let mut pts = [0u8; 2];
         for p in 0..2u8 {
@@ -938,17 +1797,20 @@ impl GameState {
         self.phase = GamePhase::Finished;
         self.winner = Some(outcome);
         self.pending.clear();
+        for p in 0..2 {
+            if let Some(sup) = self.players[p].playing_trainer.take() {
+                self.players[p].discard.push(sup);
+            }
+        }
         true
     }
 
     fn run_between_turns_and_advance(&mut self) {
         let ending_player = self.active_player;
 
-        // If we are entering BetweenTurns from PlayerTurn/Attack, execute checkup first.
         if self.phase != GamePhase::BetweenTurns {
             self.phase = GamePhase::BetweenTurns;
 
-            // End-of-turn cleanup for ending player
             self.players[ending_player as usize]
                 .active
                 .conditions
@@ -957,7 +1819,6 @@ impl GameState {
                 self.players[ending_player as usize].discard.push(sup);
             }
 
-            // Tick timed modifiers expiring at ending_player's end of turn
             for p in 0..2u8 {
                 self.players[p as usize]
                     .modifiers
@@ -973,7 +1834,6 @@ impl GameState {
                 }
             }
 
-            // Pokémon Checkup (Poison -> Burn -> Asleep) for both Active Pokémon
             for p in [ending_player, opponent(ending_player)] {
                 let active = &mut self.players[p as usize].active;
                 if active.is_empty() {
@@ -985,28 +1845,36 @@ impl GameState {
                 if active.conditions.has(SC::BURNED) {
                     active.damage = active.damage.saturating_add(active.burn_damage);
                     if self.rng.flip_coin() {
-                        self.players[p as usize].active.conditions.remove(SC::BURNED);
+                        self.players[p as usize]
+                            .active
+                            .conditions
+                            .remove(SC::BURNED);
                     }
                 }
-                if self.players[p as usize].active.conditions.has(SC::ASLEEP) {
+                if self.players[p as usize]
+                    .active
+                    .conditions
+                    .has(SC::ASLEEP)
+                {
                     if self.rng.flip_coin() {
-                        self.players[p as usize].active.conditions.remove(SC::ASLEEP);
+                        self.players[p as usize]
+                            .active
+                            .conditions
+                            .remove(SC::ASLEEP);
                     }
                 }
             }
 
-            // Re-queue FinishEndTurn underneath RunCheckState so any Checkup KOs resolve first!
             self.pending.push(PendingStep::FinishEndTurn);
             self.pending.push(PendingStep::RunCheckState);
             return;
         }
 
-        // BetweenTurns KOs & promotions have settled; start next player's turn!
         let next_player = opponent(ending_player);
         self.active_player = next_player;
         self.turn = self.turn.saturating_add(1);
+        self.players[next_player as usize].once_per_turn_flags = 0;
 
-        // Start-of-turn draw (empty deck = immediate Deck-out loss!)
         if let Some(c) = self.players[next_player as usize].deck.pop() {
             self.players[next_player as usize].hand.push(c);
             self.phase = GamePhase::PlayerTurn;

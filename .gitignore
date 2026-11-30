@@ -15,3 +15,8 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Local caches & Node.js (differential testing harness)
+.cache/
+node_modules/
+tools/diff_twinleaf/node_modules/

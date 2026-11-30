@@ -1,12 +1,110 @@
 use crate::cards::{
     CARD_PROBE_BENCH8_STADIUM, CARD_PROBE_DISCARD_DRAW, CARD_PROBE_HP_STADIUM,
-    CARD_PROBE_TERA_SHIELD, card_def,
+    CARD_PROBE_TERA_SHIELD, card_def, script_hooks,
 };
+use crate::pending::{CardFilter, SlotFilter};
 use crate::state::{GameState, ModifierKind, PokemonSlot};
 use crate::types::{
     CardDefId, CardFlags, CardKind, DEFAULT_BENCH_LIMIT, EnergyType, EventMask, MAX_BENCH,
     PlayerId, SlotRef, Stage, TrainerKind, ZoneMask, opponent,
 };
+
+/// Pure-data card filter matcher (zero closures, zero string lookups).
+#[inline]
+pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
+    let def = card_def(def_id);
+    match filter {
+        CardFilter::Any => true,
+        CardFilter::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
+        CardFilter::BasicPokemonMaxHp(max_hp) => {
+            def.kind == CardKind::Pokemon && def.stage == Stage::Basic && def.hp <= max_hp
+        }
+        CardFilter::BasicNonRuleBox => {
+            def.kind == CardKind::Pokemon
+                && def.stage == Stage::Basic
+                && !def.flags.contains(CardFlags::IS_RULE_BOX)
+        }
+        CardFilter::AnyPokemon => def.kind == CardKind::Pokemon,
+        CardFilter::Stage2Pokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Stage2,
+        CardFilter::Item => {
+            def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Item)
+        }
+        CardFilter::Tool => {
+            def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Tool)
+        }
+        CardFilter::BasicEnergy => {
+            def.kind == CardKind::Energy && def.flags.contains(CardFlags::IS_BASIC_ENERGY)
+        }
+        CardFilter::BasicEnergyOfType(et) => {
+            def.kind == CardKind::Energy
+                && def.flags.contains(CardFlags::IS_BASIC_ENERGY)
+                && def.energy_type == et
+        }
+        CardFilter::BasicEnergyMask(mask) => {
+            def.kind == CardKind::Energy
+                && def.flags.contains(CardFlags::IS_BASIC_ENERGY)
+                && ((mask & (1u16 << (def.energy_type as u8))) != 0)
+        }
+        CardFilter::PokemonOrBasicEnergy => {
+            def.kind == CardKind::Pokemon
+                || (def.kind == CardKind::Energy && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
+        }
+    }
+}
+
+/// Pure-data board slot filter matcher (read-only `&GameState`).
+pub fn matches_slot_filter(
+    state: &GameState,
+    owner: PlayerId,
+    slot_ref: SlotRef,
+    filter: SlotFilter,
+) -> bool {
+    let slot = get_slot(state, owner, slot_ref);
+    let Some(top_id) = slot.top_card() else {
+        return false;
+    };
+    let def = card_def(state.cards[top_id as usize].def_id);
+    match filter {
+        SlotFilter::Any => true,
+        SlotFilter::BenchOnly => matches!(slot_ref, SlotRef::Bench(_)),
+        SlotFilter::HasDamage => slot.damage > 0,
+        SlotFilter::IsType(et) => def.energy_type == et,
+        SlotFilter::HasFlag(f) => def.flags.contains(f),
+        SlotFilter::HasBasicEnergy => slot.energies.as_slice().iter().any(|&e| {
+            card_def(state.cards[e as usize].def_id)
+                .flags
+                .contains(CardFlags::IS_BASIC_ENERGY)
+        }),
+        SlotFilter::BasicEligibleForRareCandy => {
+            if def.stage != Stage::Basic || slot.played_turn >= state.turn || state.turn <= 2 {
+                return false;
+            }
+            let Some(hooks) = script_hooks() else {
+                return false;
+            };
+            // Must have a matching Stage 2 in owner's hand
+            state.players[owner as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .any(|&h| {
+                    let h_def = state.cards[h as usize].def_id;
+                    (hooks.can_rare_candy_evolve)(state, def.id, h_def)
+                })
+        }
+    }
+}
+
+/// Query whether a Pokémon's Abilities are currently locked (read-only `&GameState`).
+pub fn query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) -> bool {
+    if state.ability_lock_counter > 0 {
+        return true;
+    }
+    if let Some(hooks) = script_hooks() {
+        return (hooks.query_ability_locked)(state, owner, slot);
+    }
+    false
+}
 
 /// Query dynamic max HP for a Pokémon slot via CheckHp hooks (read-only `&GameState`).
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef) -> u16 {
@@ -27,11 +125,15 @@ pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef) -> u16 {
         }
     }
 
+    if let Some(hooks) = script_hooks() {
+        hp = (hooks.query_max_hp)(state, owner, slot, hp);
+    }
+
     hp
 }
 
 /// Query dynamic bench limit for a player via CheckBenchLimit hooks (read-only `&GameState`).
-pub fn query_bench_limit(state: &GameState, _player: PlayerId) -> u8 {
+pub fn query_bench_limit(state: &GameState, player: PlayerId) -> u8 {
     let mut limit = DEFAULT_BENCH_LIMIT;
 
     if let Some((_, stad_inst)) = state.stadium {
@@ -45,6 +147,10 @@ pub fn query_bench_limit(state: &GameState, _player: PlayerId) -> u8 {
         }
     }
 
+    if let Some(hooks) = script_hooks() {
+        limit = (hooks.query_bench_limit)(state, player, limit);
+    }
+
     limit.min(MAX_BENCH as u8)
 }
 
@@ -55,7 +161,11 @@ pub fn query_retreat_cost(state: &GameState, player: PlayerId) -> u8 {
         return 0;
     };
     let def = card_def(state.cards[top_id as usize].def_id);
-    def.retreat_cost
+    let mut cost = def.retreat_cost;
+    if let Some(hooks) = script_hooks() {
+        cost = (hooks.query_retreat_cost)(state, player, cost);
+    }
+    cost
 }
 
 /// Count provided energy by type for a Pokémon slot (read-only `&GameState`).
@@ -108,8 +218,12 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
                 return false;
             }
             if def_id == CARD_PROBE_DISCARD_DRAW {
-                // Must have at least 2 OTHER cards in hand besides this Item.
                 return pl.hand.len() >= 3;
+            }
+            if def.script != 0 {
+                if let Some(hooks) = script_hooks() {
+                    return (hooks.can_play_trainer)(state, player, def_id);
+                }
             }
             true
         }
@@ -128,13 +242,17 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
             {
                 return false;
             }
+            if def.script != 0 {
+                if let Some(hooks) = script_hooks() {
+                    return (hooks.can_play_trainer)(state, player, def_id);
+                }
+            }
             true
         }
         Some(TrainerKind::Stadium) => {
             if pl.stadium_played_turn == state.turn {
                 return false;
             }
-            // Cannot play a Stadium with the same card identity already in play.
             if let Some((_, cur_stad)) = state.stadium {
                 if state.cards[cur_stad as usize].def_id == def_id {
                     return false;
@@ -253,6 +371,9 @@ pub fn has_outgoing_attack_bonus(state: &GameState, attacker: PlayerId) -> i16 {
         if let ModifierKind::AttackDamageBonus(b) = m.kind {
             bonus = bonus.saturating_add(b);
         }
+    }
+    if let Some(hooks) = script_hooks() {
+        bonus = (hooks.query_outgoing_damage_bonus)(state, attacker, bonus);
     }
     bonus
 }

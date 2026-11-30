@@ -166,13 +166,14 @@ impl<'de, const N: usize> Deserialize<'de> for ModList<N> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PokemonSlot {
     pub pokemon_stack: CardStack<8>,
-    pub energies: CardStack<20>,
+    pub energies: CardStack<60>,
     pub tools: CardStack<4>,
     pub damage: u16,
     pub conditions: SpecialConditions,
     pub poison_damage: u16,
     pub burn_damage: u16,
     pub played_turn: u16,
+    pub ability_used_turn: u16,
     pub modifiers: ModList<12>,
 }
 
@@ -193,6 +194,7 @@ impl PokemonSlot {
             poison_damage: 10,
             burn_damage: 20,
             played_turn: 0,
+            ability_used_turn: 0,
             modifiers: ModList::new(),
         }
     }
@@ -240,6 +242,9 @@ pub struct PlayerState {
     pub supporter_played_turn: u16,
     pub retreated_turn: u16,
     pub stadium_played_turn: u16,
+    pub stadium_used_turn: u16,
+    pub last_ko_turn: u16,
+    pub once_per_turn_flags: u16,
     pub mulligans: u8,
     pub modifiers: ModList<16>,
 }
@@ -269,6 +274,9 @@ impl PlayerState {
             supporter_played_turn: 0,
             retreated_turn: 0,
             stadium_played_turn: 0,
+            stadium_used_turn: 0,
+            last_ko_turn: 0,
+            once_per_turn_flags: 0,
             mulligans: 0,
             modifiers: ModList::new(),
         }

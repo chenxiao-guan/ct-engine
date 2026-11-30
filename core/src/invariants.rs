@@ -95,6 +95,13 @@ pub fn check_invariants(state: &GameState) -> Result<(), String> {
     if let Some((owner, stad)) = state.stadium {
         mark(stad, owner, "stadium")?;
     }
+    if let Some(c) = state.step_ctx.in_flight {
+        let owner = state.cards[c as usize].owner;
+        mark(c, owner, "step_ctx.in_flight")?;
+    }
+    if state.pending.is_empty() && state.step_ctx.in_flight.is_some() {
+        return Err("step_ctx.in_flight is Some while pending stack is empty".into());
+    }
 
     for i in 0..TOTAL_CARDS {
         if seen[i] != 1 {

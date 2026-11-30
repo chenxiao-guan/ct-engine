@@ -1,0 +1,332 @@
+//! Pure-data PTCG effect primitives built on `ct_core::pending::PendingStep`.
+//!
+//! Zero closures, zero heap allocations, 100% Clone & Serialize.
+//! Inspired by `twinleafgg/ptcg-server/src/game/store/prefabs/`.
+
+use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose};
+use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
+use ct_core::types::{CardDefId, PlayerId, opponent};
+
+/// Primitive 1: Search `player`'s deck for up to `count` cards matching `filter`, put in hand, shuffle.
+#[inline]
+pub fn search_deck_to_hand(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    count: u8,
+    allow_fail_to_find: bool,
+) {
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter,
+        remaining: count,
+        dest: SearchDest::Hand,
+        allow_fail_to_find,
+        shuffle_after: true,
+    });
+}
+
+/// Primitive 2: Search `player`'s deck for up to `count` Basic Pokémon matching `filter`, put onto Bench, shuffle.
+#[inline]
+pub fn search_deck_to_bench(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    count: u8,
+    allow_fail_to_find: bool,
+) {
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter,
+        remaining: count,
+        dest: SearchDest::Bench,
+        allow_fail_to_find,
+        shuffle_after: true,
+    });
+}
+
+/// Primitive 3: Search `player`'s deck for up to `count` Energy cards matching `filter` and attach to own Pokémon.
+#[inline]
+pub fn search_deck_and_attach(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    slot_filter: SlotFilter,
+    count: u8,
+    allow_fail_to_find: bool,
+) {
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter,
+        remaining: count,
+        dest: SearchDest::AttachToOwnPokemon { slot_filter },
+        allow_fail_to_find,
+        shuffle_after: true,
+    });
+}
+
+/// Primitive 4: Discard `discard_count` cards from hand, then search deck for `search_count` cards (Ultra Ball / Earthen Vessel).
+#[inline]
+pub fn discard_hand_then_search_deck(
+    state: &mut GameState,
+    player: PlayerId,
+    discard_count: u8,
+    filter: CardFilter,
+    search_count: u8,
+    allow_fail_to_find: bool,
+) {
+    // LIFO: SearchDeck runs AFTER DiscardHand completes
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter,
+        remaining: search_count,
+        dest: SearchDest::Hand,
+        allow_fail_to_find,
+        shuffle_after: true,
+    });
+    state.pending.push(PendingStep::DiscardHand {
+        player,
+        remaining: discard_count,
+    });
+}
+
+/// Primitive 5: Shuffle `player`'s hand into deck and draw `count`.
+#[inline]
+pub fn shuffle_hand_and_draw(state: &mut GameState, player: PlayerId, count: u8) {
+    state
+        .pending
+        .push(PendingStep::ShuffleHandAndDraw { player, count });
+}
+
+/// Primitive 6: Both players shuffle hands into deck and draw `count` (Judge).
+#[inline]
+pub fn both_shuffle_hand_and_draw(state: &mut GameState, player: PlayerId, count: u8) {
+    let opp = opponent(player);
+    state
+        .pending
+        .push(PendingStep::ShuffleHandAndDraw { player: opp, count });
+    state
+        .pending
+        .push(PendingStep::ShuffleHandAndDraw { player, count });
+}
+
+/// Primitive 7: Both players shuffle hands, put on bottom of deck, and draw equal to remaining prizes (Iono).
+#[inline]
+pub fn both_bottom_hand_and_draw_prizes(state: &mut GameState, player: PlayerId) {
+    let opp = opponent(player);
+    state.pending.push(PendingStep::BottomHandAndDraw {
+        player: opp,
+        count: 0xFF,
+    });
+    state.pending.push(PendingStep::BottomHandAndDraw {
+        player,
+        count: 0xFF,
+    });
+}
+
+/// Primitive 8: Discard `player`'s entire hand and draw `count` (Professor's Research, Squawk and Seize).
+#[inline]
+pub fn discard_hand_and_draw(state: &mut GameState, player: PlayerId, count: u8) {
+    state
+        .pending
+        .push(PendingStep::DiscardHandAndDraw { player, count });
+}
+
+/// Primitive 9: Draw `count` cards (Fezandipiti ex Flip the Script).
+#[inline]
+pub fn draw_cards(state: &mut GameState, player: PlayerId, count: u8) {
+    state.pending.push(PendingStep::DrawCards { player, count });
+}
+
+/// Primitive 10: Draw until `player` has `target_hand_size` cards in hand (Mew ex Restart, Cleffa Grasping Draw).
+#[inline]
+pub fn draw_up_to(state: &mut GameState, player: PlayerId, target_hand_size: u8) {
+    state.pending.push(PendingStep::DrawUpTo {
+        player,
+        target_hand_size,
+    });
+}
+
+/// Primitive 11: Gust — `chooser` switches opponent's Active with one of opponent's Benched Pokémon (Boss's Orders, Counter Catcher).
+#[inline]
+pub fn gust_switch_opponent(state: &mut GameState, chooser: PlayerId) {
+    state.pending.push(PendingStep::GustSwitch {
+        chooser,
+        target_player: opponent(chooser),
+    });
+}
+
+/// Primitive 12: Switch `player`'s own Active with one of `player`'s Benched Pokémon (Switch).
+#[inline]
+pub fn switch_self(state: &mut GameState, player: PlayerId) {
+    state.pending.push(PendingStep::GustSwitch {
+        chooser: player,
+        target_player: player,
+    });
+}
+
+/// Primitive 13: Accelerate Energy from discard onto own Pokémon (Gardevoir ex Psychic Embrace, Professor Sada's Vitality).
+#[inline]
+pub fn accelerate_energy_from_discard(
+    state: &mut GameState,
+    player: PlayerId,
+    energy_filter: CardFilter,
+    slot_filter: SlotFilter,
+    count: u8,
+    damage_counters_after: u8,
+    draw_after: u8,
+    allow_done: bool,
+) {
+    if draw_after > 0 {
+        state.pending.push(PendingStep::DrawCards {
+            player,
+            count: draw_after,
+        });
+    }
+    state.pending.push(PendingStep::SearchDiscard {
+        player,
+        filter: energy_filter,
+        remaining: count,
+        dest: DiscardDest::AttachToOwnPokemon {
+            slot_filter,
+            damage_counters_after,
+        },
+        allow_done,
+        shuffle_after: false,
+    });
+}
+
+/// Primitive 14: Recover up to `count` cards matching `filter` from discard into hand (Night Stretcher, Energy Retrieval).
+#[inline]
+pub fn recover_from_discard_to_hand(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    count: u8,
+    allow_done: bool,
+) {
+    state.pending.push(PendingStep::SearchDiscard {
+        player,
+        filter,
+        remaining: count,
+        dest: DiscardDest::Hand,
+        allow_done,
+        shuffle_after: false,
+    });
+}
+
+/// Primitive 15: Shuffle up to `count` cards matching `filter` from discard back into deck (Super Rod).
+#[inline]
+pub fn shuffle_from_discard_to_deck(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    count: u8,
+) {
+    state.pending.push(PendingStep::SearchDiscard {
+        player,
+        filter,
+        remaining: count,
+        dest: DiscardDest::ShuffleIntoDeck,
+        allow_done: true,
+        shuffle_after: true,
+    });
+}
+
+/// Primitive 16: Place `count` damage counters (10 dmg each, Layer 3 PutCounters) onto `target_player`.
+#[inline]
+pub fn place_damage_counters(
+    state: &mut GameState,
+    chooser: PlayerId,
+    target_player: PlayerId,
+    count: u8,
+    bench_only: bool,
+) {
+    state.pending.push(PendingStep::RunCheckState);
+    state.pending.push(PendingStep::PlaceDamageCounters {
+        chooser,
+        target_player,
+        remaining: count,
+        bench_only,
+    });
+}
+
+/// Primitive 17: Move up to `max_count` damage counters from 1 of `player`'s Pokémon to opponent's Pokémon (Munkidori Adrena-Brain).
+#[inline]
+pub fn move_damage_counters(state: &mut GameState, player: PlayerId, max_count: u8) {
+    state.step_ctx.reset();
+    state.step_ctx.last_count = max_count;
+    state.pending.push(PendingStep::ChooseOwnSlot {
+        player,
+        filter: SlotFilter::HasDamage,
+        purpose: SlotPurpose::MoveDamageSource,
+    });
+}
+
+/// Primitive 18: Look at top `count` cards of `player`'s deck, put 1 into hand, rest on bottom (Drakloak Recon Directive).
+#[inline]
+pub fn look_top_deck_and_pick(state: &mut GameState, player: PlayerId, count: u8) {
+    state
+        .pending
+        .push(PendingStep::LookTopDeckPick { player, count });
+}
+
+/// Primitive 19: Rare Candy — choose eligible Basic Pokémon, then choose matching Stage 2 from hand.
+#[inline]
+pub fn rare_candy_evolve(state: &mut GameState, player: PlayerId) {
+    state.pending.push(PendingStep::ChooseOwnSlot {
+        player,
+        filter: SlotFilter::BasicEligibleForRareCandy,
+        purpose: SlotPurpose::RareCandySelectBasic,
+    });
+}
+
+/// Primitive 20: Apply Item Lock to opponent until end of opponent's next turn (Budew Itchy Pollen).
+#[inline]
+pub fn apply_item_lock_next_turn(
+    state: &mut GameState,
+    attacker: PlayerId,
+    source_card: CardDefId,
+) {
+    let defender = opponent(attacker);
+    state.players[defender as usize]
+        .modifiers
+        .push(TimedModifier {
+            kind: ModifierKind::CannotPlayItems,
+            expiry: Expiry::EndOfTurn {
+                player: defender,
+                turns_remaining: 1,
+            },
+            source_card,
+        });
+}
+
+/// Primitive 21: Discard up to `max_count` Basic Energies from own Pokémon in play, then deal `per_energy_dmg * count` (Raging Bolt ex).
+#[inline]
+pub fn discard_basic_energy_for_damage(
+    state: &mut GameState,
+    attacker: PlayerId,
+    max_count: u8,
+    per_energy_dmg: u16,
+) {
+    state.step_ctx.reset();
+    state.pending.push(PendingStep::DealAccumulatedDamage {
+        attacker,
+        base: 0,
+        per_count: per_energy_dmg,
+    });
+    state.pending.push(PendingStep::DiscardBasicEnergyFromPlay {
+        player: attacker,
+        remaining: max_count,
+    });
+}
+
+/// Primitive 22: Snipe any opponent Pokémon (Active or Bench) for `damage` via Layer 2 PutDamage (Scream Tail).
+#[inline]
+pub fn snipe_any_target(state: &mut GameState, attacker: PlayerId, damage: u16) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage,
+    });
+}

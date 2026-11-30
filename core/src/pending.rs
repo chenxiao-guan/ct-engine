@@ -1,6 +1,63 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::types::{CardDefId, CardInstId, CardStack, PlayerId};
+use crate::types::{CardDefId, CardFlags, CardInstId, CardStack, EnergyType, PlayerId, SlotRef};
+
+/// Pure-data card predicate for zero-closure deck/hand/discard filtering.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CardFilter {
+    Any,
+    BasicPokemon,
+    BasicPokemonMaxHp(u16),
+    BasicNonRuleBox,
+    AnyPokemon,
+    Stage2Pokemon,
+    Item,
+    Tool,
+    BasicEnergy,
+    BasicEnergyOfType(EnergyType),
+    /// Bitmask over `1u16 << (energy_type as u8)`.
+    BasicEnergyMask(u16),
+    PokemonOrBasicEnergy,
+}
+
+/// Pure-data destination for cards selected via `SearchDeck`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SearchDest {
+    Hand,
+    Bench,
+    AttachToOwnPokemon { slot_filter: SlotFilter },
+}
+
+/// Pure-data destination for cards selected via `SearchDiscard`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DiscardDest {
+    Hand,
+    ShuffleIntoDeck,
+    AttachToOwnPokemon {
+        slot_filter: SlotFilter,
+        damage_counters_after: u8,
+    },
+}
+
+/// Pure-data board slot predicate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SlotFilter {
+    Any,
+    BenchOnly,
+    HasDamage,
+    IsType(EnergyType),
+    HasFlag(CardFlags),
+    HasBasicEnergy,
+    BasicEligibleForRareCandy,
+}
+
+/// What happens once a slot is selected in `ChooseOwnSlot`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SlotPurpose {
+    AttachFromStepCtx { damage_counters_after: u8 },
+    RareCandySelectBasic,
+    MoveDamageSource,
+}
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -24,6 +81,99 @@ pub enum PendingStep {
     DrawCards {
         player: PlayerId,
         count: u8,
+    },
+    /// Automatic step: draw until `player`'s hand reaches `target_hand_size`.
+    DrawUpTo {
+        player: PlayerId,
+        target_hand_size: u8,
+    },
+    /// Automatic step: shuffle `player`'s deck.
+    ShuffleDeck {
+        player: PlayerId,
+    },
+    /// Automatic step: shuffle `player`'s hand into deck and draw `count`.
+    ShuffleHandAndDraw {
+        player: PlayerId,
+        count: u8,
+    },
+    /// Automatic step (Iono): shuffle `player`'s hand, put on bottom of deck, draw `count`
+    /// (`count == 0xFF` means draw equal to `player.prizes_left()`).
+    BottomHandAndDraw {
+        player: PlayerId,
+        count: u8,
+    },
+    /// Automatic step (Professor's Research / Squawk and Seize): discard hand and draw `count`.
+    DiscardHandAndDraw {
+        player: PlayerId,
+        count: u8,
+    },
+    /// Interactive search in `player`'s deck with PTCG `allow_fail_to_find` semantics.
+    SearchDeck {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        dest: SearchDest,
+        allow_fail_to_find: bool,
+        shuffle_after: bool,
+    },
+    /// Interactive search in `player`'s discard pile (Night Stretcher, Super Rod, Psychic Embrace, Sada).
+    SearchDiscard {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        dest: DiscardDest,
+        allow_done: bool,
+        shuffle_after: bool,
+    },
+    /// Interactive look at top `count` cards of `player`'s deck, pick 1 to hand, rest to bottom (Drakloak).
+    LookTopDeckPick {
+        player: PlayerId,
+        count: u8,
+    },
+    /// Interactive Gust / Switch: `chooser` picks a benched Pokémon of `target_player` to swap to Active.
+    GustSwitch {
+        chooser: PlayerId,
+        target_player: PlayerId,
+    },
+    /// Interactive selection of one of `player`'s own board slots.
+    ChooseOwnSlot {
+        player: PlayerId,
+        filter: SlotFilter,
+        purpose: SlotPurpose,
+    },
+    /// Interactive Stage 2 selection from hand after choosing Basic for Rare Candy.
+    RareCandyChooseStage2 {
+        player: PlayerId,
+        target_slot: SlotRef,
+    },
+    /// Interactive placement of damage counters (10 dmg each, Layer 3 PutCounters) onto `target_player`.
+    PlaceDamageCounters {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        remaining: u8,
+        bench_only: bool,
+    },
+    /// Interactive move of 1 damage counter from `step_ctx.aux_slot` (own) to an opponent slot (Munkidori).
+    MoveDamageTarget {
+        player: PlayerId,
+        remaining: u8,
+    },
+    /// Interactive discard of Basic Energies from own Pokémon in play (Raging Bolt ex).
+    DiscardBasicEnergyFromPlay {
+        player: PlayerId,
+        remaining: u8,
+    },
+    /// Automatic step: deal `base + per_count * step_ctx.last_count` via Layer 1 DealDamage.
+    DealAccumulatedDamage {
+        attacker: PlayerId,
+        base: u16,
+        per_count: u16,
+    },
+    /// Interactive snipe: `chooser` picks any slot of `target_player` to take `damage` via PutDamage (Scream Tail).
+    SnipeChooseTarget {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        damage: u16,
     },
     /// Player must discard `remaining` attached energies from Active to pay retreat cost,
     /// then swap Active with `bench_idx`.
@@ -58,6 +208,12 @@ impl PendingStep {
         matches!(
             self,
             PendingStep::DrawCards { .. }
+                | PendingStep::DrawUpTo { .. }
+                | PendingStep::ShuffleDeck { .. }
+                | PendingStep::ShuffleHandAndDraw { .. }
+                | PendingStep::BottomHandAndDraw { .. }
+                | PendingStep::DiscardHandAndDraw { .. }
+                | PendingStep::DealAccumulatedDamage { .. }
                 | PendingStep::RunCheckState
                 | PendingStep::FinishEndTurn
         )
@@ -70,18 +226,34 @@ impl PendingStep {
             | PendingStep::SetupChooseBench { player }
             | PendingStep::SetupMulliganDraw { player, .. }
             | PendingStep::DiscardHand { player, .. }
+            | PendingStep::SearchDeck { player, .. }
+            | PendingStep::SearchDiscard { player, .. }
+            | PendingStep::LookTopDeckPick { player, .. }
+            | PendingStep::ChooseOwnSlot { player, .. }
+            | PendingStep::RareCandyChooseStage2 { player, .. }
+            | PendingStep::MoveDamageTarget { player, .. }
+            | PendingStep::DiscardBasicEnergyFromPlay { player, .. }
             | PendingStep::DiscardRetreatEnergy { player, .. }
             | PendingStep::DiscardBenchToLimit { player, .. }
             | PendingStep::ChoosePrizes { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
+            PendingStep::GustSwitch { chooser, .. }
+            | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),
+            PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
+            | PendingStep::DrawUpTo { .. }
+            | PendingStep::ShuffleDeck { .. }
+            | PendingStep::ShuffleHandAndDraw { .. }
+            | PendingStep::BottomHandAndDraw { .. }
+            | PendingStep::DiscardHandAndDraw { .. }
+            | PendingStep::DealAccumulatedDamage { .. }
             | PendingStep::RunCheckState
             | PendingStep::FinishEndTurn => None,
         }
     }
 }
 
-pub const MAX_PENDING: usize = 16;
+pub const MAX_PENDING: usize = 24;
 
 #[derive(Clone, Copy, Debug)]
 pub struct PendingStack {
@@ -196,6 +368,9 @@ pub struct StepCtx {
     pub source_card: Option<CardDefId>,
     pub selected: CardStack<16>,
     pub last_count: u8,
+    pub aux_slot: Option<SlotRef>,
+    /// Owning transit slot for a single card removed from deck/discard/hand awaiting target slot selection.
+    pub in_flight: Option<CardInstId>,
 }
 
 impl StepCtx {
@@ -203,6 +378,8 @@ impl StepCtx {
         self.source_card = None;
         self.selected.clear();
         self.last_count = 0;
+        self.aux_slot = None;
+        self.in_flight = None;
     }
 
     pub fn push_selected(&mut self, id: CardInstId) {

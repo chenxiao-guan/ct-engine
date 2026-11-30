@@ -95,6 +95,11 @@ fn describe_action(game: &GameState, player: PlayerId, act: Action) -> String {
             };
             format!("Play/Attach Hand[{hand_idx}] ({name}) -> {tgt}")
         }
+        Action::UseAbility(s) => format!("Use Ability on slot {s}"),
+        Action::UseStadium => "Use Stadium effect".into(),
+        Action::SelectSlot(s) => format!("Select Slot {s}"),
+        Action::SelectDeck(d) => format!("Select Deck[{d}]"),
+        Action::SelectDiscard(d) => format!("Select Discard[{d}]"),
     }
 }
 

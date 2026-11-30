@@ -1,4 +1,10 @@
-use crate::types::{CardDefId, CardFlags, CardKind, EnergyType, EventMask, Stage, TrainerKind, ZoneMask};
+use std::sync::OnceLock;
+
+use crate::state::GameState;
+use crate::types::{
+    CardDefId, CardFlags, CardKind, EnergyType, EventMask, PlayerId, SlotRef, Stage, TrainerKind,
+    ZoneMask,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AttackExtra {
@@ -24,11 +30,12 @@ pub struct AttackDef {
 #[derive(Clone, Copy, Debug)]
 pub struct CardDef {
     pub id: CardDefId,
+    pub name_id: u16,
     pub name: &'static str,
     pub kind: CardKind,
     pub trainer_kind: Option<TrainerKind>,
     pub stage: Stage,
-    pub evolves_from: Option<CardDefId>,
+    pub evolves_from: Option<u16>,
     pub energy_type: EnergyType,
     pub hp: u16,
     pub weakness: Option<EnergyType>,
@@ -39,6 +46,47 @@ pub struct CardDef {
     pub attacks: &'static [AttackDef],
     pub listens: EventMask,
     pub zones: ZoneMask,
+    pub script: u16,
+}
+
+/// Static function-pointer hooks registered by card-set crates (e.g. `ct-sets`).
+/// Never stored in `GameState`: zero heap allocation, zero closures in state.
+#[derive(Clone, Copy)]
+pub struct ScriptHooks {
+    pub can_play_trainer: fn(&GameState, PlayerId, CardDefId) -> bool,
+    pub play_trainer: fn(&mut GameState, PlayerId, CardDefId),
+    pub can_use_ability: fn(&GameState, PlayerId, SlotRef, CardDefId) -> bool,
+    pub use_ability: fn(&mut GameState, PlayerId, SlotRef, CardDefId),
+    pub on_evolve: fn(&mut GameState, PlayerId, SlotRef, CardDefId),
+    pub on_bench: fn(&mut GameState, PlayerId, SlotRef, CardDefId),
+    pub can_use_stadium: fn(&GameState, PlayerId, CardDefId) -> bool,
+    pub use_stadium: fn(&mut GameState, PlayerId, CardDefId),
+    /// Returns `true` if the script fully handled the attack (damage + extra effects).
+    pub execute_attack: fn(&mut GameState, PlayerId, CardDefId, usize) -> bool,
+    pub query_max_hp: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
+    pub query_bench_limit: fn(&GameState, PlayerId, u8) -> u8,
+    pub query_retreat_cost: fn(&GameState, PlayerId, u8) -> u8,
+    pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
+    pub query_ability_locked: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// Returns `true` if `stage2_def` can evolve from `basic_def` via Rare Candy.
+    pub can_rare_candy_evolve: fn(&GameState, CardDefId, CardDefId) -> bool,
+}
+
+static REGISTERED_DB: OnceLock<&'static [CardDef]> = OnceLock::new();
+static REGISTERED_HOOKS: OnceLock<ScriptHooks> = OnceLock::new();
+
+/// Register a static card database (whose IDs 0..15 must match `BUILTIN_CARDS`) and optional script hooks.
+/// Safe to call multiple times; subsequent calls are no-ops.
+pub fn register_card_db(cards: &'static [CardDef], hooks: Option<ScriptHooks>) {
+    let _ = REGISTERED_DB.set(cards);
+    if let Some(h) = hooks {
+        let _ = REGISTERED_HOOKS.set(h);
+    }
+}
+
+#[inline]
+pub fn script_hooks() -> Option<&'static ScriptHooks> {
+    REGISTERED_HOOKS.get()
 }
 
 // Built-in M1 CardDefIds (10 vanilla/rules cards + 5 mechanism probe cards).
@@ -151,6 +199,7 @@ static ATK_GUARD_SHELL: [AttackDef; 1] = [AttackDef {
 pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
     CardDef {
         id: CARD_FIRE_ENERGY,
+        name_id: CARD_FIRE_ENERGY,
         name: "Basic Fire Energy",
         kind: CardKind::Energy,
         trainer_kind: None,
@@ -166,9 +215,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_WATER_ENERGY,
+        name_id: CARD_WATER_ENERGY,
         name: "Basic Water Energy",
         kind: CardKind::Energy,
         trainer_kind: None,
@@ -184,9 +235,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_GRASS_ENERGY,
+        name_id: CARD_GRASS_ENERGY,
         name: "Basic Grass Energy",
         kind: CardKind::Energy,
         trainer_kind: None,
@@ -202,9 +255,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_PSYCHIC_ENERGY,
+        name_id: CARD_PSYCHIC_ENERGY,
         name: "Basic Psychic Energy",
         kind: CardKind::Energy,
         trainer_kind: None,
@@ -220,9 +275,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_EMBERLING,
+        name_id: CARD_EMBERLING,
         name: "Emberling",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -238,9 +295,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_EMBERLING,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_BLAZEFOX,
+        name_id: CARD_BLAZEFOX,
         name: "Blazefox",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -256,9 +315,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_BLAZEFOX,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_PYRODRAKE,
+        name_id: CARD_PYRODRAKE,
         name: "Pyrodrake",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -274,9 +335,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_PYRODRAKE,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_AQUAFIN,
+        name_id: CARD_AQUAFIN,
         name: "Aquafin",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -292,9 +355,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_AQUAFIN,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_VENOMBUG,
+        name_id: CARD_VENOMBUG,
         name: "Venombug",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -310,9 +375,11 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_VENOMBUG,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     CardDef {
         id: CARD_TITAN_EX,
+        name_id: CARD_TITAN_EX,
         name: "Titan ex",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -328,10 +395,12 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_TITAN_EX,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     // Probe 1: Stadium giving +50 HP to all Basic Pokémon
     CardDef {
         id: CARD_PROBE_HP_STADIUM,
+        name_id: CARD_PROBE_HP_STADIUM,
         name: "Probe: Vitality Stadium",
         kind: CardKind::Trainer,
         trainer_kind: Some(TrainerKind::Stadium),
@@ -347,10 +416,12 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::CHECK_HP,
         zones: ZoneMask::STADIUM,
+        script: 0,
     },
     // Probe 2: Item — discard 2 cards from hand, then draw 2 cards
     CardDef {
         id: CARD_PROBE_DISCARD_DRAW,
+        name_id: CARD_PROBE_DISCARD_DRAW,
         name: "Probe: Cycle Kit",
         kind: CardKind::Trainer,
         trainer_kind: Some(TrainerKind::Item),
@@ -366,10 +437,12 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     // Probe 3: Tera Pokémon — prevents attack PutDamage while on Bench
     CardDef {
         id: CARD_PROBE_TERA_SHIELD,
+        name_id: CARD_PROBE_TERA_SHIELD,
         name: "Probe: Tera Shieldling",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -385,10 +458,12 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_TERA_SHIELD,
         listens: EventMask::PUT_DAMAGE,
         zones: ZoneMask::BENCH,
+        script: 0,
     },
     // Probe 4: Guard Shell — Attack grants -30 incoming damage next turn (clears on bench/evolve)
     CardDef {
         id: CARD_PROBE_GUARD_SHELL,
+        name_id: CARD_PROBE_GUARD_SHELL,
         name: "Probe: Guard Shell",
         kind: CardKind::Pokemon,
         trainer_kind: None,
@@ -404,10 +479,12 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &ATK_GUARD_SHELL,
         listens: EventMask::NONE,
         zones: ZoneMask::NONE,
+        script: 0,
     },
     // Probe 5: Expanded Arena Stadium — raises bench limit to 8 for both players
     CardDef {
         id: CARD_PROBE_BENCH8_STADIUM,
+        name_id: CARD_PROBE_BENCH8_STADIUM,
         name: "Probe: Expanded Arena",
         kind: CardKind::Trainer,
         trainer_kind: Some(TrainerKind::Stadium),
@@ -423,12 +500,17 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
         attacks: &[],
         listens: EventMask::CHECK_BENCH_LIMIT,
         zones: ZoneMask::STADIUM,
+        script: 0,
     },
 ];
 
 #[inline]
 pub fn card_def(id: CardDefId) -> &'static CardDef {
-    &BUILTIN_CARDS[id as usize]
+    if let Some(db) = REGISTERED_DB.get() {
+        &db[id as usize]
+    } else {
+        &BUILTIN_CARDS[id as usize]
+    }
 }
 
 /// Build a legal 60-card vanilla fire/ex test deck.

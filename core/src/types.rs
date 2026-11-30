@@ -75,6 +75,14 @@ impl CardFlags {
     pub const IS_RULE_BOX: Self = Self(1 << 2);
     pub const IS_BASIC_ENERGY: Self = Self(1 << 3);
     pub const IS_FOSSIL_DOLL: Self = Self(1 << 4);
+    pub const IS_ANCIENT: Self = Self(1 << 5);
+    pub const IS_FUTURE: Self = Self(1 << 6);
+    pub const IS_ACE_SPEC: Self = Self(1 << 7);
+    pub const HAS_ABILITY: Self = Self(1 << 8);
+    pub const HAS_ACTIVE_ABILITY: Self = Self(1 << 9);
+    pub const HAS_ON_EVOLVE_ABILITY: Self = Self(1 << 10);
+    pub const HAS_ON_BENCH_ABILITY: Self = Self(1 << 11);
+    pub const IS_ABILITY_LOCKER: Self = Self(1 << 12);
 
     #[inline]
     pub const fn contains(self, other: Self) -> bool {
