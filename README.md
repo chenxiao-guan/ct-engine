@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="CT-ENGINE: A PTCG Rules Engine written in Rust" width="100%">
+</p>
+
 # ct-engine
 
 High-performance, deterministic, headless Pokémon TCG rules & AI research engine written in Rust.
