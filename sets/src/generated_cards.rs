@@ -12,10 +12,10 @@ pub const CARD_METAL_ENERGY: CardDefId = 18;
 pub const NUM_STANDARD_CARDS: usize = 2371;
 
 static ATK_19: [AttackDef; 1] = [
-    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::HealSelf(20) },
 ];
 static ATK_20: [AttackDef; 2] = [
-    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(20) },
     AttackDef { name: "Vine Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_21: [AttackDef; 1] = [
@@ -27,11 +27,11 @@ static ATK_22: [AttackDef; 2] = [
 ];
 static ATK_23: [AttackDef; 2] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Fire Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Fire Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 90, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_24: [AttackDef; 2] = [
     AttackDef { name: "Brave Wing", cost: &[EnergyType::Fire], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Explosive Vortex", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 330, extra: AttackExtra::None },
+    AttackDef { name: "Explosive Vortex", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 330, extra: AttackExtra::DiscardSelfEnergy(3) },
 ];
 static ATK_25: [AttackDef; 2] = [
     AttackDef { name: "Withdraw", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -78,10 +78,10 @@ static ATK_36: [AttackDef; 2] = [
     AttackDef { name: "Fly", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_37: [AttackDef; 1] = [
-    AttackDef { name: "Gnaw the Wound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Gnaw the Wound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOppDamageCounter(10) },
 ];
 static ATK_38: [AttackDef; 1] = [
-    AttackDef { name: "Second Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Second Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::BonusPerOppDamageCounter(30) },
 ];
 static ATK_39: [AttackDef; 1] = [
     AttackDef { name: "Speed Dive", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -94,7 +94,7 @@ static ATK_41: [AttackDef; 1] = [
     AttackDef { name: "Acid Spray", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_42: [AttackDef; 2] = [
-    AttackDef { name: "Bind Down", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 70, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Menacing Fangs", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_43: [AttackDef; 2] = [
@@ -102,17 +102,17 @@ static ATK_43: [AttackDef; 2] = [
     AttackDef { name: "Pika Punch", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_44: [AttackDef; 1] = [
-    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 180, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_45: [AttackDef; 1] = [
     AttackDef { name: "Scratch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_46: [AttackDef; 2] = [
-    AttackDef { name: "Rumble", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rumble", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Spike Rend", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_47: [AttackDef; 1] = [
-    AttackDef { name: "Poison Horn", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Poison Horn", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_48: [AttackDef; 2] = [
     AttackDef { name: "Fetch Family", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
@@ -130,7 +130,7 @@ static ATK_51: [AttackDef; 2] = [
     AttackDef { name: "Superpowered Horns", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_52: [AttackDef; 1] = [
-    AttackDef { name: "Venomous Impact", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
+    AttackDef { name: "Venomous Impact", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 190, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_53: [AttackDef; 2] = [
     AttackDef { name: "Moon-Viewing Invitation", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -141,15 +141,15 @@ static ATK_54: [AttackDef; 2] = [
     AttackDef { name: "More Moon", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_55: [AttackDef; 1] = [
-    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_56: [AttackDef; 2] = [
-    AttackDef { name: "Heat Wave", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Heat Wave", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Mirrored Flames", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_57: [AttackDef; 2] = [
     AttackDef { name: "Lead", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Stompy Stomp", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Stompy Stomp", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
 ];
 static ATK_58: [AttackDef; 1] = [
     AttackDef { name: "Friend Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
@@ -171,7 +171,7 @@ static ATK_63: [AttackDef; 1] = [
 ];
 static ATK_64: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Spore Ball", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Spore Ball", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_65: [AttackDef; 2] = [
     AttackDef { name: "Spread Filaments", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -223,39 +223,39 @@ static ATK_77: [AttackDef; 2] = [
     AttackDef { name: "Dynamite Fang", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
 ];
 static ATK_78: [AttackDef; 1] = [
-    AttackDef { name: "Bubble", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Bubble", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_79: [AttackDef; 2] = [
     AttackDef { name: "Wave Splash", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Frog Hop", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Frog Hop", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(60) },
 ];
 static ATK_80: [AttackDef; 2] = [
-    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Heroic Punch", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Heroic Punch", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::CoinFlipBonusDamage(150) },
 ];
 static ATK_81: [AttackDef; 1] = [
     AttackDef { name: "Psyshot", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_82: [AttackDef; 1] = [
-    AttackDef { name: "Teleportation Attack", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Teleportation Attack", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_83: [AttackDef; 2] = [
-    AttackDef { name: "Mind Jack", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Mind Jack", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::BonusPerOppBench(30) },
     AttackDef { name: "Dimensional Hand", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_84: [AttackDef; 2] = [
-    AttackDef { name: "Mountain Mashing", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Mountain Mashing", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Punch", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_85: [AttackDef; 1] = [
-    AttackDef { name: "Mountain Ramming", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Mountain Ramming", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_86: [AttackDef; 1] = [
-    AttackDef { name: "Mountain Chopping", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Mountain Chopping", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 100, extra: AttackExtra::MillOpponentDeck(2) },
 ];
 static ATK_87: [AttackDef; 2] = [
     AttackDef { name: "Cut", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_88: [AttackDef; 2] = [
     AttackDef { name: "Cut", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
@@ -270,15 +270,15 @@ static ATK_90: [AttackDef; 2] = [
     AttackDef { name: "Watering", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_91: [AttackDef; 2] = [
-    AttackDef { name: "Poisonous Whip", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Poisonous Whip", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
     AttackDef { name: "Tentacular Panic", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_92: [AttackDef; 2] = [
-    AttackDef { name: "Stiffen", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Stiffen", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
     AttackDef { name: "Knuckle Punch", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_93: [AttackDef; 2] = [
-    AttackDef { name: "Rock Cannon", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Rock Cannon", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::FlipUntilTailsDamage(40) },
     AttackDef { name: "Heavy Impact", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_94: [AttackDef; 2] = [
@@ -286,12 +286,12 @@ static ATK_94: [AttackDef; 2] = [
     AttackDef { name: "Rock Blaster", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_95: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Flop", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_96: [AttackDef; 2] = [
-    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Mach Turn", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Mach Turn", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_97: [AttackDef; 2] = [
     AttackDef { name: "Sea Bathing", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -303,21 +303,21 @@ static ATK_98: [AttackDef; 2] = [
 ];
 static ATK_99: [AttackDef; 2] = [
     AttackDef { name: "Tiny Charge", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Big Explosion", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Big Explosion", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 60, extra: AttackExtra::SelfRecoil(60) },
 ];
 static ATK_100: [AttackDef; 2] = [
     AttackDef { name: "Junk Magnet", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Head Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_101: [AttackDef; 2] = [
-    AttackDef { name: "Package Deal", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Package Deal", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Leek Clobber", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_102: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_103: [AttackDef; 1] = [
-    AttackDef { name: "Ballistic Beak", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Ballistic Beak", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::BonusPerSelfDamageCounter(30) },
 ];
 static ATK_104: [AttackDef; 1] = [
     AttackDef { name: "Chilly", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
@@ -334,10 +334,10 @@ static ATK_107: [AttackDef; 2] = [
     AttackDef { name: "Sludge Bomb", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_108: [AttackDef; 1] = [
-    AttackDef { name: "Shell Press", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Shell Press", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_109: [AttackDef; 1] = [
-    AttackDef { name: "Protect Charge", cost: &[EnergyType::Water, EnergyType::Water], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Protect Charge", cost: &[EnergyType::Water, EnergyType::Water], damage: 80, extra: AttackExtra::SelfDamageReductionNextTurn(80) },
 ];
 static ATK_110: [AttackDef; 1] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
@@ -364,29 +364,29 @@ static ATK_116: [AttackDef; 2] = [
     AttackDef { name: "Crabhammer", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_117: [AttackDef; 2] = [
-    AttackDef { name: "Hammer Arm", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Hammer Arm", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 90, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Guillotine", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 220, extra: AttackExtra::None },
 ];
 static ATK_118: [AttackDef; 1] = [
-    AttackDef { name: "Tumbling Attack", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Tumbling Attack", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_119: [AttackDef; 2] = [
     AttackDef { name: "Bang Boom Chain", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
     AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_120: [AttackDef; 1] = [
-    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::FlipUntilTailsDamage(30) },
 ];
 static ATK_121: [AttackDef; 2] = [
     AttackDef { name: "Psychic", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Hammer In", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_122: [AttackDef; 1] = [
-    AttackDef { name: "Hit Twice", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Hit Twice", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_123: [AttackDef; 2] = [
-    AttackDef { name: "Bone Throw", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Bone Throw", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::SnipeBenchDamage(30) },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_124: [AttackDef; 2] = [
     AttackDef { name: "Twister Kick", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
@@ -399,7 +399,7 @@ static ATK_126: [AttackDef; 1] = [
     AttackDef { name: "Tongue-Tied", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_127: [AttackDef; 1] = [
-    AttackDef { name: "Suspicious Gas", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Suspicious Gas", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_128: [AttackDef; 1] = [
     AttackDef { name: "Spinning Fumes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -419,8 +419,8 @@ static ATK_132: [AttackDef; 1] = [
     AttackDef { name: "Tactful Tangling", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_133: [AttackDef; 2] = [
-    AttackDef { name: "Triple Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Incessant Punching", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Triple Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(3) },
+    AttackDef { name: "Incessant Punching", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 100 } },
 ];
 static ATK_134: [AttackDef; 2] = [
     AttackDef { name: "Rain Splash", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
@@ -430,7 +430,7 @@ static ATK_135: [AttackDef; 1] = [
     AttackDef { name: "Blinding Ink", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_136: [AttackDef; 2] = [
-    AttackDef { name: "Triple Strike", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Triple Strike", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
     AttackDef { name: "Sprinkle Water", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_137: [AttackDef; 2] = [
@@ -452,7 +452,7 @@ static ATK_141: [AttackDef; 2] = [
 ];
 static ATK_142: [AttackDef; 2] = [
     AttackDef { name: "Heart-Stopping Kiss", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Icy Wind", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Icy Wind", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 120, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_143: [AttackDef; 2] = [
     AttackDef { name: "Electro Combo", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
@@ -468,7 +468,7 @@ static ATK_145: [AttackDef; 2] = [
 ];
 static ATK_146: [AttackDef; 2] = [
     AttackDef { name: "Gather the Crew", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Rage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
 ];
 static ATK_147: [AttackDef; 1] = [
     AttackDef { name: "Splashy Splash", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -488,7 +488,7 @@ static ATK_151: [AttackDef; 2] = [
     AttackDef { name: "Skip", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_152: [AttackDef; 2] = [
-    AttackDef { name: "Spiral Drain", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Spiral Drain", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Fighting Whirlpool", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_153: [AttackDef; 2] = [
@@ -509,23 +509,23 @@ static ATK_157: [AttackDef; 1] = [
     AttackDef { name: "Aqua Split", cost: &[EnergyType::Water, EnergyType::Water], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_158: [AttackDef; 1] = [
-    AttackDef { name: "Double Scratch", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Double Scratch", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 70 } },
 ];
 static ATK_159: [AttackDef; 1] = [
-    AttackDef { name: "Draining Blade", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Draining Blade", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_160: [AttackDef; 2] = [
     AttackDef { name: "Glide", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Devolution Ray", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_161: [AttackDef; 1] = [
-    AttackDef { name: "Thudding Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Thudding Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_162: [AttackDef; 1] = [
     AttackDef { name: "Blizzard", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_163: [AttackDef; 1] = [
-    AttackDef { name: "Multishot Lightning", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Multishot Lightning", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 120, extra: AttackExtra::SnipeBenchDamage(90) },
 ];
 static ATK_164: [AttackDef; 1] = [
     AttackDef { name: "Blazing Flight", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 0, extra: AttackExtra::None },
@@ -536,27 +536,27 @@ static ATK_165: [AttackDef; 2] = [
 ];
 static ATK_166: [AttackDef; 2] = [
     AttackDef { name: "Beat", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 90, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_167: [AttackDef; 1] = [
     AttackDef { name: "Dragon Pulse", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_168: [AttackDef; 2] = [
     AttackDef { name: "Reflective Barrier", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Psyslash", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Psyslash", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_169: [AttackDef; 1] = [
     AttackDef { name: "Genome Hacking", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_185: [AttackDef; 1] = [
-    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_186: [AttackDef; 2] = [
     AttackDef { name: "Superpowered Throw", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Horn Attack", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_187: [AttackDef; 1] = [
-    AttackDef { name: "Absorb", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Absorb", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_188: [AttackDef; 1] = [
     AttackDef { name: "Mach Cross", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
@@ -586,7 +586,7 @@ static ATK_195: [AttackDef; 2] = [
     AttackDef { name: "Smash Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_196: [AttackDef; 2] = [
-    AttackDef { name: "Rising Lunge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rising Lunge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(30) },
     AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_197: [AttackDef; 2] = [
@@ -606,10 +606,10 @@ static ATK_200: [AttackDef; 2] = [
     AttackDef { name: "Bug Bite", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_201: [AttackDef; 1] = [
-    AttackDef { name: "String Shot", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "String Shot", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_202: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_203: [AttackDef; 1] = [
     AttackDef { name: "Wire Hang", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
@@ -629,36 +629,36 @@ static ATK_207: [AttackDef; 1] = [
     AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_208: [AttackDef; 1] = [
-    AttackDef { name: "Furious Kicks", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Furious Kicks", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_209: [AttackDef; 2] = [
-    AttackDef { name: "Spore", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spore", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_210: [AttackDef; 2] = [
     AttackDef { name: "Eerie Tentacles", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Triple Smash", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Triple Smash", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 80 } },
 ];
 static ATK_211: [AttackDef; 1] = [
-    AttackDef { name: "Slightly Spicy", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Slightly Spicy", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_212: [AttackDef; 2] = [
     AttackDef { name: "Increasing Spice", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Playful Kick", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_213: [AttackDef; 2] = [
-    AttackDef { name: "Hot Bite", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Hot Bite", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Super Spicy Breath", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_214: [AttackDef; 1] = [
-    AttackDef { name: "Relentless Flames", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Relentless Flames", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::FlipUntilTailsDamage(30) },
 ];
 static ATK_215: [AttackDef; 2] = [
     AttackDef { name: "Stoke", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Fire Claws", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_216: [AttackDef; 2] = [
-    AttackDef { name: "Raging Claws", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Raging Claws", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 30, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
     AttackDef { name: "Bright Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 250, extra: AttackExtra::None },
 ];
 static ATK_217: [AttackDef; 2] = [
@@ -667,7 +667,7 @@ static ATK_217: [AttackDef; 2] = [
 ];
 static ATK_218: [AttackDef; 2] = [
     AttackDef { name: "Sharp Fang", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Fire Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Fire Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 150, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_219: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -683,23 +683,23 @@ static ATK_221: [AttackDef; 2] = [
 ];
 static ATK_222: [AttackDef; 2] = [
     AttackDef { name: "Passionate Singing", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Blazing Shout", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
+    AttackDef { name: "Blazing Shout", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 190, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_223: [AttackDef; 1] = [
-    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_224: [AttackDef; 1] = [
     AttackDef { name: "Heat Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_225: [AttackDef; 1] = [
-    AttackDef { name: "Flame Cannon", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Flame Cannon", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 90, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_226: [AttackDef; 2] = [
     AttackDef { name: "Rest", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Headbutt", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_227: [AttackDef; 1] = [
-    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_228: [AttackDef; 1] = [
     AttackDef { name: "Jump", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -717,14 +717,14 @@ static ATK_231: [AttackDef; 1] = [
 ];
 static ATK_232: [AttackDef; 2] = [
     AttackDef { name: "Surf", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_233: [AttackDef; 1] = [
     AttackDef { name: "Vise Grip", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_234: [AttackDef; 2] = [
     AttackDef { name: "Water Gun", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Aqua Cannon", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Cannon", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_235: [AttackDef; 2] = [
     AttackDef { name: "Vivid Charge", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -772,23 +772,23 @@ static ATK_246: [AttackDef; 2] = [
     AttackDef { name: "Curl Up", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_247: [AttackDef; 2] = [
-    AttackDef { name: "Magnetic Switch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Magnetic Switch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
     AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_248: [AttackDef; 2] = [
     AttackDef { name: "Lightning Ball", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Explosion", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Explosion", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 90, extra: AttackExtra::SelfRecoil(90) },
 ];
 static ATK_249: [AttackDef; 2] = [
     AttackDef { name: "Energy Crush", cost: &[EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Pulse Launcher", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Pulse Launcher", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 220, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_250: [AttackDef; 2] = [
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_251: [AttackDef; 2] = [
-    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_252: [AttackDef; 1] = [
@@ -799,31 +799,31 @@ static ATK_253: [AttackDef; 1] = [
 ];
 static ATK_254: [AttackDef; 2] = [
     AttackDef { name: "Junk Hunt", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_255: [AttackDef; 1] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_256: [AttackDef; 2] = [
     AttackDef { name: "Yank Away", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_257: [AttackDef; 1] = [
-    AttackDef { name: "Jolt", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Jolt", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_258: [AttackDef; 2] = [
     AttackDef { name: "Light Punch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Zap Kick", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_259: [AttackDef; 2] = [
-    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Head Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_260: [AttackDef; 1] = [
     AttackDef { name: "Electro Paws", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 230, extra: AttackExtra::None },
 ];
 static ATK_261: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Glide", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_262: [AttackDef; 1] = [
@@ -835,10 +835,10 @@ static ATK_263: [AttackDef; 2] = [
 ];
 static ATK_264: [AttackDef; 2] = [
     AttackDef { name: "Sharp Fang", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Lightning Laser", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Lightning Laser", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 90, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_265: [AttackDef; 1] = [
-    AttackDef { name: "Photon Blaster", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Photon Blaster", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 220, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_266: [AttackDef; 2] = [
     AttackDef { name: "Forced Sleep", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -867,7 +867,7 @@ static ATK_272: [AttackDef; 2] = [
 ];
 static ATK_273: [AttackDef; 2] = [
     AttackDef { name: "Gust", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Balloon Blast", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Balloon Blast", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(30) },
 ];
 static ATK_274: [AttackDef; 2] = [
     AttackDef { name: "Gust", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -886,7 +886,7 @@ static ATK_278: [AttackDef; 1] = [
     AttackDef { name: "Energy Munch", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_279: [AttackDef; 1] = [
-    AttackDef { name: "Second Bite", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Second Bite", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::BonusPerOppDamageCounter(10) },
 ];
 static ATK_280: [AttackDef; 1] = [
     AttackDef { name: "Joust", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -895,7 +895,7 @@ static ATK_281: [AttackDef; 1] = [
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_282: [AttackDef; 2] = [
-    AttackDef { name: "Springy", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Springy", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
     AttackDef { name: "Flop", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_283: [AttackDef; 1] = [
@@ -908,10 +908,10 @@ static ATK_285: [AttackDef; 1] = [
     AttackDef { name: "Spinning Attack", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_286: [AttackDef; 1] = [
-    AttackDef { name: "Dash Off", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Dash Off", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_287: [AttackDef; 2] = [
-    AttackDef { name: "Eye Strength", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Eye Strength", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Psychic", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_288: [AttackDef; 1] = [
@@ -925,21 +925,21 @@ static ATK_290: [AttackDef; 1] = [
     AttackDef { name: "Last Respects", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_291: [AttackDef; 1] = [
-    AttackDef { name: "Monkey Beatdown", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Monkey Beatdown", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_292: [AttackDef; 1] = [
-    AttackDef { name: "Raging Punch", cost: &[EnergyType::Fighting], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Raging Punch", cost: &[EnergyType::Fighting], damage: 70, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_293: [AttackDef; 2] = [
     AttackDef { name: "Rage Fist", cost: &[EnergyType::Fighting], damage: 70, extra: AttackExtra::None },
-    AttackDef { name: "Dynamite Punch", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Dynamite Punch", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 170, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_294: [AttackDef; 1] = [
     AttackDef { name: "Feint", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_295: [AttackDef; 2] = [
     AttackDef { name: "Acu-Punch-Ture", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Kick Shot", cost: &[EnergyType::Fighting], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Kick Shot", cost: &[EnergyType::Fighting], damage: 90, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_296: [AttackDef; 2] = [
     AttackDef { name: "Jab", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -947,11 +947,11 @@ static ATK_296: [AttackDef; 2] = [
 ];
 static ATK_297: [AttackDef; 2] = [
     AttackDef { name: "Punch", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_298: [AttackDef; 2] = [
     AttackDef { name: "Avenging Knuckle", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Accelerating Stab", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Accelerating Stab", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_299: [AttackDef; 2] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
@@ -984,23 +984,23 @@ static ATK_306: [AttackDef; 2] = [
 ];
 static ATK_307: [AttackDef; 2] = [
     AttackDef { name: "Bedrock Breaker", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Gigantic Tusks", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 250, extra: AttackExtra::None },
+    AttackDef { name: "Gigantic Tusks", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 250, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_308: [AttackDef; 2] = [
     AttackDef { name: "Claw Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
-    AttackDef { name: "Rampaging Fang", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
+    AttackDef { name: "Rampaging Fang", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 190, extra: AttackExtra::DiscardSelfEnergy(3) },
 ];
 static ATK_309: [AttackDef; 1] = [
-    AttackDef { name: "Wild Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Wild Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 220, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_310: [AttackDef; 1] = [
-    AttackDef { name: "Super Poison Breath", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Super Poison Breath", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_311: [AttackDef; 1] = [
-    AttackDef { name: "Toxic Strike", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Toxic Strike", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_312: [AttackDef; 2] = [
-    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
     AttackDef { name: "Venoshock", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_313: [AttackDef; 2] = [
@@ -1021,7 +1021,7 @@ static ATK_316: [AttackDef; 2] = [
 ];
 static ATK_317: [AttackDef; 2] = [
     AttackDef { name: "Dark Cutter", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Double-Edged Slash", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edged Slash", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_318: [AttackDef; 1] = [
     AttackDef { name: "Hack At", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
@@ -1034,32 +1034,32 @@ static ATK_320: [AttackDef; 1] = [
     AttackDef { name: "Crunch", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_321: [AttackDef; 1] = [
-    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_322: [AttackDef; 2] = [
     AttackDef { name: "Knickknack Carrying", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Clutch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Clutch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_323: [AttackDef; 2] = [
-    AttackDef { name: "Continuous Spin", cost: &[EnergyType::Metal], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Rolling Shell", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Continuous Spin", cost: &[EnergyType::Metal], damage: 50, extra: AttackExtra::FlipUntilTailsDamage(50) },
+    AttackDef { name: "Rolling Shell", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
 ];
 static ATK_324: [AttackDef; 1] = [
-    AttackDef { name: "Poison Gas", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Poison Gas", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_325: [AttackDef; 1] = [
     AttackDef { name: "Hammer In", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_326: [AttackDef; 1] = [
-    AttackDef { name: "Knock Away", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Knock Away", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::CoinFlipBonusDamage(90) },
 ];
 static ATK_327: [AttackDef; 2] = [
     AttackDef { name: "Triple Laser", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Cybernetic Wheels", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Cybernetic Wheels", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_328: [AttackDef; 2] = [
     AttackDef { name: "Pound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Egg Rolling", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Egg Rolling", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::FlipUntilTailsDamage(60) },
 ];
 static ATK_329: [AttackDef; 1] = [
     AttackDef { name: "Happy Cyclone", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
@@ -1080,7 +1080,7 @@ static ATK_333: [AttackDef; 2] = [
 ];
 static ATK_334: [AttackDef; 2] = [
     AttackDef { name: "Tailspin Away", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Power Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Power Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_335: [AttackDef; 1] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -1091,32 +1091,32 @@ static ATK_336: [AttackDef; 2] = [
 ];
 static ATK_337: [AttackDef; 2] = [
     AttackDef { name: "Expert Nurturer", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_338: [AttackDef; 2] = [
     AttackDef { name: "Repelling Odor", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Stampede", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_339: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_340: [AttackDef; 1] = [
-    AttackDef { name: "Whimsy Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Whimsy Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_341: [AttackDef; 2] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
     AttackDef { name: "Leg Stomp", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_342: [AttackDef; 2] = [
-    AttackDef { name: "Maddening Scent", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Maddening Scent", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::BonusPerOppBench(30) },
     AttackDef { name: "Heavy Stomp", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::None },
 ];
 static ATK_343: [AttackDef; 1] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_344: [AttackDef; 1] = [
-    AttackDef { name: "Double Hit", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Double Hit", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 30 } },
 ];
 static ATK_345: [AttackDef; 2] = [
     AttackDef { name: "Slap", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
@@ -1127,44 +1127,44 @@ static ATK_346: [AttackDef; 2] = [
     AttackDef { name: "Fly", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_347: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_348: [AttackDef; 2] = [
-    AttackDef { name: "Touring", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Touring", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Speed Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_349: [AttackDef; 2] = [
     AttackDef { name: "Flap", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Nosedive", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Nosedive", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_381: [AttackDef; 1] = [
     AttackDef { name: "Splashing Dodge", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_382: [AttackDef; 1] = [
-    AttackDef { name: "Flowery Zephyr", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Flowery Zephyr", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_383: [AttackDef; 1] = [
-    AttackDef { name: "Fluffy Breeze", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Fluffy Breeze", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_384: [AttackDef; 1] = [
     AttackDef { name: "Rollout", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_385: [AttackDef; 1] = [
-    AttackDef { name: "Guard Press", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 120, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_386: [AttackDef; 2] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 50, extra: AttackExtra::None },
     AttackDef { name: "Smashing Horn", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_387: [AttackDef; 2] = [
-    AttackDef { name: "Leaf Drain", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Leaf Drain", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::HealSelf(20) },
     AttackDef { name: "Tropic Breeze", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_388: [AttackDef; 1] = [
-    AttackDef { name: "Double Spin", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Double Spin", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_389: [AttackDef; 2] = [
-    AttackDef { name: "Double Stab", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Double Stab", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 30 } },
     AttackDef { name: "Order a Raid", cost: &[EnergyType::Grass], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_390: [AttackDef; 1] = [
@@ -1188,7 +1188,7 @@ static ATK_395: [AttackDef; 1] = [
     AttackDef { name: "Scratching Nails", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_396: [AttackDef; 1] = [
-    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_397: [AttackDef; 1] = [
     AttackDef { name: "Hook", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 40, extra: AttackExtra::None },
@@ -1202,7 +1202,7 @@ static ATK_399: [AttackDef; 2] = [
     AttackDef { name: "Bug Bite", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_400: [AttackDef; 1] = [
-    AttackDef { name: "Wild Kick", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Wild Kick", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_401: [AttackDef; 2] = [
     AttackDef { name: "Assaulting Kick", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
@@ -1212,31 +1212,31 @@ static ATK_402: [AttackDef; 1] = [
     AttackDef { name: "Ride the Wind", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_403: [AttackDef; 1] = [
-    AttackDef { name: "Blot", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Blot", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_404: [AttackDef; 2] = [
-    AttackDef { name: "Absorb Life", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Absorb Life", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Dead Wood Detention", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_405: [AttackDef; 1] = [
     AttackDef { name: "Bug Bite", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_406: [AttackDef; 1] = [
-    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::FlipUntilTailsDamage(30) },
 ];
 static ATK_407: [AttackDef; 2] = [
     AttackDef { name: "Covetous Ivy", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Forest Blast", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
 ];
 static ATK_408: [AttackDef; 2] = [
-    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Blaze Dash", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
+    AttackDef { name: "Blaze Dash", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_409: [AttackDef; 1] = [
-    AttackDef { name: "Heat Dive", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Heat Dive", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_410: [AttackDef; 2] = [
-    AttackDef { name: "Clutch", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Clutch", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Fiery Breeze", cost: &[EnergyType::Fire], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_411: [AttackDef; 2] = [
@@ -1244,8 +1244,8 @@ static ATK_411: [AttackDef; 2] = [
     AttackDef { name: "Live Coal", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_412: [AttackDef; 2] = [
-    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Overrun", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Overrun", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::SnipeBenchDamage(20) },
 ];
 static ATK_413: [AttackDef; 1] = [
     AttackDef { name: "Flap", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -1273,11 +1273,11 @@ static ATK_419: [AttackDef; 2] = [
     AttackDef { name: "Magnum Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_420: [AttackDef; 2] = [
-    AttackDef { name: "Jealously Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Jealously Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::MillOpponentDeck(2) },
     AttackDef { name: "Flame Surge", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_421: [AttackDef; 2] = [
-    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
     AttackDef { name: "Aqua Dive", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_422: [AttackDef; 1] = [
@@ -1285,22 +1285,22 @@ static ATK_422: [AttackDef; 1] = [
 ];
 static ATK_423: [AttackDef; 2] = [
     AttackDef { name: "Revengeful Storm", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
-    AttackDef { name: "Berserker Tackle", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Berserker Tackle", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_424: [AttackDef; 1] = [
-    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::HealSelf(20) },
 ];
 static ATK_425: [AttackDef; 2] = [
-    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Slam", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::HealSelf(30) },
+    AttackDef { name: "Slam", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 100 } },
 ];
 static ATK_426: [AttackDef; 2] = [
-    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Ice Wing", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_427: [AttackDef; 2] = [
     AttackDef { name: "Matching", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Water Pulse", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Water Pulse", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_428: [AttackDef; 2] = [
     AttackDef { name: "Headbutt", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
@@ -1310,7 +1310,7 @@ static ATK_429: [AttackDef; 1] = [
     AttackDef { name: "Apply Gel", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_430: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_431: [AttackDef; 2] = [
     AttackDef { name: "Water Gun", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
@@ -1325,7 +1325,7 @@ static ATK_433: [AttackDef; 1] = [
 ];
 static ATK_434: [AttackDef; 2] = [
     AttackDef { name: "Rest", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Double-Edge", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edge", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_435: [AttackDef; 2] = [
     AttackDef { name: "Icicle Missile", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -1380,20 +1380,20 @@ static ATK_448: [AttackDef; 1] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_449: [AttackDef; 1] = [
-    AttackDef { name: "Wild Kick", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Wild Kick", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_450: [AttackDef; 2] = [
     AttackDef { name: "Zap Kick", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Head Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_451: [AttackDef; 1] = [
-    AttackDef { name: "Wild Charge", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Wild Charge", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_452: [AttackDef; 1] = [
     AttackDef { name: "Needle Crush", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_453: [AttackDef; 2] = [
-    AttackDef { name: "Stun Needle", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Stun Needle", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Follow-Up Kerzap", cost: &[EnergyType::Lightning], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_454: [AttackDef; 1] = [
@@ -1401,14 +1401,14 @@ static ATK_454: [AttackDef; 1] = [
 ];
 static ATK_455: [AttackDef; 2] = [
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 50, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_456: [AttackDef; 2] = [
     AttackDef { name: "Mach Bolt", cost: &[EnergyType::Lightning], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Electric Fist", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Electric Fist", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 100, extra: AttackExtra::SnipeBenchDamage(60) },
 ];
 static ATK_457: [AttackDef; 1] = [
-    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_458: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -1428,10 +1428,10 @@ static ATK_461: [AttackDef; 2] = [
 ];
 static ATK_462: [AttackDef; 2] = [
     AttackDef { name: "Peck", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Jet Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Jet Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_463: [AttackDef; 2] = [
-    AttackDef { name: "Sing", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Sing", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Slap", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_464: [AttackDef; 1] = [
@@ -1442,11 +1442,11 @@ static ATK_465: [AttackDef; 2] = [
     AttackDef { name: "Zen Headbutt", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_466: [AttackDef; 2] = [
-    AttackDef { name: "Profound Knowledge", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Profound Knowledge", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Wise Headbutt", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_467: [AttackDef; 1] = [
-    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_468: [AttackDef; 1] = [
     AttackDef { name: "Psychic Sphere", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -1456,10 +1456,10 @@ static ATK_469: [AttackDef; 1] = [
 ];
 static ATK_470: [AttackDef; 2] = [
     AttackDef { name: "Pound", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_471: [AttackDef; 2] = [
-    AttackDef { name: "Mind Bend", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Mind Bend", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_472: [AttackDef; 1] = [
@@ -1467,7 +1467,7 @@ static ATK_472: [AttackDef; 1] = [
 ];
 static ATK_473: [AttackDef; 2] = [
     AttackDef { name: "Tail Swap", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Wondrous Shot", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Wondrous Shot", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 170, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_474: [AttackDef; 2] = [
     AttackDef { name: "Plotter's Command", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -1485,15 +1485,15 @@ static ATK_477: [AttackDef; 1] = [
     AttackDef { name: "Ghost Eye", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_478: [AttackDef; 2] = [
-    AttackDef { name: "Life Sucker", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Life Sucker", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Fighting Sword", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_479: [AttackDef; 2] = [
     AttackDef { name: "Revival Blessing", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Psybeam", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Psybeam", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_480: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_481: [AttackDef; 2] = [
@@ -1501,14 +1501,14 @@ static ATK_481: [AttackDef; 2] = [
     AttackDef { name: "Fairy Wind", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_482: [AttackDef; 1] = [
-    AttackDef { name: "Brutal Swing", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Brutal Swing", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_483: [AttackDef; 2] = [
     AttackDef { name: "Light Punch", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 80, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_484: [AttackDef; 2] = [
-    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(30) },
     AttackDef { name: "Pulverizing Press", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_485: [AttackDef; 1] = [
@@ -1520,18 +1520,18 @@ static ATK_486: [AttackDef; 2] = [
 ];
 static ATK_487: [AttackDef; 2] = [
     AttackDef { name: "Low Kick", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Pummel", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Pummel", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipBonusDamage(60) },
 ];
 static ATK_488: [AttackDef; 2] = [
-    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Combat Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
+    AttackDef { name: "Combat Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_489: [AttackDef; 2] = [
     AttackDef { name: "Hit and Hide", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
     AttackDef { name: "Elbow Strike", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_490: [AttackDef; 1] = [
-    AttackDef { name: "Double Stab", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Double Stab", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_491: [AttackDef; 1] = [
     AttackDef { name: "Headbutt Bounce", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -1543,11 +1543,11 @@ static ATK_493: [AttackDef; 1] = [
     AttackDef { name: "Rocket Slap", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_494: [AttackDef; 1] = [
-    AttackDef { name: "Poison Sting", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Poison Sting", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_495: [AttackDef; 2] = [
     AttackDef { name: "Pierce", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Knuckle Claws", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Knuckle Claws", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_496: [AttackDef; 2] = [
     AttackDef { name: "Rock Throw", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
@@ -1572,10 +1572,10 @@ static ATK_501: [AttackDef; 2] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_502: [AttackDef; 1] = [
-    AttackDef { name: "Salt Cannon", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Salt Cannon", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 60 } },
 ];
 static ATK_503: [AttackDef; 1] = [
-    AttackDef { name: "Knocking Hammer", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Knocking Hammer", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 130, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_504: [AttackDef; 1] = [
     AttackDef { name: "Ascension", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
@@ -1601,7 +1601,7 @@ static ATK_510: [AttackDef; 1] = [
     AttackDef { name: "Needle Bone", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
 ];
 static ATK_511: [AttackDef; 2] = [
-    AttackDef { name: "Spin Turn", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Spin Turn", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::SwitchSelfAfterAttack },
     AttackDef { name: "United Wings", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_512: [AttackDef; 2] = [
@@ -1615,11 +1615,11 @@ static ATK_514: [AttackDef; 1] = [
     AttackDef { name: "Slashing Claw", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_515: [AttackDef; 2] = [
-    AttackDef { name: "Rout", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rout", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::BonusPerOppBench(30) },
     AttackDef { name: "Dread Mountain", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 230, extra: AttackExtra::None },
 ];
 static ATK_516: [AttackDef; 2] = [
-    AttackDef { name: "Night Eyes", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Night Eyes", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Unseen Claw", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_517: [AttackDef; 2] = [
@@ -1627,7 +1627,7 @@ static ATK_517: [AttackDef; 2] = [
     AttackDef { name: "Cross-Cut", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_518: [AttackDef; 1] = [
-    AttackDef { name: "Ambush", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Ambush", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_519: [AttackDef; 2] = [
     AttackDef { name: "Find a Friend", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -1637,7 +1637,7 @@ static ATK_520: [AttackDef; 1] = [
     AttackDef { name: "Dark Cutter", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_521: [AttackDef; 1] = [
-    AttackDef { name: "Ambush", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Ambush", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_522: [AttackDef; 2] = [
     AttackDef { name: "Smash Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -1652,19 +1652,19 @@ static ATK_524: [AttackDef; 2] = [
     AttackDef { name: "Scratch", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_525: [AttackDef; 1] = [
-    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_526: [AttackDef; 2] = [
-    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
     AttackDef { name: "Colorful Graffiti", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_527: [AttackDef; 2] = [
     AttackDef { name: "Delivery Pocket", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Dark Edge", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Dark Edge", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_528: [AttackDef; 2] = [
     AttackDef { name: "Accelerate", cost: &[EnergyType::Metal], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Spinning Bird", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Spinning Bird", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_529: [AttackDef; 1] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -1673,7 +1673,7 @@ static ATK_530: [AttackDef; 1] = [
     AttackDef { name: "Nosequake", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 260, extra: AttackExtra::None },
 ];
 static ATK_531: [AttackDef; 1] = [
-    AttackDef { name: "Shoot Through", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Shoot Through", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_532: [AttackDef; 1] = [
     AttackDef { name: "Gust", cost: &[EnergyType::Psychic, EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
@@ -1683,7 +1683,7 @@ static ATK_533: [AttackDef; 2] = [
     AttackDef { name: "Dominating Echo", cost: &[EnergyType::Psychic, EnergyType::Darkness], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_534: [AttackDef; 2] = [
-    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Headbang", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_535: [AttackDef; 2] = [
@@ -1705,27 +1705,27 @@ static ATK_539: [AttackDef; 1] = [
     AttackDef { name: "Wing Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_540: [AttackDef; 1] = [
-    AttackDef { name: "Yawn", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Yawn", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_541: [AttackDef; 2] = [
     AttackDef { name: "Confront", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Sharp Claws", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Sharp Claws", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipBonusDamage(60) },
 ];
 static ATK_542: [AttackDef; 1] = [
     AttackDef { name: "Slacker's Headstrike", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
 ];
 static ATK_543: [AttackDef; 1] = [
-    AttackDef { name: "Nosedive", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Nosedive", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_544: [AttackDef; 1] = [
     AttackDef { name: "Send Back", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_545: [AttackDef; 2] = [
     AttackDef { name: "Glide", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Clutch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Clutch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_546: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Gentle Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_547: [AttackDef; 2] = [
@@ -1751,7 +1751,7 @@ static ATK_575: [AttackDef; 2] = [
     AttackDef { name: "Seismic Toss", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_576: [AttackDef; 2] = [
-    AttackDef { name: "Feelin' Fine", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Feelin' Fine", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Stampede", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_577: [AttackDef; 2] = [
@@ -1759,7 +1759,7 @@ static ATK_577: [AttackDef; 2] = [
     AttackDef { name: "Leaf Step", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_578: [AttackDef; 2] = [
-    AttackDef { name: "Sleep Powder", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Sleep Powder", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Powerful Dance", cost: &[EnergyType::Grass], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_579: [AttackDef; 2] = [
@@ -1768,10 +1768,10 @@ static ATK_579: [AttackDef; 2] = [
 ];
 static ATK_580: [AttackDef; 2] = [
     AttackDef { name: "Berry Scent", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_581: [AttackDef; 1] = [
-    AttackDef { name: "Lunge", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Lunge", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_582: [AttackDef; 2] = [
     AttackDef { name: "Panic-Prompting Pattern", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -1792,20 +1792,20 @@ static ATK_586: [AttackDef; 1] = [
     AttackDef { name: "Branch Poke", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_587: [AttackDef; 1] = [
-    AttackDef { name: "Lock Up", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Lock Up", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_588: [AttackDef; 1] = [
     AttackDef { name: "Razor Wing", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_589: [AttackDef; 1] = [
-    AttackDef { name: "Shoot Through", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Shoot Through", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 40, extra: AttackExtra::SnipeBenchDamage(20) },
 ];
 static ATK_590: [AttackDef; 1] = [
-    AttackDef { name: "Hunting Arrow", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Hunting Arrow", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_591: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_592: [AttackDef; 2] = [
     AttackDef { name: "Aromatherapy", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -1813,13 +1813,13 @@ static ATK_592: [AttackDef; 2] = [
 ];
 static ATK_593: [AttackDef; 2] = [
     AttackDef { name: "Queenly Heel", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Spinning Kick", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Spinning Kick", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 160, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_594: [AttackDef; 1] = [
-    AttackDef { name: "Absorb", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Absorb", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_595: [AttackDef; 1] = [
-    AttackDef { name: "Sunny Wind", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Sunny Wind", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_596: [AttackDef; 2] = [
     AttackDef { name: "Healing Fruit", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -1829,23 +1829,23 @@ static ATK_597: [AttackDef; 1] = [
     AttackDef { name: "Colony Rush", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_598: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_599: [AttackDef; 1] = [
-    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 50 } },
 ];
 static ATK_600: [AttackDef; 1] = [
     AttackDef { name: "Spicy Headbutt", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_601: [AttackDef; 1] = [
-    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_602: [AttackDef; 1] = [
-    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 70, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_603: [AttackDef; 2] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Confuse Ray", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Confuse Ray", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_604: [AttackDef; 2] = [
     AttackDef { name: "Will-O-Wisp", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
@@ -1855,7 +1855,7 @@ static ATK_605: [AttackDef; 1] = [
     AttackDef { name: "Blaze Ball", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_606: [AttackDef; 1] = [
-    AttackDef { name: "Hot Magma", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Hot Magma", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_607: [AttackDef; 2] = [
     AttackDef { name: "Eruption", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -1863,18 +1863,18 @@ static ATK_607: [AttackDef; 2] = [
 ];
 static ATK_608: [AttackDef; 2] = [
     AttackDef { name: "Strafe", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Victory Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Victory Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 220, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_609: [AttackDef; 2] = [
     AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_610: [AttackDef; 2] = [
     AttackDef { name: "Damage Counterpunch", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
     AttackDef { name: "Heat Blast", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_611: [AttackDef; 1] = [
-    AttackDef { name: "Firebreathing", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Firebreathing", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
 ];
 static ATK_612: [AttackDef; 2] = [
     AttackDef { name: "Flare", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
@@ -1889,7 +1889,7 @@ static ATK_614: [AttackDef; 1] = [
 ];
 static ATK_615: [AttackDef; 2] = [
     AttackDef { name: "Flare", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Take Down", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_616: [AttackDef; 2] = [
     AttackDef { name: "Flame Cloak", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
@@ -1917,7 +1917,7 @@ static ATK_622: [AttackDef; 2] = [
     AttackDef { name: "Jet Headbutt", cost: &[EnergyType::Water, EnergyType::Water], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_623: [AttackDef; 1] = [
-    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
 ];
 static ATK_624: [AttackDef; 2] = [
     AttackDef { name: "Swirling Tail", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -1934,7 +1934,7 @@ static ATK_627: [AttackDef; 1] = [
 ];
 static ATK_628: [AttackDef; 2] = [
     AttackDef { name: "Smash Kick", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Trip Over", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Trip Over", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_629: [AttackDef; 2] = [
     AttackDef { name: "Icicle Punch", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
@@ -1944,7 +1944,7 @@ static ATK_630: [AttackDef; 1] = [
     AttackDef { name: "First Freeze", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_631: [AttackDef; 1] = [
-    AttackDef { name: "Try Bouncing", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Try Bouncing", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_632: [AttackDef; 1] = [
     AttackDef { name: "Strafe", cost: &[EnergyType::Water, EnergyType::Water], damage: 40, extra: AttackExtra::None },
@@ -1953,7 +1953,7 @@ static ATK_633: [AttackDef; 1] = [
     AttackDef { name: "Rain Splash", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_634: [AttackDef; 1] = [
-    AttackDef { name: "Entwining Entrapment", cost: &[EnergyType::Water], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Entwining Entrapment", cost: &[EnergyType::Water], damage: 50, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_635: [AttackDef; 2] = [
     AttackDef { name: "Valiant Evolution", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -1963,7 +1963,7 @@ static ATK_636: [AttackDef; 1] = [
     AttackDef { name: "Tail Smack", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_637: [AttackDef; 2] = [
-    AttackDef { name: "Jet Punch", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Jet Punch", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::SnipeBenchDamage(30) },
     AttackDef { name: "Justice Kick", cost: &[EnergyType::Water, EnergyType::Water], damage: 210, extra: AttackExtra::None },
 ];
 static ATK_638: [AttackDef; 2] = [
@@ -1976,7 +1976,7 @@ static ATK_639: [AttackDef; 2] = [
 ];
 static ATK_640: [AttackDef; 2] = [
     AttackDef { name: "Magnetic Repulsion", cost: &[EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_641: [AttackDef; 2] = [
     AttackDef { name: "Mountain Hurl", cost: &[EnergyType::Fighting], damage: 120, extra: AttackExtra::None },
@@ -1987,7 +1987,7 @@ static ATK_642: [AttackDef; 2] = [
     AttackDef { name: "Tiny Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_643: [AttackDef; 2] = [
-    AttackDef { name: "Volt Wave", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Volt Wave", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Electric Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_644: [AttackDef; 2] = [
@@ -1995,13 +1995,13 @@ static ATK_644: [AttackDef; 2] = [
     AttackDef { name: "Head Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_645: [AttackDef; 1] = [
-    AttackDef { name: "Gigantic Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Gigantic Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 140, extra: AttackExtra::SelfRecoil(90) },
 ];
 static ATK_646: [AttackDef; 1] = [
-    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_647: [AttackDef; 2] = [
-    AttackDef { name: "Leer", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Leer", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Loud Mix", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_648: [AttackDef; 2] = [
@@ -2013,26 +2013,26 @@ static ATK_649: [AttackDef; 2] = [
     AttackDef { name: "Lightning Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_650: [AttackDef; 1] = [
-    AttackDef { name: "Thunder Jolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Jolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_651: [AttackDef; 1] = [
-    AttackDef { name: "Shake and Discharge", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Shake and Discharge", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::SnipeBenchDamage(10) },
 ];
 static ATK_652: [AttackDef; 1] = [
-    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_653: [AttackDef; 1] = [
     AttackDef { name: "Thunderous Edge", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_654: [AttackDef; 2] = [
-    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Techno Turbo", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_655: [AttackDef; 1] = [
     AttackDef { name: "Grasping Draw", cost: &[], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_656: [AttackDef; 1] = [
-    AttackDef { name: "Slap Slap", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Slap Slap", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 30 } },
 ];
 static ATK_657: [AttackDef; 1] = [
     AttackDef { name: "Wondrous Moon", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 170, extra: AttackExtra::None },
@@ -2049,16 +2049,16 @@ static ATK_660: [AttackDef; 1] = [
     AttackDef { name: "Power Cyclone", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_661: [AttackDef; 2] = [
-    AttackDef { name: "Psychic Assault", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Psychic Assault", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::BonusPerOppDamageCounter(10) },
+    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_662: [AttackDef; 2] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Double-Edge", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edge", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_663: [AttackDef; 2] = [
     AttackDef { name: "Confront", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 160, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_664: [AttackDef; 1] = [
     AttackDef { name: "Mischievous Crunch", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
@@ -2083,14 +2083,14 @@ static ATK_669: [AttackDef; 1] = [
 ];
 static ATK_670: [AttackDef; 2] = [
     AttackDef { name: "Kaboom Doll", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Mind Bend", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Mind Bend", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_671: [AttackDef; 2] = [
     AttackDef { name: "Healing Pheromone", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Phantom Queen", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 200, extra: AttackExtra::None },
 ];
 static ATK_672: [AttackDef; 1] = [
-    AttackDef { name: "Cold Tea", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Cold Tea", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_673: [AttackDef; 2] = [
     AttackDef { name: "Antique Collecting", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -2101,14 +2101,14 @@ static ATK_674: [AttackDef; 2] = [
     AttackDef { name: "Spooky Shot", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_675: [AttackDef; 1] = [
-    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(30) },
 ];
 static ATK_676: [AttackDef; 2] = [
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Two Four-ocious", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_677: [AttackDef; 2] = [
-    AttackDef { name: "Big Bite", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Big Bite", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Last Respects", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_678: [AttackDef; 1] = [
@@ -2138,17 +2138,17 @@ static ATK_684: [AttackDef; 2] = [
     AttackDef { name: "Land Crush", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_685: [AttackDef; 1] = [
-    AttackDef { name: "Blubbering", cost: &[], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Blubbering", cost: &[], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_686: [AttackDef; 1] = [
-    AttackDef { name: "Rising Lunge", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Rising Lunge", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
 ];
 static ATK_687: [AttackDef; 1] = [
-    AttackDef { name: "Rumble", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rumble", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_688: [AttackDef; 2] = [
     AttackDef { name: "Mud-Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Knocking Hammer", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Knocking Hammer", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_689: [AttackDef; 2] = [
     AttackDef { name: "Knuckle Punch", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -2156,7 +2156,7 @@ static ATK_689: [AttackDef; 2] = [
 ];
 static ATK_690: [AttackDef; 2] = [
     AttackDef { name: "Confront", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Knuckle Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Knuckle Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 170, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_691: [AttackDef; 1] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
@@ -2171,37 +2171,37 @@ static ATK_693: [AttackDef; 2] = [
 ];
 static ATK_694: [AttackDef; 2] = [
     AttackDef { name: "Beat", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Double Whip", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Double Whip", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 100 } },
 ];
 static ATK_695: [AttackDef; 1] = [
-    AttackDef { name: "Falling Press", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Falling Press", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::CoinFlipBonusDamage(80) },
 ];
 static ATK_696: [AttackDef; 2] = [
     AttackDef { name: "Iron Defense", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Hang Down", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_697: [AttackDef; 1] = [
-    AttackDef { name: "Poison Shard", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Poison Shard", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_698: [AttackDef; 1] = [
-    AttackDef { name: "Poisonous Gem", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Poisonous Gem", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 140, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_699: [AttackDef; 2] = [
     AttackDef { name: "Splitting Beam", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Gaia Press", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 230, extra: AttackExtra::None },
+    AttackDef { name: "Gaia Press", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 230, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_700: [AttackDef; 1] = [
-    AttackDef { name: "Burning Darkness", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Burning Darkness", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 180, extra: AttackExtra::BonusPerOppPrizeTaken(30) },
 ];
 static ATK_701: [AttackDef; 1] = [
-    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_702: [AttackDef; 1] = [
     AttackDef { name: "Flop", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_703: [AttackDef; 2] = [
     AttackDef { name: "Poison Ring", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Muddy Hammer", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Muddy Hammer", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_704: [AttackDef; 2] = [
     AttackDef { name: "Splattering Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
@@ -2209,11 +2209,11 @@ static ATK_704: [AttackDef; 2] = [
 ];
 static ATK_705: [AttackDef; 2] = [
     AttackDef { name: "Feint Attack", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Pitch-Black Blade", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Pitch-Black Blade", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_706: [AttackDef; 2] = [
     AttackDef { name: "Coordinated Pack", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Focus Fangs", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Focus Fangs", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_707: [AttackDef; 2] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
@@ -2221,25 +2221,25 @@ static ATK_707: [AttackDef; 2] = [
 ];
 static ATK_708: [AttackDef; 2] = [
     AttackDef { name: "Daring Strike", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Shadow Slash", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Shadow Slash", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_709: [AttackDef; 2] = [
     AttackDef { name: "Evil Claw", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 90, extra: AttackExtra::None },
-    AttackDef { name: "Hound's Fang", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Hound's Fang", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 220, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_710: [AttackDef; 2] = [
     AttackDef { name: "Future Sight", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Cursed Slug", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_711: [AttackDef; 2] = [
-    AttackDef { name: "Dark Slumber", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Dark Slumber", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Night Cyclone", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_712: [AttackDef; 1] = [
-    AttackDef { name: "Hug", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Hug", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_713: [AttackDef; 1] = [
-    AttackDef { name: "Hypnotic Ray", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Hypnotic Ray", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_714: [AttackDef; 2] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
@@ -2255,7 +2255,7 @@ static ATK_716: [AttackDef; 2] = [
 ];
 static ATK_717: [AttackDef; 2] = [
     AttackDef { name: "Peck", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Slashing Steel", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Slashing Steel", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_718: [AttackDef; 1] = [
     AttackDef { name: "Sharp Fang", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
@@ -2269,14 +2269,14 @@ static ATK_720: [AttackDef; 2] = [
     AttackDef { name: "Extrasensory", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_721: [AttackDef; 2] = [
-    AttackDef { name: "Triple Nose", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Iron Buster", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Triple Nose", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 40, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 40 } },
+    AttackDef { name: "Iron Buster", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_722: [AttackDef; 1] = [
     AttackDef { name: "Pierce", cost: &[EnergyType::Metal], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_723: [AttackDef; 1] = [
-    AttackDef { name: "Triple Cutter", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Triple Cutter", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_724: [AttackDef; 2] = [
     AttackDef { name: "Metal Claw", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
@@ -2298,20 +2298,20 @@ static ATK_728: [AttackDef; 2] = [
     AttackDef { name: "Full Metal Knuckle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_729: [AttackDef; 1] = [
-    AttackDef { name: "Spinning Draw", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Spinning Draw", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::DrawCards(1) },
 ];
 static ATK_730: [AttackDef; 1] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_731: [AttackDef; 1] = [
-    AttackDef { name: "Wild Drift", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Wild Drift", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 170, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_732: [AttackDef; 1] = [
     AttackDef { name: "Tail Snap", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_733: [AttackDef; 2] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Dragon Tail", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Tail", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 70 } },
 ];
 static ATK_734: [AttackDef; 2] = [
     AttackDef { name: "Wing Attack", cost: &[EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
@@ -2322,7 +2322,7 @@ static ATK_735: [AttackDef; 2] = [
     AttackDef { name: "Soothing Lullaby", cost: &[EnergyType::Water, EnergyType::Metal], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_736: [AttackDef; 1] = [
-    AttackDef { name: "Outrage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Outrage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
 ];
 static ATK_737: [AttackDef; 1] = [
     AttackDef { name: "Gust", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -2335,7 +2335,7 @@ static ATK_739: [AttackDef; 1] = [
 ];
 static ATK_740: [AttackDef; 2] = [
     AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::DrawCards(2) },
 ];
 static ATK_741: [AttackDef; 2] = [
     AttackDef { name: "Cheer Up", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -2347,10 +2347,10 @@ static ATK_742: [AttackDef; 2] = [
 ];
 static ATK_743: [AttackDef; 2] = [
     AttackDef { name: "Jet Headbutt", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_744: [AttackDef; 2] = [
-    AttackDef { name: "Fluffy Guard", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Fluffy Guard", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(20) },
     AttackDef { name: "Flap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_745: [AttackDef; 1] = [
@@ -2372,58 +2372,58 @@ static ATK_749: [AttackDef; 1] = [
     AttackDef { name: "Damage Rush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_750: [AttackDef; 1] = [
-    AttackDef { name: "Stompy Stomp", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Stompy Stomp", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_751: [AttackDef; 1] = [
-    AttackDef { name: "Knock Away", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Knock Away", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
 ];
 static ATK_752: [AttackDef; 2] = [
     AttackDef { name: "Headbang", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Crunch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_753: [AttackDef; 2] = [
-    AttackDef { name: "Nicked Nibble", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Nicked Nibble", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Gentle Slap", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_754: [AttackDef; 2] = [
     AttackDef { name: "Never Ever Enough", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Slip 'n' Roll", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::None },
+    AttackDef { name: "Slip 'n' Roll", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_755: [AttackDef; 1] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_756: [AttackDef; 1] = [
-    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_757: [AttackDef; 2] = [
     AttackDef { name: "Headbutt Bounce", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Mud Shot", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_758: [AttackDef; 2] = [
-    AttackDef { name: "Confounding Cologne", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Confounding Cologne", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "High-Impact Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_759: [AttackDef; 2] = [
     AttackDef { name: "Finest Selection", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Perfume Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Perfume Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_760: [AttackDef; 2] = [
     AttackDef { name: "Peck", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
     AttackDef { name: "Synchronized Feathers", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_771: [AttackDef; 1] = [
-    AttackDef { name: "Triple Spin", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Triple Spin", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_772: [AttackDef; 2] = [
     AttackDef { name: "Daunting Eyes", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Cutting Wind", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_773: [AttackDef; 1] = [
-    AttackDef { name: "Frost Bullet", cost: &[EnergyType::Water, EnergyType::Water], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Frost Bullet", cost: &[EnergyType::Water, EnergyType::Water], damage: 140, extra: AttackExtra::SnipeBenchDamage(20) },
 ];
 static ATK_774: [AttackDef; 2] = [
     AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_775: [AttackDef; 1] = [
     AttackDef { name: "Arm Thrust Needle", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
@@ -2433,17 +2433,17 @@ static ATK_776: [AttackDef; 1] = [
 ];
 static ATK_777: [AttackDef; 2] = [
     AttackDef { name: "Confront", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Crag Bash", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Crag Bash", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::SelfDamageReductionNextTurn(100) },
 ];
 static ATK_778: [AttackDef; 1] = [
-    AttackDef { name: "Quick Blow", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Quick Blow", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_779: [AttackDef; 2] = [
     AttackDef { name: "Spinning Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Double Spin", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Double Spin", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 40, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 40 } },
 ];
 static ATK_780: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_781: [AttackDef; 2] = [
     AttackDef { name: "Protect", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -2451,7 +2451,7 @@ static ATK_781: [AttackDef; 2] = [
 ];
 static ATK_782: [AttackDef; 2] = [
     AttackDef { name: "Satellite Beam", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Brain Shake", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Brain Shake", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_783: [AttackDef; 1] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -2465,10 +2465,10 @@ static ATK_785: [AttackDef; 2] = [
 ];
 static ATK_786: [AttackDef; 2] = [
     AttackDef { name: "Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Absorb", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Absorb", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::HealSelf(20) },
 ];
 static ATK_787: [AttackDef; 1] = [
-    AttackDef { name: "Mushroom Drain", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Mushroom Drain", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_788: [AttackDef; 2] = [
     AttackDef { name: "Leaf Bringer", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -2479,10 +2479,10 @@ static ATK_789: [AttackDef; 1] = [
 ];
 static ATK_790: [AttackDef; 2] = [
     AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_791: [AttackDef; 1] = [
-    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
+    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 190, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_792: [AttackDef; 2] = [
     AttackDef { name: "Dual Turbo", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
@@ -2507,7 +2507,7 @@ static ATK_797: [AttackDef; 1] = [
     AttackDef { name: "Scorching Bazooka", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_798: [AttackDef; 1] = [
-    AttackDef { name: "Heat Ray", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Heat Ray", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_799: [AttackDef; 2] = [
     AttackDef { name: "Flare Bringer", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
@@ -2517,7 +2517,7 @@ static ATK_800: [AttackDef; 1] = [
     AttackDef { name: "Hook", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_801: [AttackDef; 1] = [
-    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_802: [AttackDef; 2] = [
     AttackDef { name: "Whirltide", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
@@ -2533,7 +2533,7 @@ static ATK_805: [AttackDef; 1] = [
     AttackDef { name: "Drawup Power", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_806: [AttackDef; 1] = [
-    AttackDef { name: "Hypno Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Hypno Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_807: [AttackDef; 1] = [
     AttackDef { name: "Ice Shard", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
@@ -2551,7 +2551,7 @@ static ATK_810: [AttackDef; 2] = [
 ];
 static ATK_811: [AttackDef; 2] = [
     AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Water Pulse", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Water Pulse", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_812: [AttackDef; 1] = [
     AttackDef { name: "Liquid Lashing", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -2586,13 +2586,13 @@ static ATK_820: [AttackDef; 2] = [
     AttackDef { name: "Swing and Skedaddle", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
 ];
 static ATK_821: [AttackDef; 1] = [
-    AttackDef { name: "Fury Headbutt", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Fury Headbutt", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_822: [AttackDef; 1] = [
     AttackDef { name: "Vibration", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_823: [AttackDef; 1] = [
-    AttackDef { name: "Triple Whip", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Triple Whip", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 70 } },
 ];
 static ATK_824: [AttackDef; 1] = [
     AttackDef { name: "Hydro Pump", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -2606,7 +2606,7 @@ static ATK_826: [AttackDef; 1] = [
 ];
 static ATK_827: [AttackDef; 2] = [
     AttackDef { name: "Snow Bringer", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Wrathful Blade", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Wrathful Blade", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_828: [AttackDef; 2] = [
     AttackDef { name: "Transfer Charge", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -2616,24 +2616,24 @@ static ATK_829: [AttackDef; 1] = [
     AttackDef { name: "Crackling Shot", cost: &[], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_830: [AttackDef; 1] = [
-    AttackDef { name: "Plus Damage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Plus Damage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::BonusPerOppDamageCounter(10) },
 ];
 static ATK_831: [AttackDef; 1] = [
     AttackDef { name: "Speed Ball", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_832: [AttackDef; 2] = [
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Wild Charge", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Wild Charge", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_833: [AttackDef; 2] = [
     AttackDef { name: "Burst of Braying", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_834: [AttackDef; 1] = [
-    AttackDef { name: "Flail Around", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Flail Around", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_835: [AttackDef; 1] = [
-    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning], damage: 50, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_836: [AttackDef; 2] = [
     AttackDef { name: "Crushing Short", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -2641,28 +2641,28 @@ static ATK_836: [AttackDef; 2] = [
 ];
 static ATK_837: [AttackDef; 2] = [
     AttackDef { name: "Pep Up", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Volt Wave", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Volt Wave", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_838: [AttackDef; 2] = [
     AttackDef { name: "Vengeful Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Extreme Current", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Extreme Current", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 180, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_839: [AttackDef; 1] = [
-    AttackDef { name: "Whimsy Tackle", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Whimsy Tackle", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 60, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_840: [AttackDef; 2] = [
     AttackDef { name: "Arm Press", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
     AttackDef { name: "Amp You Very Much", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_841: [AttackDef; 1] = [
-    AttackDef { name: "Triple Strike", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Triple Strike", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_842: [AttackDef; 1] = [
     AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_843: [AttackDef; 2] = [
     AttackDef { name: "Glide", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Luster Purge", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Luster Purge", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 180, extra: AttackExtra::DiscardSelfEnergy(3) },
 ];
 static ATK_844: [AttackDef; 2] = [
     AttackDef { name: "Psypunch", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
@@ -2676,13 +2676,13 @@ static ATK_846: [AttackDef; 1] = [
 ];
 static ATK_847: [AttackDef; 2] = [
     AttackDef { name: "Seed Bomb", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_848: [AttackDef; 1] = [
-    AttackDef { name: "Shadow Bind", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Shadow Bind", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_849: [AttackDef; 1] = [
-    AttackDef { name: "Quick Attack", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_850: [AttackDef; 1] = [
     AttackDef { name: "Psychic", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
@@ -2695,7 +2695,7 @@ static ATK_852: [AttackDef; 2] = [
     AttackDef { name: "Mumble", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_853: [AttackDef; 1] = [
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Psychic], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Psychic], damage: 40, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_854: [AttackDef; 1] = [
     AttackDef { name: "Alloy Aswing", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
@@ -2713,10 +2713,10 @@ static ATK_857: [AttackDef; 2] = [
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_858: [AttackDef; 1] = [
-    AttackDef { name: "Continuous Coin Toss", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Continuous Coin Toss", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::FlipUntilTailsDamage(20) },
 ];
 static ATK_859: [AttackDef; 1] = [
-    AttackDef { name: "Laser Blade", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Laser Blade", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_860: [AttackDef; 2] = [
     AttackDef { name: "Hard Headbutt", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -2737,36 +2737,36 @@ static ATK_864: [AttackDef; 1] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_865: [AttackDef; 1] = [
-    AttackDef { name: "Power Blast", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Power Blast", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_866: [AttackDef; 2] = [
     AttackDef { name: "Low Kick", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Beatdown", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_867: [AttackDef; 2] = [
-    AttackDef { name: "Three-Step Strike", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Three-Step Strike", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 20 } },
     AttackDef { name: "Whip Expert", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_868: [AttackDef; 2] = [
     AttackDef { name: "Energy Crush", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Bandit's Fist", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Bandit's Fist", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_869: [AttackDef; 1] = [
     AttackDef { name: "Gravitational Tackle", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_870: [AttackDef; 2] = [
-    AttackDef { name: "Knocking Hammer", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Knocking Hammer", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 70, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Gaia Punk", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 270, extra: AttackExtra::None },
 ];
 static ATK_871: [AttackDef; 2] = [
     AttackDef { name: "Rock Throw", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Stone Edge", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Stone Edge", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_872: [AttackDef; 1] = [
-    AttackDef { name: "Corner", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Corner", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_873: [AttackDef; 1] = [
-    AttackDef { name: "Rocky Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Rocky Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 80, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_874: [AttackDef; 1] = [
     AttackDef { name: "Land Crush", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 140, extra: AttackExtra::None },
@@ -2777,21 +2777,21 @@ static ATK_875: [AttackDef; 2] = [
 ];
 static ATK_876: [AttackDef; 2] = [
     AttackDef { name: "Peck", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Combat Beak", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Combat Beak", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOppBench(20) },
 ];
 static ATK_877: [AttackDef; 2] = [
-    AttackDef { name: "Stomp Off", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Stomp Off", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Burning Turbulence", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_878: [AttackDef; 1] = [
-    AttackDef { name: "Earthen Spike", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Earthen Spike", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_879: [AttackDef; 2] = [
     AttackDef { name: "Sand Bringer", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Arrogant Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 220, extra: AttackExtra::None },
 ];
 static ATK_880: [AttackDef; 2] = [
-    AttackDef { name: "Supersonic", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Supersonic", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Razor Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_881: [AttackDef; 1] = [
@@ -2815,18 +2815,18 @@ static ATK_885: [AttackDef; 2] = [
 ];
 static ATK_886: [AttackDef; 2] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Venomous Hit", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Venomous Hit", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_887: [AttackDef; 2] = [
     AttackDef { name: "Chuck", cost: &[EnergyType::Darkness], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Venomous Hit", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Venomous Hit", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_888: [AttackDef; 2] = [
     AttackDef { name: "Cross-Cut", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Dark Edge", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Dark Edge", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_889: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_890: [AttackDef; 1] = [
     AttackDef { name: "Claw Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -2835,11 +2835,11 @@ static ATK_891: [AttackDef; 1] = [
     AttackDef { name: "Energizer Wheel", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_892: [AttackDef; 2] = [
-    AttackDef { name: "Bounce", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Punishing Kick", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Bounce", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::SwitchSelfAfterAttack },
+    AttackDef { name: "Punishing Kick", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 10, extra: AttackExtra::BonusPerOppDamageCounter(40) },
 ];
 static ATK_893: [AttackDef; 1] = [
-    AttackDef { name: "Rampaging Hammer", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Rampaging Hammer", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_894: [AttackDef; 2] = [
     AttackDef { name: "Frenzied Gouging", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -2860,17 +2860,17 @@ static ATK_898: [AttackDef; 1] = [
 ];
 static ATK_899: [AttackDef; 2] = [
     AttackDef { name: "Swarming Rage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Hard Scissors", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Hard Scissors", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::SelfDamageReductionNextTurn(20) },
 ];
 static ATK_900: [AttackDef; 1] = [
     AttackDef { name: "Cut Up", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_901: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_902: [AttackDef; 2] = [
     AttackDef { name: "Slash", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_903: [AttackDef; 2] = [
     AttackDef { name: "Swords Dance", cost: &[EnergyType::Metal], damage: 0, extra: AttackExtra::None },
@@ -2881,17 +2881,17 @@ static ATK_904: [AttackDef; 1] = [
 ];
 static ATK_905: [AttackDef; 2] = [
     AttackDef { name: "Peerless Edge", cost: &[EnergyType::Metal], damage: 70, extra: AttackExtra::None },
-    AttackDef { name: "Double-Edged Slash", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edged Slash", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 220, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_906: [AttackDef; 2] = [
     AttackDef { name: "Iron Roar", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Brave Blade", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Brave Blade", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_907: [AttackDef; 1] = [
     AttackDef { name: "Luster Burn", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_908: [AttackDef; 2] = [
-    AttackDef { name: "Punch and Draw", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Punch and Draw", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Crunch-Time Rush", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_909: [AttackDef; 1] = [
@@ -2908,17 +2908,17 @@ static ATK_912: [AttackDef; 1] = [
     AttackDef { name: "Data Displacement", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_913: [AttackDef; 1] = [
-    AttackDef { name: "Powered Ball", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Powered Ball", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_914: [AttackDef; 1] = [
-    AttackDef { name: "Energized Attack", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Energized Attack", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerSelfEnergy(40) },
 ];
 static ATK_915: [AttackDef; 2] = [
-    AttackDef { name: "Filch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Filch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Smack", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_916: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Hand Fling", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_917: [AttackDef; 1] = [
@@ -2928,7 +2928,7 @@ static ATK_918: [AttackDef; 1] = [
     AttackDef { name: "Push Down", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_919: [AttackDef; 2] = [
-    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Mega Impact", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_920: [AttackDef; 2] = [
@@ -2943,13 +2943,13 @@ static ATK_922: [AttackDef; 2] = [
     AttackDef { name: "Bind Wound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_923: [AttackDef; 1] = [
-    AttackDef { name: "Damage Rush", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Damage Rush", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::FlipUntilTailsDamage(10) },
 ];
 static ATK_924: [AttackDef; 1] = [
-    AttackDef { name: "Tumble Over", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Tumble Over", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_925: [AttackDef; 1] = [
-    AttackDef { name: "Nom-Nom-Nom Incisors", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Nom-Nom-Nom Incisors", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::DrawCards(2) },
 ];
 static ATK_926: [AttackDef; 2] = [
     AttackDef { name: "Fast Carrier", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -2976,40 +2976,40 @@ static ATK_949: [AttackDef; 1] = [
     AttackDef { name: "Turbo Energize", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_953: [AttackDef; 2] = [
-    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Pin Missile", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Pin Missile", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 30 } },
 ];
 static ATK_954: [AttackDef; 1] = [
-    AttackDef { name: "Psy Ball", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Psy Ball", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::BonusPerBothEnergy(30) },
 ];
 static ATK_955: [AttackDef; 1] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_956: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Steady Firebreathing", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_957: [AttackDef; 2] = [
     AttackDef { name: "Flare", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Volcanic Heat", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Volcanic Heat", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 170, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_958: [AttackDef; 2] = [
-    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Heat Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_959: [AttackDef; 2] = [
-    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Cinder Cannon", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_960: [AttackDef; 1] = [
-    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 100, extra: AttackExtra::SelfRecoil(40) },
 ];
 static ATK_961: [AttackDef; 2] = [
     AttackDef { name: "Into the Deep", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Freeze-Dry", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Freeze-Dry", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_962: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Beat", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_963: [AttackDef; 2] = [
@@ -3025,11 +3025,11 @@ static ATK_965: [AttackDef; 2] = [
     AttackDef { name: "Speed Wing", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_966: [AttackDef; 2] = [
-    AttackDef { name: "Hypnosis", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hypnosis", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Rolling Tackle", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_967: [AttackDef; 2] = [
-    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Psychic Loop", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_968: [AttackDef; 2] = [
@@ -3040,23 +3040,23 @@ static ATK_969: [AttackDef; 1] = [
     AttackDef { name: "Mimed Games", cost: &[], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_970: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_971: [AttackDef; 1] = [
     AttackDef { name: "Attraction Wave", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_972: [AttackDef; 1] = [
-    AttackDef { name: "Fickle Attack", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Fickle Attack", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_973: [AttackDef; 1] = [
     AttackDef { name: "Fairy Wind", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_974: [AttackDef; 2] = [
     AttackDef { name: "Minor Errand-Running", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Spin Turn", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Spin Turn", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_975: [AttackDef; 1] = [
-    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_976: [AttackDef; 2] = [
     AttackDef { name: "Chest-ouflage", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -3067,8 +3067,8 @@ static ATK_977: [AttackDef; 2] = [
     AttackDef { name: "Rolling Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_978: [AttackDef; 2] = [
-    AttackDef { name: "Cragalanche", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Powerful Spin", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Cragalanche", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::MillOpponentDeck(2) },
+    AttackDef { name: "Powerful Spin", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_979: [AttackDef; 1] = [
     AttackDef { name: "Feint", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
@@ -3081,14 +3081,14 @@ static ATK_981: [AttackDef; 1] = [
     AttackDef { name: "Great Bash", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 260, extra: AttackExtra::None },
 ];
 static ATK_982: [AttackDef; 2] = [
-    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Will-O-Wisp", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_983: [AttackDef; 1] = [
-    AttackDef { name: "Dark Slumber", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Dark Slumber", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 40, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_984: [AttackDef; 1] = [
-    AttackDef { name: "Nightmare", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Nightmare", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_985: [AttackDef; 2] = [
     AttackDef { name: "Low Kick", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -3117,54 +3117,54 @@ static ATK_996: [AttackDef; 1] = [
 ];
 static ATK_997: [AttackDef; 2] = [
     AttackDef { name: "Cut Up", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_998: [AttackDef; 1] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_999: [AttackDef; 2] = [
-    AttackDef { name: "Rigidify", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Rigidify", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
     AttackDef { name: "Hang Down", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1000: [AttackDef; 2] = [
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Comet Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Comet Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 30 } },
 ];
 static ATK_1001: [AttackDef; 2] = [
     AttackDef { name: "Expelling Tornado", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Energy Loop", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1002: [AttackDef; 2] = [
-    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
     AttackDef { name: "Seed Bomb", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1003: [AttackDef; 2] = [
     AttackDef { name: "Punch", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Knuckle Impact", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Knuckle Impact", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1004: [AttackDef; 1] = [
     AttackDef { name: "Leaf Step", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1005: [AttackDef; 1] = [
-    AttackDef { name: "Bind Down", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1006: [AttackDef; 1] = [
     AttackDef { name: "Leafage", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1007: [AttackDef; 2] = [
     AttackDef { name: "Cut", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Ramming Shell", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Ramming Shell", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfDamageReductionNextTurn(20) },
 ];
 static ATK_1008: [AttackDef; 2] = [
     AttackDef { name: "Forest March", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Jungle Hammer", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Jungle Hammer", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::HealSelf(50) },
 ];
 static ATK_1009: [AttackDef; 2] = [
     AttackDef { name: "Pinpoint Dive", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1010: [AttackDef; 1] = [
-    AttackDef { name: "Triple Spin", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Triple Spin", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_1011: [AttackDef; 1] = [
     AttackDef { name: "Seed Bomb", cost: &[EnergyType::Grass], damage: 40, extra: AttackExtra::None },
@@ -3195,13 +3195,13 @@ static ATK_1018: [AttackDef; 2] = [
     AttackDef { name: "Two-Headed Crushing", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1019: [AttackDef; 1] = [
-    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1020: [AttackDef; 1] = [
     AttackDef { name: "Psychic", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1021: [AttackDef; 1] = [
-    AttackDef { name: "Prism Edge", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Prism Edge", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 180, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1022: [AttackDef; 2] = [
     AttackDef { name: "Charge Energy", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -3209,7 +3209,7 @@ static ATK_1022: [AttackDef; 2] = [
 ];
 static ATK_1023: [AttackDef; 2] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Inferno Onrush", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Inferno Onrush", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1024: [AttackDef; 1] = [
     AttackDef { name: "Roasting Heat", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
@@ -3226,24 +3226,24 @@ static ATK_1027: [AttackDef; 2] = [
     AttackDef { name: "Licking Flames", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1028: [AttackDef; 1] = [
-    AttackDef { name: "Fake Out", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Fake Out", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1029: [AttackDef; 2] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Flare Strike", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Flare Strike", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1030: [AttackDef; 1] = [
-    AttackDef { name: "Blaze Blast", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+    AttackDef { name: "Blaze Blast", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1031: [AttackDef; 2] = [
     AttackDef { name: "Spit-Out Shot", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Steam Artillery", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1032: [AttackDef; 1] = [
-    AttackDef { name: "Heat Dive", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Heat Dive", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1033: [AttackDef; 2] = [
-    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Charring Breath", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_1034: [AttackDef; 2] = [
@@ -3251,13 +3251,13 @@ static ATK_1034: [AttackDef; 2] = [
     AttackDef { name: "Blaze Blitz", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 260, extra: AttackExtra::None },
 ];
 static ATK_1035: [AttackDef; 1] = [
-    AttackDef { name: "Big Bite", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Big Bite", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1036: [AttackDef; 1] = [
-    AttackDef { name: "Reverse Thrust", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reverse Thrust", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_1037: [AttackDef; 1] = [
-    AttackDef { name: "Giant Wave", cost: &[EnergyType::Water, EnergyType::Water], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Giant Wave", cost: &[EnergyType::Water, EnergyType::Water], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1038: [AttackDef; 1] = [
     AttackDef { name: "Wave Splash", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -3267,18 +3267,18 @@ static ATK_1039: [AttackDef; 2] = [
     AttackDef { name: "Jet Headbutt", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1040: [AttackDef; 2] = [
-    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Aqua Blade", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_1041: [AttackDef; 1] = [
-    AttackDef { name: "Powder Snow", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Powder Snow", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_1042: [AttackDef; 1] = [
     AttackDef { name: "Freezing Chill", cost: &[EnergyType::Water, EnergyType::Water], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1043: [AttackDef; 2] = [
     AttackDef { name: "Lucky Find", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Aqua Bomb", cost: &[EnergyType::Water, EnergyType::Water], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Bomb", cost: &[EnergyType::Water, EnergyType::Water], damage: 40, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1044: [AttackDef; 2] = [
     AttackDef { name: "Rain Splash", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
@@ -3286,7 +3286,7 @@ static ATK_1044: [AttackDef; 2] = [
 ];
 static ATK_1045: [AttackDef; 2] = [
     AttackDef { name: "Vanguard Punch", cost: &[EnergyType::Water], damage: 130, extra: AttackExtra::None },
-    AttackDef { name: "Double Hit", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Double Hit", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 90 } },
 ];
 static ATK_1046: [AttackDef; 1] = [
     AttackDef { name: "Catharsis Roar", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
@@ -3314,21 +3314,21 @@ static ATK_1052: [AttackDef; 2] = [
     AttackDef { name: "Circuit Cannon", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1053: [AttackDef; 2] = [
-    AttackDef { name: "Shocking Knuckle", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Strong Volt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Shocking Knuckle", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Strong Volt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1054: [AttackDef; 1] = [
-    AttackDef { name: "Whimsy Tackle", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Whimsy Tackle", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_1055: [AttackDef; 1] = [
     AttackDef { name: "Electrifying Dash", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1056: [AttackDef; 2] = [
     AttackDef { name: "Tricolor Pump", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Numbing Hold", cost: &[EnergyType::Water, EnergyType::Water], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Numbing Hold", cost: &[EnergyType::Water, EnergyType::Water], damage: 120, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1057: [AttackDef; 2] = [
-    AttackDef { name: "Volt Wave", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Volt Wave", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Superalloy Hands", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1058: [AttackDef; 2] = [
@@ -3337,21 +3337,21 @@ static ATK_1058: [AttackDef; 2] = [
 ];
 static ATK_1059: [AttackDef; 2] = [
     AttackDef { name: "Look-Alike Show", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1060: [AttackDef; 2] = [
-    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::FlipUntilTailsDamage(10) },
     AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1061: [AttackDef; 2] = [
-    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Power Tackle", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(30) },
+    AttackDef { name: "Power Tackle", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1062: [AttackDef; 1] = [
-    AttackDef { name: "Psychic Assault", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Psychic Assault", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOppDamageCounter(10) },
 ];
 static ATK_1063: [AttackDef; 2] = [
-    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Lagoon Flight", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1064: [AttackDef; 1] = [
@@ -3362,14 +3362,14 @@ static ATK_1065: [AttackDef; 2] = [
     AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1066: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_1067: [AttackDef; 1] = [
-    AttackDef { name: "Double Trick", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Double Trick", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 30 } },
 ];
 static ATK_1068: [AttackDef; 2] = [
     AttackDef { name: "Summoning Gate", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Brain Shake", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Brain Shake", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 100, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1069: [AttackDef; 1] = [
     AttackDef { name: "Hide", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -3378,7 +3378,7 @@ static ATK_1070: [AttackDef; 1] = [
     AttackDef { name: "Cosmic Beatdown", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1071: [AttackDef; 1] = [
-    AttackDef { name: "Mini Drain", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Mini Drain", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_1072: [AttackDef; 1] = [
     AttackDef { name: "Plentiful Pollen", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -3391,8 +3391,8 @@ static ATK_1074: [AttackDef; 1] = [
     AttackDef { name: "Hex Hurl", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1075: [AttackDef; 2] = [
-    AttackDef { name: "Gemini Laser", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Zen Blade", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Gemini Laser", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::SnipeBenchDamage(20) },
+    AttackDef { name: "Zen Blade", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1076: [AttackDef; 2] = [
     AttackDef { name: "Calculation", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -3417,7 +3417,7 @@ static ATK_1081: [AttackDef; 1] = [
 ];
 static ATK_1082: [AttackDef; 2] = [
     AttackDef { name: "Mud Shot", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 180, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_1083: [AttackDef; 2] = [
     AttackDef { name: "Iron Defense", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
@@ -3439,19 +3439,19 @@ static ATK_1087: [AttackDef; 2] = [
 ];
 static ATK_1088: [AttackDef; 2] = [
     AttackDef { name: "Mud Stock", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "High Horsepower", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "High Horsepower", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::SelfRecoil(40) },
 ];
 static ATK_1089: [AttackDef; 2] = [
     AttackDef { name: "Rolling Tackle", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Power Gem", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1090: [AttackDef; 2] = [
-    AttackDef { name: "Knock Away", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Knock Away", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(40) },
     AttackDef { name: "Boulder Crush", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1091: [AttackDef; 2] = [
     AttackDef { name: "Gatling Tar", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Cragalanche", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Cragalanche", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::MillOpponentDeck(2) },
 ];
 static ATK_1092: [AttackDef; 2] = [
     AttackDef { name: "Lunge Out", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -3467,7 +3467,7 @@ static ATK_1094: [AttackDef; 2] = [
 ];
 static ATK_1095: [AttackDef; 2] = [
     AttackDef { name: "Repulsor Axe", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Power Stomp", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Power Stomp", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1096: [AttackDef; 2] = [
     AttackDef { name: "Poison Blend", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
@@ -3482,13 +3482,13 @@ static ATK_1098: [AttackDef; 2] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1099: [AttackDef; 1] = [
-    AttackDef { name: "Super Poison Breath", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Super Poison Breath", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_1100: [AttackDef; 1] = [
     AttackDef { name: "Tricky Steps", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_1101: [AttackDef; 1] = [
-    AttackDef { name: "Gnaw Off", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Gnaw Off", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1102: [AttackDef; 2] = [
     AttackDef { name: "Kick Away", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -3499,18 +3499,18 @@ static ATK_1103: [AttackDef; 2] = [
     AttackDef { name: "Damage Collection", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1104: [AttackDef; 1] = [
-    AttackDef { name: "Dirty Beam", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Dirty Beam", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_1105: [AttackDef; 2] = [
     AttackDef { name: "Vengeance Fletching", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 70, extra: AttackExtra::None },
     AttackDef { name: "Speed Wing", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1106: [AttackDef; 2] = [
-    AttackDef { name: "Spike Cannon", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Steel Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Spike Cannon", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 30 } },
+    AttackDef { name: "Steel Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::SelfRecoil(40) },
 ];
 static ATK_1107: [AttackDef; 2] = [
-    AttackDef { name: "Steel Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Steel Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
     AttackDef { name: "Cross Breaker", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1108: [AttackDef; 2] = [
@@ -3519,14 +3519,14 @@ static ATK_1108: [AttackDef; 2] = [
 ];
 static ATK_1109: [AttackDef; 2] = [
     AttackDef { name: "Dig Claws", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Iron Tackle", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Iron Tackle", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1110: [AttackDef; 1] = [
     AttackDef { name: "Beam", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1111: [AttackDef; 2] = [
     AttackDef { name: "Meteor Mash", cost: &[EnergyType::Metal], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Luster Blast", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Luster Blast", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1112: [AttackDef; 1] = [
     AttackDef { name: "Headbutt", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 50, extra: AttackExtra::None },
@@ -3543,8 +3543,8 @@ static ATK_1115: [AttackDef; 2] = [
     AttackDef { name: "Shred", cost: &[EnergyType::Fire, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1116: [AttackDef; 2] = [
-    AttackDef { name: "Retribution Strike", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Kaiser Tackle", cost: &[EnergyType::Fire, EnergyType::Fighting, EnergyType::Fighting], damage: 280, extra: AttackExtra::None },
+    AttackDef { name: "Retribution Strike", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
+    AttackDef { name: "Kaiser Tackle", cost: &[EnergyType::Fire, EnergyType::Fighting, EnergyType::Fighting], damage: 280, extra: AttackExtra::SelfRecoil(60) },
 ];
 static ATK_1117: [AttackDef; 2] = [
     AttackDef { name: "Peak Acceleration", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
@@ -3552,7 +3552,7 @@ static ATK_1117: [AttackDef; 2] = [
 ];
 static ATK_1118: [AttackDef; 2] = [
     AttackDef { name: "Repulsion Bolt", cost: &[EnergyType::Lightning, EnergyType::Psychic], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Cyber Drive", cost: &[EnergyType::Lightning, EnergyType::Psychic, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Cyber Drive", cost: &[EnergyType::Lightning, EnergyType::Psychic, EnergyType::Colorless], damage: 220, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1119: [AttackDef; 2] = [
     AttackDef { name: "Burst Roar", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -3563,8 +3563,8 @@ static ATK_1120: [AttackDef; 2] = [
     AttackDef { name: "Strength", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1121: [AttackDef; 2] = [
-    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Tonguenado", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Tonguenado", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 70 } },
 ];
 static ATK_1122: [AttackDef; 1] = [
     AttackDef { name: "Silent Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -3584,7 +3584,7 @@ static ATK_1126: [AttackDef; 2] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1127: [AttackDef; 2] = [
-    AttackDef { name: "Tail Trickery", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Tail Trickery", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Energy Blender", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_1128: [AttackDef; 2] = [
@@ -3596,11 +3596,11 @@ static ATK_1129: [AttackDef; 1] = [
 ];
 static ATK_1130: [AttackDef; 2] = [
     AttackDef { name: "Speed Dive", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Jet Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Jet Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1131: [AttackDef; 2] = [
     AttackDef { name: "Opposing Winds", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1132: [AttackDef; 2] = [
     AttackDef { name: "Beat", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -3635,14 +3635,14 @@ static ATK_1161: [AttackDef; 1] = [
     AttackDef { name: "String Bind", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1162: [AttackDef; 1] = [
-    AttackDef { name: "Bullet Seed", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Bullet Seed", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 10 } },
 ];
 static ATK_1163: [AttackDef; 2] = [
     AttackDef { name: "Redirected Sunlight", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_1164: [AttackDef; 2] = [
-    AttackDef { name: "Body Slam", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Body Slam", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Seismic Toss", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1165: [AttackDef; 2] = [
@@ -3658,7 +3658,7 @@ static ATK_1167: [AttackDef; 2] = [
     AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1168: [AttackDef; 1] = [
-    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::HealSelf(20) },
 ];
 static ATK_1169: [AttackDef; 2] = [
     AttackDef { name: "Giga Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -3673,13 +3673,13 @@ static ATK_1171: [AttackDef; 1] = [
 ];
 static ATK_1172: [AttackDef; 2] = [
     AttackDef { name: "Drum Beating", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Wood Hammer", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Wood Hammer", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 180, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_1173: [AttackDef; 1] = [
-    AttackDef { name: "Tumbling Attack", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Tumbling Attack", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1174: [AttackDef; 1] = [
-    AttackDef { name: "Do the Wave", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Do the Wave", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::BonusPerOwnBench(20) },
 ];
 static ATK_1175: [AttackDef; 2] = [
     AttackDef { name: "Recovery Net", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -3690,7 +3690,7 @@ static ATK_1176: [AttackDef; 1] = [
 ];
 static ATK_1177: [AttackDef; 2] = [
     AttackDef { name: "Tea Server", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_1178: [AttackDef; 2] = [
     AttackDef { name: "Cursed Drop", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -3702,10 +3702,10 @@ static ATK_1179: [AttackDef; 2] = [
 ];
 static ATK_1180: [AttackDef; 2] = [
     AttackDef { name: "Mountain Stroll", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Ogre Comeback", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Ogre Comeback", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOppBench(20) },
 ];
 static ATK_1181: [AttackDef; 1] = [
-    AttackDef { name: "Myriad Leaf Shower", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Myriad Leaf Shower", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::BonusPerBothEnergy(30) },
 ];
 static ATK_1182: [AttackDef; 1] = [
     AttackDef { name: "Live Coal", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 40, extra: AttackExtra::None },
@@ -3714,33 +3714,33 @@ static ATK_1183: [AttackDef; 1] = [
     AttackDef { name: "Eerie Glow", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1184: [AttackDef; 1] = [
-    AttackDef { name: "Hot Magma", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Hot Magma", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1185: [AttackDef; 2] = [
-    AttackDef { name: "Hot Magma", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Hot Magma", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Ground Burn", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1186: [AttackDef; 2] = [
-    AttackDef { name: "Ramming Shell", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Fire Spin", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Ramming Shell", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+    AttackDef { name: "Fire Spin", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1187: [AttackDef; 1] = [
-    AttackDef { name: "Firebreathing", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Firebreathing", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1188: [AttackDef; 2] = [
     AttackDef { name: "Chop", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Heat Blow", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Heat Blow", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1189: [AttackDef; 1] = [
-    AttackDef { name: "Scorching Fire", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Scorching Fire", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1190: [AttackDef; 2] = [
     AttackDef { name: "Strength", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Fire Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Fire Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 50, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1191: [AttackDef; 2] = [
     AttackDef { name: "Rolling Tackle", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Inferno Onrush", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 210, extra: AttackExtra::None },
+    AttackDef { name: "Inferno Onrush", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 210, extra: AttackExtra::SelfRecoil(70) },
 ];
 static ATK_1192: [AttackDef; 2] = [
     AttackDef { name: "Call for Family", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
@@ -3754,23 +3754,23 @@ static ATK_1194: [AttackDef; 1] = [
     AttackDef { name: "Mind Ruler", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1195: [AttackDef; 2] = [
-    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Ground Melter", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1196: [AttackDef; 2] = [
-    AttackDef { name: "Wrathful Hearth", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Wrathful Hearth", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(20) },
     AttackDef { name: "Dynamic Blaze", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1197: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Tail Rap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Tail Rap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
 ];
 static ATK_1198: [AttackDef; 2] = [
-    AttackDef { name: "Hypnosis", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Double Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Hypnosis", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
+    AttackDef { name: "Double Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 30 } },
 ];
 static ATK_1199: [AttackDef; 2] = [
-    AttackDef { name: "Hypnosis", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hypnosis", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Jumping Uppercut", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1200: [AttackDef; 1] = [
@@ -3789,10 +3789,10 @@ static ATK_1203: [AttackDef; 1] = [
 ];
 static ATK_1204: [AttackDef; 2] = [
     AttackDef { name: "Snip Snip", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Rampaging Hammer", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Rampaging Hammer", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 180, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1205: [AttackDef; 1] = [
-    AttackDef { name: "Flail", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Flail", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
 ];
 static ATK_1206: [AttackDef; 1] = [
     AttackDef { name: "Hydro Splash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
@@ -3801,8 +3801,8 @@ static ATK_1207: [AttackDef; 1] = [
     AttackDef { name: "Astonish", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1208: [AttackDef; 2] = [
-    AttackDef { name: "Damage Beat", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Crazy Headbutt", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Damage Beat", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::BonusPerOppDamageCounter(20) },
+    AttackDef { name: "Crazy Headbutt", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1209: [AttackDef; 1] = [
     AttackDef { name: "Frost Smash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -3820,34 +3820,34 @@ static ATK_1212: [AttackDef; 2] = [
     AttackDef { name: "Flop", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1213: [AttackDef; 1] = [
-    AttackDef { name: "Numbing Water", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Numbing Water", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1214: [AttackDef; 2] = [
     AttackDef { name: "Water Gun", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
     AttackDef { name: "Spit Shot", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1215: [AttackDef; 1] = [
-    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1216: [AttackDef; 1] = [
     AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1217: [AttackDef; 1] = [
-    AttackDef { name: "Giga Impact", cost: &[EnergyType::Water], damage: 250, extra: AttackExtra::None },
+    AttackDef { name: "Giga Impact", cost: &[EnergyType::Water], damage: 250, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1218: [AttackDef; 1] = [
     AttackDef { name: "Interjet", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1219: [AttackDef; 2] = [
-    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::HealSelf(20) },
     AttackDef { name: "Undulating Slice", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1220: [AttackDef; 2] = [
-    AttackDef { name: "Sob", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Sob", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Torrential Pump", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1221: [AttackDef; 2] = [
-    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Thunderbolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
 ];
 static ATK_1222: [AttackDef; 2] = [
@@ -3855,7 +3855,7 @@ static ATK_1222: [AttackDef; 2] = [
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1223: [AttackDef; 1] = [
-    AttackDef { name: "Big Bite", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Big Bite", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 60, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1224: [AttackDef; 2] = [
     AttackDef { name: "Piercing Gaze", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
@@ -3865,11 +3865,11 @@ static ATK_1225: [AttackDef; 1] = [
     AttackDef { name: "Sky Wave", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1226: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1227: [AttackDef; 1] = [
-    AttackDef { name: "Wild Charge", cost: &[EnergyType::Lightning], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Wild Charge", cost: &[EnergyType::Lightning], damage: 70, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1228: [AttackDef; 1] = [
     AttackDef { name: "Pick and Stick", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
@@ -3879,15 +3879,15 @@ static ATK_1229: [AttackDef; 2] = [
     AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1230: [AttackDef; 2] = [
-    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Electric Ball", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1231: [AttackDef; 1] = [
-    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1232: [AttackDef; 2] = [
     AttackDef { name: "Wind Power Charge", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Strong Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Strong Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1233: [AttackDef; 1] = [
     AttackDef { name: "Volt Cyclone", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
@@ -3914,7 +3914,7 @@ static ATK_1239: [AttackDef; 1] = [
 ];
 static ATK_1240: [AttackDef; 2] = [
     AttackDef { name: "One-derful Rumble", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1241: [AttackDef; 2] = [
     AttackDef { name: "Hyper Voice", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
@@ -3954,14 +3954,14 @@ static ATK_1250: [AttackDef; 2] = [
     AttackDef { name: "Crunch", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1251: [AttackDef; 1] = [
-    AttackDef { name: "Mind Bend", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Mind Bend", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1252: [AttackDef; 1] = [
-    AttackDef { name: "Energy Feather", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Energy Feather", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::BonusPerSelfEnergy(30) },
 ];
 static ATK_1253: [AttackDef; 2] = [
     AttackDef { name: "Rollout", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Double Scratch", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Double Scratch", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
 ];
 static ATK_1254: [AttackDef; 2] = [
     AttackDef { name: "Dig Claws", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -3969,11 +3969,11 @@ static ATK_1254: [AttackDef; 2] = [
 ];
 static ATK_1255: [AttackDef; 2] = [
     AttackDef { name: "Blazing Destruction", cost: &[], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Take Down", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1256: [AttackDef; 2] = [
     AttackDef { name: "Proud Fangs", cost: &[], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 90, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1257: [AttackDef; 1] = [
     AttackDef { name: "Power Rush", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -3983,7 +3983,7 @@ static ATK_1258: [AttackDef; 2] = [
     AttackDef { name: "Land Crush", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1259: [AttackDef; 1] = [
-    AttackDef { name: "Best Punch", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Best Punch", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_1260: [AttackDef; 2] = [
     AttackDef { name: "Knuckle Punch", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
@@ -4001,7 +4001,7 @@ static ATK_1263: [AttackDef; 1] = [
     AttackDef { name: "Prize Count", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1264: [AttackDef; 1] = [
-    AttackDef { name: "Rock Shot", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rock Shot", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1265: [AttackDef; 2] = [
     AttackDef { name: "Stun Poison", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4018,15 +4018,15 @@ static ATK_1268: [AttackDef; 1] = [
     AttackDef { name: "Demolish", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1269: [AttackDef; 2] = [
-    AttackDef { name: "Continuous Steps", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Continuous Steps", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::FlipUntilTailsDamage(10) },
     AttackDef { name: "Darkness Fang", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1270: [AttackDef; 2] = [
     AttackDef { name: "Hunting Pack", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Corner", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Corner", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1271: [AttackDef; 2] = [
-    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spit Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
     AttackDef { name: "Spinning Attack", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1272: [AttackDef; 2] = [
@@ -4038,23 +4038,23 @@ static ATK_1273: [AttackDef; 2] = [
     AttackDef { name: "Sludge Bomb", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_1274: [AttackDef; 2] = [
-    AttackDef { name: "Poison Spray", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Relentless Punches", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Poison Spray", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+    AttackDef { name: "Relentless Punches", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 50, extra: AttackExtra::BonusPerOppDamageCounter(50) },
 ];
 static ATK_1275: [AttackDef; 2] = [
     AttackDef { name: "Cutting Wind", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Big Storm", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1276: [AttackDef; 1] = [
-    AttackDef { name: "Double-Edge", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edge", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1277: [AttackDef; 2] = [
-    AttackDef { name: "Steel Tackle", cost: &[EnergyType::Metal], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Steel Tackle", cost: &[EnergyType::Metal], damage: 40, extra: AttackExtra::SelfRecoil(20) },
     AttackDef { name: "Metal Claw", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1278: [AttackDef; 2] = [
     AttackDef { name: "Angry Slam", cost: &[EnergyType::Metal], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Guard Claw", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Guard Claw", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
 ];
 static ATK_1279: [AttackDef; 1] = [
     AttackDef { name: "Steel Burst", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -4065,7 +4065,7 @@ static ATK_1280: [AttackDef; 2] = [
 ];
 static ATK_1281: [AttackDef; 2] = [
     AttackDef { name: "Rally Back", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Running Charge", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Running Charge", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::FlipUntilTailsDamage(100) },
 ];
 static ATK_1282: [AttackDef; 2] = [
     AttackDef { name: "Find a Friend", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4093,14 +4093,14 @@ static ATK_1288: [AttackDef; 1] = [
 ];
 static ATK_1289: [AttackDef; 2] = [
     AttackDef { name: "Lucky Attachment", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1290: [AttackDef; 1] = [
     AttackDef { name: "Return", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_1291: [AttackDef; 2] = [
     AttackDef { name: "Ascension", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1292: [AttackDef; 2] = [
     AttackDef { name: "But First, Food", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4114,7 +4114,7 @@ static ATK_1294: [AttackDef; 1] = [
     AttackDef { name: "Gentle Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1295: [AttackDef; 2] = [
-    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Razor Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1296: [AttackDef; 2] = [
@@ -4122,7 +4122,7 @@ static ATK_1296: [AttackDef; 2] = [
     AttackDef { name: "Gust", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1297: [AttackDef; 1] = [
-    AttackDef { name: "Blood Moon", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+    AttackDef { name: "Blood Moon", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1324: [AttackDef; 1] = [
     AttackDef { name: "Splashing Dodge", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
@@ -4131,7 +4131,7 @@ static ATK_1325: [AttackDef; 1] = [
     AttackDef { name: "Shocking Web", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1326: [AttackDef; 2] = [
-    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Leafage", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1327: [AttackDef; 2] = [
@@ -4143,7 +4143,7 @@ static ATK_1328: [AttackDef; 2] = [
     AttackDef { name: "Power Shot", cost: &[EnergyType::Grass], damage: 170, extra: AttackExtra::None },
 ];
 static ATK_1329: [AttackDef; 1] = [
-    AttackDef { name: "Wood Hammer", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Wood Hammer", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1330: [AttackDef; 2] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -4158,7 +4158,7 @@ static ATK_1332: [AttackDef; 2] = [
     AttackDef { name: "Anachronism Repulsor", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1333: [AttackDef; 2] = [
-    AttackDef { name: "Hold Still", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hold Still", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Razor Fin", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1334: [AttackDef; 2] = [
@@ -4171,7 +4171,7 @@ static ATK_1335: [AttackDef; 2] = [
 ];
 static ATK_1336: [AttackDef; 2] = [
     AttackDef { name: "Cut", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Beset", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Beset", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1337: [AttackDef; 2] = [
     AttackDef { name: "Slash", cost: &[EnergyType::Water], damage: 40, extra: AttackExtra::None },
@@ -4195,7 +4195,7 @@ static ATK_1342: [AttackDef; 1] = [
     AttackDef { name: "Will-O-Wisp", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1343: [AttackDef; 1] = [
-    AttackDef { name: "Shadow Bind", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Shadow Bind", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1344: [AttackDef; 2] = [
     AttackDef { name: "Healing Pirouette", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
@@ -4203,22 +4203,22 @@ static ATK_1344: [AttackDef; 2] = [
 ];
 static ATK_1345: [AttackDef; 2] = [
     AttackDef { name: "Mystical Return", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1346: [AttackDef; 2] = [
     AttackDef { name: "Light Punch", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Frog Hop", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Frog Hop", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1347: [AttackDef; 2] = [
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
     AttackDef { name: "Clean Hit", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1348: [AttackDef; 1] = [
-    AttackDef { name: "Mad Bite", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Mad Bite", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 100, extra: AttackExtra::BonusPerOppDamageCounter(30) },
 ];
 static ATK_1349: [AttackDef; 2] = [
     AttackDef { name: "Iron Smasher", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Smashing Wing", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Smashing Wing", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1350: [AttackDef; 2] = [
     AttackDef { name: "Lead", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
@@ -4226,7 +4226,7 @@ static ATK_1350: [AttackDef; 2] = [
 ];
 static ATK_1351: [AttackDef; 2] = [
     AttackDef { name: "Speed Dive", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Pitch-Black Blade", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Pitch-Black Blade", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 80, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1352: [AttackDef; 1] = [
     AttackDef { name: "Poison Fang", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
@@ -4236,7 +4236,7 @@ static ATK_1353: [AttackDef; 1] = [
 ];
 static ATK_1354: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Double Scratch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Double Scratch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
 ];
 static ATK_1355: [AttackDef; 2] = [
     AttackDef { name: "Illusory Hijacking", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -4259,7 +4259,7 @@ static ATK_1359: [AttackDef; 2] = [
     AttackDef { name: "Chain-Crazed", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1360: [AttackDef; 1] = [
-    AttackDef { name: "Dirty Headbutt", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
+    AttackDef { name: "Dirty Headbutt", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 190, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1361: [AttackDef; 1] = [
     AttackDef { name: "Cruel Arrow", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4278,7 +4278,7 @@ static ATK_1365: [AttackDef; 1] = [
     AttackDef { name: "Nasal Lariat", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1366: [AttackDef; 2] = [
-    AttackDef { name: "Rigidify", cost: &[EnergyType::Metal], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Rigidify", cost: &[EnergyType::Metal], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
     AttackDef { name: "Headbutt Bounce", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1367: [AttackDef; 2] = [
@@ -4296,10 +4296,10 @@ static ATK_1370: [AttackDef; 1] = [
     AttackDef { name: "Trifrost", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1371: [AttackDef; 1] = [
-    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 20 } },
 ];
 static ATK_1372: [AttackDef; 2] = [
-    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 50 } },
     AttackDef { name: "Slashing Claw", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1373: [AttackDef; 2] = [
@@ -4310,7 +4310,7 @@ static ATK_1374: [AttackDef; 1] = [
     AttackDef { name: "Energy Assist", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1375: [AttackDef; 1] = [
-    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1376: [AttackDef; 2] = [
     AttackDef { name: "Power Charger", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -4323,27 +4323,27 @@ static ATK_1389: [AttackDef; 1] = [
     AttackDef { name: "Swift", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1390: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Leaf Step", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1391: [AttackDef; 1] = [
-    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass], damage: 50, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1392: [AttackDef; 1] = [
     AttackDef { name: "Miasma Wind", cost: &[EnergyType::Grass], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1393: [AttackDef; 2] = [
-    AttackDef { name: "Nosh", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Nosh", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(40) },
     AttackDef { name: "Loom Over", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1394: [AttackDef; 1] = [
     AttackDef { name: "Reaping Dash", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1395: [AttackDef; 1] = [
-    AttackDef { name: "Ambush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Ambush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(30) },
 ];
 static ATK_1396: [AttackDef; 1] = [
-    AttackDef { name: "Double Spin", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Double Spin", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_1397: [AttackDef; 2] = [
     AttackDef { name: "Breezy Gift", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4369,38 +4369,38 @@ static ATK_1403: [AttackDef; 2] = [
     AttackDef { name: "Gentle Slap", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1404: [AttackDef; 2] = [
-    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Whip Smash", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1405: [AttackDef; 1] = [
     AttackDef { name: "Flop", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1406: [AttackDef; 1] = [
-    AttackDef { name: "Burning Run", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Burning Run", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipBonusDamage(60) },
 ];
 static ATK_1407: [AttackDef; 1] = [
     AttackDef { name: "Heat Blast", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1408: [AttackDef; 1] = [
-    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1409: [AttackDef; 2] = [
     AttackDef { name: "Sudden Scorching", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Flamethrower", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Flamethrower", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1410: [AttackDef; 2] = [
     AttackDef { name: "Ring of Fire", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Inferno Onrush", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Inferno Onrush", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::SelfRecoil(60) },
 ];
 static ATK_1411: [AttackDef; 1] = [
-    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
 ];
 static ATK_1412: [AttackDef; 2] = [
     AttackDef { name: "Low Sweep", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1413: [AttackDef; 2] = [
-    AttackDef { name: "Flare Strike", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 280, extra: AttackExtra::None },
+    AttackDef { name: "Flare Strike", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 280, extra: AttackExtra::CannotAttackNextTurn },
     AttackDef { name: "Garnet Volley", cost: &[EnergyType::Fire, EnergyType::Fighting, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1414: [AttackDef; 1] = [
@@ -4411,14 +4411,14 @@ static ATK_1415: [AttackDef; 2] = [
     AttackDef { name: "Surf", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1416: [AttackDef; 2] = [
-    AttackDef { name: "Power Splash", cost: &[EnergyType::Water], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Power Splash", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::BonusPerSelfEnergy(40) },
     AttackDef { name: "Larimar Rain", cost: &[EnergyType::Water, EnergyType::Psychic, EnergyType::Metal], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1417: [AttackDef; 1] = [
     AttackDef { name: "Rollout", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1418: [AttackDef; 1] = [
-    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1419: [AttackDef; 1] = [
     AttackDef { name: "Sprinkle Water", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
@@ -4428,7 +4428,7 @@ static ATK_1420: [AttackDef; 2] = [
     AttackDef { name: "Razor Fin", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1421: [AttackDef; 1] = [
-    AttackDef { name: "Splashing Turn", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Splashing Turn", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_1422: [AttackDef; 1] = [
     AttackDef { name: "Tidal Wave", cost: &[EnergyType::Water, EnergyType::Water], damage: 150, extra: AttackExtra::None },
@@ -4440,10 +4440,10 @@ static ATK_1424: [AttackDef; 1] = [
     AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1425: [AttackDef; 1] = [
-    AttackDef { name: "Shifting Shuriken", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Shifting Shuriken", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::CoinFlipBonusDamage(100) },
 ];
 static ATK_1426: [AttackDef; 1] = [
-    AttackDef { name: "Haymaker", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 250, extra: AttackExtra::None },
+    AttackDef { name: "Haymaker", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 250, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1427: [AttackDef; 1] = [
     AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -4455,7 +4455,7 @@ static ATK_1429: [AttackDef; 1] = [
     AttackDef { name: "Sonic Edge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_1430: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Magnum Punch", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1431: [AttackDef; 2] = [
@@ -4463,11 +4463,11 @@ static ATK_1431: [AttackDef; 2] = [
     AttackDef { name: "Unleash Lightning", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 220, extra: AttackExtra::None },
 ];
 static ATK_1432: [AttackDef; 1] = [
-    AttackDef { name: "Double Voltage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Double Voltage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
 ];
 static ATK_1433: [AttackDef; 2] = [
     AttackDef { name: "Disorienting Flash", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1434: [AttackDef; 1] = [
     AttackDef { name: "Jolting Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4487,7 +4487,7 @@ static ATK_1438: [AttackDef; 1] = [
     AttackDef { name: "Electrifying Chance", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1439: [AttackDef; 1] = [
-    AttackDef { name: "Combat Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Combat Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOppBench(20) },
 ];
 static ATK_1440: [AttackDef; 1] = [
     AttackDef { name: "Targeted Spark", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
@@ -4504,14 +4504,14 @@ static ATK_1443: [AttackDef; 1] = [
     AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1444: [AttackDef; 1] = [
-    AttackDef { name: "Expand", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Expand", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::SelfDamageReductionNextTurn(10) },
 ];
 static ATK_1445: [AttackDef; 1] = [
     AttackDef { name: "Everyone Explode Now", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1446: [AttackDef; 2] = [
     AttackDef { name: "Flower Shower", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Play Rough", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1447: [AttackDef; 1] = [
     AttackDef { name: "Mumble", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
@@ -4525,7 +4525,7 @@ static ATK_1449: [AttackDef; 2] = [
     AttackDef { name: "Stampede", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1450: [AttackDef; 1] = [
-    AttackDef { name: "Wonder Shine", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Wonder Shine", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1451: [AttackDef; 1] = [
     AttackDef { name: "Peck", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
@@ -4541,7 +4541,7 @@ static ATK_1454: [AttackDef; 1] = [
     AttackDef { name: "Adjusted Horn", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
 ];
 static ATK_1455: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1456: [AttackDef; 2] = [
     AttackDef { name: "Growl", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
@@ -4560,11 +4560,11 @@ static ATK_1460: [AttackDef; 1] = [
     AttackDef { name: "Beat", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1461: [AttackDef; 2] = [
-    AttackDef { name: "Calm Mind", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Calm Mind", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(20) },
     AttackDef { name: "Chop", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1462: [AttackDef; 1] = [
-    AttackDef { name: "Double Smash", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Double Smash", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 40 } },
 ];
 static ATK_1463: [AttackDef; 2] = [
     AttackDef { name: "Chi-Atsu", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -4584,7 +4584,7 @@ static ATK_1467: [AttackDef; 1] = [
     AttackDef { name: "Gale Roundhouse", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1468: [AttackDef; 2] = [
-    AttackDef { name: "Leer", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Leer", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Low Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1469: [AttackDef; 2] = [
@@ -4600,18 +4600,18 @@ static ATK_1471: [AttackDef; 2] = [
     AttackDef { name: "All-Out Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1472: [AttackDef; 1] = [
-    AttackDef { name: "Block Hammer", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Block Hammer", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 170, extra: AttackExtra::SelfDamageReductionNextTurn(60) },
 ];
 static ATK_1473: [AttackDef; 1] = [
     AttackDef { name: "Resolute Fang", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1474: [AttackDef; 2] = [
     AttackDef { name: "Drool", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Super Poison Breath", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Super Poison Breath", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_1475: [AttackDef; 2] = [
     AttackDef { name: "Devouring Mouth", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Venomous Hit", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Venomous Hit", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_1476: [AttackDef; 2] = [
     AttackDef { name: "Pull", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
@@ -4627,21 +4627,21 @@ static ATK_1478: [AttackDef; 2] = [
 ];
 static ATK_1479: [AttackDef; 2] = [
     AttackDef { name: "Goad 'n' Grab", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Knuckle Sandwich", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Knuckle Sandwich", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1480: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 70, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1481: [AttackDef; 2] = [
     AttackDef { name: "Swelling Wish", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Slap", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1482: [AttackDef; 2] = [
-    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Beam", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1483: [AttackDef; 1] = [
-    AttackDef { name: "Iron Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Iron Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1484: [AttackDef; 1] = [
     AttackDef { name: "Hyper Ray", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
@@ -4659,14 +4659,14 @@ static ATK_1487: [AttackDef; 2] = [
     AttackDef { name: "Reforged Axe", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 250, extra: AttackExtra::None },
 ];
 static ATK_1488: [AttackDef; 1] = [
-    AttackDef { name: "Iron Swing", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Iron Swing", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 100 } },
 ];
 static ATK_1489: [AttackDef; 2] = [
     AttackDef { name: "Hammer In", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Raging Hammer", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Raging Hammer", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
 ];
 static ATK_1490: [AttackDef; 1] = [
-    AttackDef { name: "Iron Blaster", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Iron Blaster", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1491: [AttackDef; 1] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -4675,7 +4675,7 @@ static ATK_1492: [AttackDef; 1] = [
     AttackDef { name: "Outta-Control Dash", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1493: [AttackDef; 1] = [
-    AttackDef { name: "Rock Tomb", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Rock Tomb", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1494: [AttackDef; 2] = [
     AttackDef { name: "Thunderburst Storm", cost: &[EnergyType::Lightning, EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
@@ -4689,7 +4689,7 @@ static ATK_1496: [AttackDef; 2] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1497: [AttackDef; 1] = [
-    AttackDef { name: "Triple Stab", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Triple Stab", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_1498: [AttackDef; 1] = [
     AttackDef { name: "Speed Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -4704,11 +4704,11 @@ static ATK_1501: [AttackDef; 1] = [
     AttackDef { name: "Assault Landing", cost: &[EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1502: [AttackDef; 1] = [
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1503: [AttackDef; 2] = [
     AttackDef { name: "Knuckle Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Storm Barrier", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Storm Barrier", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
 ];
 static ATK_1504: [AttackDef; 1] = [
     AttackDef { name: "Send Back", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -4740,19 +4740,19 @@ static ATK_1526: [AttackDef; 1] = [
     AttackDef { name: "Precocious Evolution", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1527: [AttackDef; 1] = [
-    AttackDef { name: "Absorb", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Absorb", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_1528: [AttackDef; 1] = [
     AttackDef { name: "Barrage O'Clock", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1529: [AttackDef; 1] = [
-    AttackDef { name: "Vengeful Crush", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Vengeful Crush", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::BonusPerOppPrizeTaken(30) },
 ];
 static ATK_1530: [AttackDef; 1] = [
     AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1531: [AttackDef; 2] = [
-    AttackDef { name: "Wander About", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Wander About", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
     AttackDef { name: "Tackle", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1532: [AttackDef; 2] = [
@@ -4770,18 +4770,18 @@ static ATK_1535: [AttackDef; 2] = [
     AttackDef { name: "Annihilating Anchor", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1536: [AttackDef; 2] = [
-    AttackDef { name: "Leaf Drain", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Leaf Drain", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::HealSelf(20) },
     AttackDef { name: "Jungle Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1537: [AttackDef; 1] = [
     AttackDef { name: "Headbutt Bounce", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1538: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Rollout", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1539: [AttackDef; 2] = [
-    AttackDef { name: "Triple Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Triple Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(3) },
     AttackDef { name: "Counterturn", cost: &[EnergyType::Grass], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1540: [AttackDef; 2] = [
@@ -4789,10 +4789,10 @@ static ATK_1540: [AttackDef; 2] = [
     AttackDef { name: "Entangling Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1541: [AttackDef; 1] = [
-    AttackDef { name: "Take Down", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1542: [AttackDef; 1] = [
-    AttackDef { name: "Fire Soul", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Fire Soul", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_1543: [AttackDef; 2] = [
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
@@ -4803,7 +4803,7 @@ static ATK_1544: [AttackDef; 2] = [
     AttackDef { name: "Shining Blaze", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1545: [AttackDef; 2] = [
-    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Sunny Assist", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1546: [AttackDef; 1] = [
@@ -4813,7 +4813,7 @@ static ATK_1547: [AttackDef; 1] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1548: [AttackDef; 1] = [
-    AttackDef { name: "Double Smash", cost: &[EnergyType::Fire], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Double Smash", cost: &[EnergyType::Fire], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 70 } },
 ];
 static ATK_1549: [AttackDef; 2] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -4821,11 +4821,11 @@ static ATK_1549: [AttackDef; 2] = [
 ];
 static ATK_1550: [AttackDef; 2] = [
     AttackDef { name: "Leech Life", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Turbulent Wings", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Turbulent Wings", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_1551: [AttackDef; 2] = [
     AttackDef { name: "Energy Assist", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Fireworks", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Fireworks", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1552: [AttackDef; 2] = [
     AttackDef { name: "Live Coal", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
@@ -4836,10 +4836,10 @@ static ATK_1553: [AttackDef; 2] = [
     AttackDef { name: "Heat Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1554: [AttackDef; 1] = [
-    AttackDef { name: "Heat Burn", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Heat Burn", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1555: [AttackDef; 1] = [
-    AttackDef { name: "Heat Breath", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Heat Breath", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(50) },
 ];
 static ATK_1556: [AttackDef; 1] = [
     AttackDef { name: "Torcherto", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -4849,7 +4849,7 @@ static ATK_1557: [AttackDef; 1] = [
 ];
 static ATK_1558: [AttackDef; 2] = [
     AttackDef { name: "Light Punch", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Flamethrower", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Flamethrower", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1559: [AttackDef; 2] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -4857,14 +4857,14 @@ static ATK_1559: [AttackDef; 2] = [
 ];
 static ATK_1560: [AttackDef; 2] = [
     AttackDef { name: "Cursed Edge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Black Blaze Slash", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Black Blaze Slash", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1561: [AttackDef; 2] = [
     AttackDef { name: "Abyssal Flames", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Raging Amethyst", cost: &[EnergyType::Fire, EnergyType::Psychic, EnergyType::Metal], damage: 280, extra: AttackExtra::None },
 ];
 static ATK_1562: [AttackDef; 1] = [
-    AttackDef { name: "Spicy Rage", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Spicy Rage", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 10, extra: AttackExtra::BonusPerSelfDamageCounter(70) },
 ];
 static ATK_1563: [AttackDef; 2] = [
     AttackDef { name: "Lunge Out", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
@@ -4879,13 +4879,13 @@ static ATK_1565: [AttackDef; 2] = [
     AttackDef { name: "Aqua Dive", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1566: [AttackDef; 1] = [
-    AttackDef { name: "Leap Out", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Leap Out", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_1567: [AttackDef; 1] = [
-    AttackDef { name: "Hypno Splash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Hypno Splash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_1568: [AttackDef; 1] = [
-    AttackDef { name: "Powder Snow", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Powder Snow", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_1569: [AttackDef; 2] = [
     AttackDef { name: "Lunge Out", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
@@ -4893,24 +4893,24 @@ static ATK_1569: [AttackDef; 2] = [
 ];
 static ATK_1570: [AttackDef; 2] = [
     AttackDef { name: "Frigid Fangs", cost: &[EnergyType::Water], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Megaton Fall", cost: &[EnergyType::Water, EnergyType::Water], damage: 170, extra: AttackExtra::None },
+    AttackDef { name: "Megaton Fall", cost: &[EnergyType::Water, EnergyType::Water], damage: 170, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_1571: [AttackDef; 1] = [
     AttackDef { name: "Sprinkle Water", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1572: [AttackDef; 2] = [
     AttackDef { name: "Call Sign", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Ice Beam", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ice Beam", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1573: [AttackDef; 2] = [
     AttackDef { name: "Ice Age", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
-    AttackDef { name: "Black Frost", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 250, extra: AttackExtra::None },
+    AttackDef { name: "Black Frost", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 250, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1574: [AttackDef; 1] = [
-    AttackDef { name: "Big Bite", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Big Bite", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1575: [AttackDef; 1] = [
-    AttackDef { name: "Aerial Ace", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Aerial Ace", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1576: [AttackDef; 1] = [
     AttackDef { name: "Aqua Edge", cost: &[EnergyType::Water], damage: 40, extra: AttackExtra::None },
@@ -4919,7 +4919,7 @@ static ATK_1577: [AttackDef; 1] = [
     AttackDef { name: "Hydro Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1578: [AttackDef; 1] = [
-    AttackDef { name: "Draining Fin", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Draining Fin", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::HealSelf(20) },
 ];
 static ATK_1579: [AttackDef; 1] = [
     AttackDef { name: "Dangerous Mouth", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
@@ -4931,7 +4931,7 @@ static ATK_1581: [AttackDef; 1] = [
     AttackDef { name: "Icicle Loop", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1582: [AttackDef; 1] = [
-    AttackDef { name: "Topaz Bolt", cost: &[EnergyType::Grass, EnergyType::Lightning, EnergyType::Metal], damage: 300, extra: AttackExtra::None },
+    AttackDef { name: "Topaz Bolt", cost: &[EnergyType::Grass, EnergyType::Lightning, EnergyType::Metal], damage: 300, extra: AttackExtra::DiscardSelfEnergy(3) },
 ];
 static ATK_1583: [AttackDef; 1] = [
     AttackDef { name: "Lightning Ball", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
@@ -4941,14 +4941,14 @@ static ATK_1584: [AttackDef; 1] = [
 ];
 static ATK_1585: [AttackDef; 2] = [
     AttackDef { name: "Mighty Magnetism", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
-    AttackDef { name: "Zap Cannon", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Zap Cannon", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1586: [AttackDef; 2] = [
     AttackDef { name: "Crushing Pulse", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Energy Short", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1587: [AttackDef; 2] = [
-    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1588: [AttackDef; 2] = [
@@ -4963,7 +4963,7 @@ static ATK_1590: [AttackDef; 2] = [
     AttackDef { name: "Prize Count", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1591: [AttackDef; 1] = [
-    AttackDef { name: "Aerial Ace", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Aerial Ace", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1592: [AttackDef; 2] = [
     AttackDef { name: "Glide", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -4981,7 +4981,7 @@ static ATK_1595: [AttackDef; 1] = [
     AttackDef { name: "Pound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1596: [AttackDef; 1] = [
-    AttackDef { name: "Draining Kiss", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Draining Kiss", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_1597: [AttackDef; 1] = [
     AttackDef { name: "Speed Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
@@ -4990,13 +4990,13 @@ static ATK_1598: [AttackDef; 1] = [
     AttackDef { name: "Rolling Tackle", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1599: [AttackDef; 1] = [
-    AttackDef { name: "Double-Edge", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 230, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edge", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 230, extra: AttackExtra::SelfRecoil(50) },
 ];
 static ATK_1600: [AttackDef; 1] = [
     AttackDef { name: "Delightful Kiss", cost: &[], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1601: [AttackDef; 1] = [
-    AttackDef { name: "Eon Blade", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Eon Blade", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1602: [AttackDef; 2] = [
     AttackDef { name: "Skill Dive", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -5013,8 +5013,8 @@ static ATK_1605: [AttackDef; 1] = [
     AttackDef { name: "Neurokinesis", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1606: [AttackDef; 2] = [
-    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1607: [AttackDef; 2] = [
     AttackDef { name: "Mumble", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
@@ -5040,22 +5040,22 @@ static ATK_1612: [AttackDef; 2] = [
     AttackDef { name: "Gnaw", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1613: [AttackDef; 2] = [
-    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Giga Impact", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
+    AttackDef { name: "Giga Impact", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1614: [AttackDef; 2] = [
     AttackDef { name: "Energy Assist", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Dazzle Dance", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Dazzle Dance", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1615: [AttackDef; 1] = [
     AttackDef { name: "Sand Spray", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1616: [AttackDef; 2] = [
-    AttackDef { name: "Sand Tomb", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Sand Tomb", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Barite Jail", cost: &[EnergyType::Water, EnergyType::Psychic, EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1617: [AttackDef; 2] = [
-    AttackDef { name: "Perplex", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Perplex", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Mental Crush", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_1618: [AttackDef; 1] = [
@@ -5066,7 +5066,7 @@ static ATK_1619: [AttackDef; 1] = [
 ];
 static ATK_1620: [AttackDef; 2] = [
     AttackDef { name: "Mystical Eyes", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Spiral Drain", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Spiral Drain", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_1621: [AttackDef; 2] = [
     AttackDef { name: "Perplexing Transfer", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -5077,7 +5077,7 @@ static ATK_1622: [AttackDef; 2] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1623: [AttackDef; 1] = [
-    AttackDef { name: "Dual Chop", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Dual Chop", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_1624: [AttackDef; 2] = [
     AttackDef { name: "Sweep the Leg", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
@@ -5114,11 +5114,11 @@ static ATK_1632: [AttackDef; 1] = [
     AttackDef { name: "Mud Shot", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1633: [AttackDef; 2] = [
-    AttackDef { name: "Burrow", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Burrow", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Mud-Slap", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1634: [AttackDef; 2] = [
-    AttackDef { name: "Digging Claw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Digging Claw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Drill Smash", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1635: [AttackDef; 2] = [
@@ -5129,7 +5129,7 @@ static ATK_1636: [AttackDef; 1] = [
     AttackDef { name: "Coordinated Throwing", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1637: [AttackDef; 1] = [
-    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1638: [AttackDef; 2] = [
     AttackDef { name: "Chop", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
@@ -5147,15 +5147,15 @@ static ATK_1641: [AttackDef; 2] = [
     AttackDef { name: "Hammer In", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_1642: [AttackDef; 2] = [
-    AttackDef { name: "Stomp Off", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Stomp Off", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::MillOpponentDeck(1) },
     AttackDef { name: "Bite", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1643: [AttackDef; 2] = [
-    AttackDef { name: "Stomp Off", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Stomp Off", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::MillOpponentDeck(2) },
     AttackDef { name: "Darkness Fang", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1644: [AttackDef; 2] = [
-    AttackDef { name: "Crashing Headbutt", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Crashing Headbutt", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 200, extra: AttackExtra::MillOpponentDeck(3) },
     AttackDef { name: "Obsidian", cost: &[EnergyType::Psychic, EnergyType::Darkness, EnergyType::Metal, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1645: [AttackDef; 1] = [
@@ -5166,23 +5166,23 @@ static ATK_1646: [AttackDef; 2] = [
     AttackDef { name: "Energized Graffiti", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1647: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_1648: [AttackDef; 1] = [
     AttackDef { name: "Trio-Cheehoo", cost: &[], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1649: [AttackDef; 1] = [
-    AttackDef { name: "Steel Wing", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Steel Wing", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_1650: [AttackDef; 1] = [
-    AttackDef { name: "Raging Hammer", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Raging Hammer", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 60, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
 ];
 static ATK_1651: [AttackDef; 1] = [
-    AttackDef { name: "Shield Attack", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Shield Attack", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1652: [AttackDef; 2] = [
     AttackDef { name: "Spinning Attack", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Double Impact", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Double Impact", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 100 } },
 ];
 static ATK_1653: [AttackDef; 2] = [
     AttackDef { name: "Stick 'n' Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -5190,7 +5190,7 @@ static ATK_1653: [AttackDef; 2] = [
 ];
 static ATK_1654: [AttackDef; 2] = [
     AttackDef { name: "Confront", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Duralubeam", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Duralubeam", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1655: [AttackDef; 1] = [
     AttackDef { name: "Metal Defender", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal], damage: 220, extra: AttackExtra::None },
@@ -5224,15 +5224,15 @@ static ATK_1662: [AttackDef; 2] = [
 ];
 static ATK_1663: [AttackDef; 2] = [
     AttackDef { name: "Nutrients", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Trip Over", cost: &[EnergyType::Grass, EnergyType::Fire], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Trip Over", cost: &[EnergyType::Grass, EnergyType::Fire], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(30) },
 ];
 static ATK_1664: [AttackDef; 2] = [
-    AttackDef { name: "Acidic Spit", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Acidic Spit", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerOppDamageCounter(20) },
     AttackDef { name: "Speed Dive", cost: &[EnergyType::Grass, EnergyType::Fire], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1665: [AttackDef; 2] = [
     AttackDef { name: "Melting Sweetness", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Grass, EnergyType::Fire], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Grass, EnergyType::Fire], damage: 130, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1666: [AttackDef; 2] = [
     AttackDef { name: "Dyna-Blast", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
@@ -5243,10 +5243,10 @@ static ATK_1667: [AttackDef; 2] = [
     AttackDef { name: "Cinnabar Lure", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1668: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1669: [AttackDef; 2] = [
-    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Mega Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1670: [AttackDef; 1] = [
@@ -5256,10 +5256,10 @@ static ATK_1671: [AttackDef; 1] = [
     AttackDef { name: "Slashing Claw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1672: [AttackDef; 1] = [
-    AttackDef { name: "Great Swing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 280, extra: AttackExtra::None },
+    AttackDef { name: "Great Swing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 280, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1673: [AttackDef; 1] = [
-    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1674: [AttackDef; 1] = [
     AttackDef { name: "Fury Cutter", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -5269,7 +5269,7 @@ static ATK_1675: [AttackDef; 1] = [
 ];
 static ATK_1676: [AttackDef; 2] = [
     AttackDef { name: "Ready to Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Smashing Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Smashing Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1677: [AttackDef; 1] = [
     AttackDef { name: "Flap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -5280,7 +5280,7 @@ static ATK_1678: [AttackDef; 2] = [
 ];
 static ATK_1679: [AttackDef; 2] = [
     AttackDef { name: "Tiny Bolt", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1680: [AttackDef; 2] = [
     AttackDef { name: "Parabolic Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -5291,19 +5291,19 @@ static ATK_1681: [AttackDef; 2] = [
     AttackDef { name: "Smack", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1682: [AttackDef; 1] = [
-    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
 ];
 static ATK_1683: [AttackDef; 2] = [
     AttackDef { name: "Familial March", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Incessant Incisors", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Incessant Incisors", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 30 } },
 ];
 static ATK_1684: [AttackDef; 2] = [
-    AttackDef { name: "Break Through", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Break Through", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::SnipeBenchDamage(30) },
     AttackDef { name: "Zircon Road", cost: &[EnergyType::Grass, EnergyType::Fire, EnergyType::Psychic], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_1685: [AttackDef; 2] = [
     AttackDef { name: "Precise Beak", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Brave Bird", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Brave Bird", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1686: [AttackDef; 2] = [
     AttackDef { name: "Prism Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -5316,7 +5316,7 @@ static ATK_1717: [AttackDef; 1] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1718: [AttackDef; 2] = [
-    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1719: [AttackDef; 1] = [
@@ -5331,7 +5331,7 @@ static ATK_1721: [AttackDef; 2] = [
 ];
 static ATK_1722: [AttackDef; 2] = [
     AttackDef { name: "Burning Charge", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
-    AttackDef { name: "Carnelian", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 280, extra: AttackExtra::None },
+    AttackDef { name: "Carnelian", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 280, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1723: [AttackDef; 2] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
@@ -5339,7 +5339,7 @@ static ATK_1723: [AttackDef; 2] = [
 ];
 static ATK_1724: [AttackDef; 2] = [
     AttackDef { name: "Fire Mane", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Flame Tackle", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Flame Tackle", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1725: [AttackDef; 2] = [
     AttackDef { name: "Water Gun", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
@@ -5349,27 +5349,27 @@ static ATK_1726: [AttackDef; 1] = [
     AttackDef { name: "Wash the Slate Clean", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1727: [AttackDef; 1] = [
-    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Colorless], damage: 60, extra: AttackExtra::DrawCards(2) },
 ];
 static ATK_1728: [AttackDef; 2] = [
     AttackDef { name: "Severe Squall", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Aquamarine", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 280, extra: AttackExtra::None },
+    AttackDef { name: "Aquamarine", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 280, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1729: [AttackDef; 2] = [
-    AttackDef { name: "Overrun", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Overrun", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::SnipeBenchDamage(30) },
     AttackDef { name: "Aurora Beam", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1730: [AttackDef; 2] = [
-    AttackDef { name: "Frost Bullet", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Frost Bullet", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 110, extra: AttackExtra::SnipeBenchDamage(30) },
     AttackDef { name: "Euclase", cost: &[EnergyType::Grass, EnergyType::Water, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1731: [AttackDef; 2] = [
     AttackDef { name: "Tail Whap", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 220, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1732: [AttackDef; 2] = [
     AttackDef { name: "Flashing Spear", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Dravite", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 280, extra: AttackExtra::None },
+    AttackDef { name: "Dravite", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 280, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1733: [AttackDef; 2] = [
     AttackDef { name: "Psych Out", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
@@ -5379,7 +5379,7 @@ static ATK_1734: [AttackDef; 1] = [
     AttackDef { name: "Fairy Wind", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1735: [AttackDef; 1] = [
-    AttackDef { name: "Perfume Press", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Perfume Press", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1736: [AttackDef; 1] = [
     AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
@@ -5392,7 +5392,7 @@ static ATK_1738: [AttackDef; 2] = [
     AttackDef { name: "Hammer In", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1739: [AttackDef; 1] = [
-    AttackDef { name: "Quick Attack", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1740: [AttackDef; 2] = [
     AttackDef { name: "Aura Uppercut", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
@@ -5406,7 +5406,7 @@ static ATK_1742: [AttackDef; 2] = [
     AttackDef { name: "Land Crush", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1743: [AttackDef; 2] = [
-    AttackDef { name: "Moon Mirage", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Moon Mirage", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Onyx", cost: &[EnergyType::Lightning, EnergyType::Psychic, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1744: [AttackDef; 1] = [
@@ -5420,7 +5420,7 @@ static ATK_1746: [AttackDef; 2] = [
     AttackDef { name: "Pitch-Black Fangs", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1747: [AttackDef; 2] = [
-    AttackDef { name: "Grind", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Grind", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerSelfEnergy(50) },
     AttackDef { name: "Tyrannical Crush", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_1748: [AttackDef; 1] = [
@@ -5431,14 +5431,14 @@ static ATK_1749: [AttackDef; 1] = [
 ];
 static ATK_1750: [AttackDef; 2] = [
     AttackDef { name: "Wrack Down", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Iron Buster", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Iron Buster", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1751: [AttackDef; 1] = [
     AttackDef { name: "Coruscating Quartz", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 200, extra: AttackExtra::None },
 ];
 static ATK_1752: [AttackDef; 2] = [
     AttackDef { name: "Strength", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
-    AttackDef { name: "Toss-and-Turn Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Toss-and-Turn Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 120 } },
 ];
 static ATK_1753: [AttackDef; 1] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -5473,7 +5473,7 @@ static ATK_1762: [AttackDef; 1] = [
 ];
 static ATK_1763: [AttackDef; 2] = [
     AttackDef { name: "Strafe", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Sonic Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Sonic Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1772: [AttackDef; 1] = [
     AttackDef { name: "Bug Bite", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
@@ -5488,7 +5488,7 @@ static ATK_1775: [AttackDef; 1] = [
     AttackDef { name: "Leech Life", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1776: [AttackDef; 2] = [
-    AttackDef { name: "Spore", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spore", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
     AttackDef { name: "Scissor Swing", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1777: [AttackDef; 1] = [
@@ -5498,17 +5498,17 @@ static ATK_1778: [AttackDef; 1] = [
     AttackDef { name: "Spinning Attack", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1779: [AttackDef; 1] = [
-    AttackDef { name: "Corner", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Corner", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_1780: [AttackDef; 1] = [
     AttackDef { name: "Push Down", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1781: [AttackDef; 1] = [
-    AttackDef { name: "Spore Ball", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Spore Ball", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_1782: [AttackDef; 2] = [
-    AttackDef { name: "Spore Ball", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Champignon's Swing", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Spore Ball", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
+    AttackDef { name: "Champignon's Swing", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 100, extra: AttackExtra::CoinFlipBonusDamage(80) },
 ];
 static ATK_1783: [AttackDef; 1] = [
     AttackDef { name: "Shell Smack", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -5520,11 +5520,11 @@ static ATK_1785: [AttackDef; 1] = [
     AttackDef { name: "Crunch", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1786: [AttackDef; 2] = [
-    AttackDef { name: "Leaf Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Leaf Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Slicing Blade", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1787: [AttackDef; 1] = [
-    AttackDef { name: "Tons of Treading", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Tons of Treading", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
 ];
 static ATK_1788: [AttackDef; 1] = [
     AttackDef { name: "Magical Leaf", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -5536,10 +5536,10 @@ static ATK_1790: [AttackDef; 1] = [
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1791: [AttackDef; 1] = [
-    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1792: [AttackDef; 1] = [
-    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 90, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1793: [AttackDef; 1] = [
     AttackDef { name: "Scratch", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -5548,7 +5548,7 @@ static ATK_1794: [AttackDef; 1] = [
     AttackDef { name: "Slash", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1795: [AttackDef; 1] = [
-    AttackDef { name: "Smolder-sault", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Smolder-sault", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1796: [AttackDef; 2] = [
     AttackDef { name: "Live Coal", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
@@ -5570,7 +5570,7 @@ static ATK_1800: [AttackDef; 1] = [
 ];
 static ATK_1801: [AttackDef; 2] = [
     AttackDef { name: "Fire Wing", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Scorching Fire", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Scorching Fire", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1802: [AttackDef; 1] = [
     AttackDef { name: "Scorching Cyclone", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
@@ -5580,18 +5580,18 @@ static ATK_1803: [AttackDef; 2] = [
     AttackDef { name: "Ice Blast", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_1804: [AttackDef; 2] = [
-    AttackDef { name: "Flail", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Flail", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
     AttackDef { name: "Rain Splash", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1805: [AttackDef; 2] = [
     AttackDef { name: "Aqua Wash", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Octo Beatdown", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Octo Beatdown", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::FlipUntilTailsDamage(90) },
 ];
 static ATK_1806: [AttackDef; 1] = [
     AttackDef { name: "Water Gun", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1807: [AttackDef; 1] = [
-    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1808: [AttackDef; 1] = [
     AttackDef { name: "Hydro Splash", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
@@ -5626,8 +5626,8 @@ static ATK_1816: [AttackDef; 2] = [
     AttackDef { name: "Electric Punch", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1817: [AttackDef; 2] = [
-    AttackDef { name: "Electromagnetic Catapult", cost: &[EnergyType::Lightning], damage: 70, extra: AttackExtra::None },
-    AttackDef { name: "Megaton Fall", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Electromagnetic Catapult", cost: &[EnergyType::Lightning], damage: 70, extra: AttackExtra::FlipUntilTailsDamage(70) },
+    AttackDef { name: "Megaton Fall", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 160, extra: AttackExtra::SelfRecoil(40) },
 ];
 static ATK_1818: [AttackDef; 1] = [
     AttackDef { name: "Voltaic Chain", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -5643,16 +5643,16 @@ static ATK_1821: [AttackDef; 1] = [
     AttackDef { name: "Toge Spark", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1822: [AttackDef; 1] = [
-    AttackDef { name: "Linked Lightning", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Linked Lightning", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 60, extra: AttackExtra::BonusPerOwnBench(20) },
 ];
 static ATK_1823: [AttackDef; 1] = [
     AttackDef { name: "Tiny Charge", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1824: [AttackDef; 1] = [
-    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 230, extra: AttackExtra::None },
+    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 230, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1825: [AttackDef; 1] = [
-    AttackDef { name: "Quick Attack", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1826: [AttackDef; 1] = [
     AttackDef { name: "Mach Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
@@ -5666,7 +5666,7 @@ static ATK_1828: [AttackDef; 2] = [
 ];
 static ATK_1829: [AttackDef; 2] = [
     AttackDef { name: "Mimic", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 40, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1830: [AttackDef; 1] = [
     AttackDef { name: "Spooky Shot", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
@@ -5696,7 +5696,7 @@ static ATK_1836: [AttackDef; 2] = [
     AttackDef { name: "Spooky Shot", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1837: [AttackDef; 1] = [
-    AttackDef { name: "Hold Still", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hold Still", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_1838: [AttackDef; 1] = [
     AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
@@ -5707,10 +5707,10 @@ static ATK_1839: [AttackDef; 2] = [
 ];
 static ATK_1840: [AttackDef; 2] = [
     AttackDef { name: "Mischievous Hands", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Ghostly Trip", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Ghostly Trip", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1841: [AttackDef; 2] = [
-    AttackDef { name: "Bind Down", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Anchor Smash", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_1842: [AttackDef; 1] = [
@@ -5749,28 +5749,28 @@ static ATK_1851: [AttackDef; 1] = [
     AttackDef { name: "Crunch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1852: [AttackDef; 1] = [
-    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::SelfRecoil(20) },
 ];
 static ATK_1853: [AttackDef; 1] = [
     AttackDef { name: "Breaching Lariat", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1854: [AttackDef; 2] = [
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Focus Fist", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Focus Fist", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_1855: [AttackDef; 2] = [
     AttackDef { name: "Dig It Up", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Stampede", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1856: [AttackDef; 1] = [
-    AttackDef { name: "Clamping Fangs", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Clamping Fangs", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::BonusPerOppDamageCounter(40) },
 ];
 static ATK_1857: [AttackDef; 2] = [
     AttackDef { name: "Turf Maker", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Gnaw", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1858: [AttackDef; 2] = [
-    AttackDef { name: "Rumble", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Rumble", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Break Ground", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1859: [AttackDef; 1] = [
@@ -5788,18 +5788,18 @@ static ATK_1862: [AttackDef; 2] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1863: [AttackDef; 2] = [
-    AttackDef { name: "Pervasive Gas", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Pervasive Gas", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Crazy Blast", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1864: [AttackDef; 1] = [
-    AttackDef { name: "Trip Over", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Trip Over", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_1865: [AttackDef; 2] = [
     AttackDef { name: "Poison Ring", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Giga Impact", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Giga Impact", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 220, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1866: [AttackDef; 1] = [
-    AttackDef { name: "Cracking Stomp", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Cracking Stomp", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 150, extra: AttackExtra::MillOpponentDeck(2) },
 ];
 static ATK_1867: [AttackDef; 1] = [
     AttackDef { name: "Thieving Swipe", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -5812,7 +5812,7 @@ static ATK_1869: [AttackDef; 1] = [
 ];
 static ATK_1870: [AttackDef; 2] = [
     AttackDef { name: "Torment", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Power Tackle", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Power Tackle", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1871: [AttackDef; 1] = [
     AttackDef { name: "Low Sweep", cost: &[EnergyType::Darkness], damage: 60, extra: AttackExtra::None },
@@ -5823,29 +5823,29 @@ static ATK_1872: [AttackDef; 2] = [
 ];
 static ATK_1873: [AttackDef; 2] = [
     AttackDef { name: "Pierce", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Iron Buster", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Iron Buster", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1874: [AttackDef; 1] = [
-    AttackDef { name: "Double Spin", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Double Spin", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_1875: [AttackDef; 2] = [
-    AttackDef { name: "Spinning Gears", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Spinning Gears", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Confront", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1876: [AttackDef; 2] = [
     AttackDef { name: "Magnetic Blast", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Triple Smash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Triple Smash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 120 } },
 ];
 static ATK_1877: [AttackDef; 2] = [
     AttackDef { name: "Mud-Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Bounding Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Bounding Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_1878: [AttackDef; 1] = [
-    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::DrawCards(2) },
 ];
 static ATK_1879: [AttackDef; 2] = [
-    AttackDef { name: "Shoot Through", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Steel Wing", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Shoot Through", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::SnipeBenchDamage(50) },
+    AttackDef { name: "Steel Wing", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfDamageReductionNextTurn(60) },
 ];
 static ATK_1880: [AttackDef; 1] = [
     AttackDef { name: "Rollout", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
@@ -5855,31 +5855,31 @@ static ATK_1881: [AttackDef; 2] = [
     AttackDef { name: "Mega Impact", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_1882: [AttackDef; 2] = [
-    AttackDef { name: "Insta-Strike", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Brave Slash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+    AttackDef { name: "Insta-Strike", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SnipeBenchDamage(30) },
+    AttackDef { name: "Brave Slash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 240, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1883: [AttackDef; 2] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fire, EnergyType::Water], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fire, EnergyType::Water], damage: 50, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1884: [AttackDef; 2] = [
-    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
     AttackDef { name: "Heavy Impact", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1885: [AttackDef; 2] = [
     AttackDef { name: "Wide Blast", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Dragon Impact", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 300, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Impact", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 300, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_1886: [AttackDef; 2] = [
     AttackDef { name: "Dragon's Fury", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
     AttackDef { name: "Slashing Claw", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1887: [AttackDef; 2] = [
-    AttackDef { name: "Powerful Rage", cost: &[EnergyType::Fire, EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Powerful Rage", cost: &[EnergyType::Fire, EnergyType::Lightning], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(20) },
     AttackDef { name: "Virtuous Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Lightning, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
 ];
 static ATK_1888: [AttackDef; 1] = [
-    AttackDef { name: "Dynamic Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Dynamic Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::SelfRecoil(80) },
 ];
 static ATK_1889: [AttackDef; 1] = [
     AttackDef { name: "Smack", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -5889,7 +5889,7 @@ static ATK_1890: [AttackDef; 2] = [
     AttackDef { name: "Jet Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_1891: [AttackDef; 2] = [
-    AttackDef { name: "Trading Places", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Trading Places", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1892: [AttackDef; 2] = [
@@ -5914,10 +5914,10 @@ static ATK_1897: [AttackDef; 1] = [
     AttackDef { name: "Tail Smack", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1898: [AttackDef; 1] = [
-    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::DrawCards(1) },
 ];
 static ATK_1899: [AttackDef; 1] = [
-    AttackDef { name: "Frightening Howl", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Frightening Howl", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_1900: [AttackDef; 1] = [
     AttackDef { name: "Slumbering Smack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -5927,11 +5927,11 @@ static ATK_1901: [AttackDef; 2] = [
     AttackDef { name: "Dragon Claw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_1902: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_1903: [AttackDef; 1] = [
-    AttackDef { name: "Gluttonous Tail", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Gluttonous Tail", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::DrawCards(2) },
 ];
 static ATK_1904: [AttackDef; 2] = [
     AttackDef { name: "Intimidating Stare", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -5948,7 +5948,7 @@ static ATK_1907: [AttackDef; 1] = [
     AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_1908: [AttackDef; 1] = [
-    AttackDef { name: "Ceaseless Spitting", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Ceaseless Spitting", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::FlipUntilTailsDamage(50) },
 ];
 static ATK_1909: [AttackDef; 1] = [
     AttackDef { name: "Fickle Spitting", cost: &[EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
@@ -5961,7 +5961,7 @@ static ATK_1911: [AttackDef; 2] = [
     AttackDef { name: "Headbutt Bounce", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1912: [AttackDef; 2] = [
-    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
     AttackDef { name: "Hyper Voice", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_1927: [AttackDef; 2] = [
@@ -5983,7 +5983,7 @@ static ATK_1931: [AttackDef; 1] = [
 ];
 static ATK_1932: [AttackDef; 2] = [
     AttackDef { name: "Damage Rush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_1933: [AttackDef; 1] = [
     AttackDef { name: "Spike Sting", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -6015,7 +6015,7 @@ static ATK_1941: [AttackDef; 1] = [
     AttackDef { name: "Searching Eyes", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1942: [AttackDef; 1] = [
-    AttackDef { name: "Mini Drain", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Mini Drain", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_1943: [AttackDef; 1] = [
     AttackDef { name: "Energy Loop", cost: &[EnergyType::Grass], damage: 50, extra: AttackExtra::None },
@@ -6025,7 +6025,7 @@ static ATK_1944: [AttackDef; 2] = [
     AttackDef { name: "Whip Smash", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1945: [AttackDef; 1] = [
-    AttackDef { name: "Take Down", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1946: [AttackDef; 1] = [
     AttackDef { name: "Rocket Rush", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -6047,7 +6047,7 @@ static ATK_1950: [AttackDef; 2] = [
 ];
 static ATK_1951: [AttackDef; 2] = [
     AttackDef { name: "Grass Kagura", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Ogre's Hammer", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Ogre's Hammer", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1952: [AttackDef; 2] = [
     AttackDef { name: "Live Coal", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
@@ -6058,17 +6058,17 @@ static ATK_1953: [AttackDef; 2] = [
     AttackDef { name: "Punishing Fang", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_1954: [AttackDef; 1] = [
-    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
 ];
 static ATK_1955: [AttackDef; 1] = [
     AttackDef { name: "Fire Mane", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1956: [AttackDef; 2] = [
-    AttackDef { name: "Flame Screen", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Flame Screen", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
     AttackDef { name: "Evil Incineration", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_1957: [AttackDef; 1] = [
-    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1958: [AttackDef; 1] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::None },
@@ -6088,36 +6088,36 @@ static ATK_1962: [AttackDef; 1] = [
 ];
 static ATK_1963: [AttackDef; 2] = [
     AttackDef { name: "Cruel Coal", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Scorching Fire", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Scorching Fire", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_1964: [AttackDef; 1] = [
     AttackDef { name: "Shining Feathers", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 160, extra: AttackExtra::None },
 ];
 static ATK_1965: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1966: [AttackDef; 2] = [
     AttackDef { name: "Combustion", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Double Kick", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Double Kick", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 40, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 40 } },
 ];
 static ATK_1967: [AttackDef; 2] = [
     AttackDef { name: "Heat Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
     AttackDef { name: "Inferno Kick Flurry", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1968: [AttackDef; 2] = [
-    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
     AttackDef { name: "Gadget Show", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1969: [AttackDef; 2] = [
     AttackDef { name: "Fire Kagura", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_1970: [AttackDef; 1] = [
     AttackDef { name: "Sprinkle Water", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1971: [AttackDef; 1] = [
-    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Beam", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1972: [AttackDef; 1] = [
     AttackDef { name: "Abrupt Flash", cost: &[EnergyType::Water], damage: 60, extra: AttackExtra::None },
@@ -6143,7 +6143,7 @@ static ATK_1978: [AttackDef; 1] = [
     AttackDef { name: "Aqua Split", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1979: [AttackDef; 1] = [
-    AttackDef { name: "Shell Press", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Shell Press", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::SelfDamageReductionNextTurn(10) },
 ];
 static ATK_1980: [AttackDef; 1] = [
     AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
@@ -6157,7 +6157,7 @@ static ATK_1982: [AttackDef; 2] = [
 ];
 static ATK_1983: [AttackDef; 2] = [
     AttackDef { name: "Whirlpool", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Slash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_1984: [AttackDef; 2] = [
     AttackDef { name: "Light Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -6172,7 +6172,7 @@ static ATK_1986: [AttackDef; 2] = [
     AttackDef { name: "Gadget Show", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_1987: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_1988: [AttackDef; 2] = [
     AttackDef { name: "Sharp Fin", cost: &[EnergyType::Water], damage: 40, extra: AttackExtra::None },
@@ -6186,12 +6186,12 @@ static ATK_1990: [AttackDef; 1] = [
     AttackDef { name: "Crushing Press", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_1991: [AttackDef; 2] = [
-    AttackDef { name: "Avenging Billow", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Avenging Billow", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
     AttackDef { name: "Dynamic Dive", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_1992: [AttackDef; 2] = [
     AttackDef { name: "Water Kagura", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_1993: [AttackDef; 1] = [
     AttackDef { name: "Electroslug", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -6205,14 +6205,14 @@ static ATK_1995: [AttackDef; 2] = [
     AttackDef { name: "Wicked Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_1996: [AttackDef; 1] = [
-    AttackDef { name: "Zapping Draw", cost: &[], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Zapping Draw", cost: &[], damage: 30, extra: AttackExtra::DrawCards(1) },
 ];
 static ATK_1997: [AttackDef; 2] = [
     AttackDef { name: "Procurement", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Tiny Bolt", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_1998: [AttackDef; 1] = [
-    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_1999: [AttackDef; 1] = [
     AttackDef { name: "Head Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
@@ -6234,7 +6234,7 @@ static ATK_2003: [AttackDef; 2] = [
     AttackDef { name: "Thunder Raid", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2004: [AttackDef; 1] = [
-    AttackDef { name: "Hypnotic Ray", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Hypnotic Ray", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_2005: [AttackDef; 2] = [
     AttackDef { name: "Psyshot", cost: &[EnergyType::Psychic], damage: 40, extra: AttackExtra::None },
@@ -6252,7 +6252,7 @@ static ATK_2008: [AttackDef; 2] = [
     AttackDef { name: "Psychic Sphere", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_2009: [AttackDef; 2] = [
-    AttackDef { name: "Eerie Light", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Eerie Light", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
     AttackDef { name: "Clay Blast", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
 ];
 static ATK_2010: [AttackDef; 1] = [
@@ -6272,20 +6272,20 @@ static ATK_2014: [AttackDef; 1] = [
     AttackDef { name: "Psychic", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_2015: [AttackDef; 1] = [
-    AttackDef { name: "Wild Kick", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Wild Kick", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_2016: [AttackDef; 1] = [
     AttackDef { name: "Drag Off", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2017: [AttackDef; 1] = [
-    AttackDef { name: "Impact Blow", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Impact Blow", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2018: [AttackDef; 2] = [
-    AttackDef { name: "Impound", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Impound", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::CannotRetreatNextTurn },
     AttackDef { name: "Try to Imitate", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2019: [AttackDef; 1] = [
-    AttackDef { name: "Mountain Munch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Mountain Munch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_2020: [AttackDef; 1] = [
     AttackDef { name: "Explosive Ascension", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -6302,7 +6302,7 @@ static ATK_2023: [AttackDef; 2] = [
     AttackDef { name: "Mountain Drop", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_2024: [AttackDef; 1] = [
-    AttackDef { name: "Steady Punch", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Steady Punch", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_2025: [AttackDef; 1] = [
     AttackDef { name: "Harmonious Spirit Palm", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
@@ -6329,31 +6329,31 @@ static ATK_2031: [AttackDef; 2] = [
     AttackDef { name: "Super Sandstorm", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_2032: [AttackDef; 1] = [
-    AttackDef { name: "Running Charge", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Running Charge", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 40, extra: AttackExtra::FlipUntilTailsDamage(40) },
 ];
 static ATK_2033: [AttackDef; 1] = [
     AttackDef { name: "Heavy Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_2034: [AttackDef; 1] = [
-    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_2035: [AttackDef; 2] = [
     AttackDef { name: "Pull", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_2036: [AttackDef; 2] = [
     AttackDef { name: "Rock Kagura", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Mountain Ramming", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Mountain Ramming", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 100, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_2037: [AttackDef; 2] = [
-    AttackDef { name: "Drag Down", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Drag Down", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Gnaw", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_2038: [AttackDef; 1] = [
     AttackDef { name: "Spinning Tail", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2039: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_2040: [AttackDef; 2] = [
     AttackDef { name: "Dark Awakening", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
@@ -6376,10 +6376,10 @@ static ATK_2044: [AttackDef; 2] = [
     AttackDef { name: "Kingly Impact", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
 ];
 static ATK_2045: [AttackDef; 1] = [
-    AttackDef { name: "Poison Spray", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Poison Spray", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_2046: [AttackDef; 1] = [
-    AttackDef { name: "Confuse Ray", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Confuse Ray", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_2047: [AttackDef; 1] = [
     AttackDef { name: "Assassin's Return", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 120, extra: AttackExtra::None },
@@ -6419,17 +6419,17 @@ static ATK_2057: [AttackDef; 1] = [
 ];
 static ATK_2058: [AttackDef; 2] = [
     AttackDef { name: "Rear Kick", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Wild Tackle", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_2059: [AttackDef; 2] = [
-    AttackDef { name: "Filch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Filch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_2060: [AttackDef; 1] = [
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_2061: [AttackDef; 1] = [
-    AttackDef { name: "Shadow Bullet", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Shadow Bullet", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 180, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_2062: [AttackDef; 1] = [
     AttackDef { name: "Spiky Wheel", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -6440,11 +6440,11 @@ static ATK_2063: [AttackDef; 2] = [
 ];
 static ATK_2064: [AttackDef; 2] = [
     AttackDef { name: "Vigorous Tackle", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Boss Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::None },
+    AttackDef { name: "Boss Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2065: [AttackDef; 2] = [
     AttackDef { name: "Iron Shake-Up", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Hurricane of Needles", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Hurricane of Needles", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 80 } },
 ];
 static ATK_2066: [AttackDef; 2] = [
     AttackDef { name: "Roost", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -6458,7 +6458,7 @@ static ATK_2068: [AttackDef; 1] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2069: [AttackDef; 1] = [
-    AttackDef { name: "Metal Slash", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Metal Slash", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 70, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2070: [AttackDef; 1] = [
     AttackDef { name: "Metal Stomp", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
@@ -6467,22 +6467,22 @@ static ATK_2071: [AttackDef; 1] = [
     AttackDef { name: "Strong Bash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_2072: [AttackDef; 1] = [
-    AttackDef { name: "Dangerous Incisors", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Dangerous Incisors", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_2073: [AttackDef; 1] = [
     AttackDef { name: "Reckless Abandon", cost: &[EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_2074: [AttackDef; 2] = [
     AttackDef { name: "Paw-cket Pilfer", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 20 } },
 ];
 static ATK_2075: [AttackDef; 2] = [
     AttackDef { name: "Haughty Order", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Cruel Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Cruel Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_2076: [AttackDef; 2] = [
     AttackDef { name: "Gentle Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Dizzy Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Dizzy Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 90 } },
 ];
 static ATK_2077: [AttackDef; 2] = [
     AttackDef { name: "Horn Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -6501,7 +6501,7 @@ static ATK_2081: [AttackDef; 1] = [
     AttackDef { name: "Wing Attack", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_2082: [AttackDef; 2] = [
-    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(3) },
     AttackDef { name: "Speed Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_2083: [AttackDef; 1] = [
@@ -6518,14 +6518,14 @@ static ATK_2107: [AttackDef; 2] = [
     AttackDef { name: "Vine Whip", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2108: [AttackDef; 2] = [
-    AttackDef { name: "Wrap", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Wrap", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Vine Whip", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_2109: [AttackDef; 1] = [
     AttackDef { name: "Command the Grass", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_2110: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Scratch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2111: [AttackDef; 1] = [
@@ -6547,7 +6547,7 @@ static ATK_2115: [AttackDef; 1] = [
     AttackDef { name: "Horn Attack", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_2116: [AttackDef; 1] = [
-    AttackDef { name: "Toxic Spore", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Toxic Spore", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_2117: [AttackDef; 2] = [
     AttackDef { name: "Dangerous Reaction", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -6560,8 +6560,8 @@ static ATK_2119: [AttackDef; 1] = [
     AttackDef { name: "Will-O-Wisp", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2120: [AttackDef; 2] = [
-    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
-    AttackDef { name: "Smashing Headbutt", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Smashing Headbutt", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_2121: [AttackDef; 1] = [
     AttackDef { name: "Peck Off", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -6570,7 +6570,7 @@ static ATK_2122: [AttackDef; 1] = [
     AttackDef { name: "Fire Wing", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
 ];
 static ATK_2123: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Scratch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2124: [AttackDef; 1] = [
@@ -6592,7 +6592,7 @@ static ATK_2128: [AttackDef; 2] = [
     AttackDef { name: "Surf", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_2129: [AttackDef; 1] = [
-    AttackDef { name: "Big Bite", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Big Bite", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_2130: [AttackDef; 1] = [
     AttackDef { name: "Waterfall", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
@@ -6601,7 +6601,7 @@ static ATK_2131: [AttackDef; 1] = [
     AttackDef { name: "Snotted Up", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_2132: [AttackDef; 2] = [
-    AttackDef { name: "Continuous Headbutt", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Continuous Headbutt", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::FlipUntilTailsDamage(50) },
     AttackDef { name: "Sheer Cold", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
 ];
 static ATK_2133: [AttackDef; 2] = [
@@ -6617,18 +6617,18 @@ static ATK_2135: [AttackDef; 2] = [
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_2136: [AttackDef; 1] = [
-    AttackDef { name: "Hold Still", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hold Still", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_2137: [AttackDef; 1] = [
     AttackDef { name: "Electric Ball", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_2138: [AttackDef; 2] = [
-    AttackDef { name: "Thunder Fang", cost: &[EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Buzz Flip", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Fang", cost: &[EnergyType::Lightning], damage: 60, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Buzz Flip", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 100 } },
 ];
 static ATK_2139: [AttackDef; 2] = [
     AttackDef { name: "Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Disaster Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Disaster Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_2140: [AttackDef; 2] = [
     AttackDef { name: "Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
@@ -6640,7 +6640,7 @@ static ATK_2141: [AttackDef; 2] = [
 ];
 static ATK_2142: [AttackDef; 2] = [
     AttackDef { name: "Dream Calling", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Sleep Pulse", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Sleep Pulse", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
 ];
 static ATK_2143: [AttackDef; 1] = [
     AttackDef { name: "Rollout", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -6658,14 +6658,14 @@ static ATK_2146: [AttackDef; 2] = [
     AttackDef { name: "Beam", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_2147: [AttackDef; 2] = [
-    AttackDef { name: "Calm Mind", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Calm Mind", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::HealSelf(40) },
     AttackDef { name: "Psychic", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_2148: [AttackDef; 1] = [
-    AttackDef { name: "Best Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Best Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_2149: [AttackDef; 2] = [
-    AttackDef { name: "Double Smash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Double Smash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 80 } },
     AttackDef { name: "Golurk Hammer", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
 ];
 static ATK_2150: [AttackDef; 1] = [
@@ -6676,7 +6676,7 @@ static ATK_2151: [AttackDef; 2] = [
     AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2152: [AttackDef; 2] = [
-    AttackDef { name: "Piercing Drill", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Piercing Drill", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::SnipeBenchDamage(60) },
     AttackDef { name: "Rock Tumble", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 200, extra: AttackExtra::None },
 ];
 static ATK_2153: [AttackDef; 2] = [
@@ -6685,7 +6685,7 @@ static ATK_2153: [AttackDef; 2] = [
 ];
 static ATK_2154: [AttackDef; 2] = [
     AttackDef { name: "Low Kick", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Hammer Arm", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Hammer Arm", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::MillOpponentDeck(1) },
 ];
 static ATK_2155: [AttackDef; 1] = [
     AttackDef { name: "Swing Around", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
@@ -6694,18 +6694,18 @@ static ATK_2156: [AttackDef; 1] = [
     AttackDef { name: "Shoulder Throw", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_2157: [AttackDef; 2] = [
-    AttackDef { name: "Flail", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Flail", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
     AttackDef { name: "Dig Claws", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_2158: [AttackDef; 1] = [
-    AttackDef { name: "Stone Edge", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Stone Edge", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::CoinFlipBonusDamage(60) },
 ];
 static ATK_2159: [AttackDef; 2] = [
     AttackDef { name: "Abundant Harvest", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
     AttackDef { name: "Earthquake", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
 ];
 static ATK_2160: [AttackDef; 1] = [
-    AttackDef { name: "Poison Spray", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Poison Spray", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_2161: [AttackDef; 1] = [
     AttackDef { name: "Venoshock", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
@@ -6724,19 +6724,19 @@ static ATK_2165: [AttackDef; 2] = [
     AttackDef { name: "Cursed Slug", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_2166: [AttackDef; 1] = [
-    AttackDef { name: "Wild Lances", cost: &[EnergyType::Metal], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Wild Lances", cost: &[EnergyType::Metal], damage: 90, extra: AttackExtra::SelfRecoil(30) },
 ];
 static ATK_2167: [AttackDef; 1] = [
-    AttackDef { name: "Hard Gears", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Hard Gears", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::SelfDamageReductionNextTurn(10) },
 ];
 static ATK_2168: [AttackDef; 1] = [
-    AttackDef { name: "Hard Gears", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Hard Gears", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::SelfDamageReductionNextTurn(20) },
 ];
 static ATK_2169: [AttackDef; 1] = [
     AttackDef { name: "Hammer In", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_2170: [AttackDef; 1] = [
-    AttackDef { name: "Corner", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Corner", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_2171: [AttackDef; 2] = [
     AttackDef { name: "Cut Up", cost: &[EnergyType::Metal], damage: 40, extra: AttackExtra::None },
@@ -6747,14 +6747,14 @@ static ATK_2172: [AttackDef; 2] = [
     AttackDef { name: "Metal Arms", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_2173: [AttackDef; 1] = [
-    AttackDef { name: "Protect Charge", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+    AttackDef { name: "Protect Charge", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
 ];
 static ATK_2174: [AttackDef; 1] = [
     AttackDef { name: "Gather Strength", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2175: [AttackDef; 2] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Boundless Power", cost: &[EnergyType::Fighting, EnergyType::Metal], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Fighting, EnergyType::Metal], damage: 90, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2176: [AttackDef; 2] = [
     AttackDef { name: "Cross-Cut", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
@@ -6768,24 +6768,24 @@ static ATK_2178: [AttackDef; 1] = [
     AttackDef { name: "Fly", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
 ];
 static ATK_2179: [AttackDef; 2] = [
-    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Add On", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(4) },
     AttackDef { name: "Swift Flight", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_2180: [AttackDef; 1] = [
     AttackDef { name: "Return", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2181: [AttackDef; 1] = [
-    AttackDef { name: "Tail Slap", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Tail Slap", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
 ];
 static ATK_2182: [AttackDef; 1] = [
-    AttackDef { name: "Do the Wave", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Do the Wave", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOwnBench(20) },
 ];
 static ATK_2183: [AttackDef; 2] = [
     AttackDef { name: "Peck", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
     AttackDef { name: "Glide", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_2184: [AttackDef; 2] = [
-    AttackDef { name: "Aerial Ace", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Aerial Ace", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::CoinFlipBonusDamage(40) },
     AttackDef { name: "Speed Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
 ];
 static ATK_2190: [AttackDef; 1] = [
@@ -6796,10 +6796,10 @@ static ATK_2191: [AttackDef; 1] = [
 ];
 static ATK_2192: [AttackDef; 2] = [
     AttackDef { name: "Healing Wrapping", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "X-Scissor", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "X-Scissor", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 90, extra: AttackExtra::CoinFlipBonusDamage(40) },
 ];
 static ATK_2193: [AttackDef; 1] = [
-    AttackDef { name: "Absorb", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Absorb", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_2194: [AttackDef; 2] = [
     AttackDef { name: "Energy Gift", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
@@ -6820,7 +6820,7 @@ static ATK_2198: [AttackDef; 1] = [
 ];
 static ATK_2199: [AttackDef; 2] = [
     AttackDef { name: "Giga Drain", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Emerald Blade", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Emerald Blade", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2200: [AttackDef; 2] = [
     AttackDef { name: "Tackle", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
@@ -6834,7 +6834,7 @@ static ATK_2202: [AttackDef; 1] = [
     AttackDef { name: "Heat Crash", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_2203: [AttackDef; 2] = [
-    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Scratch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2204: [AttackDef; 1] = [
@@ -6844,7 +6844,7 @@ static ATK_2205: [AttackDef; 1] = [
     AttackDef { name: "Brighten and Burn", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2206: [AttackDef; 1] = [
-    AttackDef { name: "Fire Blast", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Fire Blast", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_2207: [AttackDef; 2] = [
     AttackDef { name: "Incendiary Pillar", cost: &[EnergyType::Fire], damage: 50, extra: AttackExtra::None },
@@ -6863,10 +6863,10 @@ static ATK_2210: [AttackDef; 2] = [
     AttackDef { name: "Water Gun", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2211: [AttackDef; 1] = [
-    AttackDef { name: "Energized Shell", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Energized Shell", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::BonusPerSelfEnergy(30) },
 ];
 static ATK_2212: [AttackDef; 1] = [
-    AttackDef { name: "Energized Slash", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Energized Slash", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::BonusPerSelfEnergy(50) },
 ];
 static ATK_2213: [AttackDef; 2] = [
     AttackDef { name: "Bite", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
@@ -6878,15 +6878,15 @@ static ATK_2214: [AttackDef; 2] = [
 ];
 static ATK_2215: [AttackDef; 2] = [
     AttackDef { name: "Flap", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Air Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Air Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_2216: [AttackDef; 2] = [
     AttackDef { name: "Beat", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Ice Edge", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Ice Edge", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_2217: [AttackDef; 2] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Ice Beam", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Ice Beam", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_2218: [AttackDef; 2] = [
     AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
@@ -6902,10 +6902,10 @@ static ATK_2220: [AttackDef; 2] = [
 ];
 static ATK_2221: [AttackDef; 2] = [
     AttackDef { name: "Smash Kick", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::SnipeBenchDamage(30) },
 ];
 static ATK_2222: [AttackDef; 1] = [
-    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_2223: [AttackDef; 1] = [
     AttackDef { name: "Discharge", cost: &[EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
@@ -6922,15 +6922,15 @@ static ATK_2226: [AttackDef; 2] = [
     AttackDef { name: "Gust", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_2227: [AttackDef; 2] = [
-    AttackDef { name: "Reflect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Reflect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(40) },
     AttackDef { name: "Telekinesis", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2228: [AttackDef; 1] = [
-    AttackDef { name: "Focused Wish", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Focused Wish", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_2229: [AttackDef; 2] = [
     AttackDef { name: "Extended Damagriiigus", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Perplex", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Perplex", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_2230: [AttackDef; 1] = [
     AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
@@ -7000,13 +7000,13 @@ static ATK_2248: [AttackDef; 2] = [
 ];
 static ATK_2249: [AttackDef; 2] = [
     AttackDef { name: "Suffocating Gas", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Gunk Shot", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Gunk Shot", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_2250: [AttackDef; 1] = [
-    AttackDef { name: "Take Down", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_2251: [AttackDef; 2] = [
-    AttackDef { name: "Mind Jack", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Mind Jack", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::BonusPerOppBench(30) },
     AttackDef { name: "Foul Play", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
 ];
 static ATK_2252: [AttackDef; 1] = [
@@ -7016,15 +7016,15 @@ static ATK_2253: [AttackDef; 1] = [
     AttackDef { name: "Cutting Wind", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_2254: [AttackDef; 2] = [
-    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Darkness Fang", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_2255: [AttackDef; 2] = [
-    AttackDef { name: "Double Hit", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Double Hit", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 40 } },
     AttackDef { name: "Pitch-Black Fangs", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_2256: [AttackDef; 1] = [
-    AttackDef { name: "Dark Bite", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+    AttackDef { name: "Dark Bite", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotRetreatNextTurn },
 ];
 static ATK_2257: [AttackDef; 2] = [
     AttackDef { name: "Zzzt", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
@@ -7040,7 +7040,7 @@ static ATK_2259: [AttackDef; 2] = [
 ];
 static ATK_2260: [AttackDef; 2] = [
     AttackDef { name: "Shred", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Ambush", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Ambush", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Colorless], damage: 90, extra: AttackExtra::CoinFlipBonusDamage(60) },
 ];
 static ATK_2261: [AttackDef; 2] = [
     AttackDef { name: "Procurement", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -7048,10 +7048,10 @@ static ATK_2261: [AttackDef; 2] = [
 ];
 static ATK_2262: [AttackDef; 2] = [
     AttackDef { name: "Focus Energy", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Hyper Fang", cost: &[EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Hyper Fang", cost: &[EnergyType::Colorless], damage: 80, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_2263: [AttackDef; 1] = [
-    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_2264: [AttackDef; 2] = [
     AttackDef { name: "Roar", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -7069,24 +7069,24 @@ static ATK_2267: [AttackDef; 2] = [
     AttackDef { name: "Hurricane", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_2275: [AttackDef; 1] = [
-    AttackDef { name: "Mini Drain", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Mini Drain", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
 ];
 static ATK_2276: [AttackDef; 1] = [
-    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
 ];
 static ATK_2277: [AttackDef; 1] = [
-    AttackDef { name: "Water Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Water Splash", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
 ];
 static ATK_2278: [AttackDef; 2] = [
     AttackDef { name: "Void Return", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Energy Burst", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Energy Burst", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerBothEnergy(30) },
 ];
 static ATK_2279: [AttackDef; 2] = [
-    AttackDef { name: "String Truss", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "String Truss", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Jet Headbutt", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_2280: [AttackDef; 2] = [
-    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
 ];
 static ATK_2281: [AttackDef; 2] = [
@@ -7099,7 +7099,7 @@ static ATK_2282: [AttackDef; 2] = [
 ];
 static ATK_2283: [AttackDef; 2] = [
     AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Extreme Current", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Extreme Current", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_2284: [AttackDef; 2] = [
     AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
@@ -7107,17 +7107,17 @@ static ATK_2284: [AttackDef; 2] = [
 ];
 static ATK_2285: [AttackDef; 2] = [
     AttackDef { name: "Low Sweep", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
-    AttackDef { name: "Aura Sphere", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+    AttackDef { name: "Aura Sphere", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 160, extra: AttackExtra::SnipeBenchDamage(50) },
 ];
 static ATK_2286: [AttackDef; 2] = [
     AttackDef { name: "Power Run", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Full Throttle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+    AttackDef { name: "Full Throttle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2287: [AttackDef; 1] = [
     AttackDef { name: "Smithereen Smash", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_2288: [AttackDef; 1] = [
-    AttackDef { name: "Adventuring Together", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Adventuring Together", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 30, extra: AttackExtra::BonusPerOwnBench(10) },
 ];
 static ATK_2289: [AttackDef; 1] = [
     AttackDef { name: "Static Slap", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -7138,10 +7138,10 @@ static ATK_2294: [AttackDef; 1] = [
     AttackDef { name: "Vine Whip", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_2295: [AttackDef; 1] = [
-    AttackDef { name: "Ember", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Ember", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 40, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_2296: [AttackDef; 1] = [
-    AttackDef { name: "Bubble", cost: &[EnergyType::Water, EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Bubble", cost: &[EnergyType::Water, EnergyType::Water], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
 ];
 static ATK_2297: [AttackDef; 2] = [
     AttackDef { name: "Stealthy Shuriken", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -7149,7 +7149,7 @@ static ATK_2297: [AttackDef; 2] = [
 ];
 static ATK_2298: [AttackDef; 2] = [
     AttackDef { name: "Avalanche", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Rolling Slider", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Rolling Slider", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 100, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 100 } },
 ];
 static ATK_2299: [AttackDef; 1] = [
     AttackDef { name: "Pika-Portrait", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
@@ -7160,10 +7160,10 @@ static ATK_2300: [AttackDef; 2] = [
 ];
 static ATK_2301: [AttackDef; 2] = [
     AttackDef { name: "Scratch", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Magical Leaf", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Magical Leaf", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::HealSelf(30) },
 ];
 static ATK_2302: [AttackDef; 2] = [
-    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Two-Bump Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
 ];
 static ATK_2303: [AttackDef; 1] = [
@@ -7171,14 +7171,14 @@ static ATK_2303: [AttackDef; 1] = [
 ];
 static ATK_2304: [AttackDef; 2] = [
     AttackDef { name: "Flat-Out Dash", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Power Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Power Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2305: [AttackDef; 2] = [
     AttackDef { name: "Scratch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
-    AttackDef { name: "Toxic Teeth", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Toxic Teeth", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
 ];
 static ATK_2306: [AttackDef; 2] = [
-    AttackDef { name: "Numbing Saliva", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Numbing Saliva", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
     AttackDef { name: "Toxic Throw", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
 ];
 static ATK_2307: [AttackDef; 1] = [
@@ -7234,7 +7234,7 @@ static ATK_2322: [AttackDef; 1] = [
 ];
 static ATK_2323: [AttackDef; 2] = [
     AttackDef { name: "Knock Off", cost: &[EnergyType::Psychic], damage: 40, extra: AttackExtra::None },
-    AttackDef { name: "Wild Press", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+    AttackDef { name: "Wild Press", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::SelfRecoil(60) },
 ];
 static ATK_2324: [AttackDef; 2] = [
     AttackDef { name: "Electric Claws", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
@@ -7249,7 +7249,7 @@ static ATK_2326: [AttackDef; 2] = [
     AttackDef { name: "Drenched Headbutt", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_2327: [AttackDef; 2] = [
-    AttackDef { name: "Follow-Up Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Follow-Up Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerOppDamageCounter(10) },
     AttackDef { name: "Drill Peck", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
 ];
 static ATK_2328: [AttackDef; 2] = [
@@ -7260,14 +7260,14 @@ static ATK_2329: [AttackDef; 1] = [
     AttackDef { name: "Horrifying Fang", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_2330: [AttackDef; 1] = [
-    AttackDef { name: "Myriad Leaf Shower", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Myriad Leaf Shower", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::BonusPerBothEnergy(30) },
 ];
 static ATK_2331: [AttackDef; 2] = [
     AttackDef { name: "Destructive Flame", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
     AttackDef { name: "Fighting Blaze", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_2332: [AttackDef; 2] = [
-    AttackDef { name: "Spiral Drain", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Spiral Drain", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::HealSelf(30) },
     AttackDef { name: "Fighting Whirlpool", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
 ];
 static ATK_2333: [AttackDef; 2] = [
@@ -7284,27 +7284,27 @@ static ATK_2335: [AttackDef; 2] = [
 ];
 static ATK_2336: [AttackDef; 2] = [
     AttackDef { name: "Mystical Return", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
 ];
 static ATK_2337: [AttackDef; 1] = [
-    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
 ];
 static ATK_2338: [AttackDef; 1] = [
     AttackDef { name: "Coruscating Quartz", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 200, extra: AttackExtra::None },
 ];
 static ATK_2339: [AttackDef; 1] = [
-    AttackDef { name: "Blood Moon", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+    AttackDef { name: "Blood Moon", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2340: [AttackDef; 2] = [
     AttackDef { name: "Winding Waves", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
-    AttackDef { name: "Tidal Surge", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 230, extra: AttackExtra::None },
+    AttackDef { name: "Tidal Surge", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 230, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 static ATK_2341: [AttackDef; 2] = [
     AttackDef { name: "Aurora Beam", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
     AttackDef { name: "Rising Horns", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
 ];
 static ATK_2342: [AttackDef; 2] = [
-    AttackDef { name: "Time Bellow", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Time Bellow", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::DrawCards(1) },
     AttackDef { name: "Metal Blast", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
 ];
 static ATK_2343: [AttackDef; 2] = [
@@ -7318,16 +7318,16 @@ static ATK_2345: [AttackDef; 1] = [
     AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
 ];
 static ATK_2346: [AttackDef; 1] = [
-    AttackDef { name: "Dynamic Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Dynamic Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::SelfRecoil(80) },
 ];
 static ATK_2347: [AttackDef; 1] = [
     AttackDef { name: "Silent Wing", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
 ];
 static ATK_2348: [AttackDef; 1] = [
-    AttackDef { name: "Kick Shot", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Kick Shot", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
 ];
 static ATK_2349: [AttackDef; 1] = [
-    AttackDef { name: "Gyro Shockwave", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Gyro Shockwave", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 110, extra: AttackExtra::SwitchSelfAfterAttack },
 ];
 static ATK_2350: [AttackDef; 2] = [
     AttackDef { name: "Nab 'n' Dash", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -7340,11 +7340,11 @@ static ATK_2352: [AttackDef; 1] = [
     AttackDef { name: "Scrappy Spark", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
 ];
 static ATK_2353: [AttackDef; 2] = [
-    AttackDef { name: "Insta-Strike", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
-    AttackDef { name: "Brave Slash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+    AttackDef { name: "Insta-Strike", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SnipeBenchDamage(30) },
+    AttackDef { name: "Brave Slash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 240, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2354: [AttackDef; 1] = [
-    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 230, extra: AttackExtra::None },
+    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 230, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2355: [AttackDef; 1] = [
     AttackDef { name: "Full Moon Rondo", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
@@ -7355,11 +7355,11 @@ static ATK_2356: [AttackDef; 2] = [
 ];
 static ATK_2357: [AttackDef; 2] = [
     AttackDef { name: "Steel Armament", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
-    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 210, extra: AttackExtra::None },
+    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 210, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2358: [AttackDef; 2] = [
     AttackDef { name: "Pluck Off", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Hammer Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Hammer Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
 ];
 static ATK_2359: [AttackDef; 2] = [
     AttackDef { name: "Full Speed", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -7380,7 +7380,7 @@ static ATK_2363: [AttackDef; 1] = [
 ];
 static ATK_2364: [AttackDef; 2] = [
     AttackDef { name: "Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
-    AttackDef { name: "Disaster Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Disaster Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::DiscardSelfEnergy(1) },
 ];
 static ATK_2365: [AttackDef; 2] = [
     AttackDef { name: "Wrapped in Wind", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
@@ -7397,10 +7397,10 @@ static ATK_2368: [AttackDef; 1] = [
     AttackDef { name: "Deep Submergence", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
 ];
 static ATK_2369: [AttackDef; 1] = [
-    AttackDef { name: "Unwind", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Unwind", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(20) },
 ];
 static ATK_2370: [AttackDef; 1] = [
-    AttackDef { name: "Strumming Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+    AttackDef { name: "Strumming Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 240, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
 
 pub const fn build_raw_standard_cards() -> [CardDef; NUM_STANDARD_CARDS] {

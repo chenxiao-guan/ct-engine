@@ -1461,11 +1461,89 @@ impl GameState {
         }
 
         let atk = def.attacks[attack_idx];
-        self.deal_active_damage(attacker, atk.damage);
 
-        // Extra attack effects (M1 built-in probes)
+        // Compute dynamic base damage for pure-data AttackExtra damage modifiers
+        let mut base_dmg = atk.damage;
+        let mut skip_attack = false;
         match atk.extra {
-            AttackExtra::None => {}
+            AttackExtra::CoinFlipBonusDamage(bonus) => {
+                if self.rng.flip_coin() {
+                    base_dmg = base_dmg.saturating_add(bonus);
+                }
+            }
+            AttackExtra::CoinFlipOrNothing => {
+                if !self.rng.flip_coin() {
+                    skip_attack = true;
+                }
+            }
+            AttackExtra::MultiCoinDamage { flips, per_heads } => {
+                let mut heads = 0u16;
+                for _ in 0..flips {
+                    if self.rng.flip_coin() {
+                        heads += 1;
+                    }
+                }
+                base_dmg = heads.saturating_mul(per_heads);
+            }
+            AttackExtra::FlipUntilTailsDamage(per_heads) => {
+                let mut heads = 0u16;
+                while heads < 20 && self.rng.flip_coin() {
+                    heads += 1;
+                }
+                base_dmg = heads.saturating_mul(per_heads);
+            }
+            AttackExtra::BonusPerSelfEnergy(per) => {
+                let n = self.players[attacker as usize].active.energies.len() as u16;
+                base_dmg = base_dmg.saturating_add(n.saturating_mul(per));
+            }
+            AttackExtra::BonusPerBothEnergy(per) => {
+                let n = (self.players[attacker as usize].active.energies.len()
+                    + self.players[defender as usize].active.energies.len()) as u16;
+                base_dmg = base_dmg.saturating_add(n.saturating_mul(per));
+            }
+            AttackExtra::BonusPerOwnBench(per) => {
+                let n = self.players[attacker as usize].bench_count() as u16;
+                base_dmg = base_dmg.saturating_add(n.saturating_mul(per));
+            }
+            AttackExtra::BonusPerOppBench(per) => {
+                let n = self.players[defender as usize].bench_count() as u16;
+                base_dmg = base_dmg.saturating_add(n.saturating_mul(per));
+            }
+            AttackExtra::BonusPerSelfDamageCounter(per) => {
+                let n = self.players[attacker as usize].active.damage / 10;
+                base_dmg = base_dmg.saturating_add(n.saturating_mul(per));
+            }
+            AttackExtra::BonusPerOppDamageCounter(per) => {
+                let n = self.players[defender as usize].active.damage / 10;
+                base_dmg = base_dmg.saturating_add(n.saturating_mul(per));
+            }
+            AttackExtra::BonusPerOppPrizeTaken(per) => {
+                let taken = (PRIZE_COUNT as u16)
+                    .saturating_sub(self.players[defender as usize].prizes_left() as u16);
+                base_dmg = base_dmg.saturating_add(taken.saturating_mul(per));
+            }
+            _ => {}
+        }
+
+        if skip_attack {
+            return;
+        }
+        self.deal_active_damage(attacker, base_dmg);
+
+        // Post-damage AttackExtra effects
+        match atk.extra {
+            AttackExtra::None
+            | AttackExtra::CoinFlipBonusDamage(_)
+            | AttackExtra::CoinFlipOrNothing
+            | AttackExtra::MultiCoinDamage { .. }
+            | AttackExtra::FlipUntilTailsDamage(_)
+            | AttackExtra::BonusPerSelfEnergy(_)
+            | AttackExtra::BonusPerBothEnergy(_)
+            | AttackExtra::BonusPerOwnBench(_)
+            | AttackExtra::BonusPerOppBench(_)
+            | AttackExtra::BonusPerSelfDamageCounter(_)
+            | AttackExtra::BonusPerOppDamageCounter(_)
+            | AttackExtra::BonusPerOppPrizeTaken(_) => {}
             AttackExtra::ApplyCondition(cond) => {
                 self.players[defender as usize]
                     .active
@@ -1478,6 +1556,31 @@ impl GameState {
                         .active
                         .conditions
                         .apply(cond);
+                }
+            }
+            AttackExtra::SelfRecoil(amt) => {
+                self.players[attacker as usize].active.damage = self.players[attacker as usize]
+                    .active
+                    .damage
+                    .saturating_add(amt);
+            }
+            AttackExtra::HealSelf(amt) => {
+                self.players[attacker as usize].active.damage = self.players[attacker as usize]
+                    .active
+                    .damage
+                    .saturating_sub(amt);
+            }
+            AttackExtra::DrawCards(cnt) => {
+                self.pending.push(PendingStep::DrawCards {
+                    player: attacker,
+                    count: cnt,
+                });
+            }
+            AttackExtra::DiscardSelfEnergy(cnt) => {
+                for _ in 0..cnt {
+                    if let Some(e) = self.players[attacker as usize].active.energies.pop() {
+                        self.players[attacker as usize].discard.push(e);
+                    }
                 }
             }
             AttackExtra::SnipeBenchDamage(dmg) => {
@@ -1517,6 +1620,47 @@ impl GameState {
                         },
                         source_card: def_id,
                     });
+            }
+            AttackExtra::CannotRetreatNextTurn => {
+                self.players[defender as usize]
+                    .active
+                    .modifiers
+                    .push(TimedModifier {
+                        kind: ModifierKind::CannotRetreat,
+                        expiry: Expiry::UntilLeaveActiveOrEvolve {
+                            player: defender,
+                            turns_remaining: 1,
+                        },
+                        source_card: def_id,
+                    });
+            }
+            AttackExtra::CannotAttackNextTurn => {
+                self.players[attacker as usize]
+                    .active
+                    .modifiers
+                    .push(TimedModifier {
+                        kind: ModifierKind::CannotAttack,
+                        expiry: Expiry::UntilLeaveActiveOrEvolve {
+                            player: attacker,
+                            turns_remaining: 2,
+                        },
+                        source_card: def_id,
+                    });
+            }
+            AttackExtra::MillOpponentDeck(cnt) => {
+                for _ in 0..cnt {
+                    if let Some(c) = self.players[defender as usize].deck.pop() {
+                        self.players[defender as usize].discard.push(c);
+                    }
+                }
+            }
+            AttackExtra::SwitchSelfAfterAttack => {
+                if self.players[attacker as usize].bench_count() > 0 {
+                    self.pending.push(PendingStep::GustSwitch {
+                        chooser: attacker,
+                        target_player: attacker,
+                    });
+                }
             }
         }
     }

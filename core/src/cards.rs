@@ -11,12 +11,50 @@ pub enum AttackExtra {
     None,
     ApplyCondition(u8),
     CoinFlipCondition(u8),
+    /// Flip a coin. If heads, add `bonus` damage.
+    CoinFlipBonusDamage(u16),
+    /// Flip a coin. If tails, this attack does nothing.
+    CoinFlipOrNothing,
+    /// Flip `flips` coins. Deal `per_heads` damage for each heads (replaces base damage).
+    MultiCoinDamage { flips: u8, per_heads: u16 },
+    /// Flip a coin until you get tails. Deal `per_heads` damage for each heads.
+    FlipUntilTailsDamage(u16),
+    /// This Pokémon also does `amount` damage to itself.
+    SelfRecoil(u16),
+    /// Heal `amount` damage from this Pokémon.
+    HealSelf(u16),
+    /// Draw `count` cards.
+    DrawCards(u8),
+    /// Discard `count` attached energies from this Pokémon.
+    DiscardSelfEnergy(u8),
     /// Deal `bench_dmg` via PutDamage (blocked by Tera bench shield) to opponent's first bench slot.
     SnipeBenchDamage(u16),
     /// Place `counters` damage counters (10 HP each) via PutCounters (bypasses Tera shield) on opponent's first bench slot.
     SnipeBenchCounters(u16),
     /// Apply DamageReductionNextTurn(amount) on self until end of opponent's next turn or leaving Active / evolving.
     SelfDamageReductionNextTurn(u16),
+    /// Defending Pokémon cannot retreat during opponent's next turn.
+    CannotRetreatNextTurn,
+    /// This Pokémon cannot attack during your next turn.
+    CannotAttackNextTurn,
+    /// Add `per_energy` for each Energy attached to this Pokémon.
+    BonusPerSelfEnergy(u16),
+    /// Add `per_energy` for each Energy attached to both Active Pokémon.
+    BonusPerBothEnergy(u16),
+    /// Add `per_bench` for each of your Benched Pokémon.
+    BonusPerOwnBench(u16),
+    /// Add `per_bench` for each of opponent's Benched Pokémon.
+    BonusPerOppBench(u16),
+    /// Add `per_counter` for each damage counter on this Pokémon.
+    BonusPerSelfDamageCounter(u16),
+    /// Add `per_counter` for each damage counter on opponent's Active Pokémon.
+    BonusPerOppDamageCounter(u16),
+    /// Add `per_prize` for each Prize card opponent has taken.
+    BonusPerOppPrizeTaken(u16),
+    /// Discard top `count` cards of opponent's deck.
+    MillOpponentDeck(u8),
+    /// Switch this Pokémon with 1 of your Benched Pokémon after attacking.
+    SwitchSelfAfterAttack,
 }
 
 #[derive(Clone, Copy, Debug)]

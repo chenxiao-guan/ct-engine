@@ -1,6 +1,7 @@
 pub mod decks;
 pub mod generated_cards;
 pub mod primitives;
+pub mod scripts;
 pub mod standard;
 
 pub use decks::{

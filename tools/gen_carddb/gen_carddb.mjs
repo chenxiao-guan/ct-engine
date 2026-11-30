@@ -299,20 +299,177 @@ lines.push('');
 lines.push(`pub const NUM_STANDARD_CARDS: usize = ${19 + functionalCards.length};`);
 lines.push('');
 
+// Compile common English PTCG attack effect text into pure-data AttackExtra variants
+function compileAttackExtra(atk) {
+  const txt = getEn(atk.effect).trim();
+  const rawDmg = String(atk.damage ?? '');
+  if (!txt) return { expr: 'AttackExtra::None', handled: true };
+
+  let m;
+  // Multi-coin damage: "Flip 3 coins. This attack does 40 damage for each heads."
+  if ((m = txt.match(/^Flip (\d+) coins?\.\s*This attack does (\d+) damage for each heads\.?$/i))) {
+    return { expr: `AttackExtra::MultiCoinDamage { flips: ${m[1]}, per_heads: ${m[2]} }`, handled: true };
+  }
+  // Flip until tails
+  if ((m = txt.match(/^Flip a coin until you get tails\.\s*This attack does (\d+) damage for each heads\.?$/i))) {
+    return { expr: `AttackExtra::FlipUntilTailsDamage(${m[1]})`, handled: true };
+  }
+  // Flip a coin. If heads, X more damage.
+  if ((m = txt.match(/^Flip a coin\.\s*If heads, this attack does (\d+) more damage\.?$/i))) {
+    return { expr: `AttackExtra::CoinFlipBonusDamage(${m[1]})`, handled: true };
+  }
+  // Flip a coin. If tails, this attack does nothing.
+  if (/^Flip a coin\.\s*If tails, this attack does nothing\.?$/i.test(txt)) {
+    return { expr: 'AttackExtra::CoinFlipOrNothing', handled: true };
+  }
+  // Coin flip special condition
+  if ((m = txt.match(/^Flip a coin\.\s*If heads, your opponent's Active Pokémon is now (Poisoned|Burned|Asleep|Paralyzed|Confused)\.?$/i))) {
+    const cond = m[1].toUpperCase();
+    return { expr: `AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::${cond})`, handled: true };
+  }
+  // Guaranteed special condition
+  if ((m = txt.match(/^Your opponent's Active Pokémon is now (Poisoned|Burned|Asleep|Paralyzed|Confused)\.?$/i))) {
+    const cond = m[1].toUpperCase();
+    return { expr: `AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::${cond})`, handled: true };
+  }
+  // Self recoil
+  if ((m = txt.match(/^This Pokémon also does (\d+) damage to itself\.?$/i))) {
+    return { expr: `AttackExtra::SelfRecoil(${m[1]})`, handled: true };
+  }
+  // Heal self
+  if ((m = txt.match(/^Heal (\d+) damage from this Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::HealSelf(${m[1]})`, handled: true };
+  }
+  // Draw N cards
+  if ((m = txt.match(/^Draw (?:a|(\d+)) cards?\.?$/i))) {
+    const n = m[1] ? parseInt(m[1], 10) : 1;
+    return { expr: `AttackExtra::DrawCards(${n})`, handled: true };
+  }
+  // Discard N energy from self
+  if ((m = txt.match(/^Discard (?:an|(\d+)) Energy from this Pokémon\.?$/i))) {
+    const n = m[1] ? parseInt(m[1], 10) : 1;
+    return { expr: `AttackExtra::DiscardSelfEnergy(${n})`, handled: true };
+  }
+  // Damage reduction next turn
+  if ((m = txt.match(/^During your opponent's next turn, this Pokémon takes (\d+) less damage from attacks/i))) {
+    return { expr: `AttackExtra::SelfDamageReductionNextTurn(${m[1]})`, handled: true };
+  }
+  // Cannot retreat next turn
+  if (/^During your opponent's next turn, the Defending Pokémon can't retreat\.?$/i.test(txt)) {
+    return { expr: 'AttackExtra::CannotRetreatNextTurn', handled: true };
+  }
+  // Cannot attack next turn
+  if (/^During your next turn, this Pokémon can't (?:attack|use )/i.test(txt)) {
+    return { expr: 'AttackExtra::CannotAttackNextTurn', handled: true };
+  }
+  // Mill top N cards of opponent's deck
+  if ((m = txt.match(/^Discard the top (?:card|(\d+) cards) of your opponent's deck\.?$/i))) {
+    const n = m[1] ? parseInt(m[1], 10) : 1;
+    return { expr: `AttackExtra::MillOpponentDeck(${n})`, handled: true };
+  }
+  // Switch self after attack
+  if (/^Switch this Pokémon with 1 of your Benched Pokémon\.?$/i.test(txt)) {
+    return { expr: 'AttackExtra::SwitchSelfAfterAttack', handled: true };
+  }
+  // Bench snipe damage
+  if ((m = txt.match(/^This attack also does (\d+) damage to 1 of your opponent's Benched Pokémon/i))) {
+    return { expr: `AttackExtra::SnipeBenchDamage(${m[1]})`, handled: true };
+  }
+  // Bonus per own bench
+  if ((m = txt.match(/^This attack does (\d+) (?:more )?damage for each of your Benched Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerOwnBench(${m[1]})`, handled: true, zeroBase: !rawDmg.includes('+') };
+  }
+  // Bonus per opp bench
+  if ((m = txt.match(/^This attack does (\d+) (?:more )?damage for each of your opponent's Benched Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerOppBench(${m[1]})`, handled: true, zeroBase: !rawDmg.includes('+') };
+  }
+  // Bonus per damage counter on self
+  if ((m = txt.match(/^This attack does (\d+) (?:more )?damage for each damage counter on this Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerSelfDamageCounter(${m[1]})`, handled: true, zeroBase: !rawDmg.includes('+') };
+  }
+  // Bonus per damage counter on opp active
+  if ((m = txt.match(/^This attack does (\d+) (?:more )?damage for each damage counter on your opponent's Active Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerOppDamageCounter(${m[1]})`, handled: true, zeroBase: !rawDmg.includes('+') };
+  }
+  // Bonus per prize opp has taken
+  if ((m = txt.match(/^This attack does (\d+) more damage for each Prize card your opponent has taken\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerOppPrizeTaken(${m[1]})`, handled: true };
+  }
+  // Bonus per energy on both Active
+  if ((m = txt.match(/^This attack does (\d+) (?:more )?damage for each Energy attached to both Active Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerBothEnergy(${m[1]})`, handled: true, zeroBase: !rawDmg.includes('+') };
+  }
+  // Bonus per energy on self
+  if ((m = txt.match(/^This attack does (\d+) (?:more )?damage for each Energy attached to this Pokémon\.?$/i))) {
+    return { expr: `AttackExtra::BonusPerSelfEnergy(${m[1]})`, handled: true, zeroBase: !rawDmg.includes('+') };
+  }
+
+  return { expr: 'AttackExtra::None', handled: false };
+}
+
 // Emit attack slices for functional cards that have attacks
+let autoCompiledAttacks = 0;
+let remainingComplexAttacks = 0;
+const manifest = [];
+
 for (const fc of functionalCards) {
   const attacks = (fc.card.attacks || []).slice(0, 3);
-  if (attacks.length === 0) continue;
-  lines.push(`static ATK_${fc.defId}: [AttackDef; ${attacks.length}] = [`);
-  for (const a of attacks) {
-    const cost = (a.cost || [])
-      .map((c) => ENERGY_MAP[c] || 'EnergyType::Colorless')
-      .join(', ');
-    const dmg = parseDamage(a.damage);
-    lines.push(`    AttackDef { name: ${rustStr(getEn(a.name) || 'Attack')}, cost: &[${cost}], damage: ${dmg}, extra: AttackExtra::None },`);
+  let hasUnhandledAttack = false;
+  const atkMeta = [];
+  if (attacks.length > 0) {
+    lines.push(`static ATK_${fc.defId}: [AttackDef; ${attacks.length}] = [`);
+    for (let ai = 0; ai < attacks.length; ai++) {
+      const a = attacks[ai];
+      const cost = (a.cost || [])
+        .map((c) => ENERGY_MAP[c] || 'EnergyType::Colorless')
+        .join(', ');
+      const compiled = compileAttackExtra(a);
+      const dmg = compiled.zeroBase ? 0 : parseDamage(a.damage);
+      if (compiled.handled) {
+        if (getEn(a.effect).trim()) autoCompiledAttacks++;
+      } else {
+        remainingComplexAttacks++;
+        hasUnhandledAttack = true;
+      }
+      atkMeta.push({
+        idx: ai,
+        name: getEn(a.name) || 'Attack',
+        cost: a.cost || [],
+        damage: a.damage ?? 0,
+        effect: getEn(a.effect).trim(),
+        auto: compiled.handled,
+      });
+      lines.push(`    AttackDef { name: ${rustStr(getEn(a.name) || 'Attack')}, cost: &[${cost}], damage: ${dmg}, extra: ${compiled.expr} },`);
+    }
+    lines.push('];');
   }
-  lines.push('];');
+
+  const abilities = (fc.card.abilities || []).map((ab) => ({
+    name: getEn(ab.name),
+    effect: getEn(ab.effect).trim(),
+  }));
+  const needsScript =
+    fc.card.category !== 'Pokemon' || abilities.length > 0 || hasUnhandledAttack;
+  if (needsScript) {
+    manifest.push({
+      id: fc.defId,
+      set: fc.setCode,
+      num: fc.number,
+      name: fc.name,
+      category: fc.card.category,
+      trainerType: fc.card.trainerType || null,
+      hp: fc.card.hp || 0,
+      stage: fc.card.stage || 'Basic',
+      effect: getEn(fc.card.effect).trim(),
+      abilities,
+      attacks: atkMeta.filter((x) => !x.auto),
+    });
+  }
 }
+console.log(
+  `Auto-compiled ${autoCompiledAttacks} attack effects into AttackExtra! Remaining cards needing scripts: ${manifest.length} (complex attacks: ${remainingComplexAttacks}).`
+);
+fs.writeFileSync('tools/gen_carddb/manifest.json', JSON.stringify(manifest, null, 2), 'utf8');
 lines.push('');
 
 // Emit base generated CardDef array (scripts & flags overrides are applied by sets/src/standard.rs)

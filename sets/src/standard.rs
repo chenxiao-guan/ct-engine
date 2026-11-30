@@ -20,6 +20,7 @@ const FLAG_SQUAWK_AND_SEIZE: u16 = 1 << 3;
 
 const fn build_standard_cards() -> [CardDef; NUM_STANDARD_CARDS] {
     let mut cards = build_raw_standard_cards();
+    crate::scripts::patch_all_scripts(&mut cards);
 
     // Mark scripted Trainers (including 5 flagship ACE SPECs)
     let trainer_scripts: [CardDefId; 28] = [
@@ -346,7 +347,7 @@ fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) -> b
             player_has_slot_match(state, player, SlotFilter::HasFlag(CardFlags::IS_ANCIENT))
                 && player_has_discard_match(state, player, CardFilter::BasicEnergy)
         }
-        _ => true,
+        _ => crate::scripts::can_play_trainer(state, player, def_id).unwrap_or(true),
     }
 }
 
@@ -470,7 +471,9 @@ fn play_trainer(state: &mut GameState, player: PlayerId, def_id: CardDefId) {
                 true,
             );
         }
-        _ => {}
+        _ => {
+            crate::scripts::play_trainer(state, player, def_id);
+        }
     }
 }
 
@@ -539,7 +542,7 @@ fn can_use_ability(state: &GameState, player: PlayerId, slot: SlotRef, def_id: C
             });
             has_dark && player_has_slot_match(state, player, SlotFilter::HasDamage)
         }
-        _ => false,
+        _ => crate::scripts::can_use_ability(state, player, slot, def_id),
     }
 }
 
@@ -616,11 +619,13 @@ fn use_ability(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: C
             get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
             primitives::move_damage_counters(state, player, 3);
         }
-        _ => {}
+        _ => {
+            crate::scripts::use_ability(state, player, slot, def_id);
+        }
     }
 }
 
-fn on_evolve(state: &mut GameState, player: PlayerId, _slot: SlotRef, def_id: CardDefId) {
+fn on_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
     if def_id == CARD_CHARIZARD_EX_OBF && !state.players[player as usize].deck.is_empty() {
         primitives::search_deck_and_attach(
             state,
@@ -630,27 +635,33 @@ fn on_evolve(state: &mut GameState, player: PlayerId, _slot: SlotRef, def_id: Ca
             3,
             true,
         );
+        return;
     }
+    crate::scripts::on_evolve(state, player, slot, def_id);
 }
 
-fn on_bench(state: &mut GameState, player: PlayerId, _slot: SlotRef, def_id: CardDefId) {
+fn on_bench(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
     if def_id == CARD_HAWLUCHA_SVI && state.players[opponent(player) as usize].bench_count() > 0 {
         primitives::place_damage_counters(state, player, opponent(player), 2, true);
+        return;
     }
+    crate::scripts::on_bench(state, player, slot, def_id);
 }
 
 fn can_use_stadium(state: &GameState, player: PlayerId, def_id: CardDefId) -> bool {
     let pl = &state.players[player as usize];
     match def_id {
         CARD_ARTAZON => pl.first_empty_bench().is_some() && !pl.deck.is_empty(),
-        _ => false,
+        _ => crate::scripts::can_use_stadium(state, player, def_id),
     }
 }
 
 fn use_stadium(state: &mut GameState, player: PlayerId, def_id: CardDefId) {
     if def_id == CARD_ARTAZON {
         primitives::search_deck_to_bench(state, player, CardFilter::BasicNonRuleBox, 1, true);
+        return;
     }
+    crate::scripts::use_stadium(state, player, def_id);
 }
 
 fn execute_attack(
@@ -749,7 +760,7 @@ fn execute_attack(
             }
             true
         }
-        _ => false,
+        _ => crate::scripts::execute_attack(state, attacker, def_id, attack_idx),
     }
 }
 
@@ -763,7 +774,7 @@ fn hook_query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: 
             hp = hp.saturating_add(100);
         }
     }
-    hp
+    crate::scripts::query_max_hp(state, owner, slot, hp)
 }
 
 fn hook_query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
@@ -798,7 +809,7 @@ fn hook_query_retreat_cost(state: &GameState, player: PlayerId, mut cost: u8) ->
         }
         cost = cost.saturating_sub(1);
     }
-    cost
+    crate::scripts::query_retreat_cost(state, player, cost)
 }
 
 fn hook_query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, mut bonus: i16) -> i16 {
@@ -809,7 +820,7 @@ fn hook_query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, mut b
     {
         bonus = bonus.saturating_add(30);
     }
-    bonus
+    crate::scripts::query_outgoing_damage_bonus(state, attacker, bonus)
 }
 
 fn hook_query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) -> bool {
