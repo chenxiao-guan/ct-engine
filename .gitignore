@@ -1,0 +1,17 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Python / ML (future milestones)
+__pycache__/
+*.py[cod]
+.venv/
+*.npz
+*.pt
+*.onnx
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

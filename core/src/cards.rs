@@ -1,0 +1,493 @@
+use crate::types::{CardDefId, CardFlags, CardKind, EnergyType, EventMask, Stage, TrainerKind, ZoneMask};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttackExtra {
+    None,
+    ApplyCondition(u8),
+    CoinFlipCondition(u8),
+    /// Deal `bench_dmg` via PutDamage (blocked by Tera bench shield) to opponent's first bench slot.
+    SnipeBenchDamage(u16),
+    /// Place `counters` damage counters (10 HP each) via PutCounters (bypasses Tera shield) on opponent's first bench slot.
+    SnipeBenchCounters(u16),
+    /// Apply DamageReductionNextTurn(amount) on self until end of opponent's next turn or leaving Active / evolving.
+    SelfDamageReductionNextTurn(u16),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct AttackDef {
+    pub name: &'static str,
+    pub cost: &'static [EnergyType],
+    pub damage: u16,
+    pub extra: AttackExtra,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct CardDef {
+    pub id: CardDefId,
+    pub name: &'static str,
+    pub kind: CardKind,
+    pub trainer_kind: Option<TrainerKind>,
+    pub stage: Stage,
+    pub evolves_from: Option<CardDefId>,
+    pub energy_type: EnergyType,
+    pub hp: u16,
+    pub weakness: Option<EnergyType>,
+    pub resistance: Option<(EnergyType, u16)>,
+    pub retreat_cost: u8,
+    pub prize_value: u8,
+    pub flags: CardFlags,
+    pub attacks: &'static [AttackDef],
+    pub listens: EventMask,
+    pub zones: ZoneMask,
+}
+
+// Built-in M1 CardDefIds (10 vanilla/rules cards + 5 mechanism probe cards).
+pub const CARD_FIRE_ENERGY: CardDefId = 0;
+pub const CARD_WATER_ENERGY: CardDefId = 1;
+pub const CARD_GRASS_ENERGY: CardDefId = 2;
+pub const CARD_PSYCHIC_ENERGY: CardDefId = 3;
+pub const CARD_EMBERLING: CardDefId = 4;
+pub const CARD_BLAZEFOX: CardDefId = 5;
+pub const CARD_PYRODRAKE: CardDefId = 6;
+pub const CARD_AQUAFIN: CardDefId = 7;
+pub const CARD_VENOMBUG: CardDefId = 8;
+pub const CARD_TITAN_EX: CardDefId = 9;
+
+// 5 Mechanism Probe Cards
+pub const CARD_PROBE_HP_STADIUM: CardDefId = 10;
+pub const CARD_PROBE_DISCARD_DRAW: CardDefId = 11;
+pub const CARD_PROBE_TERA_SHIELD: CardDefId = 12;
+pub const CARD_PROBE_GUARD_SHELL: CardDefId = 13;
+pub const CARD_PROBE_BENCH8_STADIUM: CardDefId = 14;
+
+pub const NUM_BUILTIN_CARDS: usize = 15;
+
+use crate::types::SpecialConditions as SC;
+
+static ATK_EMBERLING: [AttackDef; 1] = [AttackDef {
+    name: "Ember Tap",
+    cost: &[EnergyType::Fire],
+    damage: 30,
+    extra: AttackExtra::None,
+}];
+
+static ATK_BLAZEFOX: [AttackDef; 1] = [AttackDef {
+    name: "Singe",
+    cost: &[EnergyType::Fire, EnergyType::Colorless],
+    damage: 60,
+    extra: AttackExtra::ApplyCondition(SC::BURNED),
+}];
+
+static ATK_PYRODRAKE: [AttackDef; 1] = [AttackDef {
+    name: "Inferno Fang",
+    cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless],
+    damage: 120,
+    extra: AttackExtra::None,
+}];
+
+static ATK_AQUAFIN: [AttackDef; 1] = [AttackDef {
+    name: "Lullaby Splash",
+    cost: &[EnergyType::Water],
+    damage: 30,
+    extra: AttackExtra::ApplyCondition(SC::ASLEEP),
+}];
+
+static ATK_VENOMBUG: [AttackDef; 2] = [
+    AttackDef {
+        name: "Poison Sting",
+        cost: &[EnergyType::Grass],
+        damage: 20,
+        extra: AttackExtra::ApplyCondition(SC::POISONED),
+    },
+    AttackDef {
+        name: "Dizzy Spore",
+        cost: &[EnergyType::Grass, EnergyType::Colorless],
+        damage: 30,
+        extra: AttackExtra::ApplyCondition(SC::CONFUSED),
+    },
+];
+
+static ATK_TITAN_EX: [AttackDef; 2] = [
+    AttackDef {
+        name: "Stun Slam",
+        cost: &[EnergyType::Colorless, EnergyType::Colorless],
+        damage: 90,
+        extra: AttackExtra::CoinFlipCondition(SC::PARALYZED),
+    },
+    AttackDef {
+        name: "Colossus Blow",
+        cost: &[
+            EnergyType::Colorless,
+            EnergyType::Colorless,
+            EnergyType::Colorless,
+        ],
+        damage: 150,
+        extra: AttackExtra::None,
+    },
+];
+
+static ATK_TERA_SHIELD: [AttackDef; 2] = [
+    AttackDef {
+        name: "Prism Snipe",
+        cost: &[EnergyType::Colorless],
+        damage: 40,
+        extra: AttackExtra::SnipeBenchDamage(20),
+    },
+    AttackDef {
+        name: "Phantom Counters",
+        cost: &[EnergyType::Colorless],
+        damage: 20,
+        extra: AttackExtra::SnipeBenchCounters(2),
+    },
+];
+
+static ATK_GUARD_SHELL: [AttackDef; 1] = [AttackDef {
+    name: "Iron Guard",
+    cost: &[EnergyType::Colorless],
+    damage: 30,
+    extra: AttackExtra::SelfDamageReductionNextTurn(30),
+}];
+
+pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
+    CardDef {
+        id: CARD_FIRE_ENERGY,
+        name: "Basic Fire Energy",
+        kind: CardKind::Energy,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Fire,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::IS_BASIC_ENERGY,
+        attacks: &[],
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_WATER_ENERGY,
+        name: "Basic Water Energy",
+        kind: CardKind::Energy,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Water,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::IS_BASIC_ENERGY,
+        attacks: &[],
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_GRASS_ENERGY,
+        name: "Basic Grass Energy",
+        kind: CardKind::Energy,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Grass,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::IS_BASIC_ENERGY,
+        attacks: &[],
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_PSYCHIC_ENERGY,
+        name: "Basic Psychic Energy",
+        kind: CardKind::Energy,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Psychic,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::IS_BASIC_ENERGY,
+        attacks: &[],
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_EMBERLING,
+        name: "Emberling",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Fire,
+        hp: 70,
+        weakness: Some(EnergyType::Water),
+        resistance: None,
+        retreat_cost: 1,
+        prize_value: 1,
+        flags: CardFlags::NONE,
+        attacks: &ATK_EMBERLING,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_BLAZEFOX,
+        name: "Blazefox",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Stage1,
+        evolves_from: Some(CARD_EMBERLING),
+        energy_type: EnergyType::Fire,
+        hp: 110,
+        weakness: Some(EnergyType::Water),
+        resistance: None,
+        retreat_cost: 1,
+        prize_value: 1,
+        flags: CardFlags::NONE,
+        attacks: &ATK_BLAZEFOX,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_PYRODRAKE,
+        name: "Pyrodrake",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Stage2,
+        evolves_from: Some(CARD_BLAZEFOX),
+        energy_type: EnergyType::Fire,
+        hp: 160,
+        weakness: Some(EnergyType::Water),
+        resistance: None,
+        retreat_cost: 2,
+        prize_value: 1,
+        flags: CardFlags::NONE,
+        attacks: &ATK_PYRODRAKE,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_AQUAFIN,
+        name: "Aquafin",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Water,
+        hp: 70,
+        weakness: Some(EnergyType::Grass),
+        resistance: None,
+        retreat_cost: 1,
+        prize_value: 1,
+        flags: CardFlags::NONE,
+        attacks: &ATK_AQUAFIN,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_VENOMBUG,
+        name: "Venombug",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Grass,
+        hp: 60,
+        weakness: Some(EnergyType::Fire),
+        resistance: Some((EnergyType::Water, 30)),
+        retreat_cost: 1,
+        prize_value: 1,
+        flags: CardFlags::NONE,
+        attacks: &ATK_VENOMBUG,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    CardDef {
+        id: CARD_TITAN_EX,
+        name: "Titan ex",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Colorless,
+        hp: 220,
+        weakness: Some(EnergyType::Psychic),
+        resistance: None,
+        retreat_cost: 2,
+        prize_value: 2,
+        flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX),
+        attacks: &ATK_TITAN_EX,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    // Probe 1: Stadium giving +50 HP to all Basic Pokémon
+    CardDef {
+        id: CARD_PROBE_HP_STADIUM,
+        name: "Probe: Vitality Stadium",
+        kind: CardKind::Trainer,
+        trainer_kind: Some(TrainerKind::Stadium),
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Colorless,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::NONE,
+        attacks: &[],
+        listens: EventMask::CHECK_HP,
+        zones: ZoneMask::STADIUM,
+    },
+    // Probe 2: Item — discard 2 cards from hand, then draw 2 cards
+    CardDef {
+        id: CARD_PROBE_DISCARD_DRAW,
+        name: "Probe: Cycle Kit",
+        kind: CardKind::Trainer,
+        trainer_kind: Some(TrainerKind::Item),
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Colorless,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::NONE,
+        attacks: &[],
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    // Probe 3: Tera Pokémon — prevents attack PutDamage while on Bench
+    CardDef {
+        id: CARD_PROBE_TERA_SHIELD,
+        name: "Probe: Tera Shieldling",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Psychic,
+        hp: 90,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 1,
+        prize_value: 1,
+        flags: CardFlags::IS_TERA,
+        attacks: &ATK_TERA_SHIELD,
+        listens: EventMask::PUT_DAMAGE,
+        zones: ZoneMask::BENCH,
+    },
+    // Probe 4: Guard Shell — Attack grants -30 incoming damage next turn (clears on bench/evolve)
+    CardDef {
+        id: CARD_PROBE_GUARD_SHELL,
+        name: "Probe: Guard Shell",
+        kind: CardKind::Pokemon,
+        trainer_kind: None,
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Metal,
+        hp: 100,
+        weakness: Some(EnergyType::Fire),
+        resistance: Some((EnergyType::Grass, 30)),
+        retreat_cost: 2,
+        prize_value: 1,
+        flags: CardFlags::NONE,
+        attacks: &ATK_GUARD_SHELL,
+        listens: EventMask::NONE,
+        zones: ZoneMask::NONE,
+    },
+    // Probe 5: Expanded Arena Stadium — raises bench limit to 8 for both players
+    CardDef {
+        id: CARD_PROBE_BENCH8_STADIUM,
+        name: "Probe: Expanded Arena",
+        kind: CardKind::Trainer,
+        trainer_kind: Some(TrainerKind::Stadium),
+        stage: Stage::Basic,
+        evolves_from: None,
+        energy_type: EnergyType::Colorless,
+        hp: 0,
+        weakness: None,
+        resistance: None,
+        retreat_cost: 0,
+        prize_value: 0,
+        flags: CardFlags::NONE,
+        attacks: &[],
+        listens: EventMask::CHECK_BENCH_LIMIT,
+        zones: ZoneMask::STADIUM,
+    },
+];
+
+#[inline]
+pub fn card_def(id: CardDefId) -> &'static CardDef {
+    &BUILTIN_CARDS[id as usize]
+}
+
+/// Build a legal 60-card vanilla fire/ex test deck.
+pub fn sample_fire_deck() -> [CardDefId; 60] {
+    let mut d = [CARD_FIRE_ENERGY; 60];
+    for slot in &mut d[0..8] {
+        *slot = CARD_EMBERLING;
+    }
+    for slot in &mut d[8..14] {
+        *slot = CARD_BLAZEFOX;
+    }
+    for slot in &mut d[14..18] {
+        *slot = CARD_PYRODRAKE;
+    }
+    for slot in &mut d[18..22] {
+        *slot = CARD_TITAN_EX;
+    }
+    for slot in &mut d[22..26] {
+        *slot = CARD_PROBE_GUARD_SHELL;
+    }
+    for slot in &mut d[26..30] {
+        *slot = CARD_PROBE_DISCARD_DRAW;
+    }
+    for slot in &mut d[30..34] {
+        *slot = CARD_PROBE_HP_STADIUM;
+    }
+    for slot in &mut d[34..38] {
+        *slot = CARD_PROBE_BENCH8_STADIUM;
+    }
+    // 38..60 = 22 Fire Energies
+    d
+}
+
+/// Build a legal 60-card water/grass/tera test deck.
+pub fn sample_water_grass_deck() -> [CardDefId; 60] {
+    let mut d = [CARD_WATER_ENERGY; 60];
+    for slot in &mut d[0..8] {
+        *slot = CARD_AQUAFIN;
+    }
+    for slot in &mut d[8..16] {
+        *slot = CARD_VENOMBUG;
+    }
+    for slot in &mut d[16..20] {
+        *slot = CARD_PROBE_TERA_SHIELD;
+    }
+    for slot in &mut d[20..24] {
+        *slot = CARD_TITAN_EX;
+    }
+    for slot in &mut d[24..28] {
+        *slot = CARD_PROBE_DISCARD_DRAW;
+    }
+    for slot in &mut d[28..32] {
+        *slot = CARD_PROBE_BENCH8_STADIUM;
+    }
+    for slot in &mut d[32..46] {
+        *slot = CARD_WATER_ENERGY;
+    }
+    for slot in &mut d[46..60] {
+        *slot = CARD_GRASS_ENERGY;
+    }
+    d
+}

@@ -1,0 +1,360 @@
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+use crate::pending::{PendingStack, StepCtx};
+use crate::rng::Rng;
+use crate::types::{
+    CardDefId, CardInstId, CardStack, DEFAULT_BENCH_LIMIT, MAX_BENCH, NUM_PLAYERS, PRIZE_COUNT,
+    PlayerId, SpecialConditions, TOTAL_CARDS,
+};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CardInst {
+    pub def_id: CardDefId,
+    pub owner: PlayerId,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PrizeSlot {
+    pub card: Option<CardInstId>,
+    pub face_up: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Expiry {
+    EndOfTurn { player: PlayerId, turns_remaining: u8 },
+    WhileActive,
+    UntilLeaveActiveOrEvolve { player: PlayerId, turns_remaining: u8 },
+    WhileInPlay,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ModifierKind {
+    DamageReductionNextTurn(u16),
+    PreventAttackDamageNextTurn,
+    AttackDamageBonus(i16),
+    CannotRetreat,
+    CannotAttack,
+    CannotPlayItems,
+    CannotPlaySupporters,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimedModifier {
+    pub kind: ModifierKind,
+    pub expiry: Expiry,
+    pub source_card: CardDefId,
+}
+
+impl Default for TimedModifier {
+    fn default() -> Self {
+        Self {
+            kind: ModifierKind::CannotRetreat,
+            expiry: Expiry::WhileActive,
+            source_card: 0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ModList<const N: usize> {
+    items: [TimedModifier; N],
+    len: u8,
+}
+
+impl<const N: usize> PartialEq for ModList<N> {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.as_slice() == other.as_slice()
+    }
+}
+impl<const N: usize> Eq for ModList<N> {}
+
+impl<const N: usize> Default for ModList<N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<const N: usize> ModList<N> {
+    pub const fn new() -> Self {
+        Self {
+            items: [TimedModifier {
+                kind: ModifierKind::CannotRetreat,
+                expiry: Expiry::WhileActive,
+                source_card: 0,
+            }; N],
+            len: 0,
+        }
+    }
+
+    #[inline]
+    pub fn as_slice(&self) -> &[TimedModifier] {
+        &self.items[..self.len as usize]
+    }
+
+    #[inline]
+    pub fn push(&mut self, m: TimedModifier) -> bool {
+        let l = self.len as usize;
+        if l >= N {
+            return false;
+        }
+        self.items[l] = m;
+        self.len += 1;
+        true
+    }
+
+    pub fn retain<F: FnMut(&mut TimedModifier) -> bool>(&mut self, mut f: F) {
+        let mut write = 0usize;
+        let l = self.len as usize;
+        for read in 0..l {
+            if f(&mut self.items[read]) {
+                self.items[write] = self.items[read];
+                write += 1;
+            }
+        }
+        self.len = write as u8;
+    }
+
+    #[inline]
+    pub fn clear(&mut self) {
+        self.len = 0;
+    }
+
+    pub fn tick_end_of_turn(&mut self, ending_player: PlayerId) {
+        self.retain(|m| match &mut m.expiry {
+            Expiry::EndOfTurn {
+                player,
+                turns_remaining,
+            }
+            | Expiry::UntilLeaveActiveOrEvolve {
+                player,
+                turns_remaining,
+            } => {
+                if *player == ending_player {
+                    if *turns_remaining <= 1 {
+                        return false;
+                    }
+                    *turns_remaining -= 1;
+                }
+                true
+            }
+            Expiry::WhileActive | Expiry::WhileInPlay => true,
+        });
+    }
+}
+
+impl<const N: usize> Serialize for ModList<N> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.as_slice().serialize(serializer)
+    }
+}
+
+impl<'de, const N: usize> Deserialize<'de> for ModList<N> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let v = Vec::<TimedModifier>::deserialize(deserializer)?;
+        if v.len() > N {
+            return Err(serde::de::Error::custom("ModList capacity exceeded"));
+        }
+        let mut list = ModList::new();
+        for m in v {
+            list.push(m);
+        }
+        Ok(list)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PokemonSlot {
+    pub pokemon_stack: CardStack<8>,
+    pub energies: CardStack<20>,
+    pub tools: CardStack<4>,
+    pub damage: u16,
+    pub conditions: SpecialConditions,
+    pub poison_damage: u16,
+    pub burn_damage: u16,
+    pub played_turn: u16,
+    pub modifiers: ModList<12>,
+}
+
+impl Default for PokemonSlot {
+    fn default() -> Self {
+        Self::empty()
+    }
+}
+
+impl PokemonSlot {
+    pub const fn empty() -> Self {
+        Self {
+            pokemon_stack: CardStack::new(),
+            energies: CardStack::new(),
+            tools: CardStack::new(),
+            damage: 0,
+            conditions: SpecialConditions(0),
+            poison_damage: 10,
+            burn_damage: 20,
+            played_turn: 0,
+            modifiers: ModList::new(),
+        }
+    }
+
+    #[inline]
+    pub const fn is_empty(&self) -> bool {
+        self.pokemon_stack.is_empty()
+    }
+
+    #[inline]
+    pub fn top_card(&self) -> Option<CardInstId> {
+        self.pokemon_stack.top()
+    }
+
+    /// Invoked when a Pokémon leaves Active (retreat/switch) or evolves/devolves.
+    pub fn clear_on_leave_active_or_evolve(&mut self) {
+        self.conditions.clear();
+        self.poison_damage = 10;
+        self.burn_damage = 20;
+        self.modifiers.retain(|m| {
+            !matches!(
+                m.expiry,
+                Expiry::WhileActive | Expiry::UntilLeaveActiveOrEvolve { .. }
+            )
+        });
+    }
+
+    pub fn reset_empty(&mut self) {
+        *self = Self::empty();
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerState {
+    pub deck: CardStack<60>,
+    pub hand: CardStack<60>,
+    pub discard: CardStack<60>,
+    pub lost_zone: CardStack<60>,
+    pub prizes: [PrizeSlot; PRIZE_COUNT],
+    pub active: PokemonSlot,
+    pub bench: [PokemonSlot; MAX_BENCH],
+    pub bench_limit: u8,
+    pub playing_trainer: Option<CardInstId>,
+    pub energy_attached_turn: u16,
+    pub supporter_played_turn: u16,
+    pub retreated_turn: u16,
+    pub stadium_played_turn: u16,
+    pub mulligans: u8,
+    pub modifiers: ModList<16>,
+}
+
+impl Default for PlayerState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl PlayerState {
+    pub const fn new() -> Self {
+        Self {
+            deck: CardStack::new(),
+            hand: CardStack::new(),
+            discard: CardStack::new(),
+            lost_zone: CardStack::new(),
+            prizes: [PrizeSlot {
+                card: None,
+                face_up: false,
+            }; PRIZE_COUNT],
+            active: PokemonSlot::empty(),
+            bench: [PokemonSlot::empty(); MAX_BENCH],
+            bench_limit: DEFAULT_BENCH_LIMIT,
+            playing_trainer: None,
+            energy_attached_turn: 0,
+            supporter_played_turn: 0,
+            retreated_turn: 0,
+            stadium_played_turn: 0,
+            mulligans: 0,
+            modifiers: ModList::new(),
+        }
+    }
+
+    #[inline]
+    pub fn bench_count(&self) -> usize {
+        self.bench.iter().filter(|s| !s.is_empty()).count()
+    }
+
+    #[inline]
+    pub fn first_empty_bench(&self) -> Option<usize> {
+        if self.bench_count() >= (self.bench_limit as usize).min(MAX_BENCH) {
+            return None;
+        }
+        for i in 0..MAX_BENCH {
+            if self.bench[i].is_empty() {
+                return Some(i);
+            }
+        }
+        None
+    }
+
+    #[inline]
+    pub fn prizes_left(&self) -> usize {
+        self.prizes.iter().filter(|p| p.card.is_some()).count()
+    }
+
+    #[inline]
+    pub fn has_any_pokemon_in_play(&self) -> bool {
+        !self.active.is_empty() || self.bench_count() > 0
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GamePhase {
+    Setup,
+    PlayerTurn,
+    Attack,
+    BetweenTurns,
+    Finished,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GameOutcome {
+    Winner(PlayerId),
+    Draw,
+    SuddenDeathNeeded,
+}
+
+mod cards_array_serde {
+    use super::*;
+
+    pub fn serialize<S: Serializer>(
+        cards: &[CardInst; TOTAL_CARDS],
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        cards.as_slice().serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<[CardInst; TOTAL_CARDS], D::Error> {
+        let v = Vec::<CardInst>::deserialize(deserializer)?;
+        if v.len() != TOTAL_CARDS {
+            return Err(serde::de::Error::custom("expected 120 CardInst entries"));
+        }
+        let mut arr = [CardInst::default(); TOTAL_CARDS];
+        arr.copy_from_slice(&v);
+        Ok(arr)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GameState {
+    #[serde(with = "cards_array_serde")]
+    pub cards: [CardInst; TOTAL_CARDS],
+    pub players: [PlayerState; NUM_PLAYERS],
+    pub stadium: Option<(PlayerId, CardInstId)>,
+    pub phase: GamePhase,
+    pub turn: u16,
+    pub active_player: PlayerId,
+    pub first_player: PlayerId,
+    pub winner: Option<GameOutcome>,
+    pub rng: Rng,
+    pub pending: PendingStack,
+    pub step_ctx: StepCtx,
+    pub ability_lock_counter: u32,
+}
