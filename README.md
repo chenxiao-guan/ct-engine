@@ -20,6 +20,13 @@ cargo run --release --example bench
 cargo run --release --example cli_play
 ```
 
+## Acknowledgements
+
+`ct-engine` draws architectural inspiration and rules reference from two outstanding open-source projects:
+
+- **[MCG-NJU/AutoTavern](https://github.com/MCG-NJU/AutoTavern)** (`TavernGym`): inspired our deterministic Rust arena design, zero-allocation state snapshots, exact legal-action masking, and invariant-driven fuzzing gates.
+- **[twinleafgg/twinleafgg](https://github.com/twinleafgg/twinleafgg)** (and the upstream **[keeshii/ryuu-play](https://github.com/keeshii/ryuu-play)** project): serves as our community rules-behavior reference and differential-testing oracle for modern Standard Pokémon TCG mechanics.
+
 ## Disclaimer
 
 Independent, non-commercial research engine under the MIT License. Contains no copyrighted card artwork, client assets, or game-server automation.
