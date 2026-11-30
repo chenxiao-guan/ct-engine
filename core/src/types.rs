@@ -83,6 +83,7 @@ impl CardFlags {
     pub const HAS_ON_EVOLVE_ABILITY: Self = Self(1 << 10);
     pub const HAS_ON_BENCH_ABILITY: Self = Self(1 << 11);
     pub const IS_ABILITY_LOCKER: Self = Self(1 << 12);
+    pub const IS_TM_TOOL: Self = Self(1 << 13);
 
     #[inline]
     pub const fn contains(self, other: Self) -> bool {

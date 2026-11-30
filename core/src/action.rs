@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::types::{DECK_SIZE, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT};
 
-pub const MAX_ATTACKS: usize = 3;
+pub const MAX_ATTACKS: usize = 4; // 0..3 = Pokémon attacks, 3 = TM Tool attack
 pub const MAX_ENERGY_SELECT: usize = 20;
 pub const MAX_MULLIGAN_DRAW_SELECT: usize = 16; // 0..=15
 

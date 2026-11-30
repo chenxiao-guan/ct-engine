@@ -389,3 +389,124 @@ fn test_sparkling_crystal_tera_discount() {
     );
     check_invariants(&g).unwrap();
 }
+
+#[test]
+fn test_six_special_mechanics_hooks() {
+    init_standard();
+    use ct_sets::scripts::special_mechanics::*;
+
+    let mut d0 = [CARD_FIRE_ENERGY; 60];
+    let mut d1 = [CARD_FIRE_ENERGY; 60];
+    // P0: Charmander Active, Pidgey Bench, Jet Energy, Luminous Energy, Pokégear 3.0, Fossil, TM Turbo Energize
+    d0[0] = CARD_CHARMANDER_OBF;
+    d0[1] = CARD_PIDGEY_OBF;
+    d0[2] = CARD_JET_ENERGY;
+    d0[3] = 170; // Antique Dome Fossil
+    d0[4] = CARD_POKEGEAR_30;
+    d0[5] = CARD_TM_TURBO_ENERGIZE;
+    d0[14] = CARD_IONO; // Top-7 deck contains Iono for Pokégear 3.0!
+
+    // P1: Charmander Active, Rocky Helmet, Legacy Energy
+    d1[0] = CARD_CHARMANDER_OBF;
+    d1[1] = CARD_PIDGEY_OBF;
+    d1[2] = CARD_ROCKY_HELMET;
+    d1[3] = CARD_LEGACY_ENERGY;
+
+    let mut g = GameState::new_with_fixed_order(d0, d1, 1, 404);
+    g.step(Action::SelectHand(0)).unwrap(); // P0 active = Charmander
+    g.step(Action::SelectHand(0)).unwrap(); // P1 active = Charmander
+    g.step(Action::SelectHand(0)).unwrap(); // P0 bench[0] = Pidgey (auto-done)
+    g.step(Action::SelectHand(0)).unwrap(); // P1 bench[0] = Pidgey (auto-done)
+
+    // Turn 1 P1: Attach Rocky Helmet + Legacy Energy to P1 Active, end turn
+    let rh_idx = g.players[1]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_ROCKY_HELMET)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: rh_idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    let leg_idx = g.players[1]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_LEGACY_ENERGY)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: leg_idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.step(Action::EndOrDone).unwrap();
+
+    // Turn 2 P0:
+    // 1. Play Antique Dome Fossil (Item -> 60 HP Basic Bench!)
+    let fos_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == 170)
+        .unwrap() as u8;
+    g.step(Action::SelectHand(fos_idx)).unwrap();
+    assert_eq!(g.players[0].bench_count(), 2);
+    assert_eq!(query_max_hp(&g, 0, SlotRef::Bench(1)), 60);
+
+    // 2. Play Pokégear 3.0 -> SearchTopDeck(7, Supporter) -> pick Iono!
+    let pg_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_POKEGEAR_30)
+        .unwrap() as u8;
+    g.step(Action::SelectHand(pg_idx)).unwrap();
+    assert!(matches!(g.pending.top(), Some(PendingStep::SearchTopDeck { .. })));
+    // Fail-to-find or pick legal deck card
+    g.step(Action::EndOrDone).unwrap();
+
+    // 3. Attach Jet Energy to Bench[0] (Pidgey) -> auto-switches Pidgey to Active!
+    let jet_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_JET_ENERGY)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: jet_idx,
+        slot_idx: 1, // Bench[0]
+    })
+    .unwrap();
+    assert_eq!(
+        g.cards[g.players[0].active.top_card().unwrap() as usize].def_id,
+        CARD_PIDGEY_OBF,
+        "Jet Energy should switch Benched Pokémon to Active"
+    );
+
+    // 4. Attach TM: Turbo Energize -> Attack(3) becomes legal with 1 Colorless (Jet Energy)!
+    let tm_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_TM_TURBO_ENERGIZE)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: tm_idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert!(g.legal_mask()[Action::Attack(3).encode()], "TM slot 3 attack should be legal");
+
+    // 5. Instead of TM, use Pidgey's Attack(0) (Gust 20 dmg) into P1's Rocky Helmet -> P0 takes 20 recoil!
+    //    AND TM: Turbo Energize auto-discards at end of P0's turn!
+    g.step(Action::Attack(0)).unwrap();
+    assert_eq!(g.players[1].active.damage, 20);
+    assert_eq!(g.players[0].active.damage, 20, "Rocky Helmet should deal 20 recoil");
+    assert!(
+        g.players[0].active.tools.is_empty(),
+        "TM Tool should auto-discard at end of turn"
+    );
+    check_invariants(&g).unwrap();
+}

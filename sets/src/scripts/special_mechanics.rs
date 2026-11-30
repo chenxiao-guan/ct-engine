@@ -1,0 +1,608 @@
+//! Flagship Standard cards using the 6 zero-overhead `ct-core` hooks:
+//! 1. Incoming damage reduction & post-damage reactions (Rocky Helmet, Rigid Band, Full Metal Lab, etc.)
+//! 2. All 14 Standard Special Energies (Luminous, Reversal, Jet, Legacy, Neo Upper, Enriching, etc.)
+//! 3. Top-N deck search (Electric Generator, Pokégear 3.0, Great Ball, Bug Catching Set, Dusk Ball)
+//! 4. KO reactions & prize delta (Exp. Share, Heavy Baton, Legacy Energy, Lillie's Pearl)
+//! 5. Technical Machine Tools (TM: Turbo Energize, TM: Devolution, TM: Crisis Punch, TM: Blindside)
+//! 6. All 7 Fossils & Dolls (played as 60 HP Basic Pokémon onto Bench)
+
+use ct_core::cards::{CardDef, card_def};
+use ct_core::effect::{get_slot, get_slot_mut, query_max_hp, query_retreat_cost};
+use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::state::{GameState, PokemonSlot};
+use ct_core::types::{
+    CardDefId, CardFlags, EnergyType, MAX_BENCH, PlayerId, SlotRef, SpecialConditions as SC, Stage,
+    opponent,
+};
+
+use crate::generated_cards::{CARD_JAMMING_TOWER, NUM_STANDARD_CARDS};
+use crate::primitives;
+
+// --- CardDefId constants (verified from tools/gen_carddb/shards/*.json) ---
+// Reactive / Damage-reduction Tools & Stadium
+pub const CARD_RIGID_BAND: CardDefId = 183;
+pub const CARD_ROCK_CHESTPLATE: CardDefId = 375;
+pub const CARD_ROCKY_HELMET: CardDefId = 376;
+pub const CARD_EXP_SHARE: CardDefId = 358;
+pub const CARD_VENGEFUL_PUNCH: CardDefId = 770;
+pub const CARD_DEFIANCE_VEST: CardDefId = 932;
+pub const CARD_FULL_METAL_LAB: CardDefId = 1143;
+pub const CARD_HEAVY_BATON: CardDefId = 1145;
+pub const CARD_LUCKY_HELMET: CardDefId = 1314;
+pub const CARD_SURVIVAL_BRACE: CardDefId = 1320;
+pub const CARD_LILLIES_PEARL: CardDefId = 1919;
+
+// Technical Machine Tools
+pub const CARD_TM_BLINDSIDE: CardDefId = 946;
+pub const CARD_TM_DEVOLUTION: CardDefId = 947;
+pub const CARD_TM_TURBO_ENERGIZE: CardDefId = 949;
+pub const CARD_TM_CRISIS_PUNCH: CardDefId = 996;
+
+// Top-N Deck Search Items
+pub const CARD_ELECTRIC_GENERATOR: CardDefId = 354;
+pub const CARD_POKEGEAR_30: CardDefId = 370;
+pub const CARD_GREAT_BALL: CardDefId = 563;
+pub const CARD_BUG_CATCHING_SET: CardDefId = 1299;
+pub const CARD_DUSK_BALL: CardDefId = 1700;
+
+// Special Energies (all 14 Standard)
+pub const CARD_JET_ENERGY: CardDefId = 570;
+pub const CARD_LUMINOUS_ENERGY: CardDefId = 571;
+pub const CARD_REVERSAL_ENERGY: CardDefId = 572;
+pub const CARD_THERAPEUTIC_ENERGY: CardDefId = 573;
+pub const CARD_MEDICAL_ENERGY: CardDefId = 952;
+pub const CARD_MIST_ENERGY: CardDefId = 1155;
+pub const CARD_NEO_UPPER_ENERGY: CardDefId = 1156;
+pub const CARD_BOOMERANG_ENERGY: CardDefId = 1322;
+pub const CARD_LEGACY_ENERGY: CardDefId = 1323;
+pub const CARD_ENRICHING_ENERGY: CardDefId = 1716;
+pub const CARD_SPIKY_ENERGY: CardDefId = 1926;
+pub const CARD_TEAM_ROCKETS_ENERGY: CardDefId = 2106;
+pub const CARD_PRISM_ENERGY: CardDefId = 2189;
+pub const CARD_IGNITION_ENERGY: CardDefId = 2274;
+
+// Fossils & Dolls (7 Items)
+pub const FOSSIL_DOLLS: [CardDefId; 7] = [170, 171, 172, 945, 1512, 1513, 2268];
+
+static COST_C: [EnergyType; 1] = [EnergyType::Colorless];
+static COST_CCC: [EnergyType; 3] = [
+    EnergyType::Colorless,
+    EnergyType::Colorless,
+    EnergyType::Colorless,
+];
+
+pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
+    // Mark Top-N Search Items
+    let items = [
+        CARD_ELECTRIC_GENERATOR,
+        CARD_POKEGEAR_30,
+        CARD_GREAT_BALL,
+        CARD_BUG_CATCHING_SET,
+        CARD_DUSK_BALL,
+    ];
+    let mut i = 0;
+    while i < items.len() {
+        cards[items[i] as usize].script = items[i];
+        i += 1;
+    }
+
+    // Mark TM Tools
+    let tms = [
+        CARD_TM_BLINDSIDE,
+        CARD_TM_DEVOLUTION,
+        CARD_TM_TURBO_ENERGIZE,
+        CARD_TM_CRISIS_PUNCH,
+    ];
+    let mut t = 0;
+    while t < tms.len() {
+        let id = tms[t];
+        cards[id as usize].script = id;
+        cards[id as usize].flags = cards[id as usize].flags.union(CardFlags::IS_TM_TOOL);
+        t += 1;
+    }
+
+    // Mark ACE SPEC Special Energies & Survival Brace
+    cards[CARD_SURVIVAL_BRACE as usize].flags = cards[CARD_SURVIVAL_BRACE as usize]
+        .flags
+        .union(CardFlags::IS_ACE_SPEC);
+    cards[CARD_NEO_UPPER_ENERGY as usize].flags = cards[CARD_NEO_UPPER_ENERGY as usize]
+        .flags
+        .union(CardFlags::IS_ACE_SPEC);
+    cards[CARD_LEGACY_ENERGY as usize].flags = cards[CARD_LEGACY_ENERGY as usize]
+        .flags
+        .union(CardFlags::IS_ACE_SPEC);
+    cards[CARD_ENRICHING_ENERGY as usize].flags = cards[CARD_ENRICHING_ENERGY as usize]
+        .flags
+        .union(CardFlags::IS_ACE_SPEC);
+
+    // Mark Fossils & Dolls (60 HP Basic Bench items)
+    let mut f = 0;
+    while f < FOSSIL_DOLLS.len() {
+        let id = FOSSIL_DOLLS[f];
+        cards[id as usize].script = id;
+        cards[id as usize].hp = 60;
+        cards[id as usize].prize_value = 1;
+        cards[id as usize].flags = cards[id as usize].flags.union(CardFlags::IS_FOSSIL_DOLL);
+        f += 1;
+    }
+}
+
+#[inline]
+fn tools_blocked(state: &GameState) -> bool {
+    matches!(state.stadium, Some((_, s)) if state.cards[s as usize].def_id == CARD_JAMMING_TOWER)
+}
+
+#[inline]
+fn slot_has_tool(state: &GameState, owner: PlayerId, slot: SlotRef, tool_def: CardDefId) -> bool {
+    if tools_blocked(state) {
+        return false;
+    }
+    get_slot(state, owner, slot)
+        .tools
+        .as_slice()
+        .iter()
+        .any(|&t| state.cards[t as usize].def_id == tool_def)
+}
+
+pub fn can_play_item(state: &GameState, player: PlayerId, def_id: CardDefId) -> Option<bool> {
+    let pl = &state.players[player as usize];
+    match def_id {
+        CARD_ELECTRIC_GENERATOR => Some(
+            !pl.deck.is_empty()
+                && (0..MAX_BENCH).any(|b| {
+                    pl.bench[b]
+                        .top_card()
+                        .map(|c| card_def(state.cards[c as usize].def_id).energy_type == EnergyType::Lightning)
+                        .unwrap_or(false)
+                }),
+        ),
+        CARD_POKEGEAR_30 | CARD_GREAT_BALL | CARD_BUG_CATCHING_SET | CARD_DUSK_BALL => {
+            Some(!pl.deck.is_empty())
+        }
+        id if FOSSIL_DOLLS.contains(&id) => Some(pl.first_empty_bench().is_some()),
+        _ => None,
+    }
+}
+
+pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool {
+    match def_id {
+        CARD_ELECTRIC_GENERATOR => {
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 5,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                remaining: 2,
+                dest: SearchDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::IsType(EnergyType::Lightning),
+                },
+                shuffle_remainder: true,
+            });
+            true
+        }
+        CARD_POKEGEAR_30 => {
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 7,
+                filter: CardFilter::Supporter,
+                remaining: 1,
+                dest: SearchDest::Hand,
+                shuffle_remainder: true,
+            });
+            true
+        }
+        CARD_GREAT_BALL | CARD_DUSK_BALL => {
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 7,
+                filter: CardFilter::AnyPokemon,
+                remaining: 1,
+                dest: SearchDest::Hand,
+                shuffle_remainder: true,
+            });
+            true
+        }
+        CARD_BUG_CATCHING_SET => {
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 7,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                remaining: 2,
+                dest: SearchDest::Hand,
+                shuffle_remainder: true,
+            });
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Hook 1a: Incoming attack damage filter (Rigid Band, Rock Chestplate, Defiance Vest, Full Metal Lab, Survival Brace).
+pub fn query_incoming_damage(
+    state: &GameState,
+    _attacker: PlayerId,
+    target_owner: PlayerId,
+    target_slot: SlotRef,
+    mut damage: u16,
+) -> Option<u16> {
+    let slot = get_slot(state, target_owner, target_slot);
+    let top_id = slot.top_card()?;
+    let def = card_def(state.cards[top_id as usize].def_id);
+
+    // Full Metal Lab Stadium: Metal Pokémon take -30 attack damage
+    if let Some((_, stad_inst)) = state.stadium {
+        if state.cards[stad_inst as usize].def_id == CARD_FULL_METAL_LAB
+            && def.energy_type == EnergyType::Metal
+        {
+            damage = damage.saturating_sub(30);
+        }
+    }
+
+    // Fast-path: skip Tool checks if slot has no Tools
+    if !slot.tools.is_empty() && !tools_blocked(state) {
+        if def.stage == Stage::Stage1 && slot_has_tool(state, target_owner, target_slot, CARD_RIGID_BAND) {
+            damage = damage.saturating_sub(30);
+        }
+        if def.energy_type == EnergyType::Fighting
+            && slot_has_tool(state, target_owner, target_slot, CARD_ROCK_CHESTPLATE)
+        {
+            damage = damage.saturating_sub(30);
+        }
+        if slot_has_tool(state, target_owner, target_slot, CARD_DEFIANCE_VEST)
+            && state.players[target_owner as usize].prizes_left()
+                > state.players[opponent(target_owner) as usize].prizes_left()
+        {
+            damage = damage.saturating_sub(40);
+        }
+        // Survival Brace: if at full HP and attack would KO, leave with 10 HP remaining
+        if slot.damage == 0 && slot_has_tool(state, target_owner, target_slot, CARD_SURVIVAL_BRACE) {
+            let max_hp = query_max_hp(state, target_owner, target_slot);
+            if damage >= max_hp && max_hp > 10 {
+                damage = max_hp - 10;
+            }
+        }
+    }
+
+    Some(damage)
+}
+
+/// Hook 1b: Post-damage reactions (Rocky Helmet, Vengeful Punch, Lucky Helmet, Spiky Energy, Survival Brace discard).
+pub fn on_after_damage(
+    state: &mut GameState,
+    attacker: PlayerId,
+    target_owner: PlayerId,
+    target_slot: SlotRef,
+    final_dmg: u16,
+) {
+    if final_dmg == 0 || target_slot != SlotRef::Active || attacker == target_owner {
+        return;
+    }
+
+    let has_tools = !get_slot(state, target_owner, target_slot).tools.is_empty() && !tools_blocked(state);
+    if has_tools {
+        if slot_has_tool(state, target_owner, target_slot, CARD_ROCKY_HELMET) {
+            state.players[attacker as usize].active.damage = state.players[attacker as usize]
+                .active
+                .damage
+                .saturating_add(20);
+        }
+        if slot_has_tool(state, target_owner, target_slot, CARD_LUCKY_HELMET) {
+            primitives::draw_cards(state, target_owner, 2);
+        }
+        if slot_has_tool(state, target_owner, target_slot, CARD_VENGEFUL_PUNCH) {
+            let cur_dmg = get_slot(state, target_owner, target_slot).damage;
+            let max_hp = query_max_hp(state, target_owner, target_slot);
+            if cur_dmg >= max_hp {
+                state.players[attacker as usize].active.damage = state.players[attacker as usize]
+                    .active
+                    .damage
+                    .saturating_add(40);
+            }
+        }
+        // Discard Survival Brace if triggered (damage == max_hp - 10)
+        if slot_has_tool(state, target_owner, target_slot, CARD_SURVIVAL_BRACE) {
+            let max_hp = query_max_hp(state, target_owner, target_slot);
+            if get_slot(state, target_owner, target_slot).damage + 10 == max_hp {
+                let mut idx = None;
+                for (i, &t) in get_slot(state, target_owner, target_slot)
+                    .tools
+                    .as_slice()
+                    .iter()
+                    .enumerate()
+                {
+                    if state.cards[t as usize].def_id == CARD_SURVIVAL_BRACE {
+                        idx = Some(i);
+                        break;
+                    }
+                }
+                if let Some(i) = idx {
+                    let removed = get_slot_mut(state, target_owner, target_slot)
+                        .tools
+                        .remove_at(i)
+                        .unwrap();
+                    state.players[target_owner as usize].discard.push(removed);
+                }
+            }
+        }
+    }
+
+    // Spiky Energy: +20 damage to attacker for each Spiky Energy on Active
+    let spiky_count = get_slot(state, target_owner, target_slot)
+        .energies
+        .as_slice()
+        .iter()
+        .filter(|&&e| state.cards[e as usize].def_id == CARD_SPIKY_ENERGY)
+        .count() as u16;
+    if spiky_count > 0 {
+        state.players[attacker as usize].active.damage = state.players[attacker as usize]
+            .active
+            .damage
+            .saturating_add(spiky_count * 20);
+    }
+}
+
+/// Hook 2a: Special Energy provider (zero-alloc, only invoked for non-Basic Energies).
+pub fn query_special_energy(
+    state: &GameState,
+    slot: &PokemonSlot,
+    def_id: CardDefId,
+    counts: &mut [u8; EnergyType::COUNT],
+    any_count: &mut u8,
+) {
+    let top_def = slot.top_card().map(|c| card_def(state.cards[c as usize].def_id));
+    match def_id {
+        CARD_LUMINOUS_ENERGY => {
+            let other_special = slot
+                .energies
+                .as_slice()
+                .iter()
+                .filter(|&&e| !card_def(state.cards[e as usize].def_id).flags.contains(CardFlags::IS_BASIC_ENERGY))
+                .count()
+                > 1;
+            if other_special {
+                counts[EnergyType::Colorless.idx()] = counts[EnergyType::Colorless.idx()].saturating_add(1);
+            } else {
+                *any_count = any_count.saturating_add(1);
+            }
+        }
+        CARD_REVERSAL_ENERGY => {
+            let owner = slot.top_card().map(|c| state.cards[c as usize].owner).unwrap_or(0);
+            let eligible = top_def
+                .map(|d| d.stage != Stage::Basic && !d.flags.contains(CardFlags::IS_RULE_BOX))
+                .unwrap_or(false)
+                && state.players[owner as usize].prizes_left()
+                    > state.players[opponent(owner) as usize].prizes_left();
+            if eligible {
+                *any_count = any_count.saturating_add(3);
+            } else {
+                counts[EnergyType::Colorless.idx()] = counts[EnergyType::Colorless.idx()].saturating_add(1);
+            }
+        }
+        CARD_LEGACY_ENERGY => {
+            *any_count = any_count.saturating_add(1);
+        }
+        CARD_NEO_UPPER_ENERGY => {
+            if top_def.map(|d| d.stage == Stage::Stage2).unwrap_or(false) {
+                *any_count = any_count.saturating_add(2);
+            } else {
+                counts[EnergyType::Colorless.idx()] = counts[EnergyType::Colorless.idx()].saturating_add(1);
+            }
+        }
+        CARD_PRISM_ENERGY => {
+            if top_def.map(|d| d.stage == Stage::Basic).unwrap_or(false) {
+                *any_count = any_count.saturating_add(1);
+            } else {
+                counts[EnergyType::Colorless.idx()] = counts[EnergyType::Colorless.idx()].saturating_add(1);
+            }
+        }
+        CARD_IGNITION_ENERGY => {
+            let amt = if top_def.map(|d| d.stage != Stage::Basic).unwrap_or(false) {
+                3
+            } else {
+                1
+            };
+            counts[EnergyType::Colorless.idx()] = counts[EnergyType::Colorless.idx()].saturating_add(amt);
+        }
+        CARD_TEAM_ROCKETS_ENERGY => {
+            *any_count = any_count.saturating_add(2);
+        }
+        // Jet, Therapeutic, Medical, Mist, Boomerang, Enriching, Spiky -> 1 Colorless
+        _ => {
+            counts[EnergyType::Colorless.idx()] = counts[EnergyType::Colorless.idx()].saturating_add(1);
+        }
+    }
+}
+
+/// Hook 2b: Special Energy on-attach triggers (Jet Energy, Medical Energy, Therapeutic Energy, Enriching Energy).
+pub fn on_energy_attached(
+    state: &mut GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    def_id: CardDefId,
+) {
+    match def_id {
+        CARD_JET_ENERGY => {
+            if let SlotRef::Bench(b_idx) = slot {
+                let pl = &mut state.players[player as usize];
+                let mut old_active = pl.active;
+                old_active.clear_on_leave_active_or_evolve();
+                let new_active = pl.bench[b_idx as usize];
+                pl.active = new_active;
+                pl.bench[b_idx as usize] = old_active;
+                state.pending.push(PendingStep::RunCheckState);
+            }
+        }
+        CARD_MEDICAL_ENERGY => {
+            let s = get_slot_mut(state, player, slot);
+            s.damage = s.damage.saturating_sub(30);
+        }
+        CARD_THERAPEUTIC_ENERGY => {
+            let s = get_slot_mut(state, player, slot);
+            s.conditions.remove(SC::ASLEEP | SC::CONFUSED | SC::PARALYZED);
+        }
+        CARD_ENRICHING_ENERGY => {
+            primitives::draw_cards(state, player, 4);
+        }
+        _ => {}
+    }
+}
+
+/// Hook 4a: KO prize delta (Legacy Energy -1, Lillie's Pearl -1).
+pub fn query_ko_prize_delta(state: &GameState, ko_owner: PlayerId, ko_slot: SlotRef) -> i8 {
+    let mut delta = 0i8;
+    let slot = get_slot(state, ko_owner, ko_slot);
+    if slot
+        .energies
+        .as_slice()
+        .iter()
+        .any(|&e| state.cards[e as usize].def_id == CARD_LEGACY_ENERGY)
+    {
+        delta -= 1;
+    }
+    if slot_has_tool(state, ko_owner, ko_slot, CARD_LILLIES_PEARL) {
+        delta -= 1;
+    }
+    delta
+}
+
+/// Hook 4b: Before-KO energy transfer (Exp. Share, Heavy Baton).
+pub fn on_before_ko(state: &mut GameState, ko_owner: PlayerId, ko_slot: SlotRef) {
+    if ko_slot != SlotRef::Active || tools_blocked(state) {
+        return;
+    }
+
+    // Exp. Share: move 1 Basic Energy from Active to each Benched Pokémon with Exp. Share
+    for b in 0..MAX_BENCH {
+        if !state.players[ko_owner as usize].bench[b].is_empty()
+            && slot_has_tool(state, ko_owner, SlotRef::Bench(b as u8), CARD_EXP_SHARE)
+        {
+            let e_idx = state.players[ko_owner as usize]
+                .active
+                .energies
+                .as_slice()
+                .iter()
+                .position(|&e| {
+                    card_def(state.cards[e as usize].def_id)
+                        .flags
+                        .contains(CardFlags::IS_BASIC_ENERGY)
+                });
+            if let Some(i) = e_idx {
+                let card = state.players[ko_owner as usize]
+                    .active
+                    .energies
+                    .remove_at(i)
+                    .unwrap();
+                state.players[ko_owner as usize].bench[b].energies.push(card);
+            }
+        }
+    }
+
+    // Heavy Baton: if Active has retreat cost >= 4 and Heavy Baton, move up to 3 Basic Energies to Benched Pokémon
+    if slot_has_tool(state, ko_owner, SlotRef::Active, CARD_HEAVY_BATON)
+        && query_retreat_cost(state, ko_owner) >= 4
+    {
+        let mut moved = 0;
+        for b in 0..MAX_BENCH {
+            if state.players[ko_owner as usize].bench[b].is_empty() {
+                continue;
+            }
+            while moved < 3 {
+                let e_idx = state.players[ko_owner as usize]
+                    .active
+                    .energies
+                    .as_slice()
+                    .iter()
+                    .position(|&e| {
+                        card_def(state.cards[e as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_BASIC_ENERGY)
+                    });
+                let Some(i) = e_idx else { break };
+                let card = state.players[ko_owner as usize]
+                    .active
+                    .energies
+                    .remove_at(i)
+                    .unwrap();
+                state.players[ko_owner as usize].bench[b].energies.push(card);
+                moved += 1;
+            }
+            if moved >= 3 {
+                break;
+            }
+        }
+    }
+}
+
+/// Hook 5a: Query TM Tool attack cost on Active (slot 3 attack).
+pub fn query_tm_attack_cost(state: &GameState, player: PlayerId) -> Option<&'static [EnergyType]> {
+    if tools_blocked(state) {
+        return None;
+    }
+    for &t in state.players[player as usize].active.tools.as_slice() {
+        match state.cards[t as usize].def_id {
+            CARD_TM_TURBO_ENERGIZE | CARD_TM_DEVOLUTION => return Some(&COST_C),
+            CARD_TM_CRISIS_PUNCH | CARD_TM_BLINDSIDE => return Some(&COST_CCC),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Hook 5b: Execute TM Tool attack on Active (slot 3 attack).
+pub fn execute_tm_attack(state: &mut GameState, attacker: PlayerId) {
+    if tools_blocked(state) {
+        return;
+    }
+    let tm_def = state.players[attacker as usize]
+        .active
+        .tools
+        .as_slice()
+        .iter()
+        .map(|&t| state.cards[t as usize].def_id)
+        .find(|&id| {
+            matches!(
+                id,
+                CARD_TM_TURBO_ENERGIZE | CARD_TM_DEVOLUTION | CARD_TM_CRISIS_PUNCH | CARD_TM_BLINDSIDE
+            )
+        });
+    let Some(tm_id) = tm_def else { return };
+    let defender = opponent(attacker);
+
+    match tm_id {
+        CARD_TM_TURBO_ENERGIZE => {
+            if !state.players[attacker as usize].deck.is_empty()
+                && state.players[attacker as usize].bench_count() > 0
+            {
+                primitives::search_deck_and_attach(
+                    state,
+                    attacker,
+                    CardFilter::BasicEnergy,
+                    SlotFilter::BenchOnly,
+                    2,
+                    true,
+                );
+            }
+        }
+        CARD_TM_DEVOLUTION => {
+            // Devolve each of opponent's evolved Pokémon by returning top evolution card to opponent's hand
+            for s_idx in 0..ct_core::types::MAX_SLOTS {
+                let sref = SlotRef::from_index(s_idx).unwrap();
+                let slot = get_slot_mut(state, defender, sref);
+                if slot.pokemon_stack.len() > 1 {
+                    if let Some(top_evo) = slot.pokemon_stack.pop() {
+                        slot.clear_on_leave_active_or_evolve();
+                        state.players[defender as usize].hand.push(top_evo);
+                    }
+                }
+            }
+        }
+        CARD_TM_CRISIS_PUNCH => {
+            if state.players[defender as usize].prizes_left() == 1 {
+                state.deal_active_damage(attacker, 280);
+            }
+        }
+        CARD_TM_BLINDSIDE => {
+            primitives::snipe_any_target(state, attacker, 100);
+        }
+        _ => {}
+    }
+}

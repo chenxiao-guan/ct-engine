@@ -132,6 +132,17 @@ pub enum PendingStep {
         player: PlayerId,
         count: u8,
     },
+    /// Interactive top-N deck search (Electric Generator, Pokégear 3.0, Great Ball, Bug Catching Set).
+    /// Inspects `deck[len-look_count..len]`, picks up to `remaining` cards matching `filter` to `dest`,
+    /// then either shuffles the deck (`shuffle_remainder = true`) or puts remaining looked cards on bottom.
+    SearchTopDeck {
+        player: PlayerId,
+        look_count: u8,
+        filter: CardFilter,
+        remaining: u8,
+        dest: SearchDest,
+        shuffle_remainder: bool,
+    },
     /// Interactive Gust / Switch: `chooser` picks a benched Pokémon of `target_player` to swap to Active.
     GustSwitch {
         chooser: PlayerId,
@@ -231,6 +242,7 @@ impl PendingStep {
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }
+            | PendingStep::SearchTopDeck { player, .. }
             | PendingStep::ChooseOwnSlot { player, .. }
             | PendingStep::RareCandyChooseStage2 { player, .. }
             | PendingStep::MoveDamageTarget { player, .. }

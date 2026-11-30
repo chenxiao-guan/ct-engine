@@ -10,6 +10,7 @@ pub mod items;
 pub mod pokemon_a;
 pub mod pokemon_b;
 pub mod pokemon_c;
+pub mod special_mechanics;
 pub mod supporters;
 pub mod tools_stadiums;
 
@@ -20,9 +21,13 @@ pub const fn patch_all_scripts(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     pokemon_a::patch(cards);
     pokemon_b::patch(cards);
     pokemon_c::patch(cards);
+    special_mechanics::patch(cards);
 }
 
 pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) -> Option<bool> {
+    if let Some(v) = special_mechanics::can_play_item(state, player, def_id) {
+        return Some(v);
+    }
     if let Some(v) = items::can_play(state, player, def_id) {
         return Some(v);
     }
@@ -33,7 +38,8 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
 }
 
 pub fn play_trainer(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool {
-    items::play(state, player, def_id)
+    special_mechanics::play_item(state, player, def_id)
+        || items::play(state, player, def_id)
         || supporters::play(state, player, def_id)
         || tools_stadiums::play(state, player, def_id)
 }

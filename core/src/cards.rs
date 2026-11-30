@@ -107,6 +107,22 @@ pub struct ScriptHooks {
     /// Number of Energy of any type discounted from Active's attack cost (e.g. Sparkling Crystal on Tera).
     pub query_attack_cost_discount: fn(&GameState, PlayerId) -> u8,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
+    /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
+    pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,
+    /// Post-damage reaction hook (Rocky Helmet, Vengeful Punch, Spiky Energy, Lucky Helmet, etc.).
+    pub on_after_damage: fn(&mut GameState, PlayerId, PlayerId, SlotRef, u16),
+    /// Special Energy provider hook: adds to `(counts, any_count)` for a non-Basic Energy card.
+    pub query_special_energy: fn(&GameState, &crate::state::PokemonSlot, CardDefId, &mut [u8; EnergyType::COUNT], &mut u8),
+    /// Triggered immediately after attaching a non-Basic Energy card (e.g. Jet Energy switch).
+    pub on_energy_attached: fn(&mut GameState, PlayerId, SlotRef, CardDefId),
+    /// Prize count delta when `ko_slot` of `ko_owner` is Knocked Out (Iron Hands ex +1, Briar +1, Legacy Energy -1).
+    pub query_ko_prize_delta: fn(&GameState, PlayerId, SlotRef) -> i8,
+    /// Triggered right before `ko_slot` is discarded on KO (Exp. Share, Heavy Baton energy transfer).
+    pub on_before_ko: fn(&mut GameState, PlayerId, SlotRef),
+    /// Returns TM Tool attack cost slice if `player`'s Active has a usable TM Tool (slot 3 attack).
+    pub query_tm_attack_cost: fn(&GameState, PlayerId) -> Option<&'static [EnergyType]>,
+    /// Executes the TM Tool attack on `player`'s Active.
+    pub execute_tm_attack: fn(&mut GameState, PlayerId),
     pub query_ability_locked: fn(&GameState, PlayerId, SlotRef) -> bool,
     /// Returns `true` if `stage2_def` can evolve from `basic_def` via Rare Candy.
     pub can_rare_candy_evolve: fn(&GameState, CardDefId, CardDefId) -> bool,

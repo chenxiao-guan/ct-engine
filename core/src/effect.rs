@@ -174,16 +174,32 @@ pub fn query_retreat_cost(state: &GameState, player: PlayerId) -> u8 {
     cost
 }
 
-/// Count provided energy by type for a Pokémon slot (read-only `&GameState`).
-pub fn query_provided_energy(state: &GameState, slot: &PokemonSlot) -> [u8; EnergyType::COUNT] {
+/// Count provided energy by type + wildcard `ANY` count for a Pokémon slot (read-only `&GameState`).
+/// Fast path: Basic Energies never invoke script hooks.
+pub fn query_provided_energy_ext(
+    state: &GameState,
+    slot: &PokemonSlot,
+) -> ([u8; EnergyType::COUNT], u8) {
     let mut counts = [0u8; EnergyType::COUNT];
+    let mut any_count = 0u8;
     for &inst_id in slot.energies.as_slice() {
         let def = card_def(state.cards[inst_id as usize].def_id);
         if def.kind == CardKind::Energy {
-            counts[def.energy_type.idx()] = counts[def.energy_type.idx()].saturating_add(1);
+            if def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                counts[def.energy_type.idx()] = counts[def.energy_type.idx()].saturating_add(1);
+            } else if let Some(hooks) = script_hooks() {
+                (hooks.query_special_energy)(state, slot, def.id, &mut counts, &mut any_count);
+            } else {
+                counts[def.energy_type.idx()] = counts[def.energy_type.idx()].saturating_add(1);
+            }
         }
     }
-    counts
+    (counts, any_count)
+}
+
+/// Count provided energy by type for a Pokémon slot (read-only `&GameState`).
+pub fn query_provided_energy(state: &GameState, slot: &PokemonSlot) -> [u8; EnergyType::COUNT] {
+    query_provided_energy_ext(state, slot).0
 }
 
 /// Query dynamic any-type attack energy discount for Active Pokémon (e.g. Sparkling Crystal).
@@ -343,6 +359,9 @@ pub fn resolve_put_damage_hooks(
                 }
                 _ => {}
             }
+        }
+        if let Some(hooks) = script_hooks() {
+            damage = (hooks.query_incoming_damage)(state, _attacker, target_owner, target_slot, damage)?;
         }
     }
 

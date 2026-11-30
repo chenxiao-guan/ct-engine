@@ -1,10 +1,10 @@
-use crate::action::{Action, MAX_ATTACKS, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
+use crate::action::{Action, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
 use crate::cards::{AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
     apply_weakness_resistance, can_pay_energy_cost_with_discount, can_play_trainer,
     first_occupied_bench, get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
     is_slot_cannot_retreat, matches_card_filter, matches_slot_filter, query_ability_locked,
-    query_attack_cost_discount, query_bench_limit, query_max_hp, query_provided_energy,
+    query_attack_cost_discount, query_bench_limit, query_max_hp, query_provided_energy_ext,
     query_retreat_cost, resolve_put_damage_hooks,
 };
 use crate::pending::{
@@ -352,6 +352,38 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::SearchTopDeck {
+                    player,
+                    look_count,
+                    filter,
+                    dest,
+                    ..
+                } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let pl = &self.players[player as usize];
+                    let can_dest = match dest {
+                        SearchDest::Hand => true,
+                        SearchDest::Bench => pl.first_empty_bench().is_some(),
+                        SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
+                            matches_slot_filter(
+                                self,
+                                player,
+                                SlotRef::from_index(s).unwrap(),
+                                slot_filter,
+                            )
+                        }),
+                    };
+                    if can_dest && !pl.deck.is_empty() {
+                        let len = pl.deck.len();
+                        let start = len.saturating_sub(look_count as usize);
+                        for i in start..len {
+                            let c = pl.deck.get(i).unwrap();
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectDeck(i as u8).encode()] = true;
+                            }
+                        }
+                    }
+                }
                 PendingStep::GustSwitch { target_player, .. } => {
                     let pl = &self.players[target_player as usize];
                     let mut any = false;
@@ -626,11 +658,21 @@ impl GameState {
         {
             if let Some(top_id) = pl.active.top_card() {
                 let def = card_def(self.cards[top_id as usize].def_id);
-                let provided = query_provided_energy(self, &pl.active);
-                let discount = query_attack_cost_discount(self, p);
-                for (a_idx, atk) in def.attacks.iter().enumerate().take(MAX_ATTACKS) {
+                let (provided, any_e) = query_provided_energy_ext(self, &pl.active);
+                let discount = query_attack_cost_discount(self, p).saturating_add(any_e);
+                for (a_idx, atk) in def.attacks.iter().enumerate().take(3) {
                     if can_pay_energy_cost_with_discount(&provided, atk.cost, discount) {
                         mask[Action::Attack(a_idx as u8).encode()] = true;
+                    }
+                }
+                // Slot 3: TM Tool attack (fast-path: only check if Active has a Tool attached)
+                if !pl.active.tools.is_empty() {
+                    if let Some(hooks) = script_hooks() {
+                        if let Some(tm_cost) = (hooks.query_tm_attack_cost)(self, p) {
+                            if can_pay_energy_cost_with_discount(&provided, tm_cost, discount) {
+                                mask[Action::Attack(3).encode()] = true;
+                            }
+                        }
                     }
                 }
             }
@@ -933,6 +975,117 @@ impl GameState {
                         }
                     }
                     self.push_to_deck_bottom(player, &bottom_cards[..k]);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::SearchTopDeck {
+                    player,
+                    look_count,
+                    shuffle_remainder,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                if shuffle_remainder {
+                    self.rng
+                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                } else if look_count > 0 {
+                    let mut bottom_cards = [0u8; 10];
+                    let mut k = 0usize;
+                    for _ in 0..(look_count as usize).min(10) {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            bottom_cards[k] = c;
+                            k += 1;
+                        }
+                    }
+                    self.push_to_deck_bottom(player, &bottom_cards[..k]);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::SearchTopDeck {
+                    player,
+                    look_count,
+                    remaining,
+                    dest,
+                    shuffle_remainder,
+                    ..
+                },
+                Action::SelectDeck(d_idx),
+            ) => {
+                let card = self.players[player as usize]
+                    .deck
+                    .remove_at(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                let next_look = look_count.saturating_sub(1);
+                let mut done = remaining <= 1 || next_look == 0;
+                match dest {
+                    SearchDest::Hand => {
+                        self.players[player as usize].hand.push(card);
+                    }
+                    SearchDest::Bench => {
+                        let b_idx = self.players[player as usize]
+                            .first_empty_bench()
+                            .ok_or("bench full")?;
+                        let slot = &mut self.players[player as usize].bench[b_idx];
+                        slot.pokemon_stack.push(card);
+                        slot.played_turn = self.turn;
+                        if self.players[player as usize].first_empty_bench().is_none() {
+                            done = true;
+                        }
+                    }
+                    SearchDest::AttachToOwnPokemon { slot_filter } => {
+                        if done {
+                            self.pending.pop();
+                            if shuffle_remainder {
+                                self.pending.push(PendingStep::ShuffleDeck { player });
+                            }
+                        } else if let Some(PendingStep::SearchTopDeck {
+                            look_count: lc,
+                            remaining: r,
+                            ..
+                        }) = self.pending.top_mut()
+                        {
+                            *lc = next_look;
+                            *r -= 1;
+                        }
+                        self.step_ctx.in_flight = Some(card);
+                        self.pending.push(PendingStep::ChooseOwnSlot {
+                            player,
+                            filter: slot_filter,
+                            purpose: SlotPurpose::AttachFromStepCtx {
+                                damage_counters_after: 0,
+                            },
+                        });
+                        return Ok(());
+                    }
+                }
+                if done {
+                    self.pending.pop();
+                    if shuffle_remainder {
+                        self.rng
+                            .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    } else if next_look > 0 {
+                        let mut bottom_cards = [0u8; 10];
+                        let mut k = 0usize;
+                        for _ in 0..(next_look as usize).min(10) {
+                            if let Some(c) = self.players[player as usize].deck.pop() {
+                                bottom_cards[k] = c;
+                                k += 1;
+                            }
+                        }
+                        self.push_to_deck_bottom(player, &bottom_cards[..k]);
+                    }
+                } else if let Some(PendingStep::SearchTopDeck {
+                    look_count: lc,
+                    remaining: r,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *lc = next_look;
+                    *r -= 1;
                 }
                 Ok(())
             }
@@ -1251,6 +1404,11 @@ impl GameState {
                     CardKind::Energy => {
                         self.players[p as usize].energy_attached_turn = self.turn;
                         get_slot_mut(self, p, sref).energies.push(card);
+                        if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                            if let Some(hooks) = script_hooks() {
+                                (hooks.on_energy_attached)(self, p, sref, def_id);
+                            }
+                        }
                         Ok(())
                     }
                     CardKind::Pokemon => {
@@ -1346,6 +1504,15 @@ impl GameState {
         let def = card_def(def_id);
         match def.trainer_kind {
             Some(TrainerKind::Item) => {
+                if def.flags.contains(CardFlags::IS_FOSSIL_DOLL) {
+                    let b_idx = self.players[player as usize]
+                        .first_empty_bench()
+                        .ok_or("bench full")?;
+                    let slot = &mut self.players[player as usize].bench[b_idx];
+                    slot.pokemon_stack.push(card);
+                    slot.played_turn = self.turn;
+                    return Ok(());
+                }
                 self.players[player as usize].discard.push(card);
                 if def_id == CARD_PROBE_DISCARD_DRAW {
                     self.step_ctx.reset();
@@ -1361,6 +1528,7 @@ impl GameState {
                     if let Some(hooks) = script_hooks() {
                         self.step_ctx.reset();
                         self.step_ctx.source_card = Some(def_id);
+                        self.pending.push(PendingStep::RunCheckState);
                         (hooks.play_trainer)(self, player, def_id);
                     }
                 }
@@ -1419,6 +1587,11 @@ impl GameState {
             {
                 self.players[defender as usize].active.damage =
                     self.players[defender as usize].active.damage.saturating_add(final_dmg);
+                if final_dmg > 0 {
+                    if let Some(hooks) = script_hooks() {
+                        (hooks.on_after_damage)(self, attacker, defender, SlotRef::Active, final_dmg);
+                    }
+                }
             }
         }
     }
@@ -1444,6 +1617,14 @@ impl GameState {
                     .saturating_add(30);
                 return;
             }
+        }
+
+        // Slot 3: TM Tool attack
+        if attack_idx == 3 {
+            if let Some(hooks) = script_hooks() {
+                (hooks.execute_tm_attack)(self, attacker);
+            }
+            return;
         }
 
         let Some(top_id) = self.players[attacker as usize].active.top_card() else {
@@ -1803,11 +1984,20 @@ impl GameState {
                 let max_hp = query_max_hp(self, owner, sref);
                 if slot.damage >= max_hp {
                     let top_id = slot.top_card().unwrap();
-                    let prize_val = card_def(self.cards[top_id as usize].def_id).prize_value;
+                    let base_prize = card_def(self.cards[top_id as usize].def_id).prize_value as i16;
+                    let delta = if let Some(hooks) = script_hooks() {
+                        (hooks.query_ko_prize_delta)(self, owner, sref) as i16
+                    } else {
+                        0
+                    };
+                    let prize_val = (base_prize + delta).max(0) as u8;
                     prizes_to_take[opponent(owner) as usize] =
                         prizes_to_take[opponent(owner) as usize].saturating_add(prize_val);
-                    // Track KO turn for Fezandipiti ex (Flip the Script)
+                    // Track KO turn for Fezandipiti ex / Unfair Stamp
                     self.players[owner as usize].last_ko_turn = self.turn;
+                    if let Some(hooks) = script_hooks() {
+                        (hooks.on_before_ko)(self, owner, sref);
+                    }
                     self.discard_pokemon_slot(owner, sref);
                 }
             }
@@ -1962,6 +2152,28 @@ impl GameState {
                 .remove(SC::PARALYZED);
             if let Some(sup) = self.players[ending_player as usize].playing_trainer.take() {
                 self.players[ending_player as usize].discard.push(sup);
+            }
+            // Discard Technical Machine Tools at end of turn (fast-path: only scan slots with tools)
+            for s_idx in 0..MAX_SLOTS {
+                let sref = SlotRef::from_index(s_idx).unwrap();
+                if !get_slot(self, ending_player, sref).tools.is_empty() {
+                    let mut i = 0;
+                    while i < get_slot(self, ending_player, sref).tools.len() {
+                        let t_id = get_slot(self, ending_player, sref).tools.get(i).unwrap();
+                        if card_def(self.cards[t_id as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_TM_TOOL)
+                        {
+                            let removed = get_slot_mut(self, ending_player, sref)
+                                .tools
+                                .remove_at(i)
+                                .unwrap();
+                            self.players[ending_player as usize].discard.push(removed);
+                        } else {
+                            i += 1;
+                        }
+                    }
+                }
             }
 
             for p in 0..2u8 {
