@@ -32,6 +32,12 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
         CardFilter::Tool => {
             def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Tool)
         }
+        CardFilter::Supporter => {
+            def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Supporter)
+        }
+        CardFilter::Stadium => {
+            def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Stadium)
+        }
         CardFilter::BasicEnergy => {
             def.kind == CardKind::Energy && def.flags.contains(CardFlags::IS_BASIC_ENERGY)
         }
@@ -178,6 +184,44 @@ pub fn query_provided_energy(state: &GameState, slot: &PokemonSlot) -> [u8; Ener
         }
     }
     counts
+}
+
+/// Query dynamic any-type attack energy discount for Active Pokémon (e.g. Sparkling Crystal).
+pub fn query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
+    if let Some(hooks) = script_hooks() {
+        return (hooks.query_attack_cost_discount)(state, player);
+    }
+    0
+}
+
+/// Check whether `provided` energy counts satisfy `cost` with `discount` any-type reductions.
+pub fn can_pay_energy_cost_with_discount(
+    provided: &[u8; EnergyType::COUNT],
+    cost: &[EnergyType],
+    discount: u8,
+) -> bool {
+    if discount == 0 {
+        return can_pay_energy_cost(provided, cost);
+    }
+    if cost.len() <= discount as usize {
+        return true;
+    }
+    // Try waiving 1 cost requirement of any type (handles Sparkling Crystal's 1-energy any-type reduction exactly)
+    let mut reduced = [EnergyType::Colorless; 8];
+    let n = cost.len().min(8);
+    for skip in 0..n {
+        let mut k = 0;
+        for (i, &c) in cost.iter().take(n).enumerate() {
+            if i != skip {
+                reduced[k] = c;
+                k += 1;
+            }
+        }
+        if can_pay_energy_cost_with_discount(provided, &reduced[..k], discount - 1) {
+            return true;
+        }
+    }
+    false
 }
 
 /// Check whether `provided` energy counts satisfy `cost` (specific types first, then Colorless).

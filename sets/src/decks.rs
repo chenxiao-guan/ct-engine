@@ -118,10 +118,20 @@ pub fn parse_ptcgl_decklist(text: &str) -> Result<[CardDefId; DECK_SIZE], String
         ));
     }
 
-    // Validate 4-copy rule (exempting Basic Energies)
+    // Validate 4-copy rule (exempting Basic Energies) and max-1 ACE SPEC rule
     let mut name_counts = std::collections::HashMap::<u16, usize>::new();
+    let mut ace_spec_count = 0usize;
     for &id in &cards {
         let def = card_def(id);
+        if def.flags.contains(CardFlags::IS_ACE_SPEC) {
+            ace_spec_count += 1;
+            if ace_spec_count > 1 {
+                return Err(format!(
+                    "decklist may contain at most 1 ACE SPEC card (second found: '{}')",
+                    def.name
+                ));
+            }
+        }
         if def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
             continue;
         }
@@ -163,7 +173,7 @@ Trainer: 34
 2 Super Rod PAL 188
 2 Night Stretcher SFA 61
 2 Counter Catcher PAR 160
-1 Switch SVI 194
+1 Prime Catcher TEF 157
 4 Arven SVI 166
 4 Iono PAL 185
 2 Boss's Orders PAL 172
@@ -203,7 +213,7 @@ Trainer: 33
 4 Iono PAL 185
 2 Boss's Orders PAL 172
 1 Rescue Board TEF 159
-1 Defiance Band SVI 169
+1 Sparkling Crystal SCR 142
 1 Jamming Tower TWM 153
 
 Energy: 8
@@ -229,7 +239,8 @@ Trainer: 34
 3 Energy Retrieval SVI 171
 2 Night Stretcher SFA 61
 1 Super Rod PAL 188
-2 Switch SVI 194
+1 Switch SVI 194
+1 Prime Catcher TEF 157
 4 Professor Sada's Vitality PAR 170
 3 Professor's Research SVI 189
 2 Boss's Orders PAL 172
@@ -260,7 +271,8 @@ Pokémon: 17
 Trainer: 33
 4 Buddy-Buddy Poffin TEF 144
 4 Ultra Ball SVI 196
-3 Nest Ball SVI 181
+2 Nest Ball SVI 181
+1 Secret Box TWM 163
 2 Earthen Vessel PAR 163
 2 Night Stretcher SFA 61
 1 Super Rod PAL 188

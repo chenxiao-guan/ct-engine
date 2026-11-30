@@ -244,3 +244,148 @@ fn test_budew_item_lock() {
     assert!(!mask[Action::SelectHand(nest_idx).encode()]);
     check_invariants(&g).unwrap();
 }
+
+#[test]
+fn test_ace_spec_deck_limit_and_effects() {
+    init_standard();
+
+    // 1. Decklist validation: >1 ACE SPEC must be rejected (both duplicate and two different ACE SPECs)
+    let two_diff = "1 Prime Catcher TEF 157\n1 Unfair Stamp TWM 165\n58 Basic {R} Energy SVE 2\n";
+    assert!(
+        parse_ptcgl_decklist(two_diff).is_err(),
+        "deck with 2 different ACE SPECs must be rejected"
+    );
+    let two_same = "2 Prime Catcher TEF 157\n58 Basic {R} Energy SVE 2\n";
+    assert!(
+        parse_ptcgl_decklist(two_same).is_err(),
+        "deck with 2 copies of same ACE SPEC must be rejected"
+    );
+
+    // 2. Prime Catcher (gust opponent + switch self) & Hero's Cape (+100 HP) & Unfair Stamp & Sparkling Crystal
+    let mut d0 = [CARD_FIRE_ENERGY; 60];
+    let mut d1 = [CARD_FIRE_ENERGY; 60];
+    d0[0] = CARD_CHARMANDER_OBF;
+    d0[1] = CARD_PIDGEY_OBF;
+    d0[2] = CARD_PRIME_CATCHER;
+    d0[3] = CARD_HEROS_CAPE;
+    d0[4] = CARD_UNFAIR_STAMP;
+    d1[0] = CARD_DREEPY_TWM;
+    d1[1] = CARD_HAWLUCHA_SVI;
+
+    let mut g = GameState::new_with_fixed_order(d0, d1, 0, 202);
+    g.step(Action::SelectHand(0)).unwrap(); // P0 active = Charmander
+    g.step(Action::SelectHand(0)).unwrap(); // P1 active = Dreepy
+    g.step(Action::SelectHand(0)).unwrap(); // P0 bench = Pidgey (auto-done)
+    g.step(Action::SelectHand(0)).unwrap(); // P1 bench = Hawlucha (auto-done)
+
+    // Unfair Stamp must NOT be playable when no Pokémon was KO'd last turn
+    let stamp_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_UNFAIR_STAMP)
+        .unwrap() as u8;
+    assert!(!g.legal_mask()[Action::SelectHand(stamp_idx).encode()]);
+
+    // Hero's Cape gives +100 HP (Charmander 60 -> 160)
+    let cape_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_HEROS_CAPE)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: cape_idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert_eq!(query_max_hp(&g, 0, SlotRef::Active), 160);
+
+    // Prime Catcher gusts P1's Hawlucha to Active, then switches P0's Pidgey to Active!
+    let pc_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_PRIME_CATCHER)
+        .unwrap() as u8;
+    g.step(Action::SelectHand(pc_idx)).unwrap();
+    g.step(Action::SelectBench(0)).unwrap(); // Gust P1 Hawlucha
+    g.step(Action::SelectBench(0)).unwrap(); // Switch P0 Pidgey
+    assert_eq!(
+        g.cards[g.players[1].active.top_card().unwrap() as usize].def_id,
+        CARD_HAWLUCHA_SVI
+    );
+    assert_eq!(
+        g.cards[g.players[0].active.top_card().unwrap() as usize].def_id,
+        CARD_PIDGEY_OBF
+    );
+
+    // Simulate KO last turn -> Unfair Stamp becomes legal -> P0 draws 5, P1 draws 2!
+    g.turn = 3;
+    g.players[0].last_ko_turn = 2;
+    let stamp_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_UNFAIR_STAMP)
+        .unwrap() as u8;
+    assert!(g.legal_mask()[Action::SelectHand(stamp_idx).encode()]);
+    g.step(Action::SelectHand(stamp_idx)).unwrap();
+    assert_eq!(g.players[0].hand.len(), 5);
+    assert_eq!(g.players[1].hand.len(), 2);
+    check_invariants(&g).unwrap();
+}
+
+#[test]
+fn test_sparkling_crystal_tera_discount() {
+    init_standard();
+    let mut d0 = [CARD_FIRE_ENERGY; 60];
+    let mut d1 = [CARD_FIRE_ENERGY; 60];
+    // Teal Mask Ogerpon ex (Tera, attack cost [Grass, Grass, Grass] -> with Sparkling Crystal needs only 2 Grass!)
+    d0[0] = CARD_TEAL_MASK_OGERPON_EX_TWM;
+    d0[1] = CARD_SPARKLING_CRYSTAL;
+    d0[2] = ct_core::cards::CARD_GRASS_ENERGY;
+    d0[3] = ct_core::cards::CARD_GRASS_ENERGY;
+    d1[0] = CARD_CHARMANDER_OBF;
+
+    let mut g = GameState::new_with_fixed_order(d0, d1, 1, 303);
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::EndOrDone).unwrap();
+    g.step(Action::EndOrDone).unwrap();
+
+    // P1 ends turn 1 -> Turn 2 P0
+    g.step(Action::EndOrDone).unwrap();
+    // Attach 1 Grass Energy manually + 1 via Teal Dance = 2 Grass Energies (not enough for 3-Grass cost yet!)
+    let g_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == ct_core::cards::CARD_GRASS_ENERGY)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: g_idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.step(Action::UseAbility(0)).unwrap(); // Teal Dance attaches 2nd Grass Energy
+    assert!(!g.legal_mask()[Action::Attack(0).encode()], "needs 3 Grass without Crystal");
+
+    // Attach Sparkling Crystal to Tera Active -> Attack 0 becomes legal with only 2 Grass!
+    let sc_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_SPARKLING_CRYSTAL)
+        .unwrap() as u8;
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: sc_idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert!(
+        g.legal_mask()[Action::Attack(0).encode()],
+        "Sparkling Crystal should discount Tera attack cost by 1"
+    );
+    check_invariants(&g).unwrap();
+}

@@ -1,11 +1,11 @@
 use crate::action::{Action, MAX_ATTACKS, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
 use crate::cards::{AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
-    apply_weakness_resistance, can_pay_energy_cost, can_play_trainer, first_occupied_bench,
-    get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
+    apply_weakness_resistance, can_pay_energy_cost_with_discount, can_play_trainer,
+    first_occupied_bench, get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
     is_slot_cannot_retreat, matches_card_filter, matches_slot_filter, query_ability_locked,
-    query_bench_limit, query_max_hp, query_provided_energy, query_retreat_cost,
-    resolve_put_damage_hooks,
+    query_attack_cost_discount, query_bench_limit, query_max_hp, query_provided_energy,
+    query_retreat_cost, resolve_put_damage_hooks,
 };
 use crate::pending::{
     DiscardDest, PendingStack, PendingStep, SearchDest, SlotFilter, SlotPurpose, StepCtx,
@@ -627,8 +627,9 @@ impl GameState {
             if let Some(top_id) = pl.active.top_card() {
                 let def = card_def(self.cards[top_id as usize].def_id);
                 let provided = query_provided_energy(self, &pl.active);
+                let discount = query_attack_cost_discount(self, p);
                 for (a_idx, atk) in def.attacks.iter().enumerate().take(MAX_ATTACKS) {
-                    if can_pay_energy_cost(&provided, atk.cost) {
+                    if can_pay_energy_cost_with_discount(&provided, atk.cost, discount) {
                         mask[Action::Attack(a_idx as u8).encode()] = true;
                     }
                 }

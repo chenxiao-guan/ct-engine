@@ -438,6 +438,12 @@ const KEY_CARDS = [
   ['ARTAZON', 'PAL', '171'],
   ['JAMMING_TOWER', 'TWM', '153'],
   ['MESAGOZA', 'SVI', '178'],
+  // ACE SPECs
+  ['PRIME_CATCHER', 'TEF', '157'],
+  ['UNFAIR_STAMP', 'TWM', '165'],
+  ['SECRET_BOX', 'TWM', '163'],
+  ['HEROS_CAPE', 'TEF', '152'],
+  ['SPARKLING_CRYSTAL', 'SCR', '142'],
 ];
 
 const printMap = new Map(printIndex.map(([sc, num, id]) => [`${sc}:${num}`, id]));

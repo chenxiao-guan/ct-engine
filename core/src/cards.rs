@@ -66,6 +66,8 @@ pub struct ScriptHooks {
     pub query_max_hp: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
     pub query_bench_limit: fn(&GameState, PlayerId, u8) -> u8,
     pub query_retreat_cost: fn(&GameState, PlayerId, u8) -> u8,
+    /// Number of Energy of any type discounted from Active's attack cost (e.g. Sparkling Crystal on Tera).
+    pub query_attack_cost_discount: fn(&GameState, PlayerId) -> u8,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     pub query_ability_locked: fn(&GameState, PlayerId, SlotRef) -> bool,
     /// Returns `true` if `stage2_def` can evolve from `basic_def` via Rare Candy.

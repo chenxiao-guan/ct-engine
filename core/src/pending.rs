@@ -13,6 +13,8 @@ pub enum CardFilter {
     Stage2Pokemon,
     Item,
     Tool,
+    Supporter,
+    Stadium,
     BasicEnergy,
     BasicEnergyOfType(EnergyType),
     /// Bitmask over `1u16 << (energy_type as u8)`.

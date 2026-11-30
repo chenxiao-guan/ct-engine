@@ -21,8 +21,8 @@ const FLAG_SQUAWK_AND_SEIZE: u16 = 1 << 3;
 const fn build_standard_cards() -> [CardDef; NUM_STANDARD_CARDS] {
     let mut cards = build_raw_standard_cards();
 
-    // Mark scripted Trainers
-    let trainer_scripts: [CardDefId; 23] = [
+    // Mark scripted Trainers (including 5 flagship ACE SPECs)
+    let trainer_scripts: [CardDefId; 28] = [
         CARD_BUDDY_BUDDY_POFFIN,
         CARD_NEST_BALL,
         CARD_ULTRA_BALL,
@@ -46,12 +46,32 @@ const fn build_standard_cards() -> [CardDef; NUM_STANDARD_CARDS] {
         CARD_ARTAZON,
         CARD_JAMMING_TOWER,
         CARD_MESAGOZA,
+        CARD_PRIME_CATCHER,
+        CARD_UNFAIR_STAMP,
+        CARD_SECRET_BOX,
+        CARD_HEROS_CAPE,
+        CARD_SPARKLING_CRYSTAL,
     ];
     let mut i = 0;
     while i < trainer_scripts.len() {
         let id = trainer_scripts[i];
         cards[id as usize].script = id;
         i += 1;
+    }
+
+    // Ensure IS_ACE_SPEC flag on all 5 scripted ACE SPECs
+    let ace_specs: [CardDefId; 5] = [
+        CARD_PRIME_CATCHER,
+        CARD_UNFAIR_STAMP,
+        CARD_SECRET_BOX,
+        CARD_HEROS_CAPE,
+        CARD_SPARKLING_CRYSTAL,
+    ];
+    let mut a = 0;
+    while a < ace_specs.len() {
+        let id = ace_specs[a];
+        cards[id as usize].flags = cards[id as usize].flags.union(CardFlags::IS_ACE_SPEC);
+        a += 1;
     }
 
     // Stadium event masks
@@ -197,6 +217,7 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_max_hp: hook_query_max_hp,
     query_bench_limit: hook_query_bench_limit,
     query_retreat_cost: hook_query_retreat_cost,
+    query_attack_cost_discount: hook_query_attack_cost_discount,
     query_outgoing_damage_bonus: hook_query_outgoing_damage_bonus,
     query_ability_locked: hook_query_ability_locked,
     can_rare_candy_evolve: hook_can_rare_candy_evolve,
@@ -312,6 +333,9 @@ fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) -> b
         CARD_COUNTER_CATCHER => {
             pl.prizes_left() > opp.prizes_left() && opp.bench_count() > 0
         }
+        CARD_PRIME_CATCHER => opp.bench_count() > 0,
+        CARD_UNFAIR_STAMP => pl.last_ko_turn > 0 && pl.last_ko_turn + 1 == state.turn,
+        CARD_SECRET_BOX => pl.hand.len() >= 4 && !pl.deck.is_empty(),
         CARD_IONO | CARD_JUDGE => {
             !pl.hand.is_empty() || !pl.deck.is_empty() || !opp.hand.is_empty() || !opp.deck.is_empty()
         }
@@ -394,6 +418,31 @@ fn play_trainer(state: &mut GameState, player: PlayerId, def_id: CardDefId) {
         }
         CARD_COUNTER_CATCHER | CARD_BOSS_ORDERS => {
             primitives::gust_switch_opponent(state, player);
+        }
+        CARD_PRIME_CATCHER => {
+            // LIFO: switch self AFTER gusting opponent (if player has a Benched Pokémon)
+            if state.players[player as usize].bench_count() > 0 {
+                primitives::switch_self(state, player);
+            }
+            primitives::gust_switch_opponent(state, player);
+        }
+        CARD_UNFAIR_STAMP => {
+            let opp = opponent(player);
+            primitives::shuffle_hand_and_draw(state, opp, 2);
+            primitives::shuffle_hand_and_draw(state, player, 5);
+        }
+        CARD_SECRET_BOX => {
+            // LIFO: Discard 3 from hand -> Search Item -> Tool -> Supporter -> Stadium
+            primitives::search_deck_to_hand(state, player, CardFilter::Stadium, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::Supporter, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::Tool, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::Item, 1, true);
+            state
+                .pending
+                .push(ct_core::pending::PendingStep::DiscardHand {
+                    player,
+                    remaining: 3,
+                });
         }
         CARD_IONO => {
             primitives::both_bottom_hand_and_draw_prizes(state, player);
@@ -710,8 +759,23 @@ fn hook_query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: 
         if def.stage == Stage::Basic && slot_has_tool(state, owner, slot, CARD_BRAVERY_CHARM) {
             hp = hp.saturating_add(50);
         }
+        if slot_has_tool(state, owner, slot, CARD_HEROS_CAPE) {
+            hp = hp.saturating_add(100);
+        }
     }
     hp
+}
+
+fn hook_query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
+    if let Some(top_id) = state.players[player as usize].active.top_card() {
+        let def = card_def(state.cards[top_id as usize].def_id);
+        if def.flags.contains(CardFlags::IS_TERA)
+            && slot_has_tool(state, player, SlotRef::Active, CARD_SPARKLING_CRYSTAL)
+        {
+            return 1;
+        }
+    }
+    0
 }
 
 fn hook_query_bench_limit(state: &GameState, player: PlayerId, mut limit: u8) -> u8 {
