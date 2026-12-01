@@ -7,6 +7,7 @@ use crate::effect::{
     query_attack_cost_discount, query_bench_limit, query_max_hp, query_provided_energy_ext,
     query_retreat_cost, resolve_put_damage_hooks,
 };
+use crate::knowledge::{EventKind, EventLog, EventVisibility, GameEvent};
 use crate::pending::{
     DiscardDest, PendingStack, PendingStep, SearchDest, SlotFilter, SlotPurpose, StepCtx,
 };
@@ -59,6 +60,7 @@ impl GameState {
             pending: PendingStack::new(),
             step_ctx: StepCtx::default(),
             ability_lock_counter: 0,
+            event_log: EventLog::new(),
         };
 
         game.run_opening_draw_and_mulligans();
@@ -105,6 +107,7 @@ impl GameState {
             pending: PendingStack::new(),
             step_ctx: StepCtx::default(),
             ability_lock_counter: 0,
+            event_log: EventLog::new(),
         };
 
         // Draw 7 opening cards and 6 prizes without shuffling
@@ -707,6 +710,28 @@ impl GameState {
             return Err("illegal action");
         }
 
+        let actor = self.acting_player().unwrap_or(self.active_player);
+        let vis = match action {
+            Action::SelectDeck(_) | Action::SelectPrize(_) => EventVisibility::PlayerOnly(actor),
+            Action::SelectHand(_)
+                if matches!(
+                    self.pending.top(),
+                    Some(
+                        PendingStep::SetupChooseActive { .. }
+                            | PendingStep::SetupChooseBench { .. }
+                    )
+                ) =>
+            {
+                EventVisibility::PlayerOnly(actor)
+            }
+            _ => EventVisibility::Public,
+        };
+        let ev_kind = match action {
+            Action::Attack(_) => EventKind::AttackUsed,
+            _ => EventKind::ActionTaken,
+        };
+        self.emit_event(actor, ev_kind, 0, action.encode() as u16, 0xFF, vis);
+
         if let Some(top) = self.pending.top() {
             self.apply_pending_action(top, action)?;
         } else {
@@ -714,7 +739,93 @@ impl GameState {
         }
 
         self.drain_automatic_steps();
+
+        // If the next interactive step is SearchDeck, that player legally inspects their deck now.
+        if let Some(PendingStep::SearchDeck { player, .. }) = self.pending.top() {
+            self.record_deck_searched(player);
+        }
+
+        if self.phase == GamePhase::Finished {
+            let win_code = match self.winner {
+                Some(GameOutcome::Winner(p)) => p as u16,
+                Some(GameOutcome::Draw) => 2,
+                Some(GameOutcome::SuddenDeathNeeded) => 3,
+                None => 0xFFFF,
+            };
+            self.emit_event(
+                actor,
+                EventKind::GameFinished,
+                0,
+                win_code,
+                0xFF,
+                EventVisibility::Public,
+            );
+        }
         Ok(())
+    }
+
+    #[inline]
+    pub(crate) fn emit_event(
+        &mut self,
+        actor: PlayerId,
+        kind: EventKind,
+        card_def: CardDefId,
+        value: u16,
+        slot: u8,
+        visibility: EventVisibility,
+    ) {
+        self.event_log.push(GameEvent {
+            seq: 0,
+            turn: self.turn,
+            actor,
+            kind,
+            card_def,
+            value,
+            slot,
+            visibility,
+        });
+    }
+
+    /// Record that `player` has legally inspected their deck, locking their remaining face-down prize multiset.
+    pub fn record_deck_searched(&mut self, player: PlayerId) {
+        let mut defs = [0u16; PRIZE_COUNT];
+        let mut n = 0usize;
+        for slot in &self.players[player as usize].prizes {
+            if let Some(cid) = slot.card {
+                if !slot.face_up {
+                    defs[n] = self.cards[cid as usize].def_id;
+                    n += 1;
+                }
+            }
+        }
+        self.players[player as usize]
+            .knowledge
+            .lock_prize_pool(&defs[..n]);
+    }
+
+    /// Shuffle `player`'s deck, clearing known top/bottom deck order and logging the shuffle.
+    pub fn shuffle_player_deck(&mut self, player: PlayerId) {
+        self.rng
+            .shuffle(self.players[player as usize].deck.as_mut_slice());
+        self.players[player as usize].knowledge.on_deck_shuffled();
+        self.emit_event(
+            player,
+            EventKind::DeckShuffled,
+            0,
+            self.players[player as usize].deck.len() as u16,
+            0xFF,
+            EventVisibility::Public,
+        );
+    }
+
+    /// Pop the top card of `player`'s deck while updating `PlayerKnowledge`.
+    #[inline]
+    pub(crate) fn pop_deck_card(&mut self, player: PlayerId) -> Option<CardInstId> {
+        let pl = &mut self.players[player as usize];
+        let card = pl.deck.pop()?;
+        let rem = pl.deck.len();
+        pl.knowledge.on_deck_pop(rem);
+        Some(card)
     }
 
     fn apply_pending_action(
@@ -804,8 +915,7 @@ impl GameState {
             ) => {
                 self.pending.pop();
                 if shuffle_after {
-                    self.rng
-                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    self.shuffle_player_deck(player);
                 }
                 Ok(())
             }
@@ -823,6 +933,9 @@ impl GameState {
                     .deck
                     .remove_at(d_idx as usize)
                     .ok_or("bad deck idx")?;
+                self.players[player as usize]
+                    .knowledge
+                    .on_deck_remove_card(card);
                 let mut done = remaining <= 1;
                 match dest {
                     SearchDest::Hand => {
@@ -864,8 +977,7 @@ impl GameState {
                 if done {
                     self.pending.pop();
                     if shuffle_after {
-                        self.rng
-                            .shuffle(self.players[player as usize].deck.as_mut_slice());
+                        self.shuffle_player_deck(player);
                     }
                 } else if let Some(PendingStep::SearchDeck { remaining: r, .. }) =
                     self.pending.top_mut()
@@ -884,8 +996,7 @@ impl GameState {
             ) => {
                 self.pending.pop();
                 if shuffle_after {
-                    self.rng
-                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    self.shuffle_player_deck(player);
                 }
                 Ok(())
             }
@@ -939,8 +1050,7 @@ impl GameState {
                 if done {
                     self.pending.pop();
                     if shuffle_after {
-                        self.rng
-                            .shuffle(self.players[player as usize].deck.as_mut_slice());
+                        self.shuffle_player_deck(player);
                     }
                 } else if let Some(PendingStep::SearchDiscard { remaining: r, .. }) =
                     self.pending.top_mut()
@@ -989,8 +1099,7 @@ impl GameState {
             ) => {
                 self.pending.pop();
                 if shuffle_remainder {
-                    self.rng
-                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    self.shuffle_player_deck(player);
                 } else if look_count > 0 {
                     let mut bottom_cards = [0u8; 10];
                     let mut k = 0usize;
@@ -1065,8 +1174,7 @@ impl GameState {
                 if done {
                     self.pending.pop();
                     if shuffle_remainder {
-                        self.rng
-                            .shuffle(self.players[player as usize].deck.as_mut_slice());
+                        self.shuffle_player_deck(player);
                     } else if next_look > 0 {
                         let mut bottom_cards = [0u8; 10];
                         let mut k = 0usize;
@@ -1326,12 +1434,31 @@ impl GameState {
                 Ok(())
             }
             (PendingStep::ChoosePrizes { player, remaining }, Action::SelectPrize(p_idx)) => {
+                let was_face_up = self.players[player as usize].prizes[p_idx as usize].face_up;
                 let card = self.players[player as usize].prizes[p_idx as usize]
                     .card
                     .take()
                     .ok_or("empty prize slot")?;
+                let def_id = self.cards[card as usize].def_id;
                 self.players[player as usize].prizes[p_idx as usize].face_up = false;
                 self.players[player as usize].hand.push(card);
+                if !was_face_up {
+                    self.players[player as usize]
+                        .knowledge
+                        .on_prize_taken(def_id);
+                }
+                self.emit_event(
+                    player,
+                    EventKind::PrizeTaken,
+                    if was_face_up { def_id } else { 0 },
+                    self.players[player as usize].prizes_left() as u16,
+                    p_idx,
+                    if was_face_up {
+                        EventVisibility::Public
+                    } else {
+                        EventVisibility::PlayerOnly(player)
+                    },
+                );
                 if remaining <= 1 || self.players[player as usize].prizes_left() == 0 {
                     self.pending.pop();
                 } else if let Some(PendingStep::ChoosePrizes { remaining: r, .. }) =
@@ -1848,10 +1975,20 @@ impl GameState {
 
     /// Insert `cards` at the bottom (index 0) of `player`'s deck, preserving stack order.
     pub fn push_to_deck_bottom(&mut self, player: PlayerId, cards: &[CardInstId]) {
+        self.push_to_deck_bottom_ext(player, cards, false);
+    }
+
+    pub fn push_to_deck_bottom_ext(
+        &mut self,
+        player: PlayerId,
+        cards: &[CardInstId],
+        unordered: bool,
+    ) {
         if cards.is_empty() {
             return;
         }
-        let deck = &mut self.players[player as usize].deck;
+        let pl = &mut self.players[player as usize];
+        let deck = &mut pl.deck;
         let mut tmp = [0u8; DECK_SIZE];
         let mut n = 0usize;
         for &c in cards {
@@ -1866,6 +2003,7 @@ impl GameState {
         for &c in &tmp[..n] {
             deck.push(c);
         }
+        pl.knowledge.on_deck_push_bottom(cards, unordered);
     }
 
     fn drain_automatic_steps(&mut self) {
@@ -1884,7 +2022,7 @@ impl GameState {
             match top {
                 PendingStep::DrawCards { player, count } => {
                     for _ in 0..count {
-                        if let Some(c) = self.players[player as usize].deck.pop() {
+                        if let Some(c) = self.pop_deck_card(player) {
                             self.players[player as usize].hand.push(c);
                         }
                     }
@@ -1894,7 +2032,7 @@ impl GameState {
                     target_hand_size,
                 } => {
                     while self.players[player as usize].hand.len() < target_hand_size as usize {
-                        if let Some(c) = self.players[player as usize].deck.pop() {
+                        if let Some(c) = self.pop_deck_card(player) {
                             self.players[player as usize].hand.push(c);
                         } else {
                             break;
@@ -1902,17 +2040,15 @@ impl GameState {
                     }
                 }
                 PendingStep::ShuffleDeck { player } => {
-                    self.rng
-                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    self.shuffle_player_deck(player);
                 }
                 PendingStep::ShuffleHandAndDraw { player, count } => {
                     while let Some(c) = self.players[player as usize].hand.pop() {
                         self.players[player as usize].deck.push(c);
                     }
-                    self.rng
-                        .shuffle(self.players[player as usize].deck.as_mut_slice());
+                    self.shuffle_player_deck(player);
                     for _ in 0..count {
-                        if let Some(c) = self.players[player as usize].deck.pop() {
+                        if let Some(c) = self.pop_deck_card(player) {
                             self.players[player as usize].hand.push(c);
                         }
                     }
@@ -1927,14 +2063,14 @@ impl GameState {
                     if k > 1 {
                         self.rng.shuffle(&mut buf[..k]);
                     }
-                    self.push_to_deck_bottom(player, &buf[..k]);
+                    self.push_to_deck_bottom_ext(player, &buf[..k], k > 1);
                     let draw_n = if count == 0xFF {
                         self.players[player as usize].prizes_left() as u8
                     } else {
                         count
                     };
                     for _ in 0..draw_n {
-                        if let Some(c) = self.players[player as usize].deck.pop() {
+                        if let Some(c) = self.pop_deck_card(player) {
                             self.players[player as usize].hand.push(c);
                         }
                     }
@@ -1944,7 +2080,7 @@ impl GameState {
                         self.players[player as usize].discard.push(c);
                     }
                     for _ in 0..count {
-                        if let Some(c) = self.players[player as usize].deck.pop() {
+                        if let Some(c) = self.pop_deck_card(player) {
                             self.players[player as usize].hand.push(c);
                         }
                     }
@@ -2232,9 +2368,17 @@ impl GameState {
         self.turn = self.turn.saturating_add(1);
         self.players[next_player as usize].once_per_turn_flags = 0;
 
-        if let Some(c) = self.players[next_player as usize].deck.pop() {
+        if let Some(c) = self.pop_deck_card(next_player) {
             self.players[next_player as usize].hand.push(c);
             self.phase = GamePhase::PlayerTurn;
+            self.emit_event(
+                next_player,
+                EventKind::TurnStarted,
+                0,
+                self.turn,
+                0xFF,
+                EventVisibility::Public,
+            );
         } else {
             self.phase = GamePhase::Finished;
             self.winner = Some(GameOutcome::Winner(ending_player));

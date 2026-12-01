@@ -561,12 +561,17 @@ pub static BUILTIN_CARDS: [CardDef; NUM_BUILTIN_CARDS] = [
 ];
 
 #[inline]
-pub fn card_def(id: CardDefId) -> &'static CardDef {
+pub fn all_card_defs() -> &'static [CardDef] {
     if let Some(db) = REGISTERED_DB.get() {
-        &db[id as usize]
+        db
     } else {
-        &BUILTIN_CARDS[id as usize]
+        &BUILTIN_CARDS
     }
+}
+
+#[inline]
+pub fn card_def(id: CardDefId) -> &'static CardDef {
+    &all_card_defs()[id as usize]
 }
 
 /// Build a legal 60-card vanilla fire/ex test deck.

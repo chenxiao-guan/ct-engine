@@ -1,5 +1,6 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use crate::knowledge::{EventLog, PlayerKnowledge};
 use crate::pending::{PendingStack, StepCtx};
 use crate::rng::Rng;
 use crate::types::{
@@ -247,6 +248,8 @@ pub struct PlayerState {
     pub once_per_turn_flags: u16,
     pub mulligans: u8,
     pub modifiers: ModList<16>,
+    #[serde(default)]
+    pub knowledge: PlayerKnowledge,
 }
 
 impl Default for PlayerState {
@@ -279,6 +282,7 @@ impl PlayerState {
             once_per_turn_flags: 0,
             mulligans: 0,
             modifiers: ModList::new(),
+            knowledge: PlayerKnowledge::new(),
         }
     }
 
@@ -365,4 +369,6 @@ pub struct GameState {
     pub pending: PendingStack,
     pub step_ctx: StepCtx,
     pub ability_lock_counter: u32,
+    #[serde(default)]
+    pub event_log: EventLog,
 }

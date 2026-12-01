@@ -304,6 +304,7 @@ fn build_board(
         step_ctx: Default::default(),
         rng: Rng::from_seed(seed),
         ability_lock_counter: 0,
+        event_log: ct_core::EventLog::new(),
     })
 }
 
