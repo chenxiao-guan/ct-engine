@@ -1,6 +1,6 @@
 //! Modular card-script shards for conflict-free parallel implementation across the G+H+I+J Standard pool.
 
-use ct_core::cards::CardDef;
+use ct_core::cards::{AttackCostModifier, CardDef};
 use ct_core::state::{GameState, PokemonSlot};
 use ct_core::types::{CardDefId, EnergyType, PlayerId, SlotRef};
 
@@ -139,6 +139,15 @@ pub fn execute_attack(
 
 pub fn query_heal_amount(state: &GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
     tools_stadiums::query_heal_amount(state, owner, slot, amount)
+}
+
+pub fn query_attack_cost(
+    state: &GameState,
+    player: PlayerId,
+    def_id: ct_core::types::CardDefId,
+    attack_idx: usize,
+) -> AttackCostModifier {
+    special_mechanics::query_attack_cost(state, player, def_id, attack_idx)
 }
 
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {

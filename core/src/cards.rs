@@ -87,6 +87,20 @@ pub struct CardDef {
     pub script: u16,
 }
 
+/// Pure-data attack-cost adjustment produced by `ScriptHooks::query_attack_cost`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttackCostModifier {
+    None,
+    /// Waive up to `n` Energy requirements of any type.
+    DiscountAny(u8),
+    /// Remove up to `n` Colorless requirements.
+    DiscountColorless(u8),
+    /// Add `n` Colorless requirements.
+    SurchargeColorless(u8),
+    /// Replace the printed cost entirely.
+    Override(&'static [EnergyType]),
+}
+
 /// Static function-pointer hooks registered by card-set crates (e.g. `ct-sets`).
 /// Never stored in `GameState`: zero heap allocation, zero closures in state.
 #[derive(Clone, Copy)]
@@ -104,8 +118,8 @@ pub struct ScriptHooks {
     pub query_max_hp: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
     pub query_bench_limit: fn(&GameState, PlayerId, u8) -> u8,
     pub query_retreat_cost: fn(&GameState, PlayerId, u8) -> u8,
-    /// Number of Energy of any type discounted from Active's attack cost (e.g. Sparkling Crystal on Tera).
-    pub query_attack_cost_discount: fn(&GameState, PlayerId) -> u8,
+    /// Adjust the cost of a specific attack (def id + attack index) for `player`.
+    pub query_attack_cost: fn(&GameState, PlayerId, CardDefId, usize) -> AttackCostModifier,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

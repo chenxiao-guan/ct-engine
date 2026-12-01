@@ -6,7 +6,7 @@
 //! 5. Technical Machine Tools (TM: Turbo Energize, TM: Devolution, TM: Crisis Punch, TM: Blindside)
 //! 6. All 7 Fossils & Dolls (played as 60 HP Basic Pokémon onto Bench)
 
-use ct_core::cards::{CardDef, card_def};
+use ct_core::cards::{AttackCostModifier, CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, query_ability_locked, query_max_hp, query_retreat_cost};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{GameState, PokemonSlot};
@@ -47,6 +47,16 @@ pub const CARD_MAGMORTAR: CardDefId = 1792;
 pub const CARD_AMARYS: CardDefId = 1764;
 pub const CARD_LUXURIOUS_CAPE: CardDefId = 936;
 pub const CARD_DELUXE_BOMB: CardDefId = 1517;
+pub const CARD_SPARKLING_CRYSTAL: CardDefId = 1525;
+pub const CARD_COUNTER_GAIN: CardDefId = 1694;
+pub const CARD_INCINEROAR_EX_TEF: CardDefId = 1030;
+pub const CARD_BLOODMOON_TWM: CardDefId = 1297;
+pub const CARD_BLOODMOON_PRSV: CardDefId = 2339;
+pub const CARD_AZUMARILL_SSP: CardDefId = 1599;
+pub const CARD_NOIVERN_JTG: CardDefId = 1899;
+pub const CARD_ESPATHRA_EX_PAF: CardDefId = 954;
+pub const CARD_LEAGUE_HQ: CardDefId = 766;
+pub const CARD_NIGHTTIME_MINE: CardDefId = 2710;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -123,7 +133,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 35] = [
+    let hook_only: [CardDefId; 42] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -145,6 +155,13 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_LEFTOVERS,
         CARD_DELUXE_BOMB,
         CARD_LUXURIOUS_CAPE,
+        CARD_COUNTER_GAIN,
+        CARD_ESPATHRA_EX_PAF,
+        CARD_INCINEROAR_EX_TEF,
+        CARD_BLOODMOON_TWM,
+        CARD_BLOODMOON_PRSV,
+        CARD_AZUMARILL_SSP,
+        CARD_NOIVERN_JTG,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -633,6 +650,20 @@ pub fn on_energy_attached(
     }
 }
 
+/// `true` if `player` has any Tera Pokémon in play.
+fn has_tera_in_play_anywhere(state: &GameState, player: PlayerId) -> bool {
+    (0..MAX_SLOTS).any(|i| {
+        SlotRef::from_index(i)
+            .and_then(|sref| get_slot(state, player, sref).top_card())
+            .map(|c| {
+                card_def(state.cards[c as usize].def_id)
+                    .flags
+                    .contains(CardFlags::IS_TERA)
+            })
+            .unwrap_or(false)
+    })
+}
+
 /// `true` if `player` has an unlocked Pokémon with definition `def` in play.
 fn has_unlocked_def_in_play(state: &GameState, player: PlayerId, def: CardDefId) -> bool {
     (0..MAX_SLOTS).any(|i| {
@@ -926,5 +957,102 @@ pub fn on_checkup(state: &mut GameState) {
                 s.damage = s.damage.saturating_add(extra);
             }
         }
+    }
+}
+
+
+/// Attack-cost adjustments for the printed cost of a specific attack.
+pub fn query_attack_cost(
+    state: &GameState,
+    player: PlayerId,
+    def_id: CardDefId,
+    _attack_idx: usize,
+) -> AttackCostModifier {
+    const COST_PSYCHIC: [EnergyType; 1] = [EnergyType::Psychic];
+    const COST_FREE: [EnergyType; 0] = [];
+
+    let opp = opponent(player);
+    let active_def = get_slot(state, player, SlotRef::Active)
+        .top_card()
+        .map(|c| card_def(state.cards[c as usize].def_id));
+
+    // Sparkling Crystal: 1 any-type discount for a Tera Active.
+    if let Some(def) = active_def {
+        if def.flags.contains(CardFlags::IS_TERA)
+            && slot_has_tool(state, player, SlotRef::Active, CARD_SPARKLING_CRYSTAL)
+        {
+            return AttackCostModifier::DiscountAny(1);
+        }
+        // Azumarill: Double-Edge costs {P} while a Tera Pokémon is in play.
+        if def_id == CARD_AZUMARILL_SSP && has_tera_in_play_anywhere(state, player) {
+            return AttackCostModifier::Override(&COST_PSYCHIC);
+        }
+        // Noivern: free Frightening Howl when both hands have the same size.
+        if def_id == CARD_NOIVERN_JTG
+            && state.players[player as usize].hand.len() == state.players[opp as usize].hand.len()
+        {
+            return AttackCostModifier::Override(&COST_FREE);
+        }
+    }
+
+    let mut discount = 0u8;
+    let mut surcharge = 0u8;
+
+    // Incineroar ex: 1 Colorless less per opponent's Benched Pokémon.
+    if def_id == CARD_INCINEROAR_EX_TEF {
+        discount = discount.saturating_add(state.players[opp as usize].bench_count() as u8);
+    }
+
+    // Bloodmoon Ursaluna ex: 1 Colorless less per Prize the opponent has taken.
+    if def_id == CARD_BLOODMOON_TWM || def_id == CARD_BLOODMOON_PRSV {
+        let taken = 6u32.saturating_sub(state.players[opp as usize].prizes_left() as u32);
+        discount = discount.saturating_add(taken as u8);
+    }
+
+    // Counter Gain: 1 Colorless less while behind on Prizes.
+    if slot_has_tool(state, player, SlotRef::Active, CARD_COUNTER_GAIN)
+        && state.players[player as usize].prizes_left()
+            > state.players[opp as usize].prizes_left()
+    {
+        discount = discount.saturating_add(1);
+    }
+
+    // Stadiums: League HQ taxes Basics, Nighttime Mine taxes Tera.
+    if let Some((_, stad)) = state.stadium {
+        let sid = state.cards[stad as usize].def_id;
+        if sid == CARD_LEAGUE_HQ
+            && active_def
+                .map(|d| d.stage == Stage::Basic)
+                .unwrap_or(false)
+        {
+            surcharge = surcharge.saturating_add(1);
+        }
+        if sid == CARD_NIGHTTIME_MINE
+            && active_def
+                .map(|d| d.flags.contains(CardFlags::IS_TERA))
+                .unwrap_or(false)
+        {
+            surcharge = surcharge.saturating_add(1);
+        }
+    }
+
+    // Espathra ex: opponent's Active attacks cost 1 more.
+    let espathra_active = get_slot(state, opp, SlotRef::Active)
+        .top_card()
+        .map(|c| {
+            state.cards[c as usize].def_id == CARD_ESPATHRA_EX_PAF
+                && !query_ability_locked(state, opp, SlotRef::Active)
+        })
+        .unwrap_or(false);
+    if espathra_active {
+        surcharge = surcharge.saturating_add(1);
+    }
+
+    if surcharge > discount {
+        AttackCostModifier::SurchargeColorless(surcharge - discount)
+    } else if discount > surcharge {
+        AttackCostModifier::DiscountColorless(discount - surcharge)
+    } else {
+        AttackCostModifier::None
     }
 }

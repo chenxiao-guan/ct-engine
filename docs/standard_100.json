@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:26:40.911Z",
+  "generated_at": "2026-12-01T04:30:10.033Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3071,
-    "missing": 139,
+    "implemented": 3080,
+    "missing": 130,
     "by_kind": {
-      "Trainer": 26,
-      "Pokemon": 113
+      "Trainer": 23,
+      "Pokemon": 107
     },
     "by_set": {
       "MEW": {
@@ -28,7 +28,7 @@
         "set": "OBF",
         "name": "Obsidian Flames",
         "release": "2023-08-11",
-        "cards": 2,
+        "cards": 1,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1208
@@ -46,7 +46,7 @@
         "set": "PAF",
         "name": "Paldean Fates",
         "release": "2024-01-26",
-        "cards": 5,
+        "cards": 4,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1040
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 15,
+        "cards": 14,
         "seen": 2,
         "copies": 8,
         "days_before_snapshot": 984
@@ -64,9 +64,9 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 15,
-        "seen": 7,
-        "copies": 436,
+        "cards": 14,
+        "seen": 6,
+        "copies": 292,
         "days_before_snapshot": 921
       },
       "SFA": {
@@ -91,9 +91,9 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 19,
-        "seen": 4,
-        "copies": 30,
+        "cards": 17,
+        "seen": 3,
+        "copies": 24,
         "days_before_snapshot": 753
       },
       "PRE": {
@@ -109,7 +109,7 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 8,
+        "cards": 7,
         "seen": 2,
         "copies": 19,
         "days_before_snapshot": 613
@@ -145,7 +145,7 @@
         "set": "PR-SV",
         "name": "SVP Black Star Promos",
         "release": "2023-03-31",
-        "cards": 7,
+        "cards": 6,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1341
@@ -172,9 +172,9 @@
         "set": "ASC",
         "name": "Ascended Heroes",
         "release": "2026-01-30",
-        "cards": 2,
-        "seen": 1,
-        "copies": 36,
+        "cards": 1,
+        "seen": 0,
+        "copies": 0,
         "days_before_snapshot": 305
       },
       "POR": {
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 90,
-    "matched_name": 42,
+    "matched_set_number": 84,
+    "matched_name": 39,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 11,
-    "needs_core_primitive": 121,
-    "seen_in_limitless": 43,
+    "needs_core_primitive": 112,
+    "seen_in_limitless": 40,
     "sets": 22
   },
   "primitives": [
@@ -500,25 +500,6 @@
       ]
     },
     {
-      "id": "query-attack-cost",
-      "title": "Per-attack dynamic cost query",
-      "core": "core/src/cards.rs ScriptHooks (replace query_attack_cost_discount) + core/src/engine.rs legal_mask",
-      "desc": "Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill).",
-      "card_count": 10,
-      "cards": [
-        766,
-        954,
-        1030,
-        1172,
-        1297,
-        1599,
-        1694,
-        1899,
-        2339,
-        2710
-      ]
-    },
-    {
       "id": "attack-copy",
       "title": "Attack copying",
       "core": "core/src/engine.rs execute_attack + new PendingStep",
@@ -789,6 +770,16 @@
       ]
     },
     {
+      "id": "query-attack-cost",
+      "title": "Per-attack dynamic cost query",
+      "core": "core/src/cards.rs ScriptHooks (replace query_attack_cost_discount) + core/src/engine.rs legal_mask",
+      "desc": "Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill).",
+      "card_count": 1,
+      "cards": [
+        1172
+      ]
+    },
+    {
       "id": "counter-placement-prevention",
       "title": "PutCounters interception",
       "core": "core/src/engine.rs PutCounters layer",
@@ -1018,47 +1009,6 @@
         ],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 766,
-      "name": "Pokémon League Headquarters",
-      "kind": "Trainer",
-      "set": "OBF",
-      "set_name": "Obsidian Flames",
-      "set_release_date": "2023-08-11",
-      "days_before_snapshot": 1208,
-      "number": "192",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "Attacks used by each Basic Pokémon in play (both yours and your opponent's) cost {C} more.",
-      "card_text": "Attacks used by each Basic Pokémon in play (both yours and your opponent's) cost [C] more.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-obsidian-flames/pokemon-league-headquarters.ts",
-        "class": "PokemonLeagueHeadquarters",
-        "set": "OBF",
-        "number": "192",
-        "name": "Pokémon League Headquarters",
-        "regulation_mark": "G",
-        "text": "Attacks used by each Basic Pokémon in play (both yours and your opponent's) cost [C] more.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
       }
     },
     {
@@ -1351,51 +1301,6 @@
         "prefabs": [
           "IS_TOOL_BLOCKED",
           "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 954,
-      "name": "Espathra ex",
-      "kind": "Pokemon",
-      "set": "PAF",
-      "set_name": "Paldean Fates",
-      "set_release_date": "2024-01-26",
-      "days_before_snapshot": 1040,
-      "number": "6",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon cost {C} more.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paldean-fates/espathra-ex.ts",
-        "class": "Espathraex",
-        "set": "PAF",
-        "number": "6",
-        "name": "Espathra ex",
-        "regulation_mark": "G",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect",
-          "CheckProvidedEnergyEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "CAN_APPLY_ABILITY_TO_TARGET",
-          "IS_ABILITY_BLOCKED",
-          "TERA_RULE",
-          "WAS_ATTACK_USED"
         ]
       }
     },
@@ -1724,49 +1629,6 @@
         "prompts": [],
         "prefabs": [
           "MOVE_CARDS",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1030,
-      "name": "Incineroar ex",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "34",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Attacks used by this Pokémon cost {C} less for each of your opponent's Benched Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/incineroar-ex.ts",
-        "class": "Incineroarex",
-        "set": "TEF",
-        "number": "34",
-        "name": "Incineroar ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AddSpecialConditionsEffect",
-          "CheckAttackCostEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
           "WAS_ATTACK_USED"
         ]
       }
@@ -2702,48 +2564,6 @@
         "prompts": [],
         "prefabs": [
           "MULTIPLE_COIN_FLIPS_PROMPT",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1297,
-      "name": "Bloodmoon Ursaluna ex",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "141",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 144,
-      "our_text": "",
-      "card_text": "Blood Moon used by this Pokémon costs {C} less for each Prize card your opponent has taken.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/bloodmoon-ursaluna-ex.ts",
-        "class": "BloodmoonUrsalunaex",
-        "set": "TWM",
-        "number": "141",
-        "name": "Bloodmoon Ursaluna ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
           "WAS_ATTACK_USED"
         ]
       }
@@ -3746,49 +3566,6 @@
       }
     },
     {
-      "id": 1599,
-      "name": "Azumarill",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "74",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If you have any Tera Pokémon in play, this Pokémon can use the Double-Edge attack for {P}.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/azulmarill.ts",
-        "class": "Azumarill",
-        "set": "SSP",
-        "number": "74",
-        "name": "Azumarill",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect",
-          "DealDamageEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1609,
       "name": "Espurr",
       "kind": "Pokemon",
@@ -4040,46 +3817,6 @@
         "prefabs": [
           "WAS_ATTACK_USED"
         ]
-      }
-    },
-    {
-      "id": 1694,
-      "name": "Counter Gain",
-      "kind": "Trainer",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "169",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 6,
-      "our_text": "If you have more Prize cards remaining than your opponent, attacks used by the Pokémon this card is attached to cost {C} less.",
-      "card_text": "If you have more Prize cards remaining than your opponent, the attacks of the Pokémon this card is attached to cost [C] less.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": "Needs a Colorless-cost -1 modifier, not the current any-type discount.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/08-sun-and-moon/set-lost-thunder/counter-gain.ts",
-        "class": "CounterGain",
-        "set": "LOT",
-        "number": "170",
-        "name": "Counter Gain",
-        "regulation_mark": null,
-        "text": "If you have more Prize cards remaining than your opponent, the attacks of the Pokémon this card is attached to cost [C] less.",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect",
-          "ToolEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
       }
     },
     {
@@ -4692,46 +4429,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1899,
-      "name": "Noivern",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "128",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If you have the same number of cards in your hand as your opponent, ignore all Energy in the cost of Frightening Howl used by this Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-ascended-heroes/noivern.ts",
-        "class": "Noivern",
-        "set": "ASC",
-        "number": "157",
-        "name": "Noivern",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "FLIP_COIN_TO_PREVENT_DAMAGE_AND_EFFECTS_DURING_OPPONENTS_NEXT_TURN",
           "WAS_ATTACK_USED"
         ]
       }
@@ -5952,48 +5649,6 @@
       }
     },
     {
-      "id": 2339,
-      "name": "Bloodmoon Ursaluna ex",
-      "kind": "Pokemon",
-      "set": "PR-SV",
-      "set_name": "SVP Black Star Promos",
-      "set_release_date": "2023-03-31",
-      "days_before_snapshot": 1341,
-      "number": "177",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Blood Moon used by this Pokémon costs {C} less for each Prize card your opponent has taken.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/bloodmoon-ursaluna-ex.ts",
-        "class": "BloodmoonUrsalunaex",
-        "set": "TWM",
-        "number": "141",
-        "name": "Bloodmoon Ursaluna ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 2345,
       "name": "Lillie's Ribombee",
       "kind": "Pokemon",
@@ -6306,47 +5961,6 @@
         "prompts": [],
         "prefabs": [
           "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 2710,
-      "name": "Nighttime Mine",
-      "kind": "Trainer",
-      "set": "ASC",
-      "set_name": "Ascended Heroes",
-      "set_release_date": "2026-01-30",
-      "days_before_snapshot": 305,
-      "number": "197",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 36,
-      "our_text": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost {C} more.",
-      "card_text": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost [C] more.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-attack-cost"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-ascended-heroes/night-mine.ts",
-        "class": "NightMine",
-        "set": "ASC",
-        "number": "197",
-        "name": "Nighttime Mine",
-        "regulation_mark": "I",
-        "text": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost [C] more.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
         ]
       }
     },
