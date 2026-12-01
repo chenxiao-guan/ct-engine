@@ -54,6 +54,16 @@ const CARD_SPIKY_ENERGY: CardDefId = 1926;
 const CARD_ETHANS_ADVENTURE: CardDefId = 2090;
 const CARD_ARVENS_SANDWICH: CardDefId = 2086;
 const CARD_ULTRA_BALL: CardDefId = 378;
+const CARD_MAUSHOLD_EX: CardDefId = 925;
+const CARD_ROSELIA: CardDefId = 1004;
+const CARD_ROSERADE: CardDefId = 1005;
+const CARD_IRON_JUGULIS: CardDefId = 1135;
+const CARD_ORTHWORM_EX: CardDefId = 1493;
+const CARD_BRUXISH: CardDefId = 1574;
+const CARD_MARACTUS_JTG: CardDefId = 1779;
+const CARD_MARACTUS_BLK: CardDefId = 2114;
+const CARD_TANDEMAUS: CardDefId = 923;
+const CARD_METAL_ENERGY: CardDefId = 18;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -691,4 +701,50 @@ fn tyranitar_locks_items_from_the_opponent() {
 
     set_active(&mut g, 1, CARD_PIDGEY_OBF);
     assert!(!(hooks.query_cannot_play_items)(&g, 0));
+}
+
+
+#[test]
+fn reactive_abilities_hit_the_attacker() {
+    init_standard();
+    let check = script_hooks().expect("standard hooks").on_after_damage;
+
+    // Maushold ex: 3 counters per Tandemaus/Maushold line member in play.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MAUSHOLD_EX);
+    give_to_bench(&mut g, 0, 0, CARD_TANDEMAUS);
+    check(&mut g, 1, 0, SlotRef::Active, 50);
+    assert_eq!(g.players[1].active.damage, 60, "2 line members * 30");
+
+    // Poison Point: the attacker becomes Poisoned.
+    for def in [CARD_ROSELIA, CARD_ROSERADE] {
+        let mut g = setup_turn2_p0();
+        set_active(&mut g, 0, def);
+        check(&mut g, 1, 0, SlotRef::Active, 30);
+        assert!(g.players[1].active.conditions.has(SC::POISONED));
+    }
+
+    // Fixed counter abilities.
+    for (def, expected) in [
+        (CARD_IRON_JUGULIS, 30u16),
+        (CARD_BRUXISH, 30),
+        (CARD_MARACTUS_JTG, 60),
+        (CARD_MARACTUS_BLK, 60),
+    ] {
+        let mut g = setup_turn2_p0();
+        set_active(&mut g, 0, def);
+        check(&mut g, 1, 0, SlotRef::Active, 30);
+        assert_eq!(g.players[1].active.damage, expected, "card {def}");
+    }
+
+    // Orthworm ex: 2 counters per Metal Energy on the target.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ORTHWORM_EX);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_METAL_ENERGY;
+        g.players[0].active.energies.push(c);
+    }
+    check(&mut g, 1, 0, SlotRef::Active, 30);
+    assert_eq!(g.players[1].active.damage, 40);
 }

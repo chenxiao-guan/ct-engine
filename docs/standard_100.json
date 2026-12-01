@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:32:59.087Z",
+  "generated_at": "2026-12-01T04:34:59.084Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3084,
-    "missing": 126,
+    "implemented": 3092,
+    "missing": 118,
     "by_kind": {
       "Trainer": 23,
-      "Pokemon": 103
+      "Pokemon": 95
     },
     "by_set": {
       "MEW": {
@@ -37,7 +37,7 @@
         "set": "PAR",
         "name": "Paradox Rift",
         "release": "2023-11-03",
-        "cards": 7,
+        "cards": 6,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1124
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 14,
+        "cards": 11,
         "seen": 2,
         "copies": 8,
         "days_before_snapshot": 984
@@ -82,7 +82,7 @@
         "set": "SCR",
         "name": "Stellar Crown",
         "release": "2024-09-13",
-        "cards": 7,
+        "cards": 6,
         "seen": 3,
         "copies": 349,
         "days_before_snapshot": 809
@@ -91,7 +91,7 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 17,
+        "cards": 16,
         "seen": 3,
         "copies": 24,
         "days_before_snapshot": 753
@@ -109,9 +109,9 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 5,
-        "seen": 2,
-        "copies": 19,
+        "cards": 4,
+        "seen": 1,
+        "copies": 11,
         "days_before_snapshot": 613
       },
       "DRI": {
@@ -127,7 +127,7 @@
         "set": "BLK",
         "name": "Black Bolt",
         "release": "2025-07-17",
-        "cards": 5,
+        "cards": 4,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 502
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 80,
-    "matched_name": 39,
+    "matched_set_number": 76,
+    "matched_name": 35,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 112,
-    "seen_in_limitless": 39,
+    "needs_core_primitive": 104,
+    "seen_in_limitless": 38,
     "sets": 22
   },
   "primitives": [
@@ -481,25 +481,6 @@
       ]
     },
     {
-      "id": "on-damaged-trigger",
-      "title": "On-damaged reactive hook",
-      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
-      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
-      "card_count": 10,
-      "cards": [
-        925,
-        1004,
-        1005,
-        1135,
-        1252,
-        1493,
-        1574,
-        1779,
-        2050,
-        2071
-      ]
-    },
-    {
       "id": "attack-copy",
       "title": "Attack copying",
       "core": "core/src/engine.rs execute_attack + new PendingStep",
@@ -539,31 +520,14 @@
       "title": "On-KO reactive hook",
       "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
       "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes.",
-      "card_count": 7,
+      "card_count": 6,
       "cards": [
         848,
         931,
         1360,
         1597,
-        1779,
         1980,
         2256
-      ]
-    },
-    {
-      "id": "damage-bonus-query",
-      "title": "Per-attack damage bonus query",
-      "core": "core/src/cards.rs query_outgoing_damage_bonus",
-      "desc": "The current hook is player-wide; \"healed this turn\", \"used X last turn\", \"Hop's Pokémon\" need attack/source context.",
-      "card_count": 7,
-      "cards": [
-        917,
-        1037,
-        1863,
-        1888,
-        1959,
-        2114,
-        2346
       ]
     },
     {
@@ -594,6 +558,21 @@
         1597,
         2256,
         2707
+      ]
+    },
+    {
+      "id": "damage-bonus-query",
+      "title": "Per-attack damage bonus query",
+      "core": "core/src/cards.rs query_outgoing_damage_bonus",
+      "desc": "The current hook is player-wide; \"healed this turn\", \"used X last turn\", \"Hop's Pokémon\" need attack/source context.",
+      "card_count": 6,
+      "cards": [
+        917,
+        1037,
+        1863,
+        1888,
+        1959,
+        2346
       ]
     },
     {
@@ -690,6 +669,18 @@
         182,
         1562,
         1681
+      ]
+    },
+    {
+      "id": "on-damaged-trigger",
+      "title": "On-damaged reactive hook",
+      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
+      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
+      "card_count": 3,
+      "cards": [
+        1252,
+        2050,
+        2071
       ]
     },
     {
@@ -1189,51 +1180,6 @@
       }
     },
     {
-      "id": 925,
-      "name": "Maushold ex",
-      "kind": "Pokemon",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "155",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon for each of your Tandemaus, Maushold, and Maushold ex in play.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paradox-rift/maushold-ex.ts",
-        "class": "Mausholdex",
-        "set": "PAR",
-        "number": "155",
-        "name": "Maushold ex",
-        "regulation_mark": "G",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AfterDamageEffect",
-          "PowerEffect",
-          "PutDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "DRAW_CARDS",
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 931,
       "name": "Cursed Duster",
       "kind": "Trainer",
@@ -1463,92 +1409,6 @@
         ],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 1004,
-      "name": "Roselia",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "8",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), the Attacking Pokémon is now Poisoned.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-lost-origin/roselia.ts",
-        "class": "Roselia",
-        "set": "LOR",
-        "number": "14",
-        "name": "Roselia",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "AddSpecialConditionsEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1005,
-      "name": "Roserade",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "9",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), the Attacking Pokémon is now Poisoned.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-lost-origin/roserade.ts",
-        "class": "Roserade",
-        "set": "LOR",
-        "number": "15",
-        "name": "Roserade",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutDamageEffect"
-        ],
-        "prompts": [
-          "ChoosePokemonPrompt"
-        ],
-        "prefabs": [
-          "ADD_POISON_TO_PLAYER_ACTIVE",
-          "AFTER_ATTACK",
-          "WAS_ATTACK_USED"
-        ]
       }
     },
     {
@@ -2019,48 +1879,6 @@
         "prefabs": [
           "MOVE_CARDS",
           "WAS_POWER_USED"
-        ]
-      }
-    },
-    {
-      "id": 1135,
-      "name": "Iron Jugulis",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "139",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/iron-jugulis.ts",
-        "class": "IronJugulis",
-        "set": "TEF",
-        "number": "139",
-        "name": "Iron Jugulis",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlaceDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "ON_DAMAGED_BY_OPPONENT_ATTACK_EVEN_IF_KNOCKED_OUT"
         ]
       }
     },
@@ -3055,52 +2873,6 @@
       }
     },
     {
-      "id": 1493,
-      "name": "Orthworm ex",
-      "kind": "Pokemon",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "110",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon for each {M} Energy attached to this Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/orthworm-ex.ts",
-        "class": "Orthwormex",
-        "set": "SCR",
-        "number": "110",
-        "name": "Orthworm ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckProvidedEnergyEffect",
-          "DealDamageEffect",
-          "PlaceDamageCountersEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "BLOCK_RETREAT",
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1502,
       "name": "Bouffalant",
       "kind": "Pokemon",
@@ -3354,43 +3126,6 @@
           "THIS_POKEMON_DOES_DAMAGE_TO_ITSELF",
           "WAS_ATTACK_USED"
         ]
-      }
-    },
-    {
-      "id": 1574,
-      "name": "Bruxish",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "49",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-battle-styles/bruxish.ts",
-        "class": "Bruxish",
-        "set": "BST",
-        "number": "43",
-        "name": "Bruxish",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": false,
-        "effects": [],
-        "prompts": [],
-        "prefabs": []
       }
     },
     {
@@ -4132,51 +3867,6 @@
       }
     },
     {
-      "id": 1779,
-      "name": "Maractus",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "8",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 8,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, put 6 damage counters on the Attacking Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger",
-        "on-ko-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/maractus.ts",
-        "class": "Maractus",
-        "set": "JTG",
-        "number": "8",
-        "name": "Maractus",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect",
-          "PlaceDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "BLOCK_RETREAT",
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1838,
       "name": "Lillie's Ribombee",
       "kind": "Pokemon",
@@ -4886,50 +4576,6 @@
           "COPY_ATTACK_FROM_POKEMON_LIST",
           "MOVE_CARDS",
           "SHUFFLE_DECK",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2114,
-      "name": "Maractus",
-      "kind": "Pokemon",
-      "set": "BLK",
-      "set_name": "Black Bolt",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "8",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon was healed during this turn, this attack does 100 more damage.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/maractus.ts",
-        "class": "Maractus",
-        "set": "JTG",
-        "number": "8",
-        "name": "Maractus",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect",
-          "PlaceDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "BLOCK_RETREAT",
-          "IS_ABILITY_BLOCKED",
           "WAS_ATTACK_USED"
         ]
       }
