@@ -173,6 +173,15 @@ pub fn query_can_use_attack(
     special_mechanics::query_can_use_attack(state, player, slot, def_id, attack_idx)
 }
 
+pub fn query_condition_immune(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+    cond: u8,
+) -> bool {
+    special_mechanics::query_condition_immune(state, owner, slot, cond)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

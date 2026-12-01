@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:58:29.114Z",
+  "generated_at": "2026-12-01T05:00:43.031Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3130,
-    "missing": 80,
+    "implemented": 3134,
+    "missing": 76,
     "by_kind": {
       "Trainer": 19,
-      "Pokemon": 61
+      "Pokemon": 57
     },
     "by_set": {
       "MEW": {
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 8,
+        "cards": 7,
         "seen": 2,
         "copies": 8,
         "days_before_snapshot": 984
@@ -82,7 +82,7 @@
         "set": "SCR",
         "name": "Stellar Crown",
         "release": "2024-09-13",
-        "cards": 3,
+        "cards": 2,
         "seen": 1,
         "copies": 246,
         "days_before_snapshot": 809
@@ -91,18 +91,18 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 9,
-        "seen": 1,
-        "copies": 5,
+        "cards": 8,
+        "seen": 0,
+        "copies": 0,
         "days_before_snapshot": 753
       },
       "PRE": {
         "set": "PRE",
         "name": "Prismatic Evolutions",
         "release": "2025-01-17",
-        "cards": 4,
-        "seen": 3,
-        "copies": 77,
+        "cards": 3,
+        "seen": 2,
+        "copies": 76,
         "days_before_snapshot": 683
       },
       "JTG": {
@@ -205,13 +205,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 54,
-    "matched_name": 20,
+    "matched_set_number": 51,
+    "matched_name": 19,
     "twinleaf_missing": 6,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 67,
-    "seen_in_limitless": 30,
+    "needs_core_primitive": 63,
+    "seen_in_limitless": 28,
     "sets": 21
   },
   "primitives": [
@@ -574,18 +574,6 @@
       ]
     },
     {
-      "id": "ability-suppression",
-      "title": "Ability suppression / condition immunity",
-      "core": "core/src/cards.rs query_ability_locked + engine",
-      "desc": "Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep).",
-      "card_count": 3,
-      "cards": [
-        1472,
-        1632,
-        1753
-      ]
-    },
-    {
       "id": "switch-trigger",
       "title": "Bench ↔ Active movement trigger",
       "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths",
@@ -620,17 +608,6 @@
       ]
     },
     {
-      "id": "prize-delta-context",
-      "title": "Context-aware Prize delta",
-      "core": "core/src/cards.rs query_ko_prize_delta",
-      "desc": "The hook lacks attacker/attack/source context; needed by Hydreigon, Togekiss, Ribombee, Munkidori, Briar, Anthea & Concordia.",
-      "card_count": 2,
-      "cards": [
-        1072,
-        1597
-      ]
-    },
-    {
       "id": "bench-placement-trigger",
       "title": "Bench-placement event for any player",
       "core": "core/src/engine.rs place-on-bench + core/src/cards.rs on_bench",
@@ -660,16 +637,6 @@
       "card_count": 1,
       "cards": [
         1386
-      ]
-    },
-    {
-      "id": "on-ko-trigger",
-      "title": "On-KO reactive hook",
-      "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
-      "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes.",
-      "card_count": 1,
-      "cards": [
-        1597
       ]
     },
     {
@@ -710,6 +677,16 @@
       "card_count": 1,
       "cards": [
         2956
+      ]
+    },
+    {
+      "id": "ability-suppression",
+      "title": "Ability suppression / condition immunity",
+      "core": "core/src/cards.rs query_ability_locked + engine",
+      "desc": "Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep).",
+      "card_count": 1,
+      "cards": [
+        1632
       ]
     },
     {
@@ -1311,48 +1288,6 @@
           "ChooseCardsPrompt"
         ],
         "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1072,
-      "name": "Ribombee",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "76",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "During your next turn, if the Defending Pokémon is Knocked Out, take 2 more Prize cards.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "prize-delta-context"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-evolving-skies/ribombee.ts",
-        "class": "Ribombee",
-        "set": "EVS",
-        "number": "79",
-        "name": "Ribombee",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "MoveEnergyPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS",
           "WAS_ATTACK_USED"
         ]
       }
@@ -2313,48 +2248,6 @@
       }
     },
     {
-      "id": 1472,
-      "name": "Garganacl ex",
-      "kind": "Pokemon",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "89",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "This Pokémon can't be affected by any Special Conditions.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "ability-suppression"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/garganacl-ex.ts",
-        "class": "Garganaclex",
-        "set": "SCR",
-        "number": "89",
-        "name": "Garganacl ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckTableStateEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1526,
       "name": "Exeggcute",
       "kind": "Pokemon",
@@ -2437,50 +2330,6 @@
         "prompts": [],
         "prefabs": [
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1597,
-      "name": "Togekiss",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "72",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "H",
-      "limitless_copies": 5,
-      "our_text": "",
-      "card_text": "When your opponent's Active Pokémon is Knocked Out, flip a coin. If heads, take 1 more Prize card. The effect of Wonder Kiss doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-ko-trigger",
-        "prize-delta-context"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/togekiss.ts",
-        "class": "Togekiss",
-        "set": "SSP",
-        "number": "72",
-        "name": "Togekiss",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COIN_FLIP_PROMPT",
-          "IS_ABILITY_BLOCKED"
         ]
       }
     },
@@ -2794,45 +2643,6 @@
           "CheckTableStateEffect",
           "PowerEffect",
           "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
-    {
-      "id": 1753,
-      "name": "Hoothoot",
-      "kind": "Pokemon",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "77",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 1,
-      "our_text": "",
-      "card_text": "This Pokémon can't be Asleep.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "ability-suppression"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-prismatic-evolution/hoothoot.ts",
-        "class": "Hoothoot",
-        "set": "PRE",
-        "number": "77",
-        "name": "Hoothoot",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AddSpecialConditionsEffect"
         ],
         "prompts": [],
         "prefabs": []

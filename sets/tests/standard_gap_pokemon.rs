@@ -102,6 +102,10 @@ const CARD_CURSED_DUSTER: CardDefId = 931;
 const CARD_PIKACHU_EX: CardDefId = 1582;
 const CARD_CRUSTLE: CardDefId = 2158;
 const CARD_MIRAIDON: CardDefId = 1594;
+const CARD_GARGANACL_EX: CardDefId = 1472;
+const CARD_HOOTHOOT: CardDefId = 1753;
+const CARD_RIBOMBEE: CardDefId = 1072;
+const CARD_TOGEKISS: CardDefId = 1597;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1155,4 +1159,45 @@ fn full_hp_survival_and_future_shield() {
     assert!(g.players[0].active.modifiers.as_slice().iter().any(|m| {
         m.kind == ct_core::state::ModifierKind::PreventFutureDamageFromExNextTurn
     }));
+}
+
+
+#[test]
+fn condition_immunity_and_prize_bonuses() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Garganacl ex: immune to every Special Condition.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_GARGANACL_EX);
+    for cond in [SC::POISONED, SC::BURNED, SC::ASLEEP, SC::PARALYZED, SC::CONFUSED] {
+        assert!((hooks.query_condition_immune)(&g, 0, SlotRef::Active, cond));
+    }
+
+    // Hoothoot: only Asleep is blocked.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_HOOTHOOT);
+    assert!((hooks.query_condition_immune)(&g, 0, SlotRef::Active, SC::ASLEEP));
+    assert!(!(hooks.query_condition_immune)(&g, 0, SlotRef::Active, SC::POISONED));
+
+    // Ribombee: +2 Prizes if the marked Defending Pokémon is KO'd next turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_RIBOMBEE);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_RIBOMBEE, 0));
+    assert_eq!((hooks.query_ko_prize_delta)(&g, 1, SlotRef::Active), 2);
+
+    // Togekiss: coin flip can add +1 to the queued Prize bonus.
+    let mut g = setup_turn2_p0();
+    give_to_bench(&mut g, 0, 0, CARD_TOGEKISS);
+    g.last_attacker = Some(0);
+    let mut seen = false;
+    for _ in 0..100 {
+        g.pending_prize_bonus = 0;
+        (hooks.on_before_ko)(&mut g, 1, SlotRef::Active);
+        if g.pending_prize_bonus == 1 {
+            seen = true;
+            break;
+        }
+    }
+    assert!(seen, "coin flip never produced heads in 100 attempts");
 }

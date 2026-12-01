@@ -44,6 +44,8 @@ pub enum ModifierKind {
     RetreatCostBonusNextTurn(u8),
     /// Prevent attack damage to your Future Pokémon from Pokémon ex next turn.
     PreventFutureDamageFromExNextTurn,
+    /// Take this many extra Prize cards if this Pokémon is KO'd next turn.
+    PrizeBonusNextTurn(u8),
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,
@@ -393,4 +395,7 @@ pub struct GameState {
     /// Player who declared the attack currently resolving (KO prize context).
     #[serde(default)]
     pub last_attacker: Option<PlayerId>,
+    /// One-shot Prize delta queued by an `on_before_ko` trigger.
+    #[serde(default)]
+    pub pending_prize_bonus: i8,
 }

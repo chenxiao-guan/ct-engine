@@ -879,9 +879,10 @@ const LICKITUNG_TEF: CardDefId = 1120;
 const MANDIBUZZ_WHT: CardDefId = 2253;
 const LILLIES_RIBOMBEE_PRSV: CardDefId = 2345;
 const MIRAIDON_SSP: CardDefId = 1594;
+const RIBOMBEE_TEF: CardDefId = 1072;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 399] = [
+const SCRIPTS: [(CardDefId, CardFlags); 400] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1283,6 +1284,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 399] = [
     (MANDIBUZZ_WHT, CardFlags::HAS_ACTIVE_ABILITY),
     (LILLIES_RIBOMBEE_PRSV, CardFlags::HAS_ON_EVOLVE_ABILITY),
     (MIRAIDON_SSP, CardFlags::NONE),
+    (RIBOMBEE_TEF, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3743,6 +3745,22 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Ribombee (TEF 76) Plentiful Pollen: +2 Prizes if the Defending
+        // Pokémon is KO'd during your next turn.
+        (RIBOMBEE_TEF, 0) => {
+            hit(state, attacker, 30);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::PrizeBonusNextTurn(2),
+                    expiry: Expiry::EndOfTurn {
+                        player: attacker,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
         // Miraidon (SSP 69) C.O.D.E.: Protect: 40 damage + Future shield next turn.
         (MIRAIDON_SSP, 0) => {
             hit(state, attacker, 40);

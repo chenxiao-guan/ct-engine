@@ -91,6 +91,10 @@ pub const CARD_CURSED_DUSTER: CardDefId = 931;
 pub const CARD_PIKACHU_EX_SSP: CardDefId = 1582;
 pub const CARD_CRUSTLE_BLK: CardDefId = 2158;
 pub const CARD_MIRAIDON_SSP: CardDefId = 1594;
+pub const CARD_GARGANACL_EX: CardDefId = 1472;
+pub const CARD_HOOTHOOT_PRE: CardDefId = 1753;
+pub const CARD_RIBOMBEE_TEF: CardDefId = 1072;
+pub const CARD_TOGEKISS_SSP: CardDefId = 1597;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -167,7 +171,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 72] = [
+    let hook_only: [CardDefId; 75] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -226,6 +230,9 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_CURSED_DUSTER,
         CARD_PIKACHU_EX_SSP,
         CARD_CRUSTLE_BLK,
+        CARD_GARGANACL_EX,
+        CARD_HOOTHOOT_PRE,
+        CARD_TOGEKISS_SSP,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -932,6 +939,13 @@ pub fn query_ko_prize_delta(state: &GameState, ko_owner: PlayerId, ko_slot: Slot
     if slot_has_tool(state, ko_owner, ko_slot, CARD_LILLIES_PEARL) {
         delta -= 1;
     }
+    // Ribombee's Plentiful Pollen: +2 Prizes if the marked Pokémon is KO'd.
+    for m in get_slot(state, ko_owner, ko_slot).modifiers.as_slice() {
+        if let ModifierKind::PrizeBonusNextTurn(n) = m.kind {
+            delta += n as i8;
+        }
+    }
+
     // Luxurious Cape: a no-Rule-Box holder is KO'd -> opponent takes 1 more Prize.
     if slot_has_tool(state, ko_owner, ko_slot, CARD_LUXURIOUS_CAPE) {
         if let Some(top) = slot.top_card() {
@@ -1066,6 +1080,20 @@ pub fn on_before_ko(state: &mut GameState, ko_owner: PlayerId, ko_slot: SlotRef)
                     i += 1;
                 }
             }
+        }
+    }
+
+    // Togekiss: when the opponent's Active is KO'd, flip a coin for +1 Prize.
+    for p in 0..2u8 {
+        if p != ko_owner
+            && ko_owner == opponent(p)
+            && ko_slot == SlotRef::Active
+            && has_unlocked_def_in_play(state, p, CARD_TOGEKISS_SSP)
+        {
+            if state.rng.flip_coin() {
+                state.pending_prize_bonus = state.pending_prize_bonus.saturating_add(1);
+            }
+            break;
         }
     }
 
@@ -1308,6 +1336,23 @@ pub fn on_checkup(state: &mut GameState) {
     }
 }
 
+
+/// Special-condition immunity (Garganacl: all; Hoothoot: Asleep).
+pub fn query_condition_immune(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+    cond: u8,
+) -> bool {
+    let Some(top) = get_slot(state, owner, slot).top_card() else {
+        return false;
+    };
+    if query_ability_locked(state, owner, slot) {
+        return false;
+    }
+    let id = state.cards[top as usize].def_id;
+    (id == CARD_GARGANACL_EX) || (id == CARD_HOOTHOOT_PRE && cond == SC::ASLEEP)
+}
 
 /// Per-attack legality: player-wide locks, energy thresholds and Slaking's
 /// "opponent must have a Pokémon ex" restriction.

@@ -62,6 +62,7 @@ impl GameState {
             ability_lock_counter: 0,
             event_log: EventLog::new(),
             last_attacker: None,
+            pending_prize_bonus: 0,
         };
 
         game.run_opening_draw_and_mulligans();
@@ -110,6 +111,7 @@ impl GameState {
             ability_lock_counter: 0,
             event_log: EventLog::new(),
             last_attacker: None,
+            pending_prize_bonus: 0,
         };
 
         // Draw 7 opening cards and 6 prizes without shuffling
@@ -2277,6 +2279,33 @@ impl GameState {
     }
 
     fn run_check_state(&mut self) {
+        // Clear Special Conditions that an Ability makes this Pokémon immune to.
+        if let Some(hooks) = script_hooks() {
+            for owner in 0..2u8 {
+                for i in 0..MAX_SLOTS {
+                    let Some(sref) = SlotRef::from_index(i) else {
+                        continue;
+                    };
+                    if get_slot(self, owner, sref).is_empty() {
+                        continue;
+                    }
+                    let conds = [
+                        SC::POISONED,
+                        SC::BURNED,
+                        SC::ASLEEP,
+                        SC::PARALYZED,
+                        SC::CONFUSED,
+                    ];
+                    for cond in conds {
+                        if get_slot(self, owner, sref).conditions.has(cond)
+                            && (hooks.query_condition_immune)(self, owner, sref, cond)
+                        {
+                            get_slot_mut(self, owner, sref).conditions.remove(cond);
+                        }
+                    }
+                }
+            }
+        }
         let mut prizes_to_take = [0u8; 2];
 
         // 1. Check KOs on both players (Active + all Bench slots)
@@ -2291,19 +2320,22 @@ impl GameState {
                 if slot.damage >= max_hp {
                     let top_id = slot.top_card().unwrap();
                     let base_prize = card_def(self.cards[top_id as usize].def_id).prize_value as i16;
-                    let delta = if let Some(hooks) = script_hooks() {
+                    // Before-KO triggers may queue a one-shot Prize bonus (Togekiss).
+                    if let Some(hooks) = script_hooks() {
+                        (hooks.on_before_ko)(self, owner, sref);
+                    }
+                    let mut delta = if let Some(hooks) = script_hooks() {
                         (hooks.query_ko_prize_delta)(self, owner, sref) as i16
                     } else {
                         0
                     };
+                    delta += self.pending_prize_bonus as i16;
+                    self.pending_prize_bonus = 0;
                     let prize_val = (base_prize + delta).max(0) as u8;
                     prizes_to_take[opponent(owner) as usize] =
                         prizes_to_take[opponent(owner) as usize].saturating_add(prize_val);
                     // Track KO turn for Fezandipiti ex / Unfair Stamp
                     self.players[owner as usize].last_ko_turn = self.turn;
-                    if let Some(hooks) = script_hooks() {
-                        (hooks.on_before_ko)(self, owner, sref);
-                    }
                     self.discard_pokemon_slot(owner, sref);
                 }
             }
