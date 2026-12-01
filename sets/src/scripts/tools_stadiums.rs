@@ -20,6 +20,7 @@ pub const CARD_ROCKETS_WATCHTOWER: CardDefId = 2104;
 pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 pub const CARD_CALAMITOUS_SNOWY_MOUNTAIN: CardDefId = 554;
 pub const CARD_PERILOUS_JUNGLE: CardDefId = 1150;
+pub const CARD_LUXURIOUS_CAPE: CardDefId = 936;
 use crate::primitives;
 
 // ---------------------------------------------------------------------------
@@ -433,6 +434,16 @@ pub fn query_heal_amount(
 }
 
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: u16) -> u16 {
+    // Luxurious Cape: +100 HP on a holder without a Rule Box.
+    if !tools_blocked_by_stadium(state)
+        && slot_has_tool(state, owner, slot, CARD_LUXURIOUS_CAPE)
+        && get_slot(state, owner, slot)
+            .top_card()
+            .map(|c| !card_def(state.cards[c as usize].def_id).flags.contains(CardFlags::IS_RULE_BOX))
+            .unwrap_or(false)
+    {
+        hp = hp.saturating_add(100);
+    }
     let Some(top_id) = get_slot(state, owner, slot).top_card() else {
         return hp;
     };

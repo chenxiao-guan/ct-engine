@@ -44,6 +44,9 @@ pub const CARD_LEFTOVERS: CardDefId = 181;
 pub const CARD_PERILOUS_JUNGLE: CardDefId = 1150;
 pub const CARD_FROSLAKE: CardDefId = 1209;
 pub const CARD_MAGMORTAR: CardDefId = 1792;
+pub const CARD_AMARYS: CardDefId = 1764;
+pub const CARD_LUXURIOUS_CAPE: CardDefId = 936;
+pub const CARD_DELUXE_BOMB: CardDefId = 1517;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -120,7 +123,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 33] = [
+    let hook_only: [CardDefId; 35] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -140,6 +143,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_MILOTIC_EX_SSP,
         CARD_CARRACOSTA_BLK,
         CARD_LEFTOVERS,
+        CARD_DELUXE_BOMB,
+        CARD_LUXURIOUS_CAPE,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -399,6 +404,27 @@ pub fn on_after_damage(
 
     let has_tools = !get_slot(state, target_owner, target_slot).tools.is_empty() && !tools_blocked(state);
     if has_tools {
+        // Deluxe Bomb: 12 counters on the Attacking Pokémon, then discard the Tool.
+        if slot_has_tool(state, target_owner, target_slot, CARD_DELUXE_BOMB) {
+            let atk = opponent(target_owner);
+            if !get_slot(state, atk, SlotRef::Active).is_empty() {
+                let s = get_slot_mut(state, atk, SlotRef::Active);
+                s.damage = s.damage.saturating_add(120);
+                state.pending.push(PendingStep::RunCheckState);
+            }
+            let idx = get_slot(state, target_owner, target_slot)
+                .tools
+                .as_slice()
+                .iter()
+                .position(|&t| state.cards[t as usize].def_id == CARD_DELUXE_BOMB);
+            if let Some(i) = idx {
+                let removed = get_slot_mut(state, target_owner, target_slot)
+                    .tools
+                    .remove_at(i)
+                    .unwrap();
+                state.players[target_owner as usize].discard.push(removed);
+            }
+        }
         if slot_has_tool(state, target_owner, target_slot, CARD_ROCKY_HELMET) {
             state.players[attacker as usize].active.damage = state.players[attacker as usize]
                 .active
@@ -648,6 +674,18 @@ pub fn query_ko_prize_delta(state: &GameState, ko_owner: PlayerId, ko_slot: Slot
     if slot_has_tool(state, ko_owner, ko_slot, CARD_LILLIES_PEARL) {
         delta -= 1;
     }
+    // Luxurious Cape: a no-Rule-Box holder is KO'd -> opponent takes 1 more Prize.
+    if slot_has_tool(state, ko_owner, ko_slot, CARD_LUXURIOUS_CAPE) {
+        if let Some(top) = slot.top_card() {
+            if !card_def(state.cards[top as usize].def_id)
+                .flags
+                .contains(CardFlags::IS_RULE_BOX)
+            {
+                delta += 1;
+            }
+        }
+    }
+
     // Legendary Summit: a {C} Pokémon KO'd by an attack costs its owner 1 fewer Prize.
     if let Some((_, stad_inst)) = state.stadium {
         if state.cards[stad_inst as usize].def_id
@@ -822,6 +860,19 @@ pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
         && !get_slot(state, player, SlotRef::Active).is_empty()
     {
         ct_core::effect::heal_slot(state, player, SlotRef::Active, 20);
+    }
+
+    // Amarys: at the end of this turn, if the hand has 5+ cards, discard it.
+    let amarys_played = state.players[player as usize]
+        .playing_trainer
+        .map(|c| state.cards[c as usize].def_id == CARD_AMARYS)
+        .unwrap_or(false);
+    if amarys_played && state.players[player as usize].hand.len() >= 5 {
+        let n = state.players[player as usize].hand.len();
+        for _ in 0..n {
+            let c = state.players[player as usize].hand.pop().unwrap();
+            state.players[player as usize].discard.push(c);
+        }
     }
 }
 
