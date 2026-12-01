@@ -4,6 +4,19 @@ Thanks for helping build a deterministic, headless Pokémon TCG research engine.
 This guide is the short version; the full card-pipeline details live in
 [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md).
 
+## Every change goes through an issue + PR
+
+`main` is protected. Direct pushes are disabled; every change needs:
+
+1. an issue describing the work,
+2. a pull request whose description references it (`Closes #123`, `Refs #123`, ...),
+3. a passing required CI matrix (Rust tests + CT-Bench, 100k fuzz, card DB drill, Python wheel, and the issue-link policy check),
+4. at least one approving review and resolved review conversations.
+
+The repository has a PR template; keep the `Closes #` line or the
+`PR policy (issue linked)` check will fail. Emergency admin bypass should be
+treated as an incident, not a normal workflow.
+
 ## Non-negotiable contracts
 
 1. **No string lookups on the hot path.** Use `CardDefId` + `CardFlags`.
