@@ -1,6 +1,6 @@
 use ct_core::action::Action;
 use ct_core::cards::{CARD_FIRE_ENERGY, card_def};
-use ct_core::effect::{query_ability_locked, query_bench_limit, query_max_hp};
+use ct_core::effect::{matches_card_filter, query_ability_locked, query_bench_limit, query_max_hp};
 use ct_core::invariants::{check_invariants, check_mask_totality};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
@@ -10,6 +10,9 @@ use ct_sets::decks::{
     lookup_print, parse_ptcgl_decklist,
 };
 use ct_sets::generated_cards::*;
+
+/// 1657 is one of the ids tagged with `CardFlags::IS_FUTURE` by the script patch.
+const CARD_FUTURE_PROBE: CardDefId = 1657;
 use ct_sets::init_standard;
 
 #[test]
@@ -743,4 +746,56 @@ fn test_dawn_prompts_basic_stage1_stage2() {
     assert!(g.pending.top().is_none());
     assert_eq!(g.players[0].hand.as_slice().len(), hand_before - 1, "declining all takes nothing");
     check_invariants(&g).unwrap();
+}
+
+/// The deck-search filters added for the interactive-search conversions must match
+/// the right card classes (they replace the old script-layer `Sel` predicates).
+#[test]
+fn test_deck_search_filters() {
+    init_standard();
+    let charmeleon = lookup_print("PAF", "8").expect("Charmeleon PAF 8");
+
+    assert!(matches_card_filter(charmeleon, CardFilter::EvolutionPokemon));
+    assert!(matches_card_filter(
+        CARD_CHARIZARD_EX_OBF,
+        CardFilter::EvolutionPokemon
+    ));
+    assert!(!matches_card_filter(
+        CARD_CHARMANDER_OBF,
+        CardFilter::EvolutionPokemon
+    ));
+
+    assert!(matches_card_filter(
+        CARD_CHARMANDER_OBF,
+        CardFilter::NonRuleBoxPokemon
+    ));
+    assert!(!matches_card_filter(
+        CARD_CHARIZARD_EX_OBF,
+        CardFilter::NonRuleBoxPokemon
+    ));
+
+    assert!(matches_card_filter(charmeleon, CardFilter::Stage1Pokemon));
+    assert!(!matches_card_filter(
+        CARD_CHARIZARD_EX_OBF,
+        CardFilter::Stage1Pokemon
+    ));
+
+    // Future Pokemon keep their pre-existing id allowlist; patch() tags the flag.
+    let future = CARD_FUTURE_PROBE;
+    assert!(card_def(future).flags.contains(CardFlags::IS_FUTURE));
+    assert!(matches_card_filter(future, CardFilter::FuturePokemon));
+    assert!(!matches_card_filter(
+        CARD_CHARMANDER_OBF,
+        CardFilter::FuturePokemon
+    ));
+
+    // Tera Pokemon are flagged by the standard pool patching pass.
+    let tera = (0..NUM_STANDARD_CARDS as u16)
+        .find(|&id| card_def(id).flags.contains(CardFlags::IS_TERA))
+        .expect("standard pool has a Tera Pokemon");
+    assert!(matches_card_filter(tera, CardFilter::TeraPokemon));
+    assert!(!matches_card_filter(
+        CARD_CHARMANDER_OBF,
+        CardFilter::TeraPokemon
+    ));
 }

@@ -68,6 +68,18 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
             def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_EX)
         }
         CardFilter::Stage1Pokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Stage1,
+        CardFilter::EvolutionPokemon => {
+            def.kind == CardKind::Pokemon && def.stage != Stage::Basic
+        }
+        CardFilter::NonRuleBoxPokemon => {
+            def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX)
+        }
+        CardFilter::TeraPokemon => {
+            def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_TERA)
+        }
+        CardFilter::FuturePokemon => {
+            def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_FUTURE)
+        }
         CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
     }
 }

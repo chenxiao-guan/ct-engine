@@ -1263,7 +1263,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_POKE_PAD => {
-            search_deck_to_hand_manual(state, player, is_no_rule_box_pokemon, 1);
+            primitives::search_deck_to_hand(state, player, CardFilter::NonRuleBoxPokemon, 1, true);
             true
         }
         CARD_URBAIN => {
