@@ -144,6 +144,10 @@ const CARD_HANDHELD_FAN: CardDefId = 1306;
 const CARD_GASTRODON: CardDefId = 1632;
 const CARD_INKAY: CardDefId = 1356;
 const CARD_CHARIZARD_EX: CardDefId = 24;
+const CARD_WATCHOG: CardDefId = 2262;
+const CARD_EXEGGCUTE: CardDefId = 1526;
+const CARD_EEVEE_EX: CardDefId = 1751;
+const CARD_VAPOREON_EX: CardDefId = 1728;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1693,4 +1697,53 @@ fn gastrodon_locks_benched_stage2_and_inkay_shuffles() {
     }
     g.step(Action::SelectNumber(1)).unwrap();
     assert!(g.pending.is_empty());
+}
+
+
+#[test]
+fn watchog_override_exeggcute_evolve_and_eevee_ex() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Watchog: Focus Energy sets Hyper Fang's next-turn base damage to 240.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_WATCHOG);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_WATCHOG, 0));
+    assert!(g.players[0].active.modifiers.as_slice().iter().any(|m| {
+        matches!(
+            m.kind,
+            ct_core::state::ModifierKind::AttackBaseDamageOverride { amount: 240, .. }
+        )
+    }));
+    let mut hit = false;
+    for _ in 0..20 {
+        g.players[1].active.damage = 0;
+        (hooks.execute_attack)(&mut g, 0, CARD_WATCHOG, 1);
+        println!("DBG hyperfang {}", g.players[1].active.damage);
+        if g.players[1].active.damage == 240 {
+            hit = true;
+            break;
+        }
+    }
+    assert!(hit, "Hyper Fang never resolved for 240");
+
+    // Exeggcute: deck search that evolves into Exeggutor onto itself.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_EXEGGCUTE);
+    let evo = g.players[0].deck.pop().unwrap();
+    g.cards[evo as usize].def_id = 1528; // Exeggutor (evolves from Exeggcute)
+    g.players[0].deck.push(evo);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_EXEGGCUTE, 0));
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck { filter, dest, .. }) => {
+            assert_eq!(filter, CardFilter::EvolvesFrom(121));
+            assert!(matches!(dest, SearchDest::EvolveOnto { .. }));
+        }
+        other => panic!("expected evolve search, got {other:?}"),
+    }
+
+    // Eevee ex may evolve into any ex that evolves from Eevee.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_EEVEE_EX);
+    assert!((hooks.query_can_evolve)(&g, 0, SlotRef::Active, CARD_VAPOREON_EX));
 }

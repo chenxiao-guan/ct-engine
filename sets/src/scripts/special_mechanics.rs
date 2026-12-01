@@ -114,6 +114,8 @@ pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
 pub const CARD_HANDHELD_FAN: CardDefId = 1306;
 pub const CARD_GASTRODON_SSP: CardDefId = 1632;
+pub const CARD_EEVEE_EX_SVP: CardDefId = 1751;
+pub const CARD_EEVEE_EX_PRE: CardDefId = 2338;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -198,7 +200,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 83] = [
+    let hook_only: [CardDefId; 85] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -268,6 +270,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_ROCKETS_KOFFING_DRI,
         CARD_GENESECT_SFA,
         CARD_GASTRODON_SSP,
+        CARD_EEVEE_EX_SVP,
+        CARD_EEVEE_EX_PRE,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1674,6 +1678,13 @@ pub fn query_can_evolve(
     };
     let top_def = card_def(state.cards[top as usize].def_id);
     let evo_def = card_def(evo_def_id);
+    // Eevee ex may evolve into any Pokémon ex that evolves from Eevee.
+    if top_def.name_id == 956
+        && evo_def.evolves_from == Some(152)
+        && evo_def.flags.contains(CardFlags::IS_RULE_BOX)
+    {
+        return true;
+    }
     if evo_def.evolves_from != Some(top_def.name_id) {
         return false;
     }

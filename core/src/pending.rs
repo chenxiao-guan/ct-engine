@@ -30,6 +30,8 @@ pub enum CardFilter {
     SupporterOrStadium,
     /// Pokémon of a given energy type.
     PokemonOfType(EnergyType),
+    /// A card that evolves from the card with this `name_id`.
+    EvolvesFrom(u16),
 }
 
 /// Where a card chosen from the opponent's hand goes.

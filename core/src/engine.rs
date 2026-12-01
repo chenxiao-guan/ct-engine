@@ -2088,6 +2088,17 @@ impl GameState {
 
         // Compute dynamic base damage for pure-data AttackExtra damage modifiers
         let mut base_dmg = atk.damage;
+        for m in get_slot(self, attacker, SlotRef::Active).modifiers.as_slice() {
+            if let ModifierKind::AttackBaseDamageOverride {
+                attack_idx: i,
+                amount,
+            } = m.kind
+            {
+                if i as usize == attack_idx {
+                    base_dmg = amount;
+                }
+            }
+        }
         let mut skip_attack = false;
         match atk.extra {
             AttackExtra::CoinFlipBonusDamage(bonus) => {

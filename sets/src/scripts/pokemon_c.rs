@@ -899,9 +899,11 @@ const ORANGURU_SSP: CardDefId = 1681;
 const ZAMAZENTA_DRI: CardDefId = 2071;
 const ALCREMIE_SCR: CardDefId = 1448;
 const INKAY_PAR: CardDefId = 1356;
+const WATCHOG_TEF: CardDefId = 2262;
+const EXEGGCUTE_SCR: CardDefId = 1526;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 419] = [
+const SCRIPTS: [(CardDefId, CardFlags); 421] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1323,6 +1325,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 419] = [
     (ZAMAZENTA_DRI, CardFlags::NONE),
     (ALCREMIE_SCR, CardFlags::NONE),
     (INKAY_PAR, CardFlags::NONE),
+    (WATCHOG_TEF, CardFlags::NONE),
+    (EXEGGCUTE_SCR, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3823,6 +3827,61 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Watchog (TEF 152) Focus Energy: Hyper Fang's base damage is 240
+        // during your next turn.
+        (WATCHOG_TEF, 0) => {
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::AttackBaseDamageOverride {
+                        attack_idx: 1,
+                        amount: 240,
+                    },
+                    expiry: Expiry::EndOfTurn {
+                        player: attacker,
+                        turns_remaining: 2,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Watchog (TEF 152) Hyper Fang: 240 base damage if Focus Energy was used.
+        (WATCHOG_TEF, 1) => {
+            let boosted = get_slot(state, attacker, SlotRef::Active)
+                .modifiers
+                .as_slice()
+                .iter()
+                .any(|m| {
+                    matches!(
+                        m.kind,
+                        ModifierKind::AttackBaseDamageOverride {
+                            attack_idx: 1,
+                            amount: 240
+                        }
+                    )
+                });
+            if state.rng.flip_coin() {
+                hit(state, attacker, if boosted { 240 } else { 80 });
+            }
+            true
+        }
+        // Exeggcute (SCR 1): evolve this Pokémon with a card from the deck.
+        (EXEGGCUTE_SCR, 0) => {
+            let name_id = card_def(def_id).name_id;
+            if deck_has_filter(state, attacker, CardFilter::EvolvesFrom(name_id)) {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::EvolvesFrom(name_id),
+                    remaining: 1,
+                    dest: SearchDest::EvolveOnto {
+                        slot: SlotRef::Active,
+                    },
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
         // Inkay (PAR 73): look at the top of the opponent's deck, then they may
         // shuffle it.
         (INKAY_PAR, 0) => {

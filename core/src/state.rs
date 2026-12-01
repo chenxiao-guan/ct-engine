@@ -54,6 +54,8 @@ pub enum ModifierKind {
     ReflectDamageNextTurn,
     /// This Pokémon's Weakness is Colorless until the end of the attacker's next turn.
     WeaknessToColorlessNextTurn,
+    /// Override the base damage of one of this Pokémon's attacks.
+    AttackBaseDamageOverride { attack_idx: u8, amount: u16 },
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,
