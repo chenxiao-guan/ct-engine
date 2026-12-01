@@ -24,7 +24,7 @@ High-performance, deterministic, headless Pokémon TCG rules & AI research engin
 - **M2 (Done)**: `ct-sets` Standard card database (`tcgdex` pipeline), reusable effect primitives, mainstream Standard meta decks, and `twinleafgg` differential testing harness.
 - **M3 (Done)**: AI & research capability layer — strict fog-of-war `observe_view` + oracle `omniscient_view`, built-in legal card-counter (`PlayerKnowledge` / Prize Tracker), visibility-filtered `EventLog`, `determinize` hidden-info resampling, `probe_actions` lookahead, `cabt`-aligned metadata/search APIs, and GIL-free PyO3 `BatchEnv` + Gymnasium wrappers.
 - **M4 (Done, #5)**: Full Standard card pool coverage (96.75% of LimitlessTCG tournament card slots), ID-stable rotation/overlay pipeline, deterministic `ct-replay/1` + `ct-bench/1` protocol, and `pip install` wheel packaging.
-- **M5 (Planned, #6)**: UI-friendly JSON protocol & HTTP/WebSocket server (`FastAPI` + `ct_engine`) for interactive human-vs-AI browser matches and replay analysis.
+- **M5 (Engine side done, #6)**: `ct-ui/1` read-only UI protocol — `UiSnapshot`, semantic `UiAction` descriptors, incremental `EventLog`, and `PendingStep` descriptions. The FastAPI/Socket.IO server, Twinleaf adapter, and Web UI live in the separate **ct-arena** repository.
 
 **M4 highlights**
 
@@ -42,8 +42,10 @@ High-performance, deterministic, headless Pokémon TCG rules & AI research engin
 - [`tools/`](tools/): `tcgdex` card database generator + rotation/overlay pipeline, LimitlessTCG snapshot builder, and the `twinleafgg` differential-testing harness.
 - [`bench/`](bench/): Checked-in `CT-Bench` endgame cases with golden scores and verifiable replays.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): Architecture, memory layout, fog-of-war contract, and milestone DoD.
+- [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md): `ct-ui/1` UI protocol, Python API, ownership boundary with `ct-arena`, and gap list.
 - [`docs/CT_BENCH.md`](docs/CT_BENCH.md): Replay/scenario/scoring protocol and external-agent integration.
 - [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md): Rotation profiles, overlays, Limitless meta snapshots, and contribution gates.
+- [`contracts/ct-ui/1/`](contracts/ct-ui/1/): Cross-repository golden JSON fixtures for `ct-arena` CI.
 
 ## Quick Verification
 
@@ -109,6 +111,8 @@ view = g.observe_view(viewer=0)          # strictly fog-of-war isolated + prize 
 oracle = g.omniscient_view(perspective=0) # ground-truth oracle view for Asymmetric Critic
 det = g.determinize(viewer=0, new_seed=999)  # legal hidden-info resampling (fresh RNG)
 probes = g.probe_actions(probe_seed=123)     # fast single-step lookahead summaries
+ui = g.ui_snapshot(viewer=0)                 # ct-ui/1 snapshot: view + actions + event cursor
+acts = g.action_descriptors(0)               # semantic legal actions (no rules duplication)
 
 # 2. High-throughput GIL-free vectorized RL environment (zero-copy NumPy buffers)
 vec = PTCGVectorEnv(n_games=512, threads=16, include_oracle=True)

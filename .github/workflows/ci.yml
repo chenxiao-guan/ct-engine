@@ -48,6 +48,8 @@ jobs:
         with:
           path: .cache/tcgdex
           key: tcgdex-${{ runner.os }}-${{ hashFiles('tools/gen_carddb/tcgdex.lock.json') }}
+      - name: Version manifests match VERSION
+        run: node tools/release/version.mjs --check
       - name: Rotation + new-set drill
         run: node tools/gen_carddb/rotation_drill.mjs
       - name: Meta deck module is in sync with snapshot
@@ -68,5 +70,5 @@ jobs:
       - run: pip install maturin numpy gymnasium pytest
       - run: maturin build --release -m py/Cargo.toml --out dist
       - run: pip install dist/*.whl
-      - run: python -m pytest -q py/tests/test_ct_engine.py
+      - run: python -m pytest -q py/tests
       - run: python py/examples/quickstart.py
