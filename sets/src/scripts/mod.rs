@@ -190,6 +190,15 @@ pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: Slo
     special_mechanics::on_switch(state, player, from, to);
 }
 
+pub fn query_weakness(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+    default: Option<EnergyType>,
+) -> Option<EnergyType> {
+    special_mechanics::query_weakness(state, owner, slot, default)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

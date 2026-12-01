@@ -225,6 +225,7 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_condition_immune: crate::scripts::query_condition_immune,
     on_bench_placed: crate::scripts::on_bench_placed,
     on_switch: crate::scripts::on_switch,
+    query_weakness: crate::scripts::query_weakness,
     query_outgoing_damage_bonus: hook_query_outgoing_damage_bonus,
     query_incoming_damage: crate::scripts::query_incoming_damage,
     on_after_damage: crate::scripts::on_after_damage,

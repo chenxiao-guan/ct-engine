@@ -130,6 +130,9 @@ const CARD_CHINCHOU: CardDefId = 963;
 const CARD_SEAKING: CardDefId = 1727;
 const CARD_DIPPLIN: CardDefId = 1174;
 const CARD_FESTIVAL_GROUNDS: CardDefId = 1305;
+const CARD_PROTECTIVE_GOGGLES: CardDefId = 182;
+const CARD_ORANGURU: CardDefId = 1681;
+const CARD_ZAMAZENTA: CardDefId = 2071;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1507,4 +1510,45 @@ fn festival_lead_grants_second_attack_after_ko() {
     }
     assert_eq!(g.active_player, 0, "still the same player's turn");
     assert!(g.legal_mask()[Action::Attack(0).encode()], "second attack allowed");
+}
+
+
+#[test]
+fn weakness_override_and_reflect() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Protective Goggles: a Basic holder has no Weakness.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_PROTECTIVE_GOGGLES);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert_eq!(
+        (hooks.query_weakness)(&g, 0, SlotRef::Active, Some(ct_core::types::EnergyType::Lightning)),
+        None
+    );
+
+    // Oranguru: Weakness becomes Colorless.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ORANGURU);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ORANGURU, 0));
+    assert_eq!(
+        (hooks.query_weakness)(&g, 1, SlotRef::Active, Some(ct_core::types::EnergyType::Fighting)),
+        Some(ct_core::types::EnergyType::Colorless)
+    );
+
+    // Zamazenta: Strong Bash marks itself and reflects the next damage taken.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ZAMAZENTA);
+    set_active(&mut g, 1, CARD_CHARMANDER_OBF);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ZAMAZENTA, 0));
+    assert_eq!(g.players[1].active.damage, 70);
+    (hooks.on_after_damage)(&mut g, 1, 0, SlotRef::Active, 70);
+    assert_eq!(g.players[1].active.damage, 140);
+    assert!(!g.players[0].active.modifiers.as_slice().iter().any(|m| {
+        m.kind == ct_core::state::ModifierKind::ReflectDamageNextTurn
+    }));
 }

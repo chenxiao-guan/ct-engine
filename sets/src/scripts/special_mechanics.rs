@@ -102,6 +102,9 @@ pub const CARD_TM_MEGA_RAYQUAZA_CAP: CardDefId = 3062;
 pub const CARD_MEGA_ZYGARDE_EX: CardDefId = 2762;
 pub const CARD_IRON_VALIANT_EX: CardDefId = 859;
 pub const CARD_MAGCARGO_TEF: CardDefId = 1025;
+pub const CARD_PROTECTIVE_GOGGLES: CardDefId = 182;
+pub const CARD_ORANGURU_SSP: CardDefId = 1681;
+pub const CARD_ZAMAZENTA_DRI: CardDefId = 2071;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -186,7 +189,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 77] = [
+    let hook_only: [CardDefId; 78] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -250,6 +253,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_TOGEKISS_SSP,
         CARD_IRON_VALIANT_EX,
         CARD_MAGCARGO_TEF,
+        CARD_PROTECTIVE_GOGGLES,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -656,6 +660,20 @@ pub fn on_after_damage(
             .active
             .damage
             .saturating_add(spiky_count * 20);
+    }
+
+    // Zamazenta: reflect the damage dealt to it onto the Attacker.
+    let reflect = get_slot(state, target_owner, target_slot)
+        .modifiers
+        .as_slice()
+        .iter()
+        .any(|m| m.kind == ModifierKind::ReflectDamageNextTurn);
+    if reflect {
+        let s = get_slot_mut(state, attacker, SlotRef::Active);
+        s.damage = s.damage.saturating_add(final_dmg);
+        let s = get_slot_mut(state, target_owner, target_slot);
+        s.modifiers
+            .retain(|m| m.kind != ModifierKind::ReflectDamageNextTurn);
     }
 
     // Reactive Abilities: hit back at the Attacking Pokémon.
@@ -1472,6 +1490,31 @@ pub fn query_can_use_attack(
         }
     }
     true
+}
+
+/// Effective Weakness: Protective Goggles nullify it on Basics; Oranguru
+/// rewrites it to Colorless for a turn.
+pub fn query_weakness(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+    default: Option<EnergyType>,
+) -> Option<EnergyType> {
+    if !tools_blocked(state) && slot_has_tool(state, owner, slot, CARD_PROTECTIVE_GOGGLES) {
+        if get_slot(state, owner, slot)
+            .top_card()
+            .map(|c| card_def(state.cards[c as usize].def_id).stage == Stage::Basic)
+            .unwrap_or(false)
+        {
+            return None;
+        }
+    }
+    for m in get_slot(state, owner, slot).modifiers.as_slice() {
+        if m.kind == ModifierKind::WeaknessToColorlessNextTurn {
+            return Some(EnergyType::Colorless);
+        }
+    }
+    default
 }
 
 /// Extra evolution permissions: first turn / turn played / Stadium auras.

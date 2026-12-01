@@ -50,6 +50,10 @@ pub enum ModifierKind {
     DelayedKoNextTurn,
     /// At the end of this Pokémon's owner's next turn, place N counters on it.
     DelayedCountersNextTurn(u8),
+    /// When damaged by an attack next turn, reflect the damage onto the attacker.
+    ReflectDamageNextTurn,
+    /// This Pokémon's Weakness is Colorless until the end of the attacker's next turn.
+    WeaknessToColorlessNextTurn,
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

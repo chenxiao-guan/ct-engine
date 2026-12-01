@@ -895,9 +895,11 @@ const GOTHORITA_WHT: CardDefId = 2231;
 const CHINCHOU_PAF: CardDefId = 963;
 const DIPPLIN_TWM: CardDefId = 1174;
 const SEAKING_PRE: CardDefId = 1727;
+const ORANGURU_SSP: CardDefId = 1681;
+const ZAMAZENTA_DRI: CardDefId = 2071;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 415] = [
+const SCRIPTS: [(CardDefId, CardFlags); 417] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1315,6 +1317,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 415] = [
     (CHINCHOU_PAF, CardFlags::NONE),
     (DIPPLIN_TWM, CardFlags::NONE),
     (SEAKING_PRE, CardFlags::NONE),
+    (ORANGURU_SSP, CardFlags::NONE),
+    (ZAMAZENTA_DRI, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3815,6 +3819,36 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Zamazenta (DRI 146) Strong Bash: 70 damage + reflect next turn.
+        (ZAMAZENTA_DRI, 0) => {
+            hit(state, attacker, 70);
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::ReflectDamageNextTurn,
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Oranguru (SSP 156): the Defending Pokémon's Weakness becomes Colorless
+        // until the end of your next turn.
+        (ORANGURU_SSP, 0) => {
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::WeaknessToColorlessNextTurn,
+                    expiry: Expiry::EndOfTurn {
+                        player: attacker,
+                        turns_remaining: 2,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
         // Dottler (DRI 88) / Gothorita (WHT 42): reorder the top 5 of the
         // opponent's deck.
         (DOTTLER_PRSV, 0) | (GOTHORITA_WHT, 0) => {

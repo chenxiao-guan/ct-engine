@@ -452,7 +452,12 @@ pub fn apply_weakness_resistance(
     let atk_type = card_def(state.cards[atk_top as usize].def_id).energy_type;
     let target_def = card_def(state.cards[def_top as usize].def_id);
 
-    if target_def.weakness == Some(atk_type) {
+    let weakness = if let Some(hooks) = script_hooks() {
+        (hooks.query_weakness)(state, target_owner, SlotRef::Active, target_def.weakness)
+    } else {
+        target_def.weakness
+    };
+    if weakness == Some(atk_type) {
         damage = damage.saturating_mul(2);
     }
     if let Some((res_type, res_val)) = target_def.resistance {
