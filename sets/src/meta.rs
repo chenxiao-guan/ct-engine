@@ -133,6 +133,19 @@ pub fn meta_coverage() -> MetaCoverage {
     }
 }
 
+/// Every Standard card whose behaviour is not implemented yet, in `CardDefId`
+/// order. `usage` is `0` here because this is the full gap, not the
+/// tournament-usage-ranked subset ([`unimplemented_queue`]).
+pub fn unimplemented_cards() -> Vec<UnimplementedCard> {
+    (19..crate::generated_cards::NUM_STANDARD_CARDS)
+        .filter(|&id| !card_is_implemented(id as CardDefId))
+        .map(|id| UnimplementedCard {
+            id: id as CardDefId,
+            usage: 0,
+        })
+        .collect()
+}
+
 /// Sorted "unimplemented high-frequency card queue" from real tournament usage.
 pub fn unimplemented_queue() -> Vec<UnimplementedCard> {
     // Reprints share one Functional Card ID; aggregate them before sorting.
