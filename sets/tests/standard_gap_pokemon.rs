@@ -169,6 +169,10 @@ const CARD_TRANSFORMATION_TOME: CardDefId = 2879;
 const CARD_PALAFIN: CardDefId = 1216;
 const CARD_PALAFIN_EX: CardDefId = 1217;
 const CARD_OGERPON_EX: CardDefId = 1181;
+const CARD_FEZANDIPITI: CardDefId = 1252;
+const CARD_TM_EVOLUTION: CardDefId = 948;
+const CARD_CHARMANDER: CardDefId = 22;
+const CARD_CHARMELEON_EVO: CardDefId = 955;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1992,4 +1996,54 @@ fn tm_fluorite_ogres_mask_tome_and_palafin() {
     g.players[0].deck.push(ex);
     (hooks.on_switch)(&mut g, 0, SlotRef::Active, SlotRef::Bench(0));
     assert_eq!(g.players[0].bench[0].top_card().unwrap(), ex);
+}
+
+
+#[test]
+fn fezandipiti_shield_and_tm_evolution() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Fezandipiti: Darkness Energy enables a coin-flip damage shield.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_FEZANDIPITI);
+    assert_eq!(
+        (hooks.on_incoming_damage_final)(&mut g, 1, 0, SlotRef::Active, 50),
+        50
+    );
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = 17; // Basic Darkness Energy
+    g.players[0].active.energies.push(e);
+    let mut blocked = false;
+    for _ in 0..100 {
+        if (hooks.on_incoming_damage_final)(&mut g, 1, 0, SlotRef::Active, 50) == 0 {
+            blocked = true;
+            break;
+        }
+    }
+    assert!(blocked, "coin flip never prevented damage");
+
+    // TM Evolution: evolve up to 2 Benched Pokémon from the deck.
+    let mut g = setup_turn2_p0();
+    let tool = g.players[0].deck.pop().unwrap();
+    g.cards[tool as usize].def_id = CARD_TM_EVOLUTION;
+    g.players[0].active.tools.push(tool);
+    give_to_bench(&mut g, 0, 0, CARD_CHARMANDER);
+    let evo = g.players[0].deck.pop().unwrap();
+    g.cards[evo as usize].def_id = CARD_CHARMELEON_EVO;
+    g.players[0].deck.push(evo);
+    (hooks.execute_tm_attack)(&mut g, 0);
+    match g.pending.top() {
+        Some(PendingStep::EvolveFromDeckChoose { remaining: 2, .. }) => {}
+        other => panic!("expected EvolveFromDeckChoose, got {other:?}"),
+    }
+    g.step(Action::SelectSlot(1)).unwrap();
+    let pos = g.players[0]
+        .deck
+        .as_slice()
+        .iter()
+        .position(|&c| c == evo)
+        .unwrap();
+    g.step(Action::SelectDeck(pos as u8)).unwrap();
+    assert_eq!(g.players[0].bench[0].top_card().unwrap(), evo);
 }

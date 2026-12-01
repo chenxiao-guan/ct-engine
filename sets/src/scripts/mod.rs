@@ -212,6 +212,16 @@ pub fn query_cannot_play_ace_spec(state: &GameState, player: PlayerId) -> bool {
     special_mechanics::query_cannot_play_ace_spec(state, player)
 }
 
+pub fn on_incoming_damage_final(
+    state: &mut GameState,
+    attacker: PlayerId,
+    target_owner: PlayerId,
+    target_slot: SlotRef,
+    damage: u16,
+) -> u16 {
+    special_mechanics::on_incoming_damage_final(state, attacker, target_owner, target_slot, damage)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

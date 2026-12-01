@@ -283,6 +283,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::ChooseAttack { .. }) => 33,
         Some(PendingStep::MoveCountersToActive { .. }) => 34,
         Some(PendingStep::ChooseAttackLock { .. }) => 35,
+        Some(PendingStep::EvolveFromDeckChoose { .. }) => 36,
         Some(PendingStep::RunCheckState) => 27,
         Some(PendingStep::FinishEndTurn) => 28,
     }

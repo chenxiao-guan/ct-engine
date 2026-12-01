@@ -140,6 +140,8 @@ pub struct ScriptHooks {
     pub query_prevent_counter_placement: fn(&GameState, PlayerId, SlotRef) -> bool,
     /// ACE SPEC cards cannot be played (Genesect).
     pub query_cannot_play_ace_spec: fn(&GameState, PlayerId) -> bool,
+    /// Final incoming-damage adjustment that may use the RNG (coin-flip shields).
+    pub on_incoming_damage_final: fn(&mut GameState, PlayerId, PlayerId, SlotRef, u16) -> u16,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

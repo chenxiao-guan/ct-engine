@@ -8,8 +8,9 @@ use crate::effect::{
     query_retreat_cost, resolve_put_damage_hooks,
 };
 use crate::knowledge::{EventKind, EventLog, EventVisibility, GameEvent};
-use crate::pending::{OpponentHandDest, 
-    DiscardDest, PendingStack, PendingStep, SearchDest, SlotFilter, SlotPurpose, StepCtx,
+use crate::pending::{
+    CardFilter, DiscardDest, OpponentHandDest, PendingStack, PendingStep, SearchDest, SlotFilter,
+    SlotPurpose, StepCtx,
 };
 use crate::rng::Rng;
 use crate::state::{
@@ -601,6 +602,24 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::EvolveFromDeckChoose { player, remaining } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let deck = &self.players[player as usize].deck;
+                    for i in 1..MAX_SLOTS {
+                        let sref = SlotRef::from_index(i).unwrap();
+                        let Some(top) = get_slot(self, player, sref).top_card() else {
+                            continue;
+                        };
+                        let name_id = card_def(self.cards[top as usize].def_id).name_id;
+                        let evo = deck.as_slice().iter().any(|&c| {
+                            card_def(self.cards[c as usize].def_id).evolves_from == Some(name_id)
+                        });
+                        if evo {
+                            mask[Action::SelectSlot(i as u8).encode()] = true;
+                        }
+                    }
+                    let _ = remaining;
+                }
                 PendingStep::ChooseAttack { source_def, .. }
                 | PendingStep::ChooseAttackLock { source_def, .. } => {
                     let n = card_def(source_def).attacks.len();
@@ -1104,6 +1123,38 @@ impl GameState {
             }
             (PendingStep::ChooseAttackLock { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::EvolveFromDeckChoose { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::EvolveFromDeckChoose {
+                    player, remaining, ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                self.pending.pop();
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let Some(top) = get_slot(self, player, sref).top_card() else {
+                    return Ok(());
+                };
+                let name_id = card_def(self.cards[top as usize].def_id).name_id;
+                if remaining > 1 {
+                    self.pending.push(PendingStep::EvolveFromDeckChoose {
+                        player,
+                        remaining: remaining - 1,
+                    });
+                }
+                self.pending.push(PendingStep::SearchDeck {
+                    player,
+                    filter: CardFilter::EvolvesFrom(name_id),
+                    remaining: 1,
+                    dest: SearchDest::EvolveOnto { slot: sref },
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
                 Ok(())
             }
             (
@@ -2124,9 +2175,18 @@ impl GameState {
         };
         let wr_dmg = apply_weakness_resistance(self, attacker, defender, raw_dmg);
         if wr_dmg > 0 {
-            if let Some(final_dmg) =
+            if let Some(mut final_dmg) =
                 resolve_put_damage_hooks(self, attacker, defender, SlotRef::Active, wr_dmg, true)
             {
+                if let Some(hooks) = script_hooks() {
+                    final_dmg = (hooks.on_incoming_damage_final)(
+                        self,
+                        attacker,
+                        defender,
+                        SlotRef::Active,
+                        final_dmg,
+                    );
+                }
                 self.players[defender as usize].active.damage =
                     self.players[defender as usize].active.damage.saturating_add(final_dmg);
                 if final_dmg > 0 {

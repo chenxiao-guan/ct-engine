@@ -116,6 +116,8 @@ pub const CARD_ILLUMISE_TWM: CardDefId = 1166;
 pub const CARD_TM_FLUORITE: CardDefId = 1713;
 pub const CARD_PALAFIN_TWM: CardDefId = 1216;
 pub const CARD_PALAFIN_EX_TWM: CardDefId = 1217;
+pub const CARD_TM_EVOLUTION: CardDefId = 948;
+pub const CARD_FEZANDIPITI_PRE: CardDefId = 1252;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
@@ -196,6 +198,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_TM_CORE_MEMORY,
         CARD_TM_MEGA_RAYQUAZA_CAP,
         CARD_TM_FLUORITE,
+        CARD_TM_EVOLUTION,
     ];
     let mut t = 0;
     while t < tms.len() {
@@ -208,7 +211,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 89] = [
+    let hook_only: [CardDefId; 90] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -284,6 +287,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_ROCKETS_AMPHAROS,
         CARD_PANGORO_DRI,
         CARD_ILLUMISE_TWM,
+        CARD_FEZANDIPITI_PRE,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1317,7 +1321,8 @@ pub fn query_tm_attack_cost(state: &GameState, player: PlayerId) -> Option<&'sta
             CARD_TM_TURBO_ENERGIZE
             | CARD_TM_DEVOLUTION
             | CARD_TM_MEGA_RAYQUAZA_CAP
-            | CARD_TM_FLUORITE => return Some(&COST_C),
+            | CARD_TM_FLUORITE
+            | CARD_TM_EVOLUTION => return Some(&COST_C),
             CARD_TM_CRISIS_PUNCH | CARD_TM_BLINDSIDE => return Some(&COST_CCC),
             CARD_TM_CORE_MEMORY => {
                 // Only a Mega Zygarde ex may use Geobuster.
@@ -1357,12 +1362,19 @@ pub fn execute_tm_attack(state: &mut GameState, attacker: PlayerId) {
                     | CARD_TM_CORE_MEMORY
                     | CARD_TM_MEGA_RAYQUAZA_CAP
                     | CARD_TM_FLUORITE
+                    | CARD_TM_EVOLUTION
             )
         });
     let Some(tm_id) = tm_def else { return };
     let defender = opponent(attacker);
 
     match tm_id {
+        CARD_TM_EVOLUTION => {
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 2,
+            });
+        }
         CARD_TM_FLUORITE => {
             let n = state.players[attacker as usize].active.energies.len();
             for _ in 0..n {
@@ -1717,6 +1729,35 @@ pub fn query_weakness(
         }
     }
     default
+}
+
+/// Fezandipiti: while it has Darkness Energy, a coin flip can prevent attack damage.
+pub fn on_incoming_damage_final(
+    state: &mut GameState,
+    _attacker: PlayerId,
+    target_owner: PlayerId,
+    target_slot: SlotRef,
+    damage: u16,
+) -> u16 {
+    if damage == 0 {
+        return damage;
+    }
+    let slot = get_slot(state, target_owner, target_slot);
+    let Some(top) = slot.top_card() else {
+        return damage;
+    };
+    if state.cards[top as usize].def_id != CARD_FEZANDIPITI_PRE {
+        return damage;
+    }
+    let has_dark = slot
+        .energies
+        .as_slice()
+        .iter()
+        .any(|&c| card_def(state.cards[c as usize].def_id).energy_type == EnergyType::Darkness);
+    if has_dark && state.rng.flip_coin() {
+        return 0;
+    }
+    damage
 }
 
 /// Extra evolution permissions: first turn / turn played / Stadium auras.

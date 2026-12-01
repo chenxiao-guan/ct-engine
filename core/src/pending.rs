@@ -270,6 +270,11 @@ pub enum PendingStep {
         player: PlayerId,
         source_def: CardDefId,
     },
+    /// TM Evolution: choose up to `remaining` Benched Pokémon to evolve from deck.
+    EvolveFromDeckChoose {
+        player: PlayerId,
+        remaining: u8,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -322,6 +327,7 @@ impl PendingStep {
             | PendingStep::ChooseAttack { player, .. }
             | PendingStep::MoveCountersToActive { player }
             | PendingStep::ChooseAttackLock { player, .. }
+            | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

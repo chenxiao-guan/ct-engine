@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:25:45.513Z",
+  "generated_at": "2026-12-01T06:31:16.556Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3191,
-    "missing": 19,
+    "implemented": 3193,
+    "missing": 17,
     "by_kind": {
-      "Trainer": 5,
-      "Pokemon": 14
+      "Trainer": 4,
+      "Pokemon": 13
     },
     "by_set": {
       "OBF": {
@@ -23,15 +23,6 @@
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1208
-      },
-      "PAR": {
-        "set": "PAR",
-        "name": "Paradox Rift",
-        "release": "2023-11-03",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 1124
       },
       "PAF": {
         "set": "PAF",
@@ -55,7 +46,7 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 2,
+        "cards": 1,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 921
@@ -124,14 +115,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 16,
+    "matched_set_number": 14,
     "matched_name": 2,
     "twinleaf_missing": 1,
     "text_missing": 0,
-    "portable": 4,
-    "needs_core_primitive": 14,
+    "portable": 3,
+    "needs_core_primitive": 13,
     "seen_in_limitless": 5,
-    "sets": 12
+    "sets": 11
   },
   "primitives": [
     {
@@ -384,17 +375,6 @@
       ]
     },
     {
-      "id": "query-damage-prevention",
-      "title": "Full damage + effect prevention query",
-      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
-      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
-      "card_count": 2,
-      "cards": [
-        955,
-        1252
-      ]
-    },
-    {
       "id": "move-energy",
       "title": "Move / attach Energy between slots",
       "core": "core/src/pending.rs new PendingStep + engine handler",
@@ -416,13 +396,13 @@
       ]
     },
     {
-      "id": "on-damaged-trigger",
-      "title": "On-damaged reactive hook",
-      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
-      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
+      "id": "query-damage-prevention",
+      "title": "Full damage + effect prevention query",
+      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
+      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
       "card_count": 1,
       "cards": [
-        1252
+        955
       ]
     },
     {
@@ -463,16 +443,6 @@
       "card_count": 1,
       "cards": [
         1373
-      ]
-    },
-    {
-      "id": "energy-attach-trigger",
-      "title": "Energy-attach trigger (any player, basic + special)",
-      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs attach path",
-      "desc": "on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti).",
-      "card_count": 1,
-      "cards": [
-        1252
       ]
     },
     {
@@ -544,53 +514,6 @@
         ],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 948,
-      "name": "Technical Machine: Evolution",
-      "kind": "Trainer",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "178",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn.",
-      "card_text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: TM Tool attack hooks (query_tm_attack_cost / execute_tm_attack) already exist.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paradox-rift/technical-machine-evolution.ts",
-        "class": "TechnicalMachineEvolution",
-        "set": "PAR",
-        "number": "178",
-        "name": "Technical Machine: Evolution",
-        "regulation_mark": "G",
-        "text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect",
-          "CheckAttackCostEffect",
-          "CheckPokemonAttacksEffect",
-          "EndTurnEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ChoosePokemonPrompt",
-          "ShuffleDeckPrompt"
-        ],
-        "prefabs": [
-          "IS_TOOL_BLOCKED",
-          "MOVE_CARDS"
-        ]
       }
     },
     {
@@ -843,52 +766,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1252,
-      "name": "Fezandipiti",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "96",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon has any {D} Energy attached and is damaged by an attack, flip a coin. If heads, prevent that damage.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention",
-        "on-damaged-trigger",
-        "energy-attach-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/fezandipiti.ts",
-        "class": "Fezandipiti",
-        "set": "TWM",
-        "number": "96",
-        "name": "Fezandipiti",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckProvidedEnergyEffect",
-          "CoinFlipEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
         ]
       }
     },
