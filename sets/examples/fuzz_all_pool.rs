@@ -1,33 +1,57 @@
-//! Full-Standard-pool fuzzer: builds random 60-card decks sampling across ALL 2,352 Standard cards
-//! (all 6 script shards: items, supporters, tools/stadiums, pokemon_a/b/c) to verify 0 panics,
-//! 0 deadlocks, and 120-card physical conservation on every single step.
+//! Full-Standard-pool fuzzer (G+H+I+J): builds legal 60-card decks with real
+//! Basic -> Stage 1 -> Stage 2 evolution lines, Rare Candy, Fossil Dolls,
+//! all 22 Special Energies, and all Trainers across the entire 3,210-card pool.
+//! Verifies 0 panics, 0 deadlocks, 120-card physical conservation on every step,
+//! and full bidirectional `legal_mask` totality on sampled games.
 
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::time::Instant;
 
+use ct_core::action::Action;
 use ct_core::cards::{
     CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, CARD_PSYCHIC_ENERGY, CARD_WATER_ENERGY, card_def,
 };
-use ct_core::invariants::check_invariants;
+use ct_core::invariants::{check_invariants, check_mask_totality};
 use ct_core::rng::Rng;
 use ct_core::state::GameState;
-use ct_core::types::{CardDefId, CardFlags, CardKind, DECK_SIZE, Stage};
+use ct_core::types::{CardDefId, CardFlags, CardKind, DECK_SIZE, EnergyType, Stage};
 use ct_sets::generated_cards::{
     CARD_DARKNESS_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY, CARD_METAL_ENERGY,
-    NUM_STANDARD_CARDS,
+    CARD_RARE_CANDY, NUM_STANDARD_CARDS,
 };
 use ct_sets::init_standard;
 
 const BASIC_ENERGIES: [CardDefId; 8] = [
+    CARD_GRASS_ENERGY,
     CARD_FIRE_ENERGY,
     CARD_WATER_ENERGY,
-    CARD_GRASS_ENERGY,
-    CARD_PSYCHIC_ENERGY,
     CARD_LIGHTNING_ENERGY,
+    CARD_PSYCHIC_ENERGY,
     CARD_FIGHTING_ENERGY,
     CARD_DARKNESS_ENERGY,
     CARD_METAL_ENERGY,
 ];
+
+fn basic_energy_for_type(t: EnergyType) -> CardDefId {
+    match t {
+        EnergyType::Grass => CARD_GRASS_ENERGY,
+        EnergyType::Fire => CARD_FIRE_ENERGY,
+        EnergyType::Water => CARD_WATER_ENERGY,
+        EnergyType::Lightning => CARD_LIGHTNING_ENERGY,
+        EnergyType::Psychic => CARD_PSYCHIC_ENERGY,
+        EnergyType::Fighting => CARD_FIGHTING_ENERGY,
+        EnergyType::Darkness => CARD_DARKNESS_ENERGY,
+        EnergyType::Metal => CARD_METAL_ENERGY,
+        EnergyType::Dragon | EnergyType::Colorless => CARD_FIRE_ENERGY,
+    }
+}
+
+struct EvoLine {
+    basic: CardDefId,
+    stage1: CardDefId,
+    stage2: Option<CardDefId>,
+}
 
 fn main() {
     init_standard();
@@ -35,13 +59,17 @@ fn main() {
     let n_games: usize = env::args()
         .nth(1)
         .and_then(|s| s.parse().ok())
-        .unwrap_or(5_000);
+        .unwrap_or(10_000);
 
-    // Partition all Standard cards (IDs 19..NUM_STANDARD_CARDS) into Basics, Evolutions, and Trainers
     let mut basics = Vec::new();
-    let mut non_basics = Vec::new();
+    let mut stage1s = Vec::new();
+    let mut stage2s = Vec::new();
     let mut trainers = Vec::new();
+    let mut special_energies = Vec::new();
     let mut scripted_count = 0usize;
+
+    let mut basics_by_name: HashMap<u16, Vec<CardDefId>> = HashMap::new();
+    let mut stage1_by_name: HashMap<u16, Vec<CardDefId>> = HashMap::new();
 
     for id in 19..(NUM_STANDARD_CARDS as u16) {
         let def = card_def(id);
@@ -49,68 +77,209 @@ fn main() {
             scripted_count += 1;
         }
         match def.kind {
-            CardKind::Pokemon => {
-                if def.stage == Stage::Basic {
+            CardKind::Pokemon => match def.stage {
+                Stage::Basic => {
                     basics.push(id);
-                } else {
-                    non_basics.push(id);
+                    basics_by_name.entry(def.name_id).or_default().push(id);
+                }
+                Stage::Stage1 => {
+                    stage1s.push(id);
+                    stage1_by_name.entry(def.name_id).or_default().push(id);
+                }
+                Stage::Stage2 => {
+                    stage2s.push(id);
+                }
+            },
+            CardKind::Trainer => {
+                trainers.push(id);
+                if def.flags.contains(CardFlags::IS_FOSSIL_DOLL) {
+                    basics_by_name.entry(def.name_id).or_default().push(id);
                 }
             }
-            CardKind::Trainer => trainers.push(id),
-            CardKind::Energy => {}
+            CardKind::Energy => {
+                if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                    special_energies.push(id);
+                }
+            }
+        }
+    }
+
+    // Build all legal 2-stage and 3-stage evolution lines
+    let mut lines_2: Vec<EvoLine> = Vec::new();
+    let mut lines_3: Vec<EvoLine> = Vec::new();
+    for &s1 in &stage1s {
+        let s1_def = card_def(s1);
+        if let Some(from_name) = s1_def.evolves_from {
+            if let Some(bs) = basics_by_name.get(&from_name) {
+                for &b in bs {
+                    lines_2.push(EvoLine {
+                        basic: b,
+                        stage1: s1,
+                        stage2: None,
+                    });
+                }
+            }
+        }
+    }
+    for &s2 in &stage2s {
+        let s2_def = card_def(s2);
+        if let Some(from_s1) = s2_def.evolves_from {
+            if let Some(s1_list) = stage1_by_name.get(&from_s1) {
+                for &s1 in s1_list {
+                    if let Some(from_b) = card_def(s1).evolves_from {
+                        if let Some(b_list) = basics_by_name.get(&from_b) {
+                            for &b in b_list {
+                                lines_3.push(EvoLine {
+                                    basic: b,
+                                    stage1: s1,
+                                    stage2: Some(s2),
+                                });
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
     println!(
-        "Standard pool: {} total | {} scripted | {} Basics, {} Evos, {} Trainers",
+        "Standard pool: {} total | {} scripted | {} Basics, {} Stage1, {} Stage2 | {} Trainers, {} SpecialE | {} 2-stage & {} 3-stage lines",
         NUM_STANDARD_CARDS - 19,
         scripted_count,
         basics.len(),
-        non_basics.len(),
-        trainers.len()
+        stage1s.len(),
+        stage2s.len(),
+        trainers.len(),
+        special_energies.len(),
+        lines_2.len(),
+        lines_3.len(),
     );
 
     let start = Instant::now();
     let mut total_steps: u64 = 0;
+    let mut evolutions: u64 = 0;
+    let mut special_e_attached: u64 = 0;
+    let mut abilities_used: u64 = 0;
+    let mut attacks_used: u64 = 0;
+    let mut mega_kos: u64 = 0;
+    let mut totality_checks: u64 = 0;
+    let mut unique_defs_seen: HashSet<CardDefId> = HashSet::new();
 
     for g_idx in 0..n_games {
-        let seed = 100_000 + g_idx as u64;
+        let seed = 200_000 + g_idx as u64;
         let mut rng = Rng::from_seed(seed);
 
         let build_deck = |rng: &mut Rng| -> [CardDefId; DECK_SIZE] {
-            let mut deck = [CARD_FIRE_ENERGY; DECK_SIZE];
+            let mut deck = Vec::with_capacity(DECK_SIZE);
+            let mut name_counts: HashMap<u16, u8> = HashMap::new();
             let mut has_ace_spec = false;
-            // 16 random Basics (guarantees fast setup & exercises all Basic abilities/attacks)
-            for slot in &mut deck[0..16] {
-                *slot = basics[rng.gen_range(basics.len())];
+            let mut deck_energy_types: Vec<CardDefId> = Vec::new();
+
+            let mut try_push = |id: CardDefId, deck: &mut Vec<CardDefId>| -> bool {
+                let def = card_def(id);
+                if def.flags.contains(CardFlags::IS_ACE_SPEC) && has_ace_spec {
+                    return false;
+                }
+                if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                    let c = name_counts.entry(def.name_id).or_insert(0);
+                    if *c >= 4 {
+                        return false;
+                    }
+                    *c += 1;
+                }
+                if def.flags.contains(CardFlags::IS_ACE_SPEC) {
+                    has_ace_spec = true;
+                }
+                if def.kind == CardKind::Pokemon {
+                    deck_energy_types.push(basic_energy_for_type(def.energy_type));
+                }
+                deck.push(id);
+                true
+            };
+
+            // 1) Guarantee at least 6 true Basic Pokémon first (fast mulligan-free setup)
+            for _ in 0..6 {
+                let b = basics[rng.gen_range(basics.len())];
+                try_push(b, &mut deck);
             }
-            // 24 random Trainers (Items, Supporters, Tools, Stadiums)
-            for slot in &mut deck[16..40] {
-                let mut pick = trainers[rng.gen_range(trainers.len())];
-                if card_def(pick).flags.contains(CardFlags::IS_ACE_SPEC) {
-                    if has_ace_spec {
-                        pick = trainers[0];
-                    } else {
-                        has_ace_spec = true;
+
+            // 2) Add 2 three-stage evolution lines (2x Basic + 1x Stage1 + 2x Stage2)
+            if !lines_3.is_empty() {
+                for _ in 0..2 {
+                    let line = &lines_3[rng.gen_range(lines_3.len())];
+                    let _ = try_push(line.basic, &mut deck);
+                    let _ = try_push(line.basic, &mut deck);
+                    let _ = try_push(line.stage1, &mut deck);
+                    if let Some(s2) = line.stage2 {
+                        let _ = try_push(s2, &mut deck);
+                        let _ = try_push(s2, &mut deck);
                     }
                 }
-                *slot = pick;
+                let _ = try_push(CARD_RARE_CANDY, &mut deck);
+                let _ = try_push(CARD_RARE_CANDY, &mut deck);
             }
-            // 20 random Basic Energies (all 8 types so any attack cost can be paid)
-            for slot in &mut deck[40..60] {
-                *slot = BASIC_ENERGIES[rng.gen_range(BASIC_ENERGIES.len())];
+
+            // 3) Add 2 two-stage evolution lines (2x Basic/Fossil + 2x Stage1)
+            if !lines_2.is_empty() {
+                for _ in 0..2 {
+                    let line = &lines_2[rng.gen_range(lines_2.len())];
+                    let _ = try_push(line.basic, &mut deck);
+                    let _ = try_push(line.basic, &mut deck);
+                    let _ = try_push(line.stage1, &mut deck);
+                    let _ = try_push(line.stage1, &mut deck);
+                }
             }
-            deck
+
+            // 4) Add 4 Special Energies (exercises all 22 SV + Mega Special Energies)
+            if !special_energies.is_empty() {
+                for _ in 0..4 {
+                    let se = special_energies[rng.gen_range(special_energies.len())];
+                    let _ = try_push(se, &mut deck);
+                }
+            }
+
+            // 5) Fill up to 44 cards with random Trainers
+            let mut guard = 0;
+            while deck.len() < 44 && guard < 200 {
+                guard += 1;
+                let t = trainers[rng.gen_range(trainers.len())];
+                let _ = try_push(t, &mut deck);
+            }
+
+            // 6) Fill remaining 16 slots with Basic Energies (biased to deck's Pokémon types)
+            while deck.len() < DECK_SIZE {
+                let e = if !deck_energy_types.is_empty() && rng.gen_range(4) < 3 {
+                    deck_energy_types[rng.gen_range(deck_energy_types.len())]
+                } else {
+                    BASIC_ENERGIES[rng.gen_range(BASIC_ENERGIES.len())]
+                };
+                deck.push(e);
+            }
+
+            let mut arr = [CARD_FIRE_ENERGY; DECK_SIZE];
+            arr.copy_from_slice(&deck[..DECK_SIZE]);
+            arr
         };
 
         let d0 = build_deck(&mut rng);
         let d1 = build_deck(&mut rng);
+        for &id in d0.iter().chain(d1.iter()) {
+            unique_defs_seen.insert(id);
+        }
+
         let mut game = GameState::new(d0, d1, seed);
+        let check_totality = g_idx < 32;
         let mut steps = 0u32;
 
         while !game.is_over() {
             if let Err(e) = check_invariants(&game) {
                 panic!("ALL-POOL INVARIANT FAIL seed={seed} step={steps}: {e}");
+            }
+            if check_totality {
+                if let Err(e) = check_mask_totality(&game) {
+                    panic!("ALL-POOL TOTALITY FAIL seed={seed} step={steps}: {e}");
+                }
+                totality_checks += 1;
             }
             let mask = game.legal_mask();
             let mut legal = [0usize; ct_core::N_ACTIONS];
@@ -123,9 +292,40 @@ fn main() {
             }
             assert!(count > 0, "Deadlock on seed={seed} step={steps}");
             let chosen = legal[rng.gen_range(count)];
+            let action = Action::decode(chosen).unwrap();
+
+            // Telemetry before step
+            let p_before = game.active_player as usize;
+            let opp_prizes_before = game.players[1 - p_before].prizes_left();
+            match action {
+                Action::PlayHandOnSlot { hand_idx: h, .. } => {
+                    if let Some(&cid) = game.players[p_before].hand.as_slice().get(h as usize) {
+                        let def = card_def(game.cards[cid as usize].def_id);
+                        match def.kind {
+                            CardKind::Pokemon => evolutions += 1,
+                            CardKind::Energy if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) => {
+                                special_e_attached += 1;
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                Action::UseAbility(_) => abilities_used += 1,
+                Action::Attack(_) => attacks_used += 1,
+                _ => {}
+            }
+
             game.step_index(chosen).unwrap_or_else(|e| {
-                panic!("Legal action {chosen} failed on seed={seed} step={steps}: {e}")
+                panic!("Legal action {chosen} ({action:?}) failed on seed={seed} step={steps}: {e}")
             });
+
+            if matches!(action, Action::Attack(_)) {
+                let opp_prizes_after = game.players[1 - p_before].prizes_left();
+                if opp_prizes_before.saturating_sub(opp_prizes_after) >= 3 {
+                    mega_kos += 1;
+                }
+            }
+
             steps += 1;
             total_steps += 1;
             if steps > 10_000 {
@@ -145,5 +345,16 @@ fn main() {
         elapsed,
         n_games as f64 / elapsed,
         total_steps as f64 / elapsed
+    );
+    println!(
+        "  Coverage: {}/{} unique cards dealt | evolutions={} | special_e={} | abilities={} | attacks={} | 3-prize_KOs={} | totality_steps={}",
+        unique_defs_seen.len(),
+        NUM_STANDARD_CARDS,
+        evolutions,
+        special_e_attached,
+        abilities_used,
+        attacks_used,
+        mega_kos,
+        totality_checks,
     );
 }

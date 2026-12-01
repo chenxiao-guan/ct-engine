@@ -59,7 +59,7 @@ const SCRIPTED_POKEMON: &[CardDefId] = &[
     1117, 1118, 1122, 1123, 1124, 1125, 1126, 1128, 1131, 1132, 1133, 1134, 1158, 1161, 1163, 1165,
     1167, 1169, 1171, 1175, 1177, 1178, 1179, 1180, 1183, 1185, 1189, 1192, 1193, 1194, 1195, 1196,
     1199, 1200, 1201, 1202, 1204, 1207, 1211, 1212, 1214, 1218, 1219, 1220, 1221, 1222, 1224, 1225,
-    1228, 1232, 1236, 1237, 1238, 1239, 1240, 1241, 1242, 1243, 1244, 1245, 1246, 1247, 1248, 1250,
+    1228, 1232, 1236, 1237, 1238, 1239, 1240, 1241, 1242, 1243, 1244, 1245, 1246, 1247, 1248, 1249, 1250,
     1254, 1255, 1256, 1257, 1258, 1260, 1261, 1262, 1263, 1265, 1266, 1267, 1268, 1270, 1272, 1273,
     1275, 1278, 1279, 1280, 1281, 1282, 1283, 1287, 1288, 1289, 1290, 1292, 1294, 1296, 1324, 1325,
     1327, 1328, 1331, 1332, 1334, 1335, 1337, 1338, 1339, 1341, 1344, 1345, 1347, 1348, 1349, 1350,
@@ -3932,6 +3932,32 @@ pub fn execute_attack(
                 }
             }
             state.deal_active_damage(attacker, cnt.saturating_mul(50));
+            true
+        }
+        // 1249 Enamorus — Love Resonance: 80 + 120 if any own Pokémon shares type with any opp Pokémon
+        (1249, 1) => {
+            let mut own_types = 0u16;
+            let mut opp_types = 0u16;
+            let p_own = &state.players[attacker as usize];
+            if let Some(c) = p_own.active.top_card() {
+                own_types |= 1u16 << (card_def(state.cards[c as usize].def_id).energy_type as u8);
+            }
+            for b in &p_own.bench {
+                if let Some(c) = b.top_card() {
+                    own_types |= 1u16 << (card_def(state.cards[c as usize].def_id).energy_type as u8);
+                }
+            }
+            let p_opp = &state.players[defender as usize];
+            if let Some(c) = p_opp.active.top_card() {
+                opp_types |= 1u16 << (card_def(state.cards[c as usize].def_id).energy_type as u8);
+            }
+            for b in &p_opp.bench {
+                if let Some(c) = b.top_card() {
+                    opp_types |= 1u16 << (card_def(state.cards[c as usize].def_id).energy_type as u8);
+                }
+            }
+            let dmg = if (own_types & opp_types) != 0 { 200 } else { 80 };
+            state.deal_active_damage(attacker, dmg);
             true
         }
         // 1279 Heatran — discard all {M} Energy from self, 50x

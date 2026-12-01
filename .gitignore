@@ -20,3 +20,4 @@ __pycache__/
 .cache/
 node_modules/
 tools/diff_twinleaf/node_modules/
+tools/diff_twinleaf/oracle_report.json

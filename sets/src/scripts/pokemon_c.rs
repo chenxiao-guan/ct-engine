@@ -1376,6 +1376,7 @@ fn bench_has_damage(state: &GameState, p: PlayerId) -> bool {
 }
 
 #[inline]
+#[allow(dead_code)]
 fn bench_damage_total(state: &GameState, p: PlayerId) -> u16 {
     let mut n = 0u16;
     let mut b = 0u8;
@@ -2058,6 +2059,7 @@ fn mill_count_energy(state: &mut GameState, owner: PlayerId, n: u8) -> u16 {
 }
 
 /// Mill `n` cards and return how many matched `filter`.
+#[allow(dead_code)]
 fn mill_count_filter(state: &mut GameState, owner: PlayerId, n: u8, filter: CardFilter) -> u16 {
     let mut k = 0u8;
     let mut e = 0u16;
@@ -4334,7 +4336,15 @@ pub fn execute_attack(
             true
         }
         (MISTYS_GYARADOS_DRI, 0) => {
-            let n = mill_count_filter(state, attacker, 7, CardFilter::AnyPokemon);
+            let mut n = 0u16;
+            for _ in 0..7 {
+                if let Some(c) = state.players[attacker as usize].deck.pop() {
+                    if is_mistys_pokemon(state.cards[c as usize].def_id) {
+                        n += 1;
+                    }
+                    state.players[attacker as usize].discard.push(c);
+                }
+            }
             hit(state, attacker, 70 * n);
             true
         }
@@ -4474,7 +4484,20 @@ pub fn execute_attack(
             true
         }
         (TEAM_ROCKETS_WOBBUFFET_DRI, 0) => {
-            move_bench_damage_to_opp_active(state, attacker);
+            let mut moved = 0u16;
+            for b in &mut state.players[attacker as usize].bench {
+                if let Some(c) = b.top_card() {
+                    if is_team_rockets_pokemon(state.cards[c as usize].def_id) && b.damage > 0 {
+                        moved = b.damage;
+                        b.damage = 0;
+                        break;
+                    }
+                }
+            }
+            if moved > 0 {
+                let d = &mut state.players[defender as usize].active.damage;
+                *d = d.saturating_add(moved);
+            }
             true
         }
         (STEVENS_BALTOY_DRI, 0) => {
@@ -4602,7 +4625,15 @@ pub fn execute_attack(
             true
         }
         (CYNTHIAS_SPIRITOMB_DRI, 0) => {
-            hit(state, attacker, bench_damage_total(state, attacker));
+            let mut total = 0u16;
+            for b in &state.players[attacker as usize].bench {
+                if let Some(c) = b.top_card() {
+                    if is_cynthias_pokemon(state.cards[c as usize].def_id) {
+                        total = total.saturating_add(b.damage);
+                    }
+                }
+            }
+            hit(state, attacker, total);
             true
         }
         (MARNIES_PURRLOIN_DRI, 0) => {
@@ -5243,6 +5274,8 @@ pub fn execute_attack(
         (PECHARUNT_PRSV, 0) => {
             hit(state, attacker, 10);
             status(state, defender, SC::POISONED);
+            // Toxic Subjugation: +5 damage counters (50) during Checkup while Pecharunt is Active.
+            state.players[defender as usize].active.poison_damage = 60;
             cannot_retreat_opp(state, attacker, def_id);
             true
         }
@@ -5606,6 +5639,35 @@ pub fn query_retreat_cost(state: &GameState, player: PlayerId, cost: u8) -> u8 {
     cost
 }
 
+#[inline]
+const fn is_cynthias_pokemon(id: CardDefId) -> bool {
+    matches!(id, 1933 | 1934 | 1977 | 1978 | 2027 | 2028 | 2029 | 2054)
+}
+
+#[inline]
+const fn is_hops_pokemon(id: CardDefId) -> bool {
+    matches!(
+        id,
+        1857 | 1858 | 1879 | 1882 | 1888 | 1904 | 1905 | 1906 | 1907 | 1909 | 2346 | 2353 | 2640
+            | 2651 | 2652
+    )
+}
+
+#[inline]
+const fn is_mistys_pokemon(id: CardDefId) -> bool {
+    matches!(id, 1970 | 1971 | 1972 | 1973 | 1974 | 1975)
+}
+
+#[inline]
+const fn is_team_rockets_pokemon(id: CardDefId) -> bool {
+    matches!(
+        id,
+        1941 | 1945 | 1946 | 1956 | 1962 | 1963 | 1976 | 1995 | 1997..=1999 | 2004..=2007
+            | 2010 | 2012..=2014 | 2019..=2021 | 2037..=2053 | 2072..=2075 | 2078..=2080
+            | 2642 | 2643 | 2654 | 2655 | 2669 | 2693
+    )
+}
+
 pub fn query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, bonus: i16) -> i16 {
     let mut bonus = bonus;
     let atk_id = active_id(state, attacker);
@@ -5623,6 +5685,26 @@ pub fn query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, bonus:
     // Annihilape (DRI 92) Lose Cool: 2+ damage counters -> +120.
     if atk_id == ANNIHILAPE_DRI && state.players[attacker as usize].active.damage >= 20 {
         bonus = bonus.saturating_add(120);
+    }
+    // Cynthia's Roserade (DRI 184) Glorious Cheer: +30 per Roserade for Cynthia's Pokémon.
+    if is_cynthias_pokemon(atk_id) {
+        let p = &state.players[attacker as usize];
+        let mut cnt = 0i16;
+        if p.active.top_card().is_some_and(|c| state.cards[c as usize].def_id == 1934) {
+            cnt += 1;
+        }
+        for b in &p.bench {
+            if b.top_card().is_some_and(|c| state.cards[c as usize].def_id == 1934) {
+                cnt += 1;
+            }
+        }
+        bonus = bonus.saturating_add(cnt * 30);
+    }
+    // Hop's Snorlax (JTG 117 / SVP 184) Extra Helpings: +30 (non-stacking) for Hop's Pokémon.
+    if is_hops_pokemon(atk_id)
+        && (in_play_by_def(state, attacker, 1888) || in_play_by_def(state, attacker, 2346))
+    {
+        bonus = bonus.saturating_add(30);
     }
     bonus
 }

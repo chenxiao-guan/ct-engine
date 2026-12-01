@@ -3068,7 +3068,17 @@ pub fn execute_attack(
             true
         }
         (CERULEDGE, 0) => {
-            if discard_hand_basic_energy(state, attacker, Some(EnergyType::Fire), 4) == 4 {
+            let fire_in_hand = state.players[attacker as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .filter(|&&c| {
+                    let d = card_def(state.cards[c as usize].def_id);
+                    d.flags.contains(CardFlags::IS_BASIC_ENERGY) && d.energy_type == EnergyType::Fire
+                })
+                .count();
+            if fire_in_hand >= 4 {
+                discard_hand_basic_energy(state, attacker, Some(EnergyType::Fire), 4);
                 hit(state, attacker, 220);
             }
             true
