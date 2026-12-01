@@ -601,7 +601,8 @@ impl GameState {
                         }
                     }
                 }
-                PendingStep::ChooseAttack { source_def, .. } => {
+                PendingStep::ChooseAttack { source_def, .. }
+                | PendingStep::ChooseAttackLock { source_def, .. } => {
                     let n = card_def(source_def).attacks.len();
                     if n == 0 {
                         mask[Action::EndOrDone.encode()] = true;
@@ -1099,6 +1100,34 @@ impl GameState {
             }
             (PendingStep::ChooseAttack { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::ChooseAttackLock { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ChooseAttackLock {
+                    player,
+                    source_def,
+                },
+                Action::SelectNumber(n),
+            ) => {
+                self.pending.pop();
+                let len = card_def(source_def).attacks.len();
+                if (n as usize) < len {
+                    let defender = opponent(player);
+                    get_slot_mut(self, defender, SlotRef::Active)
+                        .modifiers
+                        .push(TimedModifier {
+                            kind: ModifierKind::AttackLockedNextTurn { attack_idx: n },
+                            expiry: Expiry::UntilLeaveActiveOrEvolve {
+                                player: defender,
+                                turns_remaining: 1,
+                            },
+                            source_card: source_def,
+                        });
+                }
                 Ok(())
             }
             (PendingStep::MoveCountersToActive { .. }, Action::EndOrDone) => {

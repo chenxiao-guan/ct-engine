@@ -104,7 +104,8 @@ pub fn on_evolve(
     slot: SlotRef,
     def_id: CardDefId,
 ) -> bool {
-    pokemon_a::on_evolve(state, player, slot, def_id)
+    special_mechanics::on_evolve_global(state, player, slot, def_id)
+        || pokemon_a::on_evolve(state, player, slot, def_id)
         || pokemon_b::on_evolve(state, player, slot, def_id)
         || pokemon_c::on_evolve(state, player, slot, def_id)
         || mega_pokemon_a::on_evolve(state, player, slot, def_id)

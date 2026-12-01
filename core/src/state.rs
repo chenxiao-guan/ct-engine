@@ -58,6 +58,8 @@ pub enum ModifierKind {
     AttackBaseDamageOverride { attack_idx: u8, amount: u16 },
     /// Attaching an Energy from hand to this Pokémon ends the turn.
     EnergyAttachEndsTurnNextTurn,
+    /// This Pokémon cannot use the given attack during the next turn.
+    AttackLockedNextTurn { attack_idx: u8 },
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

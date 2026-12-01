@@ -265,6 +265,11 @@ pub enum PendingStep {
     MoveCountersToActive {
         player: PlayerId,
     },
+    /// Chooser picks one of `source_def`'s attacks; that attack is locked next turn.
+    ChooseAttackLock {
+        player: PlayerId,
+        source_def: CardDefId,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -316,6 +321,7 @@ impl PendingStep {
             | PendingStep::ShuffleOwnerDeck { player, .. }
             | PendingStep::ChooseAttack { player, .. }
             | PendingStep::MoveCountersToActive { player }
+            | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

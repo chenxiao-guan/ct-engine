@@ -159,6 +159,10 @@ const CARD_SABLEYE: CardDefId = 1103;
 const CARD_TATE_AND_LIZA: CardDefId = 3064;
 const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
 const CARD_DIZZYING_VALLEY: CardDefId = 2585;
+const CARD_LILLIES_RIBOMBEE_DRI: CardDefId = 1838;
+const CARD_ROCKETS_AMPHAROS: CardDefId = 1999;
+const CARD_PANGORO: CardDefId = 1870;
+const CARD_ILLUMISE: CardDefId = 1166;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1869,4 +1873,56 @@ fn hypno_sableye_tate_and_dizzying_valley() {
     })
     .unwrap();
     assert!(g.players[0].active.conditions.has(SC::CONFUSED));
+}
+
+
+#[test]
+fn evolve_reactions_and_attack_lock() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Lillie's Ribombee: put Basic Pokémon from the opponent's hand onto their Bench.
+    let mut g = setup_turn2_p0();
+    let idx = g.players[1].hand.as_slice()[0];
+    g.cards[idx as usize].def_id = CARD_PIDGEY_OBF;
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_LILLIES_RIBOMBEE_DRI);
+    match g.pending.top() {
+        Some(PendingStep::ChooseOpponentHandCard { filter, dest, .. }) => {
+            assert_eq!(filter, CardFilter::BasicPokemon);
+            assert_eq!(dest, ct_core::pending::OpponentHandDest::Bench);
+        }
+        other => panic!("expected opponent-hand bench choice, got {other:?}"),
+    }
+
+    // Team Rocket's Ampharos: 4 counters on the opponent's evolved Pokémon.
+    let mut g = setup_turn2_p0();
+    give_to_bench(&mut g, 1, 0, CARD_ROCKETS_AMPHAROS);
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_PIDGEY_OBF);
+    assert_eq!(g.players[0].active.damage, 40);
+
+    // Pangoro: lock one of the Defending Pokémon's attacks next turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PANGORO);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PANGORO, 0));
+    assert!(matches!(g.pending.top(), Some(PendingStep::ChooseAttackLock { .. })));
+    g.step(Action::SelectNumber(0)).unwrap();
+    assert!(!(hooks.query_can_use_attack)(
+        &g,
+        1,
+        SlotRef::Active,
+        CARD_PIDGEY_OBF,
+        0
+    ));
+
+    // Illumise: bounce an opponent's Benched Pokémon into their deck.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ILLUMISE);
+    give_to_bench(&mut g, 1, 0, CARD_PIDGEY_OBF);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[1].bench[0].energies.push(e);
+    let deck_before = g.players[1].deck.len();
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ILLUMISE, 0));
+    assert!(g.players[1].bench[0].is_empty());
+    assert_eq!(g.players[1].deck.len(), deck_before + 2);
 }

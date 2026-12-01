@@ -8,7 +8,7 @@
 
 use ct_core::cards::{AttackCostModifier, CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, query_ability_locked, query_max_hp, query_retreat_cost};
-use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{GameState, ModifierKind, PokemonSlot};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions as SC, Stage,
@@ -109,6 +109,10 @@ pub const CARD_POLTCHAGEIST_TWM: CardDefId = 1176;
 pub const CARD_MISTYS_MAGIKARP_DRI: CardDefId = 1973;
 pub const CARD_ROCKETS_KOFFING_DRI: CardDefId = 2050;
 pub const CARD_BATTLE_CAGE: CardDefId = 2582;
+pub const CARD_LILLIES_RIBOMBEE: CardDefId = 1838;
+pub const CARD_ROCKETS_AMPHAROS: CardDefId = 1999;
+pub const CARD_PANGORO_DRI: CardDefId = 1870;
+pub const CARD_ILLUMISE_TWM: CardDefId = 1166;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
@@ -200,7 +204,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 85] = [
+    let hook_only: [CardDefId; 89] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -272,6 +276,10 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_GASTRODON_SSP,
         CARD_EEVEE_EX_SVP,
         CARD_EEVEE_EX_PRE,
+        CARD_LILLIES_RIBOMBEE,
+        CARD_ROCKETS_AMPHAROS,
+        CARD_PANGORO_DRI,
+        CARD_ILLUMISE_TWM,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1568,6 +1576,19 @@ pub fn query_can_use_attack(
             _ => {}
         }
     }
+    if def_id == CARD_ILLUMISE_TWM
+        && _attack_idx == 0
+        && (state.turn != 2 || state.active_player != player)
+    {
+        return false;
+    }
+    for m in get_slot(state, player, slot).modifiers.as_slice() {
+        if let ModifierKind::AttackLockedNextTurn { attack_idx } = m.kind {
+            if attack_idx as usize == _attack_idx {
+                return false;
+            }
+        }
+    }
     if def_id == CARD_MILTANK_PRE && _attack_idx == 1 {
         let s = get_slot(state, player, slot);
         if !(s.last_attack == 0 && s.last_attack_turn < state.turn) {
@@ -1891,4 +1912,38 @@ pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: Slo
             }
         }
     }
+}
+
+
+/// Evolution reactions that watch both players (Lillie's Ribombee, Ampharos).
+pub fn on_evolve_global(
+    state: &mut GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    def_id: CardDefId,
+) -> bool {
+    let mut handled = false;
+    // Team Rocket's Ampharos: 4 counters on the opponent's newly evolved Pokémon.
+    for p in 0..2u8 {
+        if p != player && has_unlocked_def_in_play(state, p, CARD_ROCKETS_AMPHAROS) {
+            get_slot_mut(state, player, slot).damage = get_slot(state, player, slot)
+                .damage
+                .saturating_add(40);
+            state.pending.push(PendingStep::RunCheckState);
+            handled = true;
+        }
+    }
+    // Lillie's Ribombee: put any number of Basic Pokémon from the opponent's
+    // hand onto their Bench.
+    if def_id == CARD_LILLIES_RIBOMBEE {
+        state.pending.push(PendingStep::ChooseOpponentHandCard {
+            player,
+            filter: CardFilter::BasicPokemon,
+            remaining: 5,
+            dest: OpponentHandDest::Bench,
+            allow_done: true,
+        });
+        handled = true;
+    }
+    handled
 }

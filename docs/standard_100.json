@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:14:14.082Z",
+  "generated_at": "2026-12-01T06:19:34.345Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3182,
-    "missing": 28,
+    "implemented": 3186,
+    "missing": 24,
     "by_kind": {
       "Trainer": 8,
-      "Pokemon": 20
+      "Pokemon": 16
     },
     "by_set": {
       "OBF": {
@@ -55,7 +55,7 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 6,
+        "cards": 5,
         "seen": 2,
         "copies": 6,
         "days_before_snapshot": 921
@@ -78,20 +78,11 @@
         "copies": 0,
         "days_before_snapshot": 753
       },
-      "JTG": {
-        "set": "JTG",
-        "name": "Journey Together",
-        "release": "2025-03-28",
-        "cards": 2,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 613
-      },
       "DRI": {
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 3,
+        "cards": 2,
         "seen": 1,
         "copies": 2,
         "days_before_snapshot": 550
@@ -142,14 +133,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 21,
-    "matched_name": 4,
+    "matched_set_number": 18,
+    "matched_name": 3,
     "twinleaf_missing": 3,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 20,
+    "needs_core_primitive": 16,
     "seen_in_limitless": 8,
-    "sets": 14
+    "sets": 13
   },
   "primitives": [
     {
@@ -444,26 +435,6 @@
       ]
     },
     {
-      "id": "opponent-hand-choice",
-      "title": "Choose cards from the opponent's hand",
-      "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
-      "desc": "Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung).",
-      "card_count": 1,
-      "cards": [
-        1838
-      ]
-    },
-    {
-      "id": "attack-restriction",
-      "title": "Per-attack / conditional attack lock",
-      "core": "core/src/state.rs ModifierKind + core/src/engine.rs legal_mask",
-      "desc": "CannotAttack exists, but not per-attack, per-energy-count or \"their turn ends\" (Electivire, Walrein, Slaking, Pangoro, Hypno).",
-      "card_count": 1,
-      "cards": [
-        1870
-      ]
-    },
-    {
       "id": "coin-flip-control",
       "title": "Coin-flip result control",
       "core": "core/src/rng.rs + attack resolution",
@@ -481,16 +452,6 @@
       "card_count": 1,
       "cards": [
         1941
-      ]
-    },
-    {
-      "id": "opponent-trigger",
-      "title": "Opponent-action triggers",
-      "core": "core/src/engine.rs + ScriptHooks",
-      "desc": "Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO).",
-      "card_count": 1,
-      "cards": [
-        1999
       ]
     },
     {
@@ -561,16 +522,6 @@
       "card_count": 1,
       "cards": [
         1206
-      ]
-    },
-    {
-      "id": "opponent-bench-bounce",
-      "title": "Shuffle opponent's Benched Pokémon into deck",
-      "core": "core/src/pending.rs new PendingStep",
-      "desc": "Illumise shuffles a Benched Pokémon and all attached cards into the opponent's deck.",
-      "card_count": 1,
-      "cards": [
-        1166
       ]
     },
     {
@@ -889,48 +840,6 @@
         ],
         "prompts": [],
         "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1166,
-      "name": "Illumise",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "10",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "You can use this attack only if you go second, and only during your first turn. Shuffle 1 of your opponent's Benched Pokémon and all attached cards into their deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-bench-bounce"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/illumise.ts",
-        "class": "Illumise",
-        "set": "TWM",
-        "number": "10",
-        "name": "Illumise",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "ShuffleDeckPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS",
           "WAS_ATTACK_USED"
         ]
       }
@@ -1326,90 +1235,6 @@
       }
     },
     {
-      "id": 1838,
-      "name": "Lillie's Ribombee",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "67",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may have your opponent reveal their hand and you put any number of Basic Pokémon you find there onto their Bench.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-hand-choice"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/lillies-ribombee.ts",
-        "class": "LilliesRibombee",
-        "set": "JTG",
-        "number": "67",
-        "name": "Lillie's Ribombee",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlayPokemonEffect",
-          "PowerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ConfirmPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 1870,
-      "name": "Pangoro",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "99",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-restriction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-ascended-heroes/pangoro.ts",
-        "class": "Pangoro",
-        "set": "ASC",
-        "number": "140",
-        "name": "Pangoro",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1941,
       "name": "Team Rocket's Blipbug",
       "kind": "Pokemon",
@@ -1432,48 +1257,6 @@
       ],
       "note": null,
       "twinleaf": null
-    },
-    {
-      "id": 1999,
-      "name": "Team Rocket's Ampharos",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "74",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Whenever your opponent plays a Pokémon from their hand to evolve 1 of their Pokémon, put 4 damage counters on that Pokémon. The effect of Darkest Impulse doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/team-rockets-ampharos.ts",
-        "class": "TeamRocketsAmpharos",
-        "set": "DRI",
-        "number": "74",
-        "name": "Team Rocket's Ampharos",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "EvolveEffect",
-          "PlaceDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
     },
     {
       "id": 2075,

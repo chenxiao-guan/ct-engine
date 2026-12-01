@@ -19,7 +19,7 @@ use ct_core::effect::{
     resolve_put_damage_hooks,
 };
 use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter};
-use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, TimedModifier};
+use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, opponent,
@@ -908,9 +908,11 @@ const SUDOWOODO_DRI: CardDefId = 2018;
 const SLOWKING_SSP: CardDefId = 1442;
 const HYPNO_TWM: CardDefId = 1340;
 const SABLEYE_PAF: CardDefId = 1103;
+const PANGORO_DRI: CardDefId = 1870;
+const ILLUMISE_TWM: CardDefId = 1166;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 428] = [
+const SCRIPTS: [(CardDefId, CardFlags); 430] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1341,6 +1343,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 428] = [
     (SLOWKING_SSP, CardFlags::NONE),
     (HYPNO_TWM, CardFlags::NONE),
     (SABLEYE_PAF, CardFlags::NONE),
+    (PANGORO_DRI, CardFlags::NONE),
+    (ILLUMISE_TWM, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3841,6 +3845,52 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Pangoro (DRI 118) Torment: lock one of the Defending Pokémon's attacks.
+        (PANGORO_DRI, 0) => {
+            hit(state, attacker, 30);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
+        // Illumise (TWM 10) Slowing Perfume: bounce one of the opponent's
+        // Benched Pokémon and all attached cards into their deck.
+        (ILLUMISE_TWM, 0) => {
+            let opp = opponent(attacker);
+            let b = (1..MAX_SLOTS).find(|&i| {
+                !get_slot(state, opp, SlotRef::from_index(i).unwrap()).is_empty()
+            });
+            if let Some(i) = b {
+                let sref = SlotRef::from_index(i).unwrap();
+                let mut cards = [0u8; 32];
+                let mut n = 0usize;
+                {
+                    let slot = get_slot_mut(state, opp, sref);
+                    while let Some(c) = slot.pokemon_stack.pop() {
+                        cards[n] = c;
+                        n += 1;
+                    }
+                    while let Some(c) = slot.energies.pop() {
+                        cards[n] = c;
+                        n += 1;
+                    }
+                    while let Some(c) = slot.tools.pop() {
+                        cards[n] = c;
+                        n += 1;
+                    }
+                    *slot = PokemonSlot::empty();
+                }
+                for &c in &cards[..n] {
+                    state.players[opp as usize].deck.push(c);
+                }
+                state.rng.shuffle(state.players[opp as usize].deck.as_mut_slice());
+            }
+            true
+        }
         // Hypno (TWM 85) Daydream: attaching Energy to the Defending Pokémon
         // ends the opponent's turn.
         (HYPNO_TWM, 0) => {
