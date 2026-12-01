@@ -850,7 +850,12 @@ const BENCH_CARDS: [CardDefId; 1] = [
 // ---------------------------------------------------------------------------
 
 /// `(CardDefId, extra flags)` for every Pokémon this shard implements.
-const SCRIPTS: [(CardDefId, CardFlags); 372] = [
+// Gap-batch cards (issue #11): PAF / TEF / SCR.
+const GENGAR_PAF: CardDefId = 984;
+const SAWSBUCK_TEF: CardDefId = 1013;
+const NOCTOWL_SCR: CardDefId = 1498;
+
+const SCRIPTS: [(CardDefId, CardFlags); 375] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1225,6 +1230,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 372] = [
     // Cynthia's Roserade: passive outgoing-damage aura resolved by
     // `query_outgoing_damage_bonus` (no active Ability action).
     (1934, CardFlags::HAS_ABILITY),
+    (GENGAR_PAF, CardFlags::HAS_ACTIVE_ABILITY),
+    (SAWSBUCK_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (NOCTOWL_SCR, CardFlags::HAS_ON_EVOLVE_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -2197,6 +2205,33 @@ fn shuffle_self_into_deck(state: &mut GameState, p: PlayerId, slot: SlotRef) {
         .shuffle(state.players[p as usize].deck.as_mut_slice());
 }
 
+/// `true` if the player's deck contains at least one card matching `filter`.
+fn deck_has_filter(state: &GameState, player: PlayerId, filter: CardFilter) -> bool {
+    state.players[player as usize]
+        .deck
+        .as_slice()
+        .iter()
+        .any(|&c| matches_card_filter(state.cards[c as usize].def_id, filter))
+}
+
+/// `true` if the player has any Tera Pokémon in play.
+fn has_tera_in_play(state: &GameState, player: PlayerId) -> bool {
+    (0..MAX_SLOTS).any(|i| {
+        SlotRef::from_index(i)
+            .map(|sref| {
+                get_slot(state, player, sref)
+                    .top_card()
+                    .map(|c| {
+                        card_def(state.cards[c as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_TERA)
+                    })
+                    .unwrap_or(false)
+            })
+            .unwrap_or(false)
+    })
+}
+
 /// Swap one of the player's Bench slots with their Active Pokémon.
 fn swap_with_active(state: &mut GameState, p: PlayerId, slot: SlotRef) {
     let SlotRef::Bench(b) = slot else { return };
@@ -3043,6 +3078,15 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        GENGAR_PAF => {
+            slot == SlotRef::Active
+                && get_slot(state, player, slot).ability_used_turn != state.turn
+                && state.players[player as usize].bench_count() > 0
+        }
+        SAWSBUCK_TEF => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && deck_has_filter(state, player, CardFilter::Stadium)
+        }
         MEOWSTIC_SSP => {
             opponent_has_bench(state, player)
                 && state.players[player as usize]
@@ -3198,6 +3242,25 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        GENGAR_PAF => {
+            if !matches!(slot, SlotRef::Active) || state.players[player as usize].bench_count() == 0 {
+                return false;
+            }
+            get_slot_mut(state, player, SlotRef::Active).ability_used_turn = state.turn;
+            state.pending.push(PendingStep::GustSwitch {
+                chooser: player,
+                target_player: player,
+            });
+            true
+        }
+        SAWSBUCK_TEF => {
+            if !deck_has_filter(state, player, CardFilter::Stadium) {
+                return false;
+            }
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            primitives::search_deck_to_hand(state, player, CardFilter::Stadium, 1, true);
+            true
+        }
         MEOWSTIC_SSP => {
             let mut idx = None;
             for (i, &c) in state.players[player as usize].hand.as_slice().iter().enumerate() {
@@ -3411,6 +3474,15 @@ pub fn on_evolve(
 ) -> bool {
     let _ = slot;
     match def_id {
+        NOCTOWL_SCR => {
+            if !has_tera_in_play(state, player)
+                || !deck_has_filter(state, player, CardFilter::Trainer)
+            {
+                return false;
+            }
+            primitives::search_deck_to_hand(state, player, CardFilter::Trainer, 2, true);
+            true
+        }
         ARCHALUDON_EX_SSP => {
             primitives::accelerate_energy_from_discard(
                 state,

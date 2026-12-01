@@ -20,6 +20,8 @@ pub enum CardFilter {
     /// Bitmask over `1u16 << (energy_type as u8)`.
     BasicEnergyMask(u16),
     PokemonOrBasicEnergy,
+    /// Any Trainer card (Item / Supporter / Stadium / Tool).
+    Trainer,
 }
 
 /// Pure-data destination for cards selected via `SearchDeck`.

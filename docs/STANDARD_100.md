@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3049** 张，未实现 **161** 张（宝可梦 127、训练家 34）。
-- twinleaf 映射：**154 / 161**（set+number 110，名称回退 44）；twinleaf 也没有 **7** 张。
+- 功能标准卡 **3210** 张，已实现 **3053** 张，未实现 **157** 张（宝可梦 124、训练家 33）。
+- twinleaf 映射：**150 / 157**（set+number 106，名称回退 44）；twinleaf 也没有 **7** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**16** 张；需要新核心原语 **138** 张，聚合为 **39** 组。
-- 这 161 张里有 **52** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**12** 张；需要新核心原语 **138** 张，聚合为 **39** 组。
+- 这 157 张里有 **50** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -26,7 +26,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | MEG | Mega Evolution | 2025-09-26 | 431 天 | 2 | 2 | 890 |
 | MEW | 151 | 2023-09-22 | 1166 天 | 2 | 0 | 0 |
 | OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 2 | 0 | 0 |
-| PAF | Paldean Fates | 2024-01-26 | 1040 天 | 6 | 0 | 0 |
+| PAF | Paldean Fates | 2024-01-26 | 1040 天 | 5 | 0 | 0 |
 | PAL | Paldea Evolved | 2023-06-09 | 1271 天 | 1 | 0 | 0 |
 | PAR | Paradox Rift | 2023-11-03 | 1124 天 | 9 | 0 | 0 |
 | PBL | Pitch Black | 2026-07-17 | 137 天 | 1 | 1 | 8 |
@@ -34,10 +34,10 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | POR | Perfect Order | 2026-03-27 | 249 天 | 1 | 1 | 4 |
 | PR-SV | SVP Black Star Promos | 2023-03-31 | 1341 天 | 7 | 0 | 0 |
 | PRE | Prismatic Evolutions | 2025-01-17 | 683 天 | 8 | 4 | 78 |
-| SCR | Stellar Crown | 2024-09-13 | 809 天 | 9 | 5 | 382 |
+| SCR | Stellar Crown | 2024-09-13 | 809 天 | 8 | 4 | 354 |
 | SFA | Shrouded Fable | 2024-08-02 | 851 天 | 6 | 3 | 92 |
-| SSP | Surging Sparks | 2024-11-08 | 753 天 | 21 | 5 | 32 |
-| TEF | Temporal Forces | 2024-03-22 | 984 天 | 19 | 4 | 13 |
+| SSP | Surging Sparks | 2024-11-08 | 753 天 | 20 | 5 | 32 |
+| TEF | Temporal Forces | 2024-03-22 | 984 天 | 18 | 3 | 12 |
 | TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 16 | 8 | 482 |
 | WHT | White Flare | 2025-07-17 | 502 天 | 7 | 1 | 1 |
 
@@ -336,11 +336,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
-| B2 | 可直接移植 16 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
+| B2 | 可直接移植 12 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 16 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 138 张按上面的原语组推进。
+> 说明：B2 的 12 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 138 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -385,12 +385,10 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 963 | Chinchou | Pokemon | PAF 20 | G |  | chinchou.ts | needs_core_primitive | `deck-order` |
 | 969 | Mime Jr. | Pokemon | PAF 31 | G |  | mime-jr.ts | needs_core_primitive | `attack-copy` |
 | 980 | Grapploct | Pokemon | PAF 52 | G |  | grapploct.ts | needs_core_primitive | `delayed-next-turn-effect` |
-| 984 | Gengar | Pokemon | PAF 57 | G |  | gengar.ts | portable | — |
 | 1004 | Roselia | Pokemon | TEF 8 | H |  | roselia.ts | needs_core_primitive | `on-damaged-trigger` |
 | 1005 | Roserade | Pokemon | TEF 9 | H |  | roserade.ts | needs_core_primitive | `on-damaged-trigger` |
 | 1006 | Turtwig | Pokemon | TEF 10 | H |  | turtwig.ts | needs_core_primitive | `query-damage-reduction` |
 | 1011 | Whimsicott | Pokemon | TEF 15 | H |  | whimsicott.ts | needs_core_primitive | `heal-target` |
-| 1013 | Sawsbuck | Pokemon | TEF 17 | H | 1 | sawsbuck.ts | portable | — |
 | 1025 | Magcargo | Pokemon | TEF 29 | H |  | magcargo.ts | needs_core_primitive | `switch-trigger` |
 | 1030 | Incineroar ex | Pokemon | TEF 34 | H |  | incineroar-ex.ts | needs_core_primitive | `query-attack-cost` |
 | 1037 | Feraligatr | Pokemon | TEF 41 | H |  | feraligatr.ts | needs_core_primitive | `damage-bonus-query` |
@@ -432,7 +430,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1448 | Alcremie | Pokemon | SCR 65 | H |  | alcremie.ts | needs_core_primitive | `search-filter-extension` |
 | 1472 | Garganacl ex | Pokemon | SCR 89 | G |  | garganacl-ex.ts | needs_core_primitive | `ability-suppression` |
 | 1493 | Orthworm ex | Pokemon | SCR 110 | H |  | orthworm-ex.ts | needs_core_primitive | `on-damaged-trigger` |
-| 1498 | Noctowl | Pokemon | SCR 115 | H | 28 | noctowl.ts | portable | — |
 | 1502 | Bouffalant | Pokemon | SCR 119 | H | 29 | bouffalant.ts | needs_core_primitive | `query-damage-reduction` |
 | 1515 | Briar | Trainer | SCR 132 | H | 74 | briar.ts | needs_core_primitive | `prize-delta-context` |
 | 1517 | Deluxe Bomb | Trainer | SCR 134 | H | 5 | deluxe-bomb.ts | needs_core_primitive | `on-damaged-trigger` |
@@ -453,7 +450,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1668 | Eevee | Pokemon | SSP 143 | H | 8 | eevee.ts | needs_core_primitive | `evolve-in-play` |
 | 1672 | Slaking ex | Pokemon | SSP 147 | H |  | slaking-ex.ts | needs_core_primitive | `attack-restriction` |
 | 1681 | Oranguru | Pokemon | SSP 156 | H |  | oranguru.ts | needs_core_primitive | `query-weakness-type` |
-| 1687 | Amulet of Hope | Trainer | SSP 162 | H |  | amulet-of-hope.ts | portable | — |
 | 1694 | Counter Gain | Trainer | SSP 169 | H | 6 | counter-gain.ts | needs_core_primitive | `query-attack-cost` |
 | 1713 | Technical Machine: Fluorite | Trainer | SSP 188 | H |  | **无** | twinleaf_missing | — |
 | 1715 | Tyme | Trainer | SSP 190 | H |  | tyme.ts | needs_core_primitive | `opponent-guess` |

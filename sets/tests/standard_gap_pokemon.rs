@@ -1,0 +1,171 @@
+//! Boundary tests for the second gap batch: Gengar (PAF), Sawsbuck (TEF),
+//! Noctowl (SCR) and Amulet of Hope (SSP).
+
+use ct_core::action::Action;
+use ct_core::cards::{card_def, script_hooks};
+use ct_core::pending::{CardFilter, PendingStep, SearchDest};
+use ct_core::state::{GamePhase, GameState};
+use ct_core::types::{CardDefId, SlotRef};
+use ct_sets::generated_cards::{
+    CARD_CHARMANDER_OBF, CARD_DRAGAPULT_EX_TWM, CARD_PIDGEY_OBF,
+};
+use ct_sets::init_standard;
+
+const CARD_GENGAR_PAF: CardDefId = 984;
+const CARD_SAWSBUCK_TEF: CardDefId = 1013;
+const CARD_NOCTOWL_SCR: CardDefId = 1498;
+const CARD_AMULET_OF_HOPE: CardDefId = 1687;
+const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
+
+fn setup_turn2_p0() -> GameState {
+    let mut d0 = [CARD_CHARMANDER_OBF; 60];
+    let mut d1 = [CARD_PIDGEY_OBF; 60];
+    d0[0] = CARD_CHARMANDER_OBF;
+    d1[0] = CARD_PIDGEY_OBF;
+    let mut g = GameState::new_with_fixed_order(d0, d1, 1, 9001);
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::SelectHand(0)).unwrap();
+    if matches!(
+        g.pending.top(),
+        Some(PendingStep::SetupChooseBench { player: 0 })
+    ) {
+        g.step(Action::EndOrDone).unwrap();
+    }
+    if matches!(
+        g.pending.top(),
+        Some(PendingStep::SetupChooseBench { player: 1 })
+    ) {
+        g.step(Action::EndOrDone).unwrap();
+    }
+    assert_eq!(g.phase, GamePhase::PlayerTurn);
+    g.step(Action::EndOrDone).unwrap();
+    assert_eq!(g.active_player, 0);
+    g
+}
+
+fn set_active(g: &mut GameState, player: u8, def: CardDefId) {
+    let cid = g.players[player as usize].active.top_card().unwrap();
+    g.cards[cid as usize].def_id = def;
+}
+
+fn give_to_bench(g: &mut GameState, player: u8, bench: usize, def: CardDefId) {
+    let cid = g.players[player as usize].deck.pop().unwrap();
+    g.cards[cid as usize].def_id = def;
+    g.players[player as usize].bench[bench].pokemon_stack.push(cid);
+}
+
+fn give_to_hand(g: &mut GameState, player: u8, def: CardDefId) -> u8 {
+    let cid = g.players[player as usize].deck.pop().unwrap();
+    g.cards[cid as usize].def_id = def;
+    g.players[player as usize].hand.push(cid);
+    (g.players[player as usize].hand.len() - 1) as u8
+}
+
+#[test]
+fn gengar_ability_switches_active_with_bench() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_GENGAR_PAF);
+    give_to_bench(&mut g, 0, 0, CARD_PIDGEY_OBF);
+    let gengar_cid = g.players[0].active.top_card().unwrap();
+
+    assert!(
+        g.legal_mask()[Action::UseAbility(0).encode()],
+        "Gengar's Night Gate must be usable with a benched Pokémon"
+    );
+    g.step(Action::UseAbility(0)).unwrap();
+    assert!(matches!(g.pending.top(), Some(PendingStep::GustSwitch { .. })));
+    g.step(Action::SelectBench(0)).unwrap();
+
+    let active = g.players[0].active.top_card().unwrap();
+    assert_eq!(card_def(g.cards[active as usize].def_id).id, CARD_PIDGEY_OBF);
+    assert_eq!(
+        g.players[0].bench[0].top_card().unwrap(),
+        gengar_cid,
+        "Gengar moves to the bench"
+    );
+}
+
+#[test]
+fn sawsbuck_ability_searches_a_stadium() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SAWSBUCK_TEF);
+
+    // Put a Stadium on top of the deck.
+    let top = *g.players[0].deck.as_slice().last().unwrap();
+    g.cards[top as usize].def_id = CARD_LEGENDARY_PYRODUCT;
+
+    assert!(g.legal_mask()[Action::UseAbility(0).encode()]);
+    g.step(Action::UseAbility(0)).unwrap();
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, dest, ..
+        }) => {
+            assert_eq!(filter, CardFilter::Stadium);
+            assert_eq!(remaining, 1);
+            assert_eq!(dest, SearchDest::Hand);
+        }
+        other => panic!("expected SearchDeck, got {other:?}"),
+    }
+    let deck_idx = g.players[0]
+        .deck
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_LEGENDARY_PYRODUCT)
+        .unwrap() as u8;
+    g.step(Action::SelectDeck(deck_idx)).unwrap();
+    assert!(g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .any(|&c| g.cards[c as usize].def_id == CARD_LEGENDARY_PYRODUCT));
+}
+
+#[test]
+fn noctowl_on_evolve_searches_two_trainers_with_tera_in_play() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_NOCTOWL_SCR);
+    give_to_bench(&mut g, 0, 0, CARD_DRAGAPULT_EX_TWM); // Tera in play
+    // Ensure the deck actually contains a Trainer card.
+    let top = *g.players[0].deck.as_slice().last().unwrap();
+    g.cards[top as usize].def_id = CARD_LEGENDARY_PYRODUCT;
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_NOCTOWL_SCR);
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::Trainer);
+            assert_eq!(remaining, 2);
+        }
+        other => panic!("expected SearchDeck, got {other:?}"),
+    }
+}
+
+#[test]
+fn amulet_of_hope_searches_three_on_ko() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_AMULET_OF_HOPE);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert_eq!(g.players[0].active.tools.len(), 1);
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_before_ko)(&mut g, 0, SlotRef::Active);
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::Any);
+            assert_eq!(remaining, 3);
+        }
+        other => panic!("expected SearchDeck, got {other:?}"),
+    }
+}
