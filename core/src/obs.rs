@@ -173,6 +173,10 @@ impl SlotView {
     }
 }
 
+fn prizes_unrevealed(p: &[Option<CardDefId>; PRIZE_COUNT]) -> bool {
+    p.iter().all(|slot| slot.is_none())
+}
+
 /// Strictly fog-of-war isolated observation from `viewer`'s legal perspective.
 /// Modifying opponent's hidden hand, opponent's face-down prizes, or any unrevealed deck order
 /// is guaranteed to leave `ObserverView` byte-for-byte identical.
@@ -217,10 +221,10 @@ pub struct ObserverView {
     // Opponent's strictly public zones
     pub opp_hand_count: u8,
     /// Opponent's hand contents when legally revealed this turn.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub opp_revealed_hand: Vec<CardDefId>,
     /// Opponent Prize cards revealed to this player this turn.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "prizes_unrevealed")]
     pub opp_revealed_prizes: [Option<CardDefId>; PRIZE_COUNT],
     pub opp_deck_count: u8,
     pub opp_discard: Vec<CardDefId>,
