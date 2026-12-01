@@ -58,6 +58,14 @@ pub const CARD_ESPATHRA_EX_PAF: CardDefId = 954;
 pub const CARD_LEAGUE_HQ: CardDefId = 766;
 pub const CARD_NIGHTTIME_MINE: CardDefId = 2710;
 pub const CARD_TYRANITAR_JTG: CardDefId = 1866;
+pub const CARD_MAUSHOLD_EX_PAR: CardDefId = 925;
+pub const CARD_ROSELIA_TEF: CardDefId = 1004;
+pub const CARD_ROSERADE_TEF: CardDefId = 1005;
+pub const CARD_IRON_JUGULIS_TEF: CardDefId = 1135;
+pub const CARD_ORTHWORM_EX: CardDefId = 1493;
+pub const CARD_BRUXISH_SSP: CardDefId = 1574;
+pub const CARD_MARACTUS_JTG: CardDefId = 1779;
+pub const CARD_MARACTUS_BLK: CardDefId = 2114;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -134,7 +142,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 43] = [
+    let hook_only: [CardDefId; 51] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -164,6 +172,14 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_AZUMARILL_SSP,
         CARD_NOIVERN_JTG,
         CARD_TYRANITAR_JTG,
+        CARD_MAUSHOLD_EX_PAR,
+        CARD_ROSELIA_TEF,
+        CARD_ROSERADE_TEF,
+        CARD_IRON_JUGULIS_TEF,
+        CARD_ORTHWORM_EX,
+        CARD_BRUXISH_SSP,
+        CARD_MARACTUS_JTG,
+        CARD_MARACTUS_BLK,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -502,6 +518,58 @@ pub fn on_after_damage(
             .active
             .damage
             .saturating_add(spiky_count * 20);
+    }
+
+    // Reactive Abilities: hit back at the Attacking Pokémon.
+    let target_id = get_slot(state, target_owner, target_slot)
+        .top_card()
+        .map(|c| state.cards[c as usize].def_id);
+    let mut extra = 0u16;
+    match target_id {
+        Some(CARD_MAUSHOLD_EX_PAR) => {
+            // 3 counters per Tandemaus / Maushold / Maushold ex in play.
+            const TANDEMAUS: u16 = 296;
+            const MAUSHOLD: u16 = 297;
+            const MAUSHOLD_EX: u16 = 630;
+            let mut count = 0u16;
+            for p in 0..2u8 {
+                for i in 0..MAX_SLOTS {
+                    if let Some(sref) = SlotRef::from_index(i) {
+                        if let Some(c) = get_slot(state, p, sref).top_card() {
+                            let id = card_def(state.cards[c as usize].def_id).name_id;
+                            if id == TANDEMAUS || id == MAUSHOLD || id == MAUSHOLD_EX {
+                                count += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            extra = count.saturating_mul(30);
+        }
+        Some(CARD_ROSELIA_TEF) | Some(CARD_ROSERADE_TEF) => {
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .conditions
+                .apply(SC::POISONED);
+        }
+        Some(CARD_IRON_JUGULIS_TEF) => extra = 30,
+        Some(CARD_BRUXISH_SSP) => extra = 30,
+        Some(CARD_MARACTUS_JTG) | Some(CARD_MARACTUS_BLK) => extra = 60,
+        Some(CARD_ORTHWORM_EX) => {
+            let metal = get_slot(state, target_owner, target_slot)
+                .energies
+                .as_slice()
+                .iter()
+                .filter(|&&e| {
+                    card_def(state.cards[e as usize].def_id).energy_type == EnergyType::Metal
+                })
+                .count() as u16;
+            extra = metal.saturating_mul(20);
+        }
+        _ => {}
+    }
+    if extra > 0 {
+        let s = get_slot_mut(state, attacker, SlotRef::Active);
+        s.damage = s.damage.saturating_add(extra);
     }
 }
 
