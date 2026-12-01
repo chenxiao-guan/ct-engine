@@ -55,6 +55,8 @@ pub enum SearchDest {
     EvolveOnto { slot: SlotRef },
     /// Discard the selected card.
     Discard,
+    /// Put the selected Basic Energy into hand, one per distinct type.
+    HandDistinctEnergy,
 }
 
 /// Pure-data destination for cards selected via `SearchDiscard`.

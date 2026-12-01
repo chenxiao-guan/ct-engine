@@ -293,7 +293,10 @@ impl GameState {
                 } => {
                     let pl = &self.players[player as usize];
                     let can_dest = match dest {
-                        SearchDest::Hand | SearchDest::TopDeck | SearchDest::Discard => true,
+                        SearchDest::Hand
+                        | SearchDest::TopDeck
+                        | SearchDest::Discard
+                        | SearchDest::HandDistinctEnergy => true,
                         SearchDest::Bench => pl.first_empty_bench().is_some(),
                         SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
                             matches_slot_filter(
@@ -312,6 +315,14 @@ impl GameState {
                         for (i, &c) in pl.deck.as_slice().iter().enumerate() {
                             if !matches_card_filter(self.cards[c as usize].def_id, filter) {
                                 continue;
+                            }
+                            if matches!(dest, SearchDest::HandDistinctEnergy) {
+                                let et = card_def(self.cards[c as usize].def_id).energy_type;
+                                if self.step_ctx.top_deck_selected.as_slice().iter().any(|&s| {
+                                    card_def(self.cards[s as usize].def_id).energy_type == et
+                                }) {
+                                    continue;
+                                }
                             }
                             if let SearchDest::EvolveOnto { slot } = dest {
                                 let Some(top) = get_slot(self, player, slot).top_card() else {
@@ -387,7 +398,10 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     let pl = &self.players[player as usize];
                     let can_dest = match dest {
-                        SearchDest::Hand | SearchDest::TopDeck | SearchDest::Discard => true,
+                        SearchDest::Hand
+                        | SearchDest::TopDeck
+                        | SearchDest::Discard
+                        | SearchDest::HandDistinctEnergy => true,
                         SearchDest::Bench => pl.first_empty_bench().is_some(),
                         SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
                             matches_slot_filter(
@@ -1298,6 +1312,15 @@ impl GameState {
                 Action::EndOrDone,
             ) => {
                 self.pending.pop();
+                if matches!(dest, SearchDest::HandDistinctEnergy) {
+                    let n = self.step_ctx.top_deck_selected.as_slice().len();
+                    let mut picked = [0u8; 16];
+                    picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                    for &c in &picked[..n] {
+                        self.players[player as usize].hand.push(c);
+                    }
+                    self.step_ctx.top_deck_selected.clear();
+                }
                 if matches!(dest, SearchDest::TopDeck) {
                     // Fail-to-find after selecting some top-deck targets: put
                     // every already-selected card back before shuffling.
@@ -1350,6 +1373,20 @@ impl GameState {
                     }
                     SearchDest::TopDeck => {
                         self.step_ctx.top_deck_selected.push(card);
+                    }
+                    SearchDest::HandDistinctEnergy => {
+                        self.step_ctx.top_deck_selected.push(card);
+                        if done || self.step_ctx.top_deck_selected.len() >= 3 {
+                            self.pending.pop();
+                            let n = self.step_ctx.top_deck_selected.as_slice().len();
+                            let mut picked = [0u8; 16];
+                            picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                            for &c in &picked[..n] {
+                                self.players[player as usize].hand.push(c);
+                            }
+                            self.step_ctx.top_deck_selected.clear();
+                            return Ok(());
+                        }
                     }
                     SearchDest::AttachToOwnPokemon { slot_filter } => {
                         if done {
@@ -1537,6 +1574,15 @@ impl GameState {
                 Action::EndOrDone,
             ) => {
                 self.pending.pop();
+                if matches!(dest, SearchDest::HandDistinctEnergy) {
+                    let n = self.step_ctx.top_deck_selected.as_slice().len();
+                    let mut picked = [0u8; 16];
+                    picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                    for &c in &picked[..n] {
+                        self.players[player as usize].hand.push(c);
+                    }
+                    self.step_ctx.top_deck_selected.clear();
+                }
                 if matches!(dest, SearchDest::TopDeck) {
                     let mut picked = [0u8; 16];
                     let n = self.step_ctx.top_deck_selected.as_slice().len();
@@ -1596,6 +1642,20 @@ impl GameState {
                     }
                     SearchDest::TopDeck => {
                         self.step_ctx.top_deck_selected.push(card);
+                    }
+                    SearchDest::HandDistinctEnergy => {
+                        self.step_ctx.top_deck_selected.push(card);
+                        if done || self.step_ctx.top_deck_selected.len() >= 3 {
+                            self.pending.pop();
+                            let n = self.step_ctx.top_deck_selected.as_slice().len();
+                            let mut picked = [0u8; 16];
+                            picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                            for &c in &picked[..n] {
+                                self.players[player as usize].hand.push(c);
+                            }
+                            self.step_ctx.top_deck_selected.clear();
+                            return Ok(());
+                        }
                     }
                     SearchDest::EvolveOnto { .. } => {}
                     SearchDest::Discard => {
@@ -2445,6 +2505,9 @@ impl GameState {
         self.deal_active_damage(attacker, base_dmg);
 
         // Post-damage AttackExtra effects
+        let prevent_effects = script_hooks()
+            .map(|h| (h.query_prevent_attack_effects)(self, defender, SlotRef::Active))
+            .unwrap_or(false);
         match atk.extra {
             AttackExtra::None
             | AttackExtra::CoinFlipBonusDamage(_)
@@ -2459,13 +2522,15 @@ impl GameState {
             | AttackExtra::BonusPerOppDamageCounter(_)
             | AttackExtra::BonusPerOppPrizeTaken(_) => {}
             AttackExtra::ApplyCondition(cond) => {
-                self.players[defender as usize]
-                    .active
-                    .conditions
-                    .apply(cond);
+                if !prevent_effects {
+                    self.players[defender as usize]
+                        .active
+                        .conditions
+                        .apply(cond);
+                }
             }
             AttackExtra::CoinFlipCondition(cond) => {
-                if self.rng.flip_coin() {
+                if !prevent_effects && self.rng.flip_coin() {
                     self.players[defender as usize]
                         .active
                         .conditions
@@ -2541,6 +2606,7 @@ impl GameState {
                         source_card: def_id,
                     });
             }
+            AttackExtra::CannotRetreatNextTurn if prevent_effects => {}
             AttackExtra::CannotRetreatNextTurn => {
                 self.players[defender as usize]
                     .active

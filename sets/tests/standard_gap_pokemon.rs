@@ -181,6 +181,8 @@ const CARD_BLIPBUG: CardDefId = 1941;
 const CARD_TYME: CardDefId = 1715;
 const CARD_MILOTIC: CardDefId = 1206;
 const CARD_SCOVILLAIN_EX: CardDefId = 1562;
+const CARD_CHARMELEON_EFFECT: CardDefId = 955;
+const CARD_EEVEE: CardDefId = 1373;
 const CARD_DIPPLIN: CardDefId = 1174;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
@@ -2164,4 +2166,55 @@ fn milotic_return_lock_and_scovillain_dual_type() {
     set_active(&mut g, 1, CARD_DIPPLIN);
     g.deal_active_damage(0, 50);
     assert_eq!(g.players[1].active.damage, 100);
+}
+
+
+#[test]
+fn charmeleon_effect_shield_and_eevee_distinct_energy() {
+    init_standard();
+
+    // Charmeleon blocks attack effects (Burned) but not damage.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, 56); // Fire Pokémon with Heat Wave (30 + Burned)
+    set_active(&mut g, 1, CARD_CHARMELEON_EFFECT);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].active.energies.push(e);
+    g.step(Action::Attack(0)).unwrap();
+    assert_eq!(g.players[1].active.damage, 30);
+    assert!(!g.players[1].active.conditions.has(SC::BURNED));
+
+    // Control: without Charmeleon the effect applies.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, 56);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].active.energies.push(e);
+    g.step(Action::Attack(0)).unwrap();
+    assert!(g.players[1].active.conditions.has(SC::BURNED));
+
+    // Eevee: up to 3 Basic Energy of different types.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_EEVEE);
+    let mut energies = [0u8; 3];
+    for (k, slot) in energies.iter_mut().enumerate() {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = k as u16; // Fire / Water / Grass
+        *slot = c;
+    }
+    for c in energies {
+        g.players[0].deck.push(c);
+    }
+    (script_hooks().unwrap().execute_attack)(&mut g, 0, CARD_EEVEE, 0);
+    for c in energies {
+        let pos = g.players[0].deck.as_slice().iter().position(|&x| x == c).unwrap();
+        g.step(Action::SelectDeck(pos as u8)).unwrap();
+    }
+    let hand_defs: Vec<u16> = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .map(|&c| g.cards[c as usize].def_id)
+        .collect();
+    assert!(hand_defs.contains(&0) && hand_defs.contains(&1) && hand_defs.contains(&2));
 }

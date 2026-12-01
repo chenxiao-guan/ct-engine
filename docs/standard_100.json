@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:52:13.335Z",
+  "generated_at": "2026-12-01T06:58:50.178Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3202,
-    "missing": 8,
+    "implemented": 3204,
+    "missing": 6,
     "by_kind": {
       "Trainer": 2,
-      "Pokemon": 6
+      "Pokemon": 4
     },
     "by_set": {
       "OBF": {
@@ -28,7 +28,7 @@
         "set": "PAF",
         "name": "Paldean Fates",
         "release": "2024-01-26",
-        "cards": 2,
+        "cards": 1,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1040
@@ -41,15 +41,6 @@
         "seen": 1,
         "copies": 3,
         "days_before_snapshot": 984
-      },
-      "SFA": {
-        "set": "SFA",
-        "name": "Shrouded Fable",
-        "release": "2024-08-02",
-        "cards": 1,
-        "seen": 1,
-        "copies": 1,
-        "days_before_snapshot": 851
       },
       "DRI": {
         "set": "DRI",
@@ -70,14 +61,14 @@
         "days_before_snapshot": 137
       }
     },
-    "matched_set_number": 8,
+    "matched_set_number": 6,
     "matched_name": 0,
     "twinleaf_missing": 0,
     "text_missing": 0,
     "portable": 0,
-    "needs_core_primitive": 8,
-    "seen_in_limitless": 3,
-    "sets": 6
+    "needs_core_primitive": 6,
+    "seen_in_limitless": 2,
+    "sets": 5
   },
   "primitives": [
     {
@@ -330,16 +321,6 @@
       ]
     },
     {
-      "id": "query-damage-prevention",
-      "title": "Full damage + effect prevention query",
-      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
-      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
-      "card_count": 1,
-      "cards": [
-        955
-      ]
-    },
-    {
       "id": "coin-flip-control",
       "title": "Coin-flip result control",
       "core": "core/src/rng.rs + attack resolution",
@@ -357,16 +338,6 @@
       "card_count": 1,
       "cards": [
         765
-      ]
-    },
-    {
-      "id": "search-filter-extension",
-      "title": "Richer search filters",
-      "core": "core/src/pending.rs CardFilter",
-      "desc": "Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search).",
-      "card_count": 1,
-      "cards": [
-        1373
       ]
     },
     {
@@ -415,49 +386,6 @@
         "has_reduce_effect": true,
         "effects": [
           "MoveCardsEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
-    {
-      "id": 955,
-      "name": "Charmeleon",
-      "kind": "Pokemon",
-      "set": "PAF",
-      "set_name": "Paldean Fates",
-      "set_release_date": "2024-01-26",
-      "days_before_snapshot": 1040,
-      "number": "8",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paldean-fates/charmeleon.ts",
-        "class": "Charmeleon",
-        "set": "PAF",
-        "number": "8",
-        "name": "Charmeleon",
-        "regulation_mark": "G",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AbstractAttackEffect",
-          "ApplyWeaknessEffect",
-          "DealDamageEffect",
-          "PowerEffect",
-          "PutDamageEffect"
         ],
         "prompts": [],
         "prefabs": []
@@ -588,51 +516,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1373,
-      "name": "Eevee",
-      "kind": "Pokemon",
-      "set": "SFA",
-      "set_name": "Shrouded Fable",
-      "set_release_date": "2024-08-02",
-      "days_before_snapshot": 851,
-      "number": "50",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 1,
-      "our_text": "",
-      "card_text": "Search your deck for up to 3 Basic Energy cards of different types, reveal them, and put them into your hand. Then, shuffle your deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "search-filter-extension"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-shrouded-fable/eevee.ts",
-        "class": "Eevee",
-        "set": "SFA",
-        "number": "50",
-        "name": "Eevee",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ShuffleDeckPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS",
-          "WAS_ATTACK_USED"
         ]
       }
     },

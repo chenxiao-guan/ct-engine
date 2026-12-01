@@ -238,6 +238,14 @@ pub fn query_cannot_return_pokemon_to_hand(
     special_mechanics::query_cannot_return_pokemon_to_hand(state, owner, slot)
 }
 
+pub fn query_prevent_attack_effects(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    special_mechanics::query_prevent_attack_effects(state, owner, slot)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

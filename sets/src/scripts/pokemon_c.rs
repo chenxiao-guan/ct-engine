@@ -917,9 +917,10 @@ const ESPURR_SSP: CardDefId = 1609;
 const PIDOVE_BLK: CardDefId = 2177;
 const YANMA_PRSV: CardDefId = 2347;
 const ROCKETS_BLIPBUG_DRI: CardDefId = 1941;
+const EEVEE_SFA: CardDefId = 1373;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 437] = [
+const SCRIPTS: [(CardDefId, CardFlags); 438] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1359,6 +1360,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 437] = [
     (PIDOVE_BLK, CardFlags::NONE),
     (YANMA_PRSV, CardFlags::NONE),
     (ROCKETS_BLIPBUG_DRI, CardFlags::NONE),
+    (EEVEE_SFA, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3875,6 +3877,21 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Eevee (SFA 50): search up to 3 Basic Energy of different types.
+        (EEVEE_SFA, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.step_ctx.top_deck_selected.clear();
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::BasicEnergy,
+                    remaining: 3,
+                    dest: SearchDest::HandDistinctEnergy,
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
         // Team Rocket's Blipbug: look at one of the opponent's face-down Prizes.
         (ROCKETS_BLIPBUG_DRI, 0) => {
             state.pending.push(PendingStep::LookAtOpponentPrize {

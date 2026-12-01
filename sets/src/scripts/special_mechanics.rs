@@ -120,6 +120,7 @@ pub const CARD_TM_EVOLUTION: CardDefId = 948;
 pub const CARD_FEZANDIPITI_PRE: CardDefId = 1252;
 pub const CARD_SCOVILLAIN_EX: CardDefId = 1562;
 pub const CARD_MILOTIC_TWM: CardDefId = 1206;
+pub const CARD_CHARMELEON_TEF: CardDefId = 955;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
@@ -213,7 +214,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 92] = [
+    let hook_only: [CardDefId; 93] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -292,6 +293,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_FEZANDIPITI_PRE,
         CARD_SCOVILLAIN_EX,
         CARD_MILOTIC_TWM,
+        CARD_CHARMELEON_TEF,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1733,6 +1735,19 @@ pub fn query_weakness(
         }
     }
     default
+}
+
+/// Charmeleon: attack effects are prevented while it is the Defending Pokémon.
+pub fn query_prevent_attack_effects(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    get_slot(state, owner, slot)
+        .top_card()
+        .map(|c| state.cards[c as usize].def_id == CARD_CHARMELEON_TEF)
+        .unwrap_or(false)
+        && !query_ability_locked(state, owner, slot)
 }
 
 /// Scovillain ex is both Grass and Fire.
