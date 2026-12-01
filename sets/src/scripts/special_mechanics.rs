@@ -113,6 +113,9 @@ pub const CARD_LILLIES_RIBOMBEE: CardDefId = 1838;
 pub const CARD_ROCKETS_AMPHAROS: CardDefId = 1999;
 pub const CARD_PANGORO_DRI: CardDefId = 1870;
 pub const CARD_ILLUMISE_TWM: CardDefId = 1166;
+pub const CARD_TM_FLUORITE: CardDefId = 1713;
+pub const CARD_PALAFIN_TWM: CardDefId = 1216;
+pub const CARD_PALAFIN_EX_TWM: CardDefId = 1217;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
@@ -192,6 +195,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_TM_CRISIS_PUNCH,
         CARD_TM_CORE_MEMORY,
         CARD_TM_MEGA_RAYQUAZA_CAP,
+        CARD_TM_FLUORITE,
     ];
     let mut t = 0;
     while t < tms.len() {
@@ -1310,9 +1314,10 @@ pub fn query_tm_attack_cost(state: &GameState, player: PlayerId) -> Option<&'sta
     }
     for &t in state.players[player as usize].active.tools.as_slice() {
         match state.cards[t as usize].def_id {
-            CARD_TM_TURBO_ENERGIZE | CARD_TM_DEVOLUTION | CARD_TM_MEGA_RAYQUAZA_CAP => {
-                return Some(&COST_C)
-            }
+            CARD_TM_TURBO_ENERGIZE
+            | CARD_TM_DEVOLUTION
+            | CARD_TM_MEGA_RAYQUAZA_CAP
+            | CARD_TM_FLUORITE => return Some(&COST_C),
             CARD_TM_CRISIS_PUNCH | CARD_TM_BLINDSIDE => return Some(&COST_CCC),
             CARD_TM_CORE_MEMORY => {
                 // Only a Mega Zygarde ex may use Geobuster.
@@ -1351,12 +1356,39 @@ pub fn execute_tm_attack(state: &mut GameState, attacker: PlayerId) {
                     | CARD_TM_BLINDSIDE
                     | CARD_TM_CORE_MEMORY
                     | CARD_TM_MEGA_RAYQUAZA_CAP
+                    | CARD_TM_FLUORITE
             )
         });
     let Some(tm_id) = tm_def else { return };
     let defender = opponent(attacker);
 
     match tm_id {
+        CARD_TM_FLUORITE => {
+            let n = state.players[attacker as usize].active.energies.len();
+            for _ in 0..n {
+                let e = state.players[attacker as usize].active.energies.pop().unwrap();
+                state.players[attacker as usize].discard.push(e);
+            }
+            for i in 0..MAX_SLOTS {
+                let Some(sref) = SlotRef::from_index(i) else {
+                    continue;
+                };
+                let is_tera = get_slot(state, attacker, sref)
+                    .top_card()
+                    .map(|c| {
+                        card_def(state.cards[c as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_TERA)
+                    })
+                    .unwrap_or(false);
+                if is_tera {
+                    let dmg = get_slot(state, attacker, sref).damage;
+                    if dmg > 0 {
+                        ct_core::effect::heal_slot(state, attacker, sref, dmg);
+                    }
+                }
+            }
+        }
         CARD_TM_CORE_MEMORY => {
             state.deal_active_damage(attacker, 350);
             let n = state.players[attacker as usize].active.energies.len();
@@ -1902,6 +1934,32 @@ pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: Slo
                 .saturating_add(20);
         }
     }
+    // Palafin: after moving Active -> Bench, swap in a Palafin ex from the deck.
+    if from == SlotRef::Active {
+        let is_palafin = get_slot(state, player, to)
+            .top_card()
+            .map(|c| state.cards[c as usize].def_id == CARD_PALAFIN_TWM)
+            .unwrap_or(false);
+        if is_palafin {
+            if let Some(pos) = state.players[player as usize]
+                .deck
+                .as_slice()
+                .iter()
+                .position(|&c| state.cards[c as usize].def_id == CARD_PALAFIN_EX_TWM)
+            {
+                let ex = state.players[player as usize].deck.remove_at(pos).unwrap();
+                let old = get_slot_mut(state, player, to).pokemon_stack.pop();
+                get_slot_mut(state, player, to).pokemon_stack.push(ex);
+                if let Some(old) = old {
+                    state.players[player as usize].deck.push(old);
+                }
+                state
+                    .rng
+                    .shuffle(state.players[player as usize].deck.as_mut_slice());
+            }
+        }
+    }
+
     // Magcargo: the opponent's new Active is Burned when their old Active leaves.
     if from == SlotRef::Active {
         for p in 0..2u8 {

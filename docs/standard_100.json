@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:19:34.345Z",
+  "generated_at": "2026-12-01T06:25:45.513Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3186,
-    "missing": 24,
+    "implemented": 3191,
+    "missing": 19,
     "by_kind": {
-      "Trainer": 8,
-      "Pokemon": 16
+      "Trainer": 5,
+      "Pokemon": 14
     },
     "by_set": {
       "OBF": {
@@ -55,9 +55,9 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 5,
-        "seen": 2,
-        "copies": 6,
+        "cards": 2,
+        "seen": 0,
+        "copies": 0,
         "days_before_snapshot": 921
       },
       "SFA": {
@@ -73,7 +73,7 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 4,
+        "cards": 3,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 753
@@ -105,15 +105,6 @@
         "copies": 0,
         "days_before_snapshot": 1341
       },
-      "CHR": {
-        "set": "CHR",
-        "name": "Chaos Rising",
-        "release": "2026-05-22",
-        "cards": 1,
-        "seen": 1,
-        "copies": 12,
-        "days_before_snapshot": 193
-      },
       "PBL": {
         "set": "PBL",
         "name": "Pitch Black",
@@ -133,14 +124,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 18,
-    "matched_name": 3,
-    "twinleaf_missing": 3,
+    "matched_set_number": 16,
+    "matched_name": 2,
+    "twinleaf_missing": 1,
     "text_missing": 0,
-    "portable": 5,
-    "needs_core_primitive": 16,
-    "seen_in_limitless": 8,
-    "sets": 13
+    "portable": 4,
+    "needs_core_primitive": 14,
+    "seen_in_limitless": 5,
+    "sets": 12
   },
   "primitives": [
     {
@@ -485,16 +476,6 @@
       ]
     },
     {
-      "id": "switch-trigger",
-      "title": "Bench ↔ Active movement trigger",
-      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths",
-      "desc": "Iron Valiant, Palafin, Magcargo and Hero's Spirit need \"moved from Bench to Active / Active to Bench\" events.",
-      "card_count": 1,
-      "cards": [
-        1216
-      ]
-    },
-    {
       "id": "opponent-guess",
       "title": "Opponent guesses a card from hand",
       "core": "core/src/pending.rs new PendingStep + hidden-info policy",
@@ -505,16 +486,6 @@
       ]
     },
     {
-      "id": "play-two-at-once",
-      "title": "Play N copies at once",
-      "core": "core/src/engine.rs play-from-hand action",
-      "desc": "Transformation Tome must be played as a pair.",
-      "card_count": 1,
-      "cards": [
-        2879
-      ]
-    },
-    {
       "id": "card-return-lock",
       "title": "Cards cannot be returned to hand",
       "core": "core/src/engine.rs return-to-hand paths",
@@ -522,16 +493,6 @@
       "card_count": 1,
       "cards": [
         1206
-      ]
-    },
-    {
-      "id": "swap-card-in-play",
-      "title": "Swap a card in play without evolving",
-      "core": "core/src/pending.rs new PendingStep + engine",
-      "desc": "Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state.",
-      "card_count": 1,
-      "cards": [
-        1216
       ]
     },
     {
@@ -886,95 +847,6 @@
       }
     },
     {
-      "id": 1216,
-      "name": "Palafin",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "60",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 3,
-      "our_text": "",
-      "card_text": "Once during your turn, when this Pokémon moves from the Active Spot to the Bench, you may search your deck for a Palafin ex and switch it with this Pokémon. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. If you switched a Pokémon in this way, put this card into your deck. Then, shuffle your deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "switch-trigger",
-        "swap-card-in-play"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/palafin.ts",
-        "class": "Palafin",
-        "set": "TWM",
-        "number": "60",
-        "name": "Palafin",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "MovedFromActiveToBenchEffect",
-          "PowerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ConfirmPrompt",
-          "ShuffleDeckPrompt"
-        ],
-        "prefabs": [
-          "MOVED_FROM_ACTIVE_TO_BENCH_THIS_TURN",
-          "MOVE_CARDS",
-          "REMOVE_MARKER_AT_END_OF_TURN"
-        ]
-      }
-    },
-    {
-      "id": 1217,
-      "name": "Palafin ex",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "61",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 3,
-      "our_text": "",
-      "card_text": "Put this Pokémon into play only with the effect of Palafin's Zero to Hero Ability.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: Hero's Spirit is a play-restriction rule box, not an effect.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/palafin-ex.ts",
-        "class": "Palafinex",
-        "set": "TWM",
-        "number": "61",
-        "name": "Palafin ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "EvolveEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1252,
       "name": "Fezandipiti",
       "kind": "Pokemon",
@@ -1019,28 +891,6 @@
           "WAS_ATTACK_USED"
         ]
       }
-    },
-    {
-      "id": 1315,
-      "name": "Ogre's Mask",
-      "kind": "Trainer",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "159",
-      "trainer_kind": "Item",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "Choose a Pokémon ex in your discard pile that has \"Ogerpon\" in its name, and switch it with 1 of your Pokémon ex in play that has \"Ogerpon\" in its name. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon.",
-      "card_text": "Choose a Pokémon ex in your discard pile that has \"Ogerpon\" in its name, and switch it with 1 of your Pokémon ex in play that has \"Ogerpon\" in its name. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [],
-      "note": null,
-      "twinleaf": null
     },
     {
       "id": 1373,
@@ -1166,28 +1016,6 @@
           "WAS_ATTACK_USED"
         ]
       }
-    },
-    {
-      "id": 1713,
-      "name": "Technical Machine: Fluorite",
-      "kind": "Trainer",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "188",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn.",
-      "card_text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn.\nDiscard all Energy from this Pokémon, and heal all damage from each of your Tera Pokémon.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [],
-      "note": "Portable: TM Tool attack hooks already exist; twinleaf has no reference class.",
-      "twinleaf": null
     },
     {
       "id": 1715,
@@ -1379,50 +1207,6 @@
         "effects": [],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 2879,
-      "name": "Transformation Tome",
-      "kind": "Trainer",
-      "set": "CHR",
-      "set_name": "Chaos Rising",
-      "set_release_date": "2026-05-22",
-      "days_before_snapshot": 193,
-      "number": "83",
-      "trainer_kind": "Item",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 12,
-      "our_text": "You must play 2 Transformation Tome cards at once. (This effect works one time for 2 cards.)\n\nChoose a Basic Pokémon in your discard pile and switch it with 1 of your Basic Pokémon in play. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon.",
-      "card_text": "You must play 2 Transformation Tome cards at once. (This effect works one time for 2 cards.)nnChoose a Basic Pokémon in your discard pile and switch it with 1 of your Basic Pokémon in play. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "play-two-at-once"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-chaos-rising/transformation-tome.ts",
-        "class": "TransformationTome",
-        "set": "CRI",
-        "number": "83",
-        "name": "Transformation Tome",
-        "regulation_mark": "J",
-        "text": "You must play 2 Transformation Tome cards at once. (This effect works one time for 2 cards.)nnChoose a Basic Pokémon in your discard pile and switch it with 1 of your Basic Pokémon in play. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon.",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "TrainerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ChoosePokemonPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS"
-        ]
       }
     },
     {

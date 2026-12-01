@@ -163,6 +163,12 @@ const CARD_LILLIES_RIBOMBEE_DRI: CardDefId = 1838;
 const CARD_ROCKETS_AMPHAROS: CardDefId = 1999;
 const CARD_PANGORO: CardDefId = 1870;
 const CARD_ILLUMISE: CardDefId = 1166;
+const CARD_TM_FLUORITE: CardDefId = 1713;
+const CARD_OGRES_MASK: CardDefId = 1315;
+const CARD_TRANSFORMATION_TOME: CardDefId = 2879;
+const CARD_PALAFIN: CardDefId = 1216;
+const CARD_PALAFIN_EX: CardDefId = 1217;
+const CARD_OGERPON_EX: CardDefId = 1181;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1925,4 +1931,65 @@ fn evolve_reactions_and_attack_lock() {
     assert!((hooks.execute_attack)(&mut g, 0, CARD_ILLUMISE, 0));
     assert!(g.players[1].bench[0].is_empty());
     assert_eq!(g.players[1].deck.len(), deck_before + 2);
+}
+
+
+#[test]
+fn tm_fluorite_ogres_mask_tome_and_palafin() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // TM Fluorite: discard all Energy, heal all Tera Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_TERA_OGERPON);
+    g.players[0].active.damage = 100;
+    for _ in 0..2 {
+        let e = g.players[0].deck.pop().unwrap();
+        g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+        g.players[0].active.energies.push(e);
+    }
+    let tool = g.players[0].deck.pop().unwrap();
+    g.cards[tool as usize].def_id = CARD_TM_FLUORITE;
+    g.players[0].active.tools.push(tool);
+    (hooks.execute_tm_attack)(&mut g, 0);
+    assert!(g.players[0].active.energies.is_empty());
+    assert_eq!(g.players[0].active.damage, 0);
+
+    // Ogre's Mask: swap a discarded Ogerpon ex into play, keeping attachments.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_OGERPON_EX);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].active.energies.push(e);
+    let old = g.players[0].deck.pop().unwrap();
+    g.cards[old as usize].def_id = CARD_OGERPON_EX;
+    g.players[0].discard.push(old);
+    let idx = give_to_hand(&mut g, 0, CARD_OGRES_MASK);
+    g.step(Action::SelectHand(idx)).unwrap();
+    assert_eq!(g.players[0].active.top_card().unwrap(), old);
+    assert_eq!(g.players[0].active.energies.len(), 1);
+
+    // Transformation Tome: play two at once, swap a Basic from discard into play.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, 22); // Charmander
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].active.energies.push(e);
+    let basic = g.players[0].deck.pop().unwrap();
+    g.cards[basic as usize].def_id = CARD_PIDGEY_OBF;
+    g.players[0].discard.push(basic);
+    let t1 = give_to_hand(&mut g, 0, CARD_TRANSFORMATION_TOME);
+    let _ = give_to_hand(&mut g, 0, CARD_TRANSFORMATION_TOME);
+    g.step(Action::SelectHand(t1)).unwrap();
+    assert_eq!(g.players[0].active.top_card().unwrap(), basic);
+    assert_eq!(g.players[0].active.energies.len(), 1);
+
+    // Palafin: moving to the Bench swaps in Palafin ex from the deck.
+    let mut g = setup_turn2_p0();
+    give_to_bench(&mut g, 0, 0, CARD_PALAFIN);
+    let ex = g.players[0].deck.pop().unwrap();
+    g.cards[ex as usize].def_id = CARD_PALAFIN_EX;
+    g.players[0].deck.push(ex);
+    (hooks.on_switch)(&mut g, 0, SlotRef::Active, SlotRef::Bench(0));
+    assert_eq!(g.players[0].bench[0].top_card().unwrap(), ex);
 }

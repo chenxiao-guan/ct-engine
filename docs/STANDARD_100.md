@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3186** 张，未实现 **24** 张（宝可梦 16、训练家 8）。
-- twinleaf 映射：**21 / 24**（set+number 18，名称回退 3）；twinleaf 也没有 **3** 张。
+- 功能标准卡 **3210** 张，已实现 **3191** 张，未实现 **19** 张（宝可梦 14、训练家 5）。
+- twinleaf 映射：**18 / 19**（set+number 16，名称回退 2）；twinleaf 也没有 **1** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**5** 张；需要新核心原语 **16** 张，聚合为 **16** 组。
-- 这 24 张里有 **8** 张在 LimitlessTCG 快照中真实出现（共 13 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**4** 张；需要新核心原语 **14** 张，聚合为 **13** 组。
+- 这 19 张里有 **5** 张在 LimitlessTCG 快照中真实出现（共 12 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -18,7 +18,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 系列 | 名称 | 发售日 | 距快照 | 缺口卡 | 快照中出现 | 总使用量 |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | BLK | Black Bolt | 2025-07-17 | 502 天 | 1 | 0 | 0 |
-| CHR | Chaos Rising | 2026-05-22 | 193 天 | 1 | 1 | 12 |
 | DLR | Delta Reign | 2026-11-06 | 25 天 | 1 | 1 | 30 |
 | DRI | Destined Rivals | 2025-05-30 | 550 天 | 2 | 1 | 2 |
 | OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 1 | 0 | 0 |
@@ -27,9 +26,9 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | PBL | Pitch Black | 2026-07-17 | 137 天 | 1 | 1 | 8 |
 | PR-SV | SVP Black Star Promos | 2023-03-31 | 1341 天 | 1 | 0 | 0 |
 | SFA | Shrouded Fable | 2024-08-02 | 851 天 | 1 | 1 | 1 |
-| SSP | Surging Sparks | 2024-11-08 | 753 天 | 4 | 0 | 0 |
+| SSP | Surging Sparks | 2024-11-08 | 753 天 | 3 | 0 | 0 |
 | TEF | Temporal Forces | 2024-03-22 | 984 天 | 3 | 1 | 3 |
-| TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 5 | 2 | 6 |
+| TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 2 | 0 | 0 |
 
 结论：
 
@@ -57,12 +56,9 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 8 | `deck-discard-prevention` Deck-discard / mill prevention | 1 | core/src/engine.rs discard-from-deck paths | Patrol Cap. |
 | 9 | `search-filter-extension` Richer search filters | 1 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
 | 10 | `energy-attach-trigger` Energy-attach trigger (any player, basic + special) | 1 | core/src/cards.rs ScriptHooks + core/src/engine.rs attach path | on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti). |
-| 11 | `switch-trigger` Bench ↔ Active movement trigger | 1 | core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths | Iron Valiant, Palafin, Magcargo and Hero's Spirit need "moved from Bench to Active / Active to Bench" events. |
-| 12 | `opponent-guess` Opponent guesses a card from hand | 1 | core/src/pending.rs new PendingStep + hidden-info policy | Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step. |
-| 13 | `play-two-at-once` Play N copies at once | 1 | core/src/engine.rs play-from-hand action | Transformation Tome must be played as a pair. |
-| 14 | `card-return-lock` Cards cannot be returned to hand | 1 | core/src/engine.rs return-to-hand paths | Milotic: opponent's Pokémon and attached cards cannot be put into hand. |
-| 15 | `swap-card-in-play` Swap a card in play without evolving | 1 | core/src/pending.rs new PendingStep + engine | Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state. |
-| 16 | `deck-order` Look at / reorder N cards of a deck | 1 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
+| 11 | `opponent-guess` Opponent guesses a card from hand | 1 | core/src/pending.rs new PendingStep + hidden-info policy | Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step. |
+| 12 | `card-return-lock` Cards cannot be returned to hand | 1 | core/src/engine.rs return-to-hand paths | Milotic: opponent's Pokémon and attached cards cannot be put into hand. |
+| 13 | `deck-order` Look at / reorder N cards of a deck | 1 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
 
 ### `attack-copy` — Attack copying（4 张）
 
@@ -124,35 +120,17 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **要解决的问题**：on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti).
 - **影响卡**：Fezandipiti (TWM 96)
 
-### `switch-trigger` — Bench ↔ Active movement trigger（1 张）
-
-- **core**：core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths
-- **要解决的问题**：Iron Valiant, Palafin, Magcargo and Hero's Spirit need "moved from Bench to Active / Active to Bench" events.
-- **影响卡**：Palafin (TWM 60)
-
 ### `opponent-guess` — Opponent guesses a card from hand（1 张）
 
 - **core**：core/src/pending.rs new PendingStep + hidden-info policy
 - **要解决的问题**：Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step.
 - **影响卡**：Tyme (SSP 190)
 
-### `play-two-at-once` — Play N copies at once（1 张）
-
-- **core**：core/src/engine.rs play-from-hand action
-- **要解决的问题**：Transformation Tome must be played as a pair.
-- **影响卡**：Transformation Tome (CHR 83)
-
 ### `card-return-lock` — Cards cannot be returned to hand（1 张）
 
 - **core**：core/src/engine.rs return-to-hand paths
 - **要解决的问题**：Milotic: opponent's Pokémon and attached cards cannot be put into hand.
 - **影响卡**：Milotic (TWM 50)
-
-### `swap-card-in-play` — Swap a card in play without evolving（1 张）
-
-- **core**：core/src/pending.rs new PendingStep + engine
-- **要解决的问题**：Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state.
-- **影响卡**：Palafin (TWM 60)
 
 ### `deck-order` — Look at / reorder N cards of a deck（1 张）
 
@@ -165,11 +143,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
-| B2 | 可直接移植 5 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
+| B2 | 可直接移植 4 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 5 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 16 张按上面的原语组推进。
+> 说明：B2 的 4 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 14 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -183,8 +161,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 
 | id | 卡 | 现有文本 |
 | ---: | --- | --- |
-| 1315 | Ogre's Mask (TWM 159) | Choose a Pokémon ex in your discard pile that has "Ogerpon" in its name, and switch it with 1 of your Pokémon ex in play that has "Ogerpon" in its name. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. |
-| 1713 | Technical Machine: Fluorite (SSP 188) | The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn. Discard all Energy from this Pokémon, and heal all damage from each of your Tera Pokémon. |
 | 1941 | Team Rocket's Blipbug (DRI 15) | Look at 1 of your opponent's face-down Prize cards. |
 
 ## 6. 166 张逐卡映射
@@ -199,19 +175,14 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1080 | Relicanth | Pokemon | TEF 84 | H | 3 | relicanth.ts | needs_core_primitive | `attack-copy` |
 | 1127 | Delcatty | Pokemon | TEF 131 | H |  | delcatty.ts | needs_core_primitive | `move-energy` |
 | 1206 | Milotic | Pokemon | TWM 50 | H |  | milotic.ts | needs_core_primitive | `card-return-lock` |
-| 1216 | Palafin | Pokemon | TWM 60 | H | 3 | palafin.ts | needs_core_primitive | `switch-trigger`, `swap-card-in-play` |
-| 1217 | Palafin ex | Pokemon | TWM 61 | H | 3 | palafin-ex.ts | portable | — |
 | 1252 | Fezandipiti | Pokemon | TWM 96 | H |  | fezandipiti.ts | needs_core_primitive | `query-damage-prevention`, `on-damaged-trigger`, `energy-attach-trigger` |
-| 1315 | Ogre's Mask | Trainer | TWM 159 | H |  | **无** | twinleaf_missing | — |
 | 1373 | Eevee | Pokemon | SFA 50 | H | 1 | eevee.ts | needs_core_primitive | `search-filter-extension` |
 | 1562 | Scovillain ex | Pokemon | SSP 37 | H |  | scovillain-ex.ts | needs_core_primitive | `query-weakness-type` |
 | 1609 | Espurr | Pokemon | SSP 84 | H |  | espurr.ts | portable | — |
-| 1713 | Technical Machine: Fluorite | Trainer | SSP 188 | H |  | **无** | twinleaf_missing | — |
 | 1715 | Tyme | Trainer | SSP 190 | H |  | tyme.ts | needs_core_primitive | `opponent-guess` |
 | 1941 | Team Rocket's Blipbug | Pokemon | DRI 15 | I | 2 | **无** | twinleaf_missing | `look-at-prizes` |
 | 2075 | Team Rocket's Persian ex | Pokemon | DRI 150 | I |  | team-rockets-persian-ex.ts | needs_core_primitive | `attack-copy`, `deck-order` |
 | 2177 | Pidove | Pokemon | BLK 71 | I |  | pidove.ts | portable | — |
 | 2347 | Yanma | Pokemon | PR-SV 185 | H |  | yanma.ts | portable | — |
-| 2879 | Transformation Tome | Trainer | CHR 83 | J | 12 | transformation-tome.ts | needs_core_primitive | `play-two-at-once` |
 | 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |
 | 3065 | Zinnia's Trust | Trainer | DLR 103 | J | 30 | zinnias-trust.ts | needs_core_primitive | `move-energy` |

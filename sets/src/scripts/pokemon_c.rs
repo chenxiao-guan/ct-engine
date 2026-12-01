@@ -910,9 +910,11 @@ const HYPNO_TWM: CardDefId = 1340;
 const SABLEYE_PAF: CardDefId = 1103;
 const PANGORO_DRI: CardDefId = 1870;
 const ILLUMISE_TWM: CardDefId = 1166;
+const PALAFIN_EX_TWM: CardDefId = 1217;
+const PALAFIN_TWM: CardDefId = 1216;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 430] = [
+const SCRIPTS: [(CardDefId, CardFlags); 432] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1345,6 +1347,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 430] = [
     (SABLEYE_PAF, CardFlags::NONE),
     (PANGORO_DRI, CardFlags::NONE),
     (ILLUMISE_TWM, CardFlags::NONE),
+    (PALAFIN_EX_TWM, CardFlags::NONE),
+    (PALAFIN_TWM, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {

@@ -1,7 +1,7 @@
 //! Standard Item card scripts shard (all Items from `tools/gen_carddb/shards/items.json`).
 
 use ct_core::cards::{CardDef, card_def};
-use ct_core::effect::{get_slot, matches_card_filter, matches_slot_filter};
+use ct_core::effect::{get_slot, get_slot_mut, matches_card_filter, matches_slot_filter};
 use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
 use ct_core::state::GameState;
 use ct_core::types::{
@@ -39,8 +39,10 @@ const CARD_ENERGY_RECYCLER: CardDefId = 2089;
 const CARD_SACRED_ASH: CardDefId = 2092;
 const CARD_TEAM_ROCKETS_VENTURE_BOMB: CardDefId = 2103;
 const CARD_ENERGY_COIN: CardDefId = 2186;
+const CARD_OGRES_MASK: CardDefId = 1315;
+const CARD_TRANSFORMATION_TOME: CardDefId = 2879;
 
-const SCRIPTED_ITEMS: [CardDefId; 26] = [
+const SCRIPTED_ITEMS: [CardDefId; 28] = [
     CARD_ENERGY_STICKER,
     CARD_ENERGY_SEARCH,
     CARD_PAL_PAD,
@@ -67,6 +69,8 @@ const SCRIPTED_ITEMS: [CardDefId; 26] = [
     CARD_SACRED_ASH,
     CARD_TEAM_ROCKETS_VENTURE_BOMB,
     CARD_ENERGY_COIN,
+    CARD_OGRES_MASK,
+    CARD_TRANSFORMATION_TOME,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -427,6 +431,80 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 let active = &mut state.players[player as usize].active;
                 active.damage = active.damage.saturating_add(20);
                 state.pending.push(PendingStep::RunCheckState);
+            }
+            true
+        }
+        CARD_OGRES_MASK => {
+            // Swap a discarded Ogerpon ex with one in play, keeping attachments.
+            let play_slot = (0..MAX_SLOTS).find(|&i| {
+                let sref = SlotRef::from_index(i).unwrap();
+                get_slot(state, player, sref)
+                    .top_card()
+                    .map(|c| {
+                        let d = card_def(state.cards[c as usize].def_id);
+                        d.name.contains("Ogerpon") && d.flags.contains(CardFlags::IS_RULE_BOX)
+                    })
+                    .unwrap_or(false)
+            });
+            let disc_pos = state.players[player as usize]
+                .discard
+                .as_slice()
+                .iter()
+                .position(|&c| {
+                    let d = card_def(state.cards[c as usize].def_id);
+                    d.name.contains("Ogerpon") && d.flags.contains(CardFlags::IS_RULE_BOX)
+                });
+            if let (Some(i), Some(p)) = (play_slot, disc_pos) {
+                let sref = SlotRef::from_index(i).unwrap();
+                let new_card = state.players[player as usize].discard.remove_at(p).unwrap();
+                let old = get_slot_mut(state, player, sref).pokemon_stack.pop();
+                get_slot_mut(state, player, sref).pokemon_stack.push(new_card);
+                if let Some(old) = old {
+                    state.players[player as usize].discard.push(old);
+                }
+            }
+            true
+        }
+        CARD_TRANSFORMATION_TOME => {
+            // Play both copies: discard the second one, then swap a Basic in the
+            // discard pile with one in play, keeping attachments.
+            if let Some(h) = state.players[player as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .position(|&c| state.cards[c as usize].def_id == CARD_TRANSFORMATION_TOME)
+            {
+                let second = state.players[player as usize].hand.remove_at(h).unwrap();
+                state.players[player as usize].discard.push(second);
+            }
+            let play_slot = (0..MAX_SLOTS).find(|&i| {
+                let sref = SlotRef::from_index(i).unwrap();
+                get_slot(state, player, sref)
+                    .top_card()
+                    .map(|c| {
+                        let d = card_def(state.cards[c as usize].def_id);
+                        d.kind == ct_core::types::CardKind::Pokemon && d.stage == ct_core::types::Stage::Basic
+                    })
+                    .unwrap_or(false)
+            });
+            let disc_pos = state.players[player as usize]
+                .discard
+                .as_slice()
+                .iter()
+                .position(|&c| {
+                    let d = card_def(state.cards[c as usize].def_id);
+                    d.kind == ct_core::types::CardKind::Pokemon
+                        && d.stage == ct_core::types::Stage::Basic
+                        && d.id != CARD_TRANSFORMATION_TOME
+                });
+            if let (Some(i), Some(p)) = (play_slot, disc_pos) {
+                let sref = SlotRef::from_index(i).unwrap();
+                let new_card = state.players[player as usize].discard.remove_at(p).unwrap();
+                let old = get_slot_mut(state, player, sref).pokemon_stack.pop();
+                get_slot_mut(state, player, sref).pokemon_stack.push(new_card);
+                if let Some(old) = old {
+                    state.players[player as usize].discard.push(old);
+                }
             }
             true
         }
