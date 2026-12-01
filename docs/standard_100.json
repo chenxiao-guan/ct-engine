@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:34:59.084Z",
+  "generated_at": "2026-12-01T04:37:02.479Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3092,
-    "missing": 118,
+    "implemented": 3100,
+    "missing": 110,
     "by_kind": {
       "Trainer": 23,
-      "Pokemon": 95
+      "Pokemon": 87
     },
     "by_set": {
       "MEW": {
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 11,
+        "cards": 10,
         "seen": 2,
         "copies": 8,
         "days_before_snapshot": 984
@@ -82,16 +82,16 @@
         "set": "SCR",
         "name": "Stellar Crown",
         "release": "2024-09-13",
-        "cards": 6,
-        "seen": 3,
-        "copies": 349,
+        "cards": 5,
+        "seen": 2,
+        "copies": 320,
         "days_before_snapshot": 809
       },
       "SSP": {
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 16,
+        "cards": 15,
         "seen": 3,
         "copies": 24,
         "days_before_snapshot": 753
@@ -100,7 +100,7 @@
         "set": "PRE",
         "name": "Prismatic Evolutions",
         "release": "2025-01-17",
-        "cards": 6,
+        "cards": 4,
         "seen": 3,
         "copies": 77,
         "days_before_snapshot": 683
@@ -118,7 +118,7 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 14,
+        "cards": 12,
         "seen": 6,
         "copies": 107,
         "days_before_snapshot": 550
@@ -127,7 +127,7 @@
         "set": "BLK",
         "name": "Black Bolt",
         "release": "2025-07-17",
-        "cards": 4,
+        "cards": 3,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 502
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 76,
-    "matched_name": 35,
+    "matched_set_number": 71,
+    "matched_name": 32,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 104,
-    "seen_in_limitless": 38,
+    "needs_core_primitive": 96,
+    "seen_in_limitless": 37,
     "sets": 22
   },
   "primitives": [
@@ -496,23 +496,6 @@
         2018,
         2075,
         2251
-      ]
-    },
-    {
-      "id": "query-damage-reduction",
-      "title": "Per-slot damage reduction query",
-      "core": "core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage",
-      "desc": "The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context.",
-      "card_count": 8,
-      "cards": [
-        1006,
-        1502,
-        1579,
-        1749,
-        1760,
-        2011,
-        2033,
-        2169
       ]
     },
     {
@@ -1409,48 +1392,6 @@
         ],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 1006,
-      "name": "Turtwig",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "10",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "This Pokémon takes 20 less damage from attacks (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/turtwig.ts",
-        "class": "Turtwig",
-        "set": "TEF",
-        "number": "10",
-        "name": "Turtwig",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PowerEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
       }
     },
     {
@@ -2873,47 +2814,6 @@
       }
     },
     {
-      "id": 1502,
-      "name": "Bouffalant",
-      "kind": "Pokemon",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "119",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 29,
-      "our_text": "",
-      "card_text": "As long as you have at least 1 other Bouffalant in play, all of your Basic {C} Pokémon take 60 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance). The effect of Curly Wall doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/bouffalant.ts",
-        "class": "Bouffalant",
-        "set": "SCR",
-        "number": "119",
-        "name": "Bouffalant",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1515,
       "name": "Briar",
       "kind": "Trainer",
@@ -3125,47 +3025,6 @@
           "OPPONENT_POKEMON_WITH_X_OR_LESS_ENERGY_CANNOT_ATTACK",
           "THIS_POKEMON_DOES_DAMAGE_TO_ITSELF",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1579,
-      "name": "Cetitan",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "54",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/cetitan.ts",
-        "class": "Cetitan",
-        "set": "SSP",
-        "number": "54",
-        "name": "Cetitan",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
         ]
       }
     },
@@ -3663,48 +3522,6 @@
       }
     },
     {
-      "id": 1749,
-      "name": "Bronzong",
-      "kind": "Pokemon",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "67",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "All of your Pokémon take 10 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-prismatic-evolution/bronzong.ts",
-        "class": "Bronzong",
-        "set": "PRE",
-        "number": "67",
-        "name": "Bronzong",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "DealDamageEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1751,
       "name": "Eevee ex",
       "kind": "Pokemon",
@@ -3822,46 +3639,6 @@
         ],
         "prompts": [],
         "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1760,
-      "name": "Furfrou",
-      "kind": "Pokemon",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "88",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "This Pokémon takes 20 less damage from attacks (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-perfect-order/furfrou.ts",
-        "class": "Furfrou",
-        "set": "POR",
-        "number": "67",
-        "name": "Furfrou",
-        "regulation_mark": "J",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "MOVE_CARDS",
           "WAS_ATTACK_USED"
         ]
       }
@@ -4230,48 +4007,6 @@
       }
     },
     {
-      "id": 2011,
-      "name": "Steven's Carbink",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "86",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is on your Bench, all of your Steven's Pokémon take 30 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance). The effect of Stone Palace doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/stevens-carbink.ts",
-        "class": "StevensCarbink",
-        "set": "DRI",
-        "number": "86",
-        "name": "Steven's Carbink",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PowerEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 2012,
       "name": "Team Rocket's Mimikyu",
       "kind": "Pokemon",
@@ -4377,46 +4112,6 @@
           "BLOCK_RETREAT",
           "COIN_FLIP_PROMPT",
           "COPY_OPPONENT_ACTIVE_ATTACK_WITH_RETRY",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2033,
-      "name": "Mudsdale",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "108",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-sword-and-shield/mudsdale.ts",
-        "class": "Mudsdale",
-        "set": "SSH",
-        "number": "106",
-        "name": "Mudsdale",
-        "regulation_mark": "D",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "MULTIPLE_COIN_FLIPS_PROMPT",
           "WAS_ATTACK_USED"
         ]
       }
@@ -4660,48 +4355,6 @@
         "prompts": [],
         "prefabs": [
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2169,
-      "name": "Klinklang",
-      "kind": "Pokemon",
-      "set": "BLK",
-      "set_name": "Black Bolt",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "63",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "All of your Pokémon that have any {M} Energy attached take 20 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/klinklang.ts",
-        "class": "Klinklang",
-        "set": "SCR",
-        "number": "101",
-        "name": "Klinklang",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "DISCARD_ALL_ENERGY_FROM_POKEMON",
-          "PLAY_POKEMON_FROM_HAND_TO_BENCH",
-          "WAS_ATTACK_USED",
-          "WAS_POWER_USED"
         ]
       }
     },
