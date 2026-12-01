@@ -118,6 +118,8 @@ pub const CARD_PALAFIN_TWM: CardDefId = 1216;
 pub const CARD_PALAFIN_EX_TWM: CardDefId = 1217;
 pub const CARD_TM_EVOLUTION: CardDefId = 948;
 pub const CARD_FEZANDIPITI_PRE: CardDefId = 1252;
+pub const CARD_SCOVILLAIN_EX: CardDefId = 1562;
+pub const CARD_MILOTIC_TWM: CardDefId = 1206;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
@@ -211,7 +213,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 90] = [
+    let hook_only: [CardDefId; 92] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -288,6 +290,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_PANGORO_DRI,
         CARD_ILLUMISE_TWM,
         CARD_FEZANDIPITI_PRE,
+        CARD_SCOVILLAIN_EX,
+        CARD_MILOTIC_TWM,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1729,6 +1733,29 @@ pub fn query_weakness(
         }
     }
     default
+}
+
+/// Scovillain ex is both Grass and Fire.
+pub fn query_attack_extra_type(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> Option<EnergyType> {
+    let top = get_slot(state, owner, slot).top_card()?;
+    if state.cards[top as usize].def_id == CARD_SCOVILLAIN_EX {
+        Some(EnergyType::Fire)
+    } else {
+        None
+    }
+}
+
+/// Milotic: the opponent's Pokémon in play cannot be returned to hand.
+pub fn query_cannot_return_pokemon_to_hand(
+    state: &GameState,
+    owner: PlayerId,
+    _slot: SlotRef,
+) -> bool {
+    has_unlocked_def_in_play(state, opponent(owner), CARD_MILOTIC_TWM)
 }
 
 /// Fezandipiti: while it has Darkness Energy, a coin flip can prevent attack damage.

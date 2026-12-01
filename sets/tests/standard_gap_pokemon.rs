@@ -127,7 +127,6 @@ const CARD_DOTTLER: CardDefId = 2013;
 const CARD_GOTHORITA: CardDefId = 2231;
 const CARD_CHINCHOU: CardDefId = 963;
 const CARD_SEAKING: CardDefId = 1727;
-const CARD_DIPPLIN: CardDefId = 1174;
 const CARD_FESTIVAL_GROUNDS: CardDefId = 1305;
 const CARD_PROTECTIVE_GOGGLES: CardDefId = 182;
 const CARD_ORANGURU: CardDefId = 1681;
@@ -180,6 +179,9 @@ const CARD_PIDOVE: CardDefId = 2177;
 const CARD_YANMA: CardDefId = 2347;
 const CARD_BLIPBUG: CardDefId = 1941;
 const CARD_TYME: CardDefId = 1715;
+const CARD_MILOTIC: CardDefId = 1206;
+const CARD_SCOVILLAIN_EX: CardDefId = 1562;
+const CARD_DIPPLIN: CardDefId = 1174;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -2141,4 +2143,25 @@ fn blipbug_prize_look_and_tyme_guess() {
     let d0 = g.players[0].hand.len() as i32 - p0_hand as i32;
     let d1 = g.players[1].hand.len() as i32 - p1_hand as i32;
     assert!(d0 + d1 == 4, "expected one player to draw 4, got {d0}/{d1}");
+}
+
+
+#[test]
+fn milotic_return_lock_and_scovillain_dual_type() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Milotic: the opponent's Pokémon in play cannot be returned to hand.
+    let mut g = setup_turn2_p0();
+    assert!(!(hooks.query_cannot_return_pokemon_to_hand)(&g, 0, SlotRef::Active));
+    give_to_bench(&mut g, 1, 0, CARD_MILOTIC);
+    assert!((hooks.query_cannot_return_pokemon_to_hand)(&g, 0, SlotRef::Active));
+
+    // Scovillain ex is Fire/Grass: Fire Weakness is doubled even though its
+    // printed type is Grass.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SCOVILLAIN_EX);
+    set_active(&mut g, 1, CARD_DIPPLIN);
+    g.deal_active_damage(0, 50);
+    assert_eq!(g.players[1].active.damage, 100);
 }

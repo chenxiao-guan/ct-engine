@@ -222,6 +222,22 @@ pub fn on_incoming_damage_final(
     special_mechanics::on_incoming_damage_final(state, attacker, target_owner, target_slot, damage)
 }
 
+pub fn query_attack_extra_type(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> Option<EnergyType> {
+    special_mechanics::query_attack_extra_type(state, owner, slot)
+}
+
+pub fn query_cannot_return_pokemon_to_hand(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    special_mechanics::query_cannot_return_pokemon_to_hand(state, owner, slot)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

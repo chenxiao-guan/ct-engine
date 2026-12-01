@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:46:08.402Z",
+  "generated_at": "2026-12-01T06:52:13.335Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3200,
-    "missing": 10,
+    "implemented": 3202,
+    "missing": 8,
     "by_kind": {
       "Trainer": 2,
-      "Pokemon": 8
+      "Pokemon": 6
     },
     "by_set": {
       "OBF": {
@@ -42,15 +42,6 @@
         "copies": 3,
         "days_before_snapshot": 984
       },
-      "TWM": {
-        "set": "TWM",
-        "name": "Twilight Masquerade",
-        "release": "2024-05-24",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 921
-      },
       "SFA": {
         "set": "SFA",
         "name": "Shrouded Fable",
@@ -59,15 +50,6 @@
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 851
-      },
-      "SSP": {
-        "set": "SSP",
-        "name": "Surging Sparks",
-        "release": "2024-11-08",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 753
       },
       "DRI": {
         "set": "DRI",
@@ -88,14 +70,14 @@
         "days_before_snapshot": 137
       }
     },
-    "matched_set_number": 10,
+    "matched_set_number": 8,
     "matched_name": 0,
     "twinleaf_missing": 0,
     "text_missing": 0,
     "portable": 0,
-    "needs_core_primitive": 10,
+    "needs_core_primitive": 8,
     "seen_in_limitless": 3,
-    "sets": 8
+    "sets": 6
   },
   "primitives": [
     {
@@ -348,16 +330,6 @@
       ]
     },
     {
-      "id": "query-weakness-type",
-      "title": "Weakness / type-change query",
-      "core": "core/src/effect.rs apply_weakness_resistance + new ScriptHooks query",
-      "desc": "No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru).",
-      "card_count": 1,
-      "cards": [
-        1562
-      ]
-    },
-    {
       "id": "query-damage-prevention",
       "title": "Full damage + effect prevention query",
       "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
@@ -395,16 +367,6 @@
       "card_count": 1,
       "cards": [
         1373
-      ]
-    },
-    {
-      "id": "card-return-lock",
-      "title": "Cards cannot be returned to hand",
-      "core": "core/src/engine.rs return-to-hand paths",
-      "desc": "Milotic: opponent's Pokémon and attached cards cannot be put into hand.",
-      "card_count": 1,
-      "cards": [
-        1206
       ]
     },
     {
@@ -630,47 +592,6 @@
       }
     },
     {
-      "id": 1206,
-      "name": "Milotic",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "50",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent's Pokémon in play and all attached cards can't be put into your opponent's hand.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "card-return-lock"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/milotic.ts",
-        "class": "Milotic",
-        "set": "TWM",
-        "number": "50",
-        "name": "Milotic",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "MoveCardsEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1373,
       "name": "Eevee",
       "kind": "Pokemon",
@@ -711,47 +632,6 @@
         ],
         "prefabs": [
           "MOVE_CARDS",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1562,
-      "name": "Scovillain ex",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "37",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is in play, it is {G} and {R} type.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-weakness-type"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/scovillain-ex.ts",
-        "class": "Scovillainex",
-        "set": "SSP",
-        "number": "37",
-        "name": "Scovillain ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckPokemonTypeEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
           "WAS_ATTACK_USED"
         ]
       }

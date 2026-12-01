@@ -7,7 +7,7 @@
 use ct_core::rules::{base_rule_hash, hash_hex, mix, mix_str};
 
 /// Bump on any script semantic change (not required for data-only edits).
-pub const SCRIPT_REVISION: u32 = 39;
+pub const SCRIPT_REVISION: u32 = 40;
 
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
 

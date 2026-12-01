@@ -2053,6 +2053,12 @@ fn discard_tools_special_all_opp(state: &mut GameState, attacker: PlayerId) {
 }
 
 fn return_self_to_hand(state: &mut GameState, p: PlayerId, slot: SlotRef) {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_cannot_return_pokemon_to_hand)(state, p, slot))
+        .unwrap_or(false)
+    {
+        return;
+    }
     let mut s = *get_slot(state, p, slot);
     get_slot_mut(state, p, slot).reset_empty();
     loop {

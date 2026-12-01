@@ -142,6 +142,11 @@ pub struct ScriptHooks {
     pub query_cannot_play_ace_spec: fn(&GameState, PlayerId) -> bool,
     /// Final incoming-damage adjustment that may use the RNG (coin-flip shields).
     pub on_incoming_damage_final: fn(&mut GameState, PlayerId, PlayerId, SlotRef, u16) -> u16,
+    /// Second type for dual-type attackers (Scovillain ex).
+    pub query_attack_extra_type:
+        fn(&GameState, PlayerId, SlotRef) -> Option<EnergyType>,
+    /// Pokémon cannot be returned to hand (Milotic).
+    pub query_cannot_return_pokemon_to_hand: fn(&GameState, PlayerId, SlotRef) -> bool,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

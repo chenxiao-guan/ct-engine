@@ -466,7 +466,10 @@ pub fn apply_weakness_resistance(
     } else {
         target_def.weakness
     };
-    if weakness == Some(atk_type) {
+    let extra_type = script_hooks().and_then(|h| {
+        (h.query_attack_extra_type)(state, attacker_owner, SlotRef::Active)
+    });
+    if weakness.is_some() && (weakness == Some(atk_type) || weakness == extra_type) {
         damage = damage.saturating_mul(2);
     }
     if let Some((res_type, res_val)) = target_def.resistance {

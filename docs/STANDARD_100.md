@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3200** 张，未实现 **10** 张（宝可梦 8、训练家 2）。
-- twinleaf 映射：**10 / 10**（set+number 10，名称回退 0）；twinleaf 也没有 **0** 张。
+- 功能标准卡 **3210** 张，已实现 **3202** 张，未实现 **8** 张（宝可梦 6、训练家 2）。
+- twinleaf 映射：**8 / 8**（set+number 8，名称回退 0）；twinleaf 也没有 **0** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**0** 张；需要新核心原语 **10** 张，聚合为 **8** 组。
-- 这 10 张里有 **3** 张在 LimitlessTCG 快照中真实出现（共 8 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**0** 张；需要新核心原语 **8** 张，聚合为 **6** 组。
+- 这 8 张里有 **3** 张在 LimitlessTCG 快照中真实出现（共 6 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -22,9 +22,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | PAF | Paldean Fates | 2024-01-26 | 1040 天 | 2 | 0 | 0 |
 | PBL | Pitch Black | 2026-07-17 | 137 天 | 1 | 1 | 8 |
 | SFA | Shrouded Fable | 2024-08-02 | 851 天 | 1 | 1 | 1 |
-| SSP | Surging Sparks | 2024-11-08 | 753 天 | 1 | 0 | 0 |
 | TEF | Temporal Forces | 2024-03-22 | 984 天 | 2 | 1 | 3 |
-| TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 1 | 0 | 0 |
 
 结论：
 
@@ -43,25 +41,17 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | # | 原语 | 卡数 | core 落点 | 说明 |
 | ---: | --- | ---: | --- | --- |
 | 1 | `attack-copy` Attack copying | 4 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
-| 2 | `query-weakness-type` Weakness / type-change query | 1 | core/src/effect.rs apply_weakness_resistance + new ScriptHooks query | No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru). |
-| 3 | `query-damage-prevention` Full damage + effect prevention query | 1 | core/src/effect.rs / core/src/engine.rs attack resolution | Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex). |
-| 4 | `coin-flip-control` Coin-flip result control | 1 | core/src/rng.rs + attack resolution | Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API. |
-| 5 | `deck-discard-prevention` Deck-discard / mill prevention | 1 | core/src/engine.rs discard-from-deck paths | Patrol Cap. |
-| 6 | `search-filter-extension` Richer search filters | 1 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
-| 7 | `card-return-lock` Cards cannot be returned to hand | 1 | core/src/engine.rs return-to-hand paths | Milotic: opponent's Pokémon and attached cards cannot be put into hand. |
-| 8 | `deck-order` Look at / reorder N cards of a deck | 1 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
+| 2 | `query-damage-prevention` Full damage + effect prevention query | 1 | core/src/effect.rs / core/src/engine.rs attack resolution | Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex). |
+| 3 | `coin-flip-control` Coin-flip result control | 1 | core/src/rng.rs + attack resolution | Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API. |
+| 4 | `deck-discard-prevention` Deck-discard / mill prevention | 1 | core/src/engine.rs discard-from-deck paths | Patrol Cap. |
+| 5 | `search-filter-extension` Richer search filters | 1 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
+| 6 | `deck-order` Look at / reorder N cards of a deck | 1 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
 
 ### `attack-copy` — Attack copying（4 张）
 
 - **core**：core/src/engine.rs execute_attack + new PendingStep
 - **要解决的问题**：Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.
 - **影响卡**：Mime Jr. (PAF 31)、Mr. Mime (TEF 63)、Relicanth (TEF 84)、Team Rocket's Persian ex (DRI 150)
-
-### `query-weakness-type` — Weakness / type-change query（1 张）
-
-- **core**：core/src/effect.rs apply_weakness_resistance + new ScriptHooks query
-- **要解决的问题**：No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru).
-- **影响卡**：Scovillain ex (SSP 37)
 
 ### `query-damage-prevention` — Full damage + effect prevention query（1 张）
 
@@ -87,12 +77,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **要解决的问题**：Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search).
 - **影响卡**：Eevee (SFA 50)
 
-### `card-return-lock` — Cards cannot be returned to hand（1 张）
-
-- **core**：core/src/engine.rs return-to-hand paths
-- **要解决的问题**：Milotic: opponent's Pokémon and attached cards cannot be put into hand.
-- **影响卡**：Milotic (TWM 50)
-
 ### `deck-order` — Look at / reorder N cards of a deck（1 张）
 
 - **core**：core/src/pending.rs new PendingStep
@@ -108,7 +92,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 0 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 10 张按上面的原语组推进。
+> 说明：B2 的 0 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 8 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -132,8 +116,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 969 | Mime Jr. | Pokemon | PAF 31 | G |  | mime-jr.ts | needs_core_primitive | `attack-copy` |
 | 1059 | Mr. Mime | Pokemon | TEF 63 | H |  | mr-mime.ts | needs_core_primitive | `attack-copy` |
 | 1080 | Relicanth | Pokemon | TEF 84 | H | 3 | relicanth.ts | needs_core_primitive | `attack-copy` |
-| 1206 | Milotic | Pokemon | TWM 50 | H |  | milotic.ts | needs_core_primitive | `card-return-lock` |
 | 1373 | Eevee | Pokemon | SFA 50 | H | 1 | eevee.ts | needs_core_primitive | `search-filter-extension` |
-| 1562 | Scovillain ex | Pokemon | SSP 37 | H |  | scovillain-ex.ts | needs_core_primitive | `query-weakness-type` |
 | 2075 | Team Rocket's Persian ex | Pokemon | DRI 150 | I |  | team-rockets-persian-ex.ts | needs_core_primitive | `attack-copy`, `deck-order` |
 | 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |
