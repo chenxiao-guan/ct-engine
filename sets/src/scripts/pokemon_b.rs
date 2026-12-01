@@ -394,9 +394,8 @@ fn discard_stadium_in_play(state: &mut GameState) -> bool {
 }
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) {
-    let sl = get_slot_mut(state, owner, slot);
-    sl.damage = sl.damage.saturating_sub(amt);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amt)
 }
 
 #[inline]

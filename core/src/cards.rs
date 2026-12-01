@@ -126,6 +126,8 @@ pub struct ScriptHooks {
     pub query_ability_locked: fn(&GameState, PlayerId, SlotRef) -> bool,
     /// Returns `true` if `stage2_def` can evolve from `basic_def` via Rare Candy.
     pub can_rare_candy_evolve: fn(&GameState, CardDefId, CardDefId) -> bool,
+    /// Modifies a heal amount before it is applied (e.g. Legendary Trench doubles it).
+    pub query_heal_amount: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
 }
 
 static REGISTERED_DB: OnceLock<&'static [CardDef]> = OnceLock::new();

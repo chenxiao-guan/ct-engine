@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:10:39.670Z",
+  "generated_at": "2026-12-01T04:13:11.307Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3053,
-    "missing": 157,
+    "implemented": 3055,
+    "missing": 155,
     "by_kind": {
-      "Trainer": 33,
-      "Pokemon": 124
+      "Trainer": 32,
+      "Pokemon": 123
     },
     "by_set": {
       "MEW": {
@@ -64,7 +64,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 18,
+        "cards": 17,
         "seen": 3,
         "copies": 12,
         "days_before_snapshot": 984
@@ -217,19 +217,19 @@
         "set": "DLR",
         "name": "Delta Reign",
         "release": "2026-11-06",
-        "cards": 6,
-        "seen": 5,
-        "copies": 278,
+        "cards": 5,
+        "seen": 4,
+        "copies": 230,
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 106,
+    "matched_set_number": 104,
     "matched_name": 44,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 12,
-    "needs_core_primitive": 138,
-    "seen_in_limitless": 50,
+    "needs_core_primitive": 136,
+    "seen_in_limitless": 49,
     "sets": 23
   },
   "primitives": [
@@ -821,17 +821,6 @@
       "cards": [
         831,
         1999
-      ]
-    },
-    {
-      "id": "heal-target",
-      "title": "Heal chosen target / all Pokémon",
-      "core": "core/src/pending.rs new PendingStep + engine handler",
-      "desc": "Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench).",
-      "card_count": 2,
-      "cards": [
-        1011,
-        3061
       ]
     },
     {
@@ -1888,53 +1877,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1011,
-      "name": "Whimsicott",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "15",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may heal all damage from your Active {G} Pokémon. If you healed any damage in this way, discard all Energy from that Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "heal-target"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/whimsicott.ts",
-        "class": "Whimsicott",
-        "set": "TEF",
-        "number": "15",
-        "name": "Whimsicott",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckPokemonTypeEffect",
-          "HealEffect",
-          "PlayPokemonEffect"
-        ],
-        "prompts": [
-          "ConfirmPrompt"
-        ],
-        "prefabs": [
-          "ABILITY_USED",
-          "IS_ABILITY_BLOCKED",
-          "MOVE_CARDS"
         ]
       }
     },
@@ -7327,48 +7269,6 @@
         ],
         "prefabs": [
           "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 3061,
-      "name": "Legendary Trench",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "98",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 48,
-      "our_text": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed.",
-      "card_text": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "heal-target"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/legendary-ocean-trench-left.ts",
-        "class": "LegendaryOceanTrenchLeft",
-        "set": "DLR",
-        "number": "98",
-        "name": "Legendary Trench",
-        "regulation_mark": "J",
-        "text": "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "HealEffect",
-          "TrainerPowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
         ]
       }
     },

@@ -137,6 +137,10 @@ pub fn execute_attack(
         || mega_pokemon_b::execute_attack(state, attacker, def_id, attack_idx)
 }
 
+pub fn query_heal_amount(state: &GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    tools_stadiums::query_heal_amount(state, owner, slot, amount)
+}
+
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, hp: u16) -> u16 {
     let hp = tools_stadiums::query_max_hp(state, owner, slot, hp);
     let hp = mega_trainers::query_max_hp(state, owner, slot, hp);

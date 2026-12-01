@@ -17,6 +17,7 @@ use ct_core::types::{
 use crate::generated_cards::NUM_STANDARD_CARDS;
 
 pub const CARD_ROCKETS_WATCHTOWER: CardDefId = 2104;
+pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 use crate::primitives;
 
 // ---------------------------------------------------------------------------
@@ -408,6 +409,21 @@ pub fn use_stadium(state: &mut GameState, player: PlayerId, def_id: CardDefId) -
         }
         _ => false,
     }
+}
+
+/// Legendary Trench doubles every heal.
+pub fn query_heal_amount(
+    state: &GameState,
+    _owner: PlayerId,
+    _slot: SlotRef,
+    amount: u16,
+) -> u16 {
+    if let Some((_, stad)) = state.stadium {
+        if state.cards[stad as usize].def_id == CARD_LEGENDARY_TRENCH {
+            return amount.saturating_mul(2);
+        }
+    }
+    amount
 }
 
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: u16) -> u16 {

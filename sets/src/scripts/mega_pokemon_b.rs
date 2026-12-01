@@ -1465,9 +1465,8 @@ fn bug_out_bottom_seven(state: &mut GameState, p: PlayerId) -> u16 {
 // ---------------------------------------------------------------------------
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amt);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amt)
 }
 
 fn heal_all_own(state: &mut GameState, p: PlayerId, amt: u16) {

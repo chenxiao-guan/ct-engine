@@ -608,9 +608,8 @@ fn most_damaged_slot(state: &GameState, player: PlayerId) -> Option<SlotRef> {
 }
 
 #[inline]
-fn heal_slot(state: &mut GameState, player: PlayerId, sref: SlotRef, amount: u16) {
-    let slot = get_slot_mut(state, player, sref);
-    slot.damage = slot.damage.saturating_sub(amount);
+fn heal_slot(state: &mut GameState, player: PlayerId, sref: SlotRef, amount: u16) -> u16 {
+    ct_core::effect::heal_slot(state, player, sref, amount)
 }
 
 /// Pick the Pokémon we put back into hand: prefer a damaged / plain Benched slot, then the

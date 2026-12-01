@@ -401,6 +401,29 @@ pub fn apply_weakness_resistance(
     damage
 }
 
+/// Heal up to `amount` damage from a slot, clamped at the current damage.
+///
+/// Runs the `query_heal_amount` script hook first (Legendary Trench doubles the
+/// amount) and records `healed_turn` so "healed this turn" conditions can be
+/// queried. Returns the amount actually healed.
+pub fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    if amount == 0 {
+        return 0;
+    }
+    let mut amt = amount;
+    if let Some(hooks) = script_hooks() {
+        amt = (hooks.query_heal_amount)(state, owner, slot, amt);
+    }
+    let turn = state.turn;
+    let s = get_slot_mut(state, owner, slot);
+    let healed = amt.min(s.damage);
+    s.damage -= healed;
+    if healed > 0 {
+        s.healed_turn = turn;
+    }
+    healed
+}
+
 #[inline]
 pub fn get_slot(state: &GameState, owner: PlayerId, slot: SlotRef) -> &PokemonSlot {
     match slot {

@@ -2,12 +2,13 @@
 //! Noctowl (SCR) and Amulet of Hope (SSP).
 
 use ct_core::action::Action;
-use ct_core::cards::{card_def, script_hooks};
+use ct_core::cards::{CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef};
 use ct_sets::generated_cards::{
     CARD_CHARMANDER_OBF, CARD_DRAGAPULT_EX_TWM, CARD_PIDGEY_OBF,
+    CARD_TEAL_MASK_OGERPON_EX_TWM,
 };
 use ct_sets::init_standard;
 
@@ -16,6 +17,8 @@ const CARD_SAWSBUCK_TEF: CardDefId = 1013;
 const CARD_NOCTOWL_SCR: CardDefId = 1498;
 const CARD_AMULET_OF_HOPE: CardDefId = 1687;
 const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
+const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
+const CARD_WHIMSICOTT_TEF: CardDefId = 1011;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -52,6 +55,12 @@ fn give_to_bench(g: &mut GameState, player: u8, bench: usize, def: CardDefId) {
     let cid = g.players[player as usize].deck.pop().unwrap();
     g.cards[cid as usize].def_id = def;
     g.players[player as usize].bench[bench].pokemon_stack.push(cid);
+}
+
+fn put_stadium(g: &mut GameState, def: CardDefId) {
+    let cid = g.players[0].deck.pop().unwrap();
+    g.cards[cid as usize].def_id = def;
+    g.stadium = Some((0, cid));
 }
 
 fn give_to_hand(g: &mut GameState, player: u8, def: CardDefId) -> u8 {
@@ -168,4 +177,71 @@ fn amulet_of_hope_searches_three_on_ko() {
         }
         other => panic!("expected SearchDeck, got {other:?}"),
     }
+}
+
+
+#[test]
+fn heal_slot_clamps_and_records_healed_turn() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    g.players[0].active.damage = 50;
+    let turn = g.turn;
+
+    assert_eq!(
+        ct_core::effect::heal_slot(&mut g, 0, SlotRef::Active, 30),
+        30
+    );
+    assert_eq!(g.players[0].active.damage, 20);
+    assert_eq!(g.players[0].active.healed_turn, turn);
+
+    assert_eq!(
+        ct_core::effect::heal_slot(&mut g, 0, SlotRef::Active, 100),
+        20,
+        "heal is clamped at the current damage"
+    );
+    assert_eq!(g.players[0].active.damage, 0);
+}
+
+#[test]
+fn legendary_trench_doubles_every_heal() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_LEGENDARY_TRENCH);
+    g.players[0].active.damage = 100;
+
+    assert_eq!(
+        ct_core::effect::heal_slot(&mut g, 0, SlotRef::Active, 30),
+        60,
+        "Legendary Trench doubles the heal amount"
+    );
+    assert_eq!(g.players[0].active.damage, 40);
+
+    // Without the Stadium the same heal is 30.
+    g.stadium = None;
+    g.players[0].active.damage = 100;
+    assert_eq!(
+        ct_core::effect::heal_slot(&mut g, 0, SlotRef::Active, 30),
+        30
+    );
+}
+
+#[test]
+fn whimsicott_heals_active_grass_and_discards_its_energy() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    g.players[0].active.damage = 80;
+    for _ in 0..2 {
+        let cid = g.players[0].deck.pop().unwrap();
+        g.cards[cid as usize].def_id = CARD_GRASS_ENERGY;
+        g.players[0].active.energies.push(cid);
+    }
+    let discard_before = g.players[0].discard.len();
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_WHIMSICOTT_TEF);
+
+    assert_eq!(g.players[0].active.damage, 0, "all damage healed");
+    assert_eq!(g.players[0].active.energies.len(), 0, "all Energy discarded");
+    assert_eq!(g.players[0].discard.len(), discard_before + 2);
 }
