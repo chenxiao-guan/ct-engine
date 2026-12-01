@@ -58,7 +58,20 @@ const SET_FOLDER_TO_CODE = {
   'SVP Black Star Promos': 'PR-SV',
 };
 
-const VALID_REG_MARKS = new Set(['G', 'H', 'I']);
+const MEGA_FOLDER_TO_CODE = {
+  'Mega Evolution': 'MEG',
+  'Phantasmal Flames': 'PFL',
+  'Ascended Heroes': 'ASC',
+  'Perfect Order': 'POR',
+  'Chaos Rising': 'CHR',
+  'Pitch Black': 'PBL',
+  'Delta Reign': 'DLR',
+  '30th Celebration': '30TH',
+  'Mega Evolution Energy': 'MEE',
+  'MEP Black Star Promos': 'MEP',
+};
+
+const VALID_REG_MARKS = new Set(['G', 'H', 'I', 'J']);
 
 const ENERGY_MAP = {
   Grass: 'EnergyType::Grass',
@@ -149,36 +162,43 @@ function rustStr(s) {
   return JSON.stringify(s);
 }
 
-// Collect all cards across SV sets
-const svRoot = path.join(tcgdexDir, 'data', 'Scarlet & Violet');
+// Collect all cards across Scarlet & Violet FIRST (preserves IDs 19..2371!), then Mega Evolution (2371+)
 const rawPrints = [];
 
-for (const [folder, setCode] of Object.entries(SET_FOLDER_TO_CODE)) {
-  const dir = path.join(svRoot, folder);
-  if (!fs.existsSync(dir)) continue;
-  const files = fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.ts'))
-    .sort();
+const SERIES_LIST = [
+  [path.join(tcgdexDir, 'data', 'Scarlet & Violet'), SET_FOLDER_TO_CODE],
+  [path.join(tcgdexDir, 'data', 'Mega Evolution'), MEGA_FOLDER_TO_CODE],
+];
 
-  for (const file of files) {
-    const card = parseCardTs(path.join(dir, file));
-    if (!card) continue;
-    const name = getEn(card.name).trim();
-    if (!name) continue;
-    const number = normalizeNum(file);
-    const category = card.category;
-    const regMark = card.regulationMark || '';
+for (const [seriesRoot, folderMap] of SERIES_LIST) {
+  if (!fs.existsSync(seriesRoot)) continue;
+  for (const [folder, setCode] of Object.entries(folderMap)) {
+    const dir = path.join(seriesRoot, folder);
+    if (!fs.existsSync(dir)) continue;
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.ts'))
+      .sort();
 
-    // Allow Basic Energies regardless of regMark, otherwise require G/H/I
-    const isBasicEnergy =
-      category === 'Energy' &&
-      (card.energyType === 'Normal' || name in BASIC_ENERGY_NAME_TO_ID);
-    if (!isBasicEnergy && !VALID_REG_MARKS.has(regMark)) {
-      continue;
+    for (const file of files) {
+      const card = parseCardTs(path.join(dir, file));
+      if (!card) continue;
+      const name = getEn(card.name).trim();
+      if (!name) continue;
+      const number = normalizeNum(file);
+      const category = card.category;
+      const regMark = card.regulationMark || '';
+
+      // Allow Basic Energies regardless of regMark, otherwise require G/H/I/J
+      const isBasicEnergy =
+        category === 'Energy' &&
+        (card.energyType === 'Normal' || name in BASIC_ENERGY_NAME_TO_ID);
+      if (!isBasicEnergy && !VALID_REG_MARKS.has(regMark)) {
+        continue;
+      }
+
+      rawPrints.push({ setCode, number, name, card, isBasicEnergy });
     }
-
-    rawPrints.push({ setCode, number, name, card, isBasicEnergy });
   }
 }
 
@@ -518,7 +538,8 @@ for (const fc of functionalCards) {
       : 'None';
   const retreat = c.category === 'Pokemon' ? Number(c.retreat ?? 0) : 0;
   const isEx = c.suffix === 'EX' || c.suffix === 'ex' || /\bex$/.test(fc.name);
-  const prizeVal = c.category === 'Pokemon' ? (isEx ? 2 : 1) : 0;
+  const isMegaEx = isEx && fc.name.startsWith('Mega ');
+  const prizeVal = c.category === 'Pokemon' ? (isMegaEx ? 3 : isEx ? 2 : 1) : 0;
   const flags = computeFlags(c, fc.name);
   const atkRef = (c.attacks || []).length > 0 ? `&ATK_${fc.defId}` : '&[]';
 

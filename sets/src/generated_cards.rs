@@ -9,7 +9,7 @@ pub const CARD_FIGHTING_ENERGY: CardDefId = 16;
 pub const CARD_DARKNESS_ENERGY: CardDefId = 17;
 pub const CARD_METAL_ENERGY: CardDefId = 18;
 
-pub const NUM_STANDARD_CARDS: usize = 2371;
+pub const NUM_STANDARD_CARDS: usize = 3229;
 
 static ATK_19: [AttackDef; 1] = [
     AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::HealSelf(20) },
@@ -7402,6 +7402,2650 @@ static ATK_2369: [AttackDef; 1] = [
 static ATK_2370: [AttackDef; 1] = [
     AttackDef { name: "Strumming Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 240, extra: AttackExtra::DiscardSelfEnergy(2) },
 ];
+static ATK_2371: [AttackDef; 1] = [
+    AttackDef { name: "Bind Down", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::CannotRetreatNextTurn },
+];
+static ATK_2372: [AttackDef; 1] = [
+    AttackDef { name: "Razor Leaf", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2373: [AttackDef; 1] = [
+    AttackDef { name: "Jungle Dump", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 240, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_2374: [AttackDef; 1] = [
+    AttackDef { name: "Jam-Packed", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2375: [AttackDef; 2] = [
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+    AttackDef { name: "Stomping Wood", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2376: [AttackDef; 2] = [
+    AttackDef { name: "Poison Powder", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+    AttackDef { name: "Hook", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2377: [AttackDef; 2] = [
+    AttackDef { name: "Absorb", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
+    AttackDef { name: "Pumped-Up Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2378: [AttackDef; 1] = [
+    AttackDef { name: "Razor Leaf", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2379: [AttackDef; 1] = [
+    AttackDef { name: "Push Down", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2380: [AttackDef; 1] = [
+    AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2381: [AttackDef; 1] = [
+    AttackDef { name: "Rollout", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2382: [AttackDef; 2] = [
+    AttackDef { name: "Traverse Time", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Solar Cutter", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2383: [AttackDef; 2] = [
+    AttackDef { name: "Nap", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(20) },
+    AttackDef { name: "Seed Bomb", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2384: [AttackDef; 2] = [
+    AttackDef { name: "Pound", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Low Kick", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2385: [AttackDef; 2] = [
+    AttackDef { name: "Reversing Gust", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Perplex", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 100, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+];
+static ATK_2386: [AttackDef; 1] = [
+    AttackDef { name: "Scratch", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2387: [AttackDef; 1] = [
+    AttackDef { name: "U-turn", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 90, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_2388: [AttackDef; 1] = [
+    AttackDef { name: "Earthen Power", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2389: [AttackDef; 2] = [
+    AttackDef { name: "Stampede", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2390: [AttackDef; 2] = [
+    AttackDef { name: "Supernatural Shapeshifter", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2391: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Flare", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2392: [AttackDef; 2] = [
+    AttackDef { name: "Roasting Heat", cost: &[EnergyType::Fire], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Volcanic Meteor", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 280, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2393: [AttackDef; 1] = [
+    AttackDef { name: "Flare", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2394: [AttackDef; 1] = [
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+];
+static ATK_2395: [AttackDef; 2] = [
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Backfire", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2396: [AttackDef; 1] = [
+    AttackDef { name: "Wild Kick", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_2397: [AttackDef; 1] = [
+    AttackDef { name: "Jumping Kick", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2398: [AttackDef; 1] = [
+    AttackDef { name: "Turbo Flare", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2399: [AttackDef; 2] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2400: [AttackDef; 2] = [
+    AttackDef { name: "Coiling Crush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Heat Crawler", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2401: [AttackDef; 1] = [
+    AttackDef { name: "Scorching Earth", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2402: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Waterfall", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2403: [AttackDef; 2] = [
+    AttackDef { name: "Vise Grip", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2404: [AttackDef; 2] = [
+    AttackDef { name: "Riptide", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Swirling Waves", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2405: [AttackDef; 2] = [
+    AttackDef { name: "Beat", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Icy Snow", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2406: [AttackDef; 2] = [
+    AttackDef { name: "Hammer-lanche", cost: &[EnergyType::Water, EnergyType::Water], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Frost Barrier", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 200, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+];
+static ATK_2407: [AttackDef; 1] = [
+    AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Water], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2408: [AttackDef; 1] = [
+    AttackDef { name: "Aqua Launcher", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 210, extra: AttackExtra::None },
+];
+static ATK_2409: [AttackDef; 1] = [
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_2410: [AttackDef; 1] = [
+    AttackDef { name: "Double Stab", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 30 } },
+];
+static ATK_2411: [AttackDef; 2] = [
+    AttackDef { name: "Bring Down", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Water Shot", cost: &[EnergyType::Water], damage: 110, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_2412: [AttackDef; 1] = [
+    AttackDef { name: "Hide", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2413: [AttackDef; 1] = [
+    AttackDef { name: "Chilling Wings", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2414: [AttackDef; 2] = [
+    AttackDef { name: "Freezing Headbutt", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Tackle", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2415: [AttackDef; 1] = [
+    AttackDef { name: "Beam", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2416: [AttackDef; 1] = [
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_2417: [AttackDef; 2] = [
+    AttackDef { name: "Upper Spark", cost: &[EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Flashing Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 160, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2418: [AttackDef; 1] = [
+    AttackDef { name: "Electro Fall", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2419: [AttackDef; 1] = [
+    AttackDef { name: "Thunder Jolt", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2420: [AttackDef; 2] = [
+    AttackDef { name: "Flash Ray", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Riotous Blasting", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2421: [AttackDef; 1] = [
+    AttackDef { name: "Electrified Incisors", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2422: [AttackDef; 1] = [
+    AttackDef { name: "Double Scratch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
+];
+static ATK_2423: [AttackDef; 2] = [
+    AttackDef { name: "Dazzle Blast", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+    AttackDef { name: "Head Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2424: [AttackDef; 1] = [
+    AttackDef { name: "Teleportation Attack", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_2425: [AttackDef; 1] = [
+    AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2426: [AttackDef; 1] = [
+    AttackDef { name: "Powerful Hand", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2427: [AttackDef; 1] = [
+    AttackDef { name: "Psychic", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2428: [AttackDef; 2] = [
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2429: [AttackDef; 2] = [
+    AttackDef { name: "Call Sign", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Psyshot", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2430: [AttackDef; 2] = [
+    AttackDef { name: "Overflowing Wishes", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Mega Symphonia", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2431: [AttackDef; 1] = [
+    AttackDef { name: "Damage Beat", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::BonusPerOppDamageCounter(20) },
+];
+static ATK_2432: [AttackDef; 1] = [
+    AttackDef { name: "Triple Spin", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
+];
+static ATK_2433: [AttackDef; 1] = [
+    AttackDef { name: "Psychic Sphere", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2434: [AttackDef; 2] = [
+    AttackDef { name: "Geo Gate", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bright Horns", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2435: [AttackDef; 2] = [
+    AttackDef { name: "Stampede", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Take Down", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2436: [AttackDef; 2] = [
+    AttackDef { name: "Horrifying Bite", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2437: [AttackDef; 1] = [
+    AttackDef { name: "Slap", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2438: [AttackDef; 2] = [
+    AttackDef { name: "Dig Claws", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Mud-Slap", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2439: [AttackDef; 2] = [
+    AttackDef { name: "Sand Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Mud Shot", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2440: [AttackDef; 2] = [
+    AttackDef { name: "Bind", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Strength", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2441: [AttackDef; 1] = [
+    AttackDef { name: "Pow-Pow Punching", cost: &[], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2442: [AttackDef; 2] = [
+    AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Confront", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2443: [AttackDef; 1] = [
+    AttackDef { name: "Wild Press", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 210, extra: AttackExtra::SelfRecoil(70) },
+];
+static ATK_2444: [AttackDef; 1] = [
+    AttackDef { name: "Power Gem", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2445: [AttackDef; 1] = [
+    AttackDef { name: "Cosmic Beam", cost: &[EnergyType::Fighting], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2446: [AttackDef; 1] = [
+    AttackDef { name: "Accelerating Stab", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2447: [AttackDef; 2] = [
+    AttackDef { name: "Aura Jab", cost: &[EnergyType::Fighting], damage: 130, extra: AttackExtra::None },
+    AttackDef { name: "Mega Brave", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 270, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2448: [AttackDef; 1] = [
+    AttackDef { name: "Smack", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2449: [AttackDef; 1] = [
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Fighting], damage: 70, extra: AttackExtra::SelfRecoil(20) },
+];
+static ATK_2450: [AttackDef; 1] = [
+    AttackDef { name: "Shadowy Side Kick", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2451: [AttackDef; 2] = [
+    AttackDef { name: "Stony Kick", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::SnipeBenchDamage(20) },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 140, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2452: [AttackDef; 1] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2453: [AttackDef; 1] = [
+    AttackDef { name: "Rock Hurl", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2454: [AttackDef; 1] = [
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2455: [AttackDef; 2] = [
+    AttackDef { name: "Vise Grip", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Cutting Riposte", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2456: [AttackDef; 2] = [
+    AttackDef { name: "Terminal Period", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Claw of Darkness", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2457: [AttackDef; 1] = [
+    AttackDef { name: "Mountain Breaker", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::MillOpponentDeck(1) },
+];
+static ATK_2458: [AttackDef; 2] = [
+    AttackDef { name: "Clutch", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::CannotRetreatNextTurn },
+    AttackDef { name: "Dark Feather", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2459: [AttackDef; 1] = [
+    AttackDef { name: "Darkness Fang", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2460: [AttackDef; 2] = [
+    AttackDef { name: "Greedy Hunt", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Pitch-Black Fangs", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2461: [AttackDef; 1] = [
+    AttackDef { name: "Poison Jab", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+];
+static ATK_2462: [AttackDef; 1] = [
+    AttackDef { name: "Miraculous Paint", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2463: [AttackDef; 2] = [
+    AttackDef { name: "Welcoming Tail", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Skull Bash", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2464: [AttackDef; 2] = [
+    AttackDef { name: "Gobble Down", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Huge Bite", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 260, extra: AttackExtra::None },
+];
+static ATK_2465: [AttackDef; 2] = [
+    AttackDef { name: "Beam", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Chrono Burst", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2466: [AttackDef; 1] = [
+    AttackDef { name: "Beat", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2467: [AttackDef; 1] = [
+    AttackDef { name: "Light Punch", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2468: [AttackDef; 1] = [
+    AttackDef { name: "Windup Swing", cost: &[EnergyType::Metal], damage: 240, extra: AttackExtra::None },
+];
+static ATK_2469: [AttackDef; 2] = [
+    AttackDef { name: "All-You-Can-Grab", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Speed Attack", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2470: [AttackDef; 2] = [
+    AttackDef { name: "Strafe", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Illusory Impulse", cost: &[EnergyType::Fire, EnergyType::Psychic, EnergyType::Colorless], damage: 300, extra: AttackExtra::None },
+];
+static ATK_2471: [AttackDef; 1] = [
+    AttackDef { name: "Dragon Claw", cost: &[EnergyType::Water, EnergyType::Psychic, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2472: [AttackDef; 1] = [
+    AttackDef { name: "Pluck", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2473: [AttackDef; 1] = [
+    AttackDef { name: "Repeating Drill", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 5, per_heads: 30 } },
+];
+static ATK_2474: [AttackDef; 1] = [
+    AttackDef { name: "Rapid-Fire Combo", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2475: [AttackDef; 2] = [
+    AttackDef { name: "Quick Gift", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2476: [AttackDef; 2] = [
+    AttackDef { name: "Bellyful of Milk", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2477: [AttackDef; 2] = [
+    AttackDef { name: "Charm", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Skip", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2478: [AttackDef; 2] = [
+    AttackDef { name: "Dashing Kick", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spiral Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2479: [AttackDef; 2] = [
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2480: [AttackDef; 1] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2481: [AttackDef; 2] = [
+    AttackDef { name: "Light Punch", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Flop", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2482: [AttackDef; 2] = [
+    AttackDef { name: "Knuckle Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Hyper Lariat", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2498: [AttackDef; 1] = [
+    AttackDef { name: "Seed Bomb", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2499: [AttackDef; 1] = [
+    AttackDef { name: "Disperse Drool", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2500: [AttackDef; 2] = [
+    AttackDef { name: "Pollen Bomb", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Lively Flower", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2501: [AttackDef; 2] = [
+    AttackDef { name: "Juggernaut Horn", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 100, extra: AttackExtra::None },
+    AttackDef { name: "Mountain Ramming", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 170, extra: AttackExtra::MillOpponentDeck(2) },
+];
+static ATK_2502: [AttackDef; 1] = [
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2503: [AttackDef; 1] = [
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_2504: [AttackDef; 1] = [
+    AttackDef { name: "Lunge Out", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2505: [AttackDef; 2] = [
+    AttackDef { name: "Bug's Cannon", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Speed Attack", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2506: [AttackDef; 1] = [
+    AttackDef { name: "Flail Around", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 10 } },
+];
+static ATK_2507: [AttackDef; 2] = [
+    AttackDef { name: "Low Kick", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Jumping Shot", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2508: [AttackDef; 1] = [
+    AttackDef { name: "Live Coal", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2509: [AttackDef; 1] = [
+    AttackDef { name: "Steady Firebreathing", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2510: [AttackDef; 1] = [
+    AttackDef { name: "Inferno X", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2511: [AttackDef; 1] = [
+    AttackDef { name: "Fighting Wings", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2512: [AttackDef; 1] = [
+    AttackDef { name: "Blaze Ball", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2513: [AttackDef; 1] = [
+    AttackDef { name: "Blaze Ball", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2514: [AttackDef; 2] = [
+    AttackDef { name: "Combustion", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Burning Flare", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 240, extra: AttackExtra::SelfRecoil(60) },
+];
+static ATK_2515: [AttackDef; 1] = [
+    AttackDef { name: "Fire Wing", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2516: [AttackDef; 2] = [
+    AttackDef { name: "Gather Strength", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Chop", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2517: [AttackDef; 1] = [
+    AttackDef { name: "Infernal Slash", cost: &[EnergyType::Fire], damage: 220, extra: AttackExtra::None },
+];
+static ATK_2518: [AttackDef; 1] = [
+    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::HealSelf(20) },
+];
+static ATK_2519: [AttackDef; 1] = [
+    AttackDef { name: "Slam", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 70 } },
+];
+static ATK_2520: [AttackDef; 2] = [
+    AttackDef { name: "Stampede", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Icy Snow", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2521: [AttackDef; 2] = [
+    AttackDef { name: "Rising Lunge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipBonusDamage(30) },
+    AttackDef { name: "Frost Smash", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2522: [AttackDef; 2] = [
+    AttackDef { name: "Wreck", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Blizzard Edge", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2523: [AttackDef; 1] = [
+    AttackDef { name: "Crystal Fall", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2524: [AttackDef; 2] = [
+    AttackDef { name: "Call for Support", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2525: [AttackDef; 2] = [
+    AttackDef { name: "Peck", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Targeted Dive", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2526: [AttackDef; 1] = [
+    AttackDef { name: "Thunderbolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2527: [AttackDef; 1] = [
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_2528: [AttackDef; 1] = [
+    AttackDef { name: "Electric Run", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::CoinFlipBonusDamage(70) },
+];
+static ATK_2529: [AttackDef; 2] = [
+    AttackDef { name: "Growl", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Tiny Charge", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2530: [AttackDef; 1] = [
+    AttackDef { name: "Electric Punch", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2531: [AttackDef; 1] = [
+    AttackDef { name: "Voltaic Fist", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2532: [AttackDef; 1] = [
+    AttackDef { name: "Petty Grudge", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2533: [AttackDef; 1] = [
+    AttackDef { name: "Hexa-Magic", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2534: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2535: [AttackDef; 2] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Finishing Blow", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2536: [AttackDef; 2] = [
+    AttackDef { name: "Swelling Light", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Aurora Beam", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2537: [AttackDef; 2] = [
+    AttackDef { name: "Soothing Melody", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2538: [AttackDef; 1] = [
+    AttackDef { name: "Garland Ray", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2539: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Scratch", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2540: [AttackDef; 1] = [
+    AttackDef { name: "Draining Kiss", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::HealSelf(10) },
+];
+static ATK_2541: [AttackDef; 1] = [
+    AttackDef { name: "Sweet Circle", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2542: [AttackDef; 1] = [
+    AttackDef { name: "Limit Break", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2543: [AttackDef; 1] = [
+    AttackDef { name: "Sneaky Placement", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2544: [AttackDef; 1] = [
+    AttackDef { name: "Psychic Sphere", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2545: [AttackDef; 2] = [
+    AttackDef { name: "Raging Charge", cost: &[EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edge", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 70, extra: AttackExtra::SelfRecoil(20) },
+];
+static ATK_2546: [AttackDef; 1] = [
+    AttackDef { name: "Poison Jab", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+];
+static ATK_2547: [AttackDef; 1] = [
+    AttackDef { name: "Poison Ring", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2548: [AttackDef; 1] = [
+    AttackDef { name: "Double Headbutt", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
+];
+static ATK_2549: [AttackDef; 1] = [
+    AttackDef { name: "Super Vibration", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2550: [AttackDef; 1] = [
+    AttackDef { name: "Cutting Wind", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2551: [AttackDef; 1] = [
+    AttackDef { name: "Petty Grudge", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2552: [AttackDef; 1] = [
+    AttackDef { name: "Spooky Shot", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2553: [AttackDef; 1] = [
+    AttackDef { name: "Void Gale", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 230, extra: AttackExtra::None },
+];
+static ATK_2554: [AttackDef; 1] = [
+    AttackDef { name: "Ambush", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_2555: [AttackDef; 2] = [
+    AttackDef { name: "Wind of Darkness", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Sniping Feathers", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2556: [AttackDef; 1] = [
+    AttackDef { name: "Cocky Claw", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2557: [AttackDef; 1] = [
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2558: [AttackDef; 2] = [
+    AttackDef { name: "Greedy Fang", cost: &[EnergyType::Darkness], damage: 70, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Hungry Jaws", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2559: [AttackDef; 1] = [
+    AttackDef { name: "Pitch-Black Fangs", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2560: [AttackDef; 2] = [
+    AttackDef { name: "Allure", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Dark Cutter", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2561: [AttackDef; 2] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Rear Kick", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2562: [AttackDef; 2] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Confront", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2563: [AttackDef; 2] = [
+    AttackDef { name: "Vengeful Fang", cost: &[EnergyType::Darkness], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2564: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Playful Kick", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2565: [AttackDef; 1] = [
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2566: [AttackDef; 2] = [
+    AttackDef { name: "Shatter", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Power Rush", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2567: [AttackDef; 1] = [
+    AttackDef { name: "Iron Feathers", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 210, extra: AttackExtra::SelfDamageReductionNextTurn(60) },
+];
+static ATK_2568: [AttackDef; 2] = [
+    AttackDef { name: "Iron Defense", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Rollout", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2569: [AttackDef; 2] = [
+    AttackDef { name: "Triple Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(3) },
+    AttackDef { name: "Tool Drop", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2570: [AttackDef; 2] = [
+    AttackDef { name: "Find a Friend", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2571: [AttackDef; 1] = [
+    AttackDef { name: "Hyper Beam", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2572: [AttackDef; 1] = [
+    AttackDef { name: "Coated Attack", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2573: [AttackDef; 1] = [
+    AttackDef { name: "Ball Roll", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::FlipUntilTailsDamage(20) },
+];
+static ATK_2574: [AttackDef; 2] = [
+    AttackDef { name: "Round", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Seismic Toss", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2575: [AttackDef; 1] = [
+    AttackDef { name: "Astonish", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2576: [AttackDef; 2] = [
+    AttackDef { name: "Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Dual Tail", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2577: [AttackDef; 2] = [
+    AttackDef { name: "Energizing Sketch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hook", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2578: [AttackDef; 1] = [
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_2579: [AttackDef; 1] = [
+    AttackDef { name: "Slash", cost: &[EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2580: [AttackDef; 2] = [
+    AttackDef { name: "Run Around", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
+    AttackDef { name: "Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2581: [AttackDef; 2] = [
+    AttackDef { name: "Gale Thrust", cost: &[EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Spiky Hopper", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2592: [AttackDef; 1] = [
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2593: [AttackDef; 1] = [
+    AttackDef { name: "Poison Spray", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+];
+static ATK_2594: [AttackDef; 1] = [
+    AttackDef { name: "Bloom Powder", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2595: [AttackDef; 1] = [
+    AttackDef { name: "Vine Slap", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2596: [AttackDef; 2] = [
+    AttackDef { name: "Melt", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Leafy Cyclone", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 70, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2597: [AttackDef; 2] = [
+    AttackDef { name: "Flower Garden Rondo", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2598: [AttackDef; 1] = [
+    AttackDef { name: "Bind", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_2599: [AttackDef; 2] = [
+    AttackDef { name: "Growl", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Seed Bomb", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2600: [AttackDef; 1] = [
+    AttackDef { name: "Leaf Step", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2601: [AttackDef; 1] = [
+    AttackDef { name: "Giant Bouquet", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2602: [AttackDef; 1] = [
+    AttackDef { name: "Bug Bite", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2603: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2604: [AttackDef; 2] = [
+    AttackDef { name: "Stun Spore", cost: &[EnergyType::Grass], damage: 40, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Energy Straw", cost: &[EnergyType::Grass], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2605: [AttackDef; 1] = [
+    AttackDef { name: "Trading Places", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_2606: [AttackDef; 1] = [
+    AttackDef { name: "Twilight Poison", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2607: [AttackDef; 1] = [
+    AttackDef { name: "Fire Claws", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2608: [AttackDef; 1] = [
+    AttackDef { name: "Heat Blast", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2609: [AttackDef; 1] = [
+    AttackDef { name: "Explosion Y", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2610: [AttackDef; 1] = [
+    AttackDef { name: "Flare Fall", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2611: [AttackDef; 1] = [
+    AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2612: [AttackDef; 2] = [
+    AttackDef { name: "Roasting Burn", cost: &[EnergyType::Fire], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Power Stomp", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 170, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2613: [AttackDef; 1] = [
+    AttackDef { name: "Steady Firebreathing", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2614: [AttackDef; 1] = [
+    AttackDef { name: "Super Singe", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+];
+static ATK_2615: [AttackDef; 1] = [
+    AttackDef { name: "Crimson Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 320, extra: AttackExtra::SelfRecoil(60) },
+];
+static ATK_2616: [AttackDef; 1] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2617: [AttackDef; 1] = [
+    AttackDef { name: "Hydro Pump", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2618: [AttackDef; 1] = [
+    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Water, EnergyType::Water], damage: 40, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2619: [AttackDef; 1] = [
+    AttackDef { name: "Crunch", cost: &[EnergyType::Water, EnergyType::Water], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2620: [AttackDef; 1] = [
+    AttackDef { name: "Mortal Crunch", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2621: [AttackDef; 1] = [
+    AttackDef { name: "Chilly", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2622: [AttackDef; 2] = [
+    AttackDef { name: "Resentful Refrain", cost: &[EnergyType::Water], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Absolute Snow", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
+];
+static ATK_2623: [AttackDef; 2] = [
+    AttackDef { name: "Regi Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Ice Prison", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2624: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Icy Snow", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2625: [AttackDef; 2] = [
+    AttackDef { name: "Flop", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Sheer Cold", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2626: [AttackDef; 2] = [
+    AttackDef { name: "Snow Coating", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Blizzard", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2627: [AttackDef; 1] = [
+    AttackDef { name: "Icicle", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2628: [AttackDef; 1] = [
+    AttackDef { name: "Cold Cyclone", cost: &[EnergyType::Water, EnergyType::Water], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2629: [AttackDef; 2] = [
+    AttackDef { name: "Ice Shot", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::SnipeBenchDamage(20) },
+    AttackDef { name: "Frosty Typhoon", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2630: [AttackDef; 2] = [
+    AttackDef { name: "Tail Smack", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Tiny Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2631: [AttackDef; 2] = [
+    AttackDef { name: "Quick Blow", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(50) },
+    AttackDef { name: "Strong Volt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2632: [AttackDef; 1] = [
+    AttackDef { name: "Hundred-Hitting Ball", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2633: [AttackDef; 1] = [
+    AttackDef { name: "Hold Still", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(10) },
+];
+static ATK_2634: [AttackDef; 1] = [
+    AttackDef { name: "Electric Ball", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2635: [AttackDef; 2] = [
+    AttackDef { name: "Split Bomb", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Disaster Shock", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 190, extra: AttackExtra::None },
+];
+static ATK_2636: [AttackDef; 1] = [
+    AttackDef { name: "Pouncing Trap", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2637: [AttackDef; 1] = [
+    AttackDef { name: "Zap Kick", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2638: [AttackDef; 1] = [
+    AttackDef { name: "Powerful Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2639: [AttackDef; 2] = [
+    AttackDef { name: "Fast Flight", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Blast", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2640: [AttackDef; 1] = [
+    AttackDef { name: "Spiky Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 120, extra: AttackExtra::DrawCards(2) },
+];
+static ATK_2641: [AttackDef; 2] = [
+    AttackDef { name: "Slashing Claw", cost: &[EnergyType::Lightning], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Hadron Spark", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2642: [AttackDef; 1] = [
+    AttackDef { name: "Focused Wish", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_2643: [AttackDef; 2] = [
+    AttackDef { name: "Tri Kinesis", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Double-Edge", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2644: [AttackDef; 2] = [
+    AttackDef { name: "Hide", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Flop", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2645: [AttackDef; 1] = [
+    AttackDef { name: "Energized Balloon", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2646: [AttackDef; 1] = [
+    AttackDef { name: "Ascension", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2647: [AttackDef; 1] = [
+    AttackDef { name: "Assassin's Magic", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2648: [AttackDef; 2] = [
+    AttackDef { name: "Roto Call", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Gadget Show", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2649: [AttackDef; 1] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2650: [AttackDef; 2] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Psychic], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2651: [AttackDef; 1] = [
+    AttackDef { name: "Splashing Dodge", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2652: [AttackDef; 2] = [
+    AttackDef { name: "Horrifying Revenge", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Corner", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::CannotRetreatNextTurn },
+];
+static ATK_2653: [AttackDef; 2] = [
+    AttackDef { name: "Spooky Shot", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Phantasmal Barrage", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2654: [AttackDef; 1] = [
+    AttackDef { name: "Relentless Burrowing", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2655: [AttackDef; 1] = [
+    AttackDef { name: "Mud Shot", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2656: [AttackDef; 2] = [
+    AttackDef { name: "Spin and Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Low Kick", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2657: [AttackDef; 2] = [
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2658: [AttackDef; 1] = [
+    AttackDef { name: "Seventh Kick", cost: &[EnergyType::Fighting], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2659: [AttackDef; 2] = [
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Megaton Fall", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2660: [AttackDef; 2] = [
+    AttackDef { name: "Big Bite", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::CannotRetreatNextTurn },
+    AttackDef { name: "Flopping Trap", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2661: [AttackDef; 1] = [
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2662: [AttackDef; 1] = [
+    AttackDef { name: "Somersault Dive", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2663: [AttackDef; 1] = [
+    AttackDef { name: "Counter Jewel", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2664: [AttackDef; 1] = [
+    AttackDef { name: "Mud-Slap", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2665: [AttackDef; 2] = [
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::SelfDamageReductionNextTurn(20) },
+    AttackDef { name: "Power Gem", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2666: [AttackDef; 2] = [
+    AttackDef { name: "Tar Cannon", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bulky Bump", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::DiscardSelfEnergy(3) },
+];
+static ATK_2667: [AttackDef; 2] = [
+    AttackDef { name: "Orichalcum Fang", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Impact Blow", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2668: [AttackDef; 2] = [
+    AttackDef { name: "Light Punch", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Settle the Score", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2669: [AttackDef; 2] = [
+    AttackDef { name: "Rocket Feathers", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2670: [AttackDef; 1] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2671: [AttackDef; 2] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Claw Slash", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2672: [AttackDef; 2] = [
+    AttackDef { name: "Scarring Shout", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerOppDamageCounter(70) },
+    AttackDef { name: "Punk Smash", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_2673: [AttackDef; 1] = [
+    AttackDef { name: "Knock Off", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2674: [AttackDef; 1] = [
+    AttackDef { name: "Outlaw Leg", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2675: [AttackDef; 1] = [
+    AttackDef { name: "Flap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2676: [AttackDef; 2] = [
+    AttackDef { name: "Bone Shot", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Vulture Claw", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2677: [AttackDef; 2] = [
+    AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Master's Punch", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2678: [AttackDef; 2] = [
+    AttackDef { name: "Filch", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Knuckle Impact", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 130, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2679: [AttackDef; 1] = [
+    AttackDef { name: "Mochi Rush", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2680: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bite", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2681: [AttackDef; 2] = [
+    AttackDef { name: "Regi Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Protecting Steel", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 140, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
+];
+static ATK_2682: [AttackDef; 1] = [
+    AttackDef { name: "Push Down", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2683: [AttackDef; 1] = [
+    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Metal], damage: 50, extra: AttackExtra::DrawCards(2) },
+];
+static ATK_2684: [AttackDef; 1] = [
+    AttackDef { name: "Double-Edged Slash", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 180, extra: AttackExtra::SelfRecoil(50) },
+];
+static ATK_2685: [AttackDef; 2] = [
+    AttackDef { name: "Stun Needle", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Spiky Rolling", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2686: [AttackDef; 1] = [
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2687: [AttackDef; 1] = [
+    AttackDef { name: "Tail Snap", cost: &[EnergyType::Water, EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2688: [AttackDef; 1] = [
+    AttackDef { name: "Ryuno Glide", cost: &[EnergyType::Water, EnergyType::Lightning, EnergyType::Lightning], damage: 330, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2689: [AttackDef; 2] = [
+    AttackDef { name: "Breakthrough Assault", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Claw", cost: &[EnergyType::Fire, EnergyType::Lightning, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2690: [AttackDef; 2] = [
+    AttackDef { name: "Shred", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Rampaging Thunder", cost: &[EnergyType::Fire, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 250, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2691: [AttackDef; 2] = [
+    AttackDef { name: "Knickknack Carrying", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bite", cost: &[EnergyType::Psychic, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2692: [AttackDef; 2] = [
+    AttackDef { name: "Agility", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Enhanced Blade", cost: &[EnergyType::Psychic, EnergyType::Darkness], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2693: [AttackDef; 2] = [
+    AttackDef { name: "Comet Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 30 } },
+    AttackDef { name: "Wicked Impact", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2694: [AttackDef; 1] = [
+    AttackDef { name: "Rising Lunge", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_2695: [AttackDef; 1] = [
+    AttackDef { name: "Work Rush", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2696: [AttackDef; 1] = [
+    AttackDef { name: "Cat Kick", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2697: [AttackDef; 2] = [
+    AttackDef { name: "Cat Kick", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Energy Crush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2698: [AttackDef; 2] = [
+    AttackDef { name: "Spike Draw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Wild Scissors", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2699: [AttackDef; 2] = [
+    AttackDef { name: "Minor Errand-Running", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Glide", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2700: [AttackDef; 2] = [
+    AttackDef { name: "Flap", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Razor Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2701: [AttackDef; 2] = [
+    AttackDef { name: "Facade", cost: &[EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Feathery Strike", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2702: [AttackDef; 2] = [
+    AttackDef { name: "Kaleidowaltz", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Ear Force", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2703: [AttackDef; 1] = [
+    AttackDef { name: "Peck the Wound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2704: [AttackDef; 2] = [
+    AttackDef { name: "Clutch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::CannotRetreatNextTurn },
+    AttackDef { name: "Brave Bird", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2705: [AttackDef; 1] = [
+    AttackDef { name: "Dozing Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2706: [AttackDef; 2] = [
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Strike", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2716: [AttackDef; 1] = [
+    AttackDef { name: "Gooey Thread", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::CannotRetreatNextTurn },
+];
+static ATK_2717: [AttackDef; 1] = [
+    AttackDef { name: "Poison Ring", cost: &[EnergyType::Grass], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2718: [AttackDef; 2] = [
+    AttackDef { name: "Send Flowers", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Leaf Step", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2719: [AttackDef; 1] = [
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2720: [AttackDef; 1] = [
+    AttackDef { name: "Solar Cutter", cost: &[EnergyType::Grass], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2721: [AttackDef; 2] = [
+    AttackDef { name: "Regal Command", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Solar Coiling", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Grass], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2722: [AttackDef; 1] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2723: [AttackDef; 1] = [
+    AttackDef { name: "Hide", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2724: [AttackDef; 1] = [
+    AttackDef { name: "Blow Through", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2725: [AttackDef; 2] = [
+    AttackDef { name: "Find a Friend", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2726: [AttackDef; 2] = [
+    AttackDef { name: "Leafage", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Feather Shot", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2727: [AttackDef; 1] = [
+    AttackDef { name: "Crushing Arrow", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+];
+static ATK_2728: [AttackDef; 1] = [
+    AttackDef { name: "Flare", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2729: [AttackDef; 1] = [
+    AttackDef { name: "Fire Wing", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2730: [AttackDef; 1] = [
+    AttackDef { name: "Fire Claws", cost: &[EnergyType::Fire], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2731: [AttackDef; 2] = [
+    AttackDef { name: "Nasty Plot", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Dire Nails", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2732: [AttackDef; 1] = [
+    AttackDef { name: "Heat Breath", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::CoinFlipBonusDamage(80) },
+];
+static ATK_2733: [AttackDef; 2] = [
+    AttackDef { name: "Rain Splash", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Water], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2734: [AttackDef; 1] = [
+    AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Water], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2735: [AttackDef; 1] = [
+    AttackDef { name: "Water Gun", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2736: [AttackDef; 2] = [
+    AttackDef { name: "Jetting Blow", cost: &[EnergyType::Water], damage: 120, extra: AttackExtra::SnipeBenchDamage(50) },
+    AttackDef { name: "Nebula Beam", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::None },
+];
+static ATK_2737: [AttackDef; 2] = [
+    AttackDef { name: "Hydro Turn", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Surf", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2738: [AttackDef; 1] = [
+    AttackDef { name: "Icy Wind", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
+];
+static ATK_2739: [AttackDef; 1] = [
+    AttackDef { name: "Freezing Chill", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2740: [AttackDef; 2] = [
+    AttackDef { name: "Strength", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Powerful Steam", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_2741: [AttackDef; 1] = [
+    AttackDef { name: "Double Scratch", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
+];
+static ATK_2742: [AttackDef; 1] = [
+    AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2743: [AttackDef; 2] = [
+    AttackDef { name: "Incessant Onslaught", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+    AttackDef { name: "Strong Volt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2744: [AttackDef; 2] = [
+    AttackDef { name: "Tail Generator", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_2745: [AttackDef; 2] = [
+    AttackDef { name: "Follow Me", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Flop", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2746: [AttackDef; 1] = [
+    AttackDef { name: "Shooting Moons", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2747: [AttackDef; 1] = [
+    AttackDef { name: "Double Eater", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2748: [AttackDef; 2] = [
+    AttackDef { name: "Nap", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(20) },
+    AttackDef { name: "Stampede", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2749: [AttackDef; 2] = [
+    AttackDef { name: "Perplex", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+    AttackDef { name: "Psychic", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2750: [AttackDef; 2] = [
+    AttackDef { name: "Sweet Scent", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Ram", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2751: [AttackDef; 1] = [
+    AttackDef { name: "Draining Kiss", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_2752: [AttackDef; 1] = [
+    AttackDef { name: "Rolling Rocks", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2753: [AttackDef; 2] = [
+    AttackDef { name: "Rolling Rocks", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Obliterating Nose", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 260, extra: AttackExtra::DiscardSelfEnergy(3) },
+];
+static ATK_2754: [AttackDef; 2] = [
+    AttackDef { name: "Sand Attack", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Bite", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2755: [AttackDef; 2] = [
+    AttackDef { name: "Twister Spewing", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Heavy Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2756: [AttackDef; 2] = [
+    AttackDef { name: "Rock Tumble", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Screw Knuckle", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2757: [AttackDef; 2] = [
+    AttackDef { name: "Double Draw", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Scratch", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2758: [AttackDef; 1] = [
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2759: [AttackDef; 1] = [
+    AttackDef { name: "Get Angry", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerSelfDamageCounter(20) },
+];
+static ATK_2760: [AttackDef; 1] = [
+    AttackDef { name: "Wreak Havoc", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2761: [AttackDef; 1] = [
+    AttackDef { name: "Vengeful Kick", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2762: [AttackDef; 2] = [
+    AttackDef { name: "Gaia Wave", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 200, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+    AttackDef { name: "Nullifying Zero", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2763: [AttackDef; 1] = [
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_2764: [AttackDef; 1] = [
+    AttackDef { name: "Haunt", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2765: [AttackDef; 1] = [
+    AttackDef { name: "Mind Jack", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::BonusPerOppBench(30) },
+];
+static ATK_2766: [AttackDef; 1] = [
+    AttackDef { name: "Poison Jab", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+];
+static ATK_2767: [AttackDef; 2] = [
+    AttackDef { name: "Wrack Down", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Hazardous Tail", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2768: [AttackDef; 2] = [
+    AttackDef { name: "Soul Destroyer", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Dark Strike", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 210, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2769: [AttackDef; 2] = [
+    AttackDef { name: "Strafe", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Rising Blade", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2770: [AttackDef; 1] = [
+    AttackDef { name: "Sonic Ripper", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2771: [AttackDef; 1] = [
+    AttackDef { name: "Cut", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2772: [AttackDef; 1] = [
+    AttackDef { name: "Weaponized Swords", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2773: [AttackDef; 2] = [
+    AttackDef { name: "Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Metal Slash", cost: &[EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 230, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2774: [AttackDef; 1] = [
+    AttackDef { name: "Memory Lock", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2775: [AttackDef; 1] = [
+    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2776: [AttackDef; 2] = [
+    AttackDef { name: "Scrape Off", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Retaliatory Incisors", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2777: [AttackDef; 1] = [
+    AttackDef { name: "Tuck Tail", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2778: [AttackDef; 2] = [
+    AttackDef { name: "Gormandizer", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Collapse", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2779: [AttackDef; 1] = [
+    AttackDef { name: "Smash Kick", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2780: [AttackDef; 2] = [
+    AttackDef { name: "Earthquake", cost: &[EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+    AttackDef { name: "Whap Down", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2781: [AttackDef; 2] = [
+    AttackDef { name: "Chirp", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Peck", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2782: [AttackDef; 2] = [
+    AttackDef { name: "Hand Trim", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2785: [AttackDef; 1] = [
+    AttackDef { name: "Geobuster", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 350, extra: AttackExtra::None },
+];
+static ATK_2797: [AttackDef; 1] = [
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_2798: [AttackDef; 1] = [
+    AttackDef { name: "Hang Down", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2799: [AttackDef; 1] = [
+    AttackDef { name: "Rumbling Bees", cost: &[EnergyType::Grass], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2800: [AttackDef; 1] = [
+    AttackDef { name: "Chomp Whole", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2801: [AttackDef; 2] = [
+    AttackDef { name: "Beat", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Spike Sting", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2802: [AttackDef; 2] = [
+    AttackDef { name: "Leafy Charge", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Vine Whip", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2803: [AttackDef; 1] = [
+    AttackDef { name: "Impound", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotRetreatNextTurn },
+];
+static ATK_2804: [AttackDef; 1] = [
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+];
+static ATK_2805: [AttackDef; 2] = [
+    AttackDef { name: "Nine-Tailed Transfer", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Will-O-Wisp", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2806: [AttackDef; 2] = [
+    AttackDef { name: "Flames of Revival", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bright Wing", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2807: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Steady Firebreathing", cost: &[EnergyType::Fire], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2808: [AttackDef; 1] = [
+    AttackDef { name: "Flamethrower", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 80, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_2809: [AttackDef; 1] = [
+    AttackDef { name: "Energized Storm", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2810: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2811: [AttackDef; 2] = [
+    AttackDef { name: "Ferocious Bellow", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+    AttackDef { name: "Fiery Big Bang", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 290, extra: AttackExtra::None },
+];
+static ATK_2812: [AttackDef; 1] = [
+    AttackDef { name: "Sharp Fin", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2813: [AttackDef; 2] = [
+    AttackDef { name: "Jet of Ink", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Tantrum", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2814: [AttackDef; 2] = [
+    AttackDef { name: "Pleasing Present", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Flap", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2815: [AttackDef; 2] = [
+    AttackDef { name: "Shoot Through", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::SnipeBenchDamage(20) },
+    AttackDef { name: "Reflect Energy", cost: &[EnergyType::Water, EnergyType::Water], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2816: [AttackDef; 2] = [
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Water Gun", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2817: [AttackDef; 2] = [
+    AttackDef { name: "Summoning Jutsu", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Edge", cost: &[EnergyType::Water, EnergyType::Water], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2818: [AttackDef; 1] = [
+    AttackDef { name: "Ninja Spinner", cost: &[EnergyType::Water, EnergyType::Water], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2819: [AttackDef; 2] = [
+    AttackDef { name: "Chilly", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Frost Breath", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2820: [AttackDef; 2] = [
+    AttackDef { name: "Iceberg Breaker", cost: &[EnergyType::Water], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Frost Stamp", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2821: [AttackDef; 2] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2822: [AttackDef; 2] = [
+    AttackDef { name: "Critical Slash", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Boundless Power", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2823: [AttackDef; 1] = [
+    AttackDef { name: "Thunder Wave", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_2824: [AttackDef; 1] = [
+    AttackDef { name: "Disconnect", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2825: [AttackDef; 1] = [
+    AttackDef { name: "Flashing Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 140, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2826: [AttackDef; 2] = [
+    AttackDef { name: "Minor Errand-Running", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Sky Return", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2827: [AttackDef; 2] = [
+    AttackDef { name: "Genome Charge", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Psychic", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2828: [AttackDef; 1] = [
+    AttackDef { name: "Psyspear", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2829: [AttackDef; 1] = [
+    AttackDef { name: "Psy Protection", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2830: [AttackDef; 1] = [
+    AttackDef { name: "Psyspeed", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2831: [AttackDef; 2] = [
+    AttackDef { name: "Gentle Light", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Eternity Bloom", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2832: [AttackDef; 1] = [
+    AttackDef { name: "Buddy Attack", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2833: [AttackDef; 1] = [
+    AttackDef { name: "Tricky Steps", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2834: [AttackDef; 1] = [
+    AttackDef { name: "Mumble", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2835: [AttackDef; 2] = [
+    AttackDef { name: "Cursed Roots", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Overwhelming Pain", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2836: [AttackDef; 1] = [
+    AttackDef { name: "Stampede", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2837: [AttackDef; 2] = [
+    AttackDef { name: "Horrifying Rondo", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ghostly Touch", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2838: [AttackDef; 1] = [
+    AttackDef { name: "Geo Storm", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2839: [AttackDef; 2] = [
+    AttackDef { name: "Trials and Trip-ulations", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Rock Hurl", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2840: [AttackDef; 2] = [
+    AttackDef { name: "Mud-Slap", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Rollout", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2841: [AttackDef; 2] = [
+    AttackDef { name: "No Reprieve", cost: &[EnergyType::Fighting], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Smashing Headbutt", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2842: [AttackDef; 1] = [
+    AttackDef { name: "Continuous Spin", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::FlipUntilTailsDamage(30) },
+];
+static ATK_2843: [AttackDef; 1] = [
+    AttackDef { name: "Devolution Ray", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2844: [AttackDef; 2] = [
+    AttackDef { name: "Gale Slash", cost: &[EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Marvelous Edge", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 240, extra: AttackExtra::None },
+];
+static ATK_2845: [AttackDef; 1] = [
+    AttackDef { name: "Supersonic", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+];
+static ATK_2846: [AttackDef; 1] = [
+    AttackDef { name: "Covert Flight", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2847: [AttackDef; 1] = [
+    AttackDef { name: "Poison Sound Wave", cost: &[EnergyType::Darkness], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2848: [AttackDef; 1] = [
+    AttackDef { name: "Venoshock", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2849: [AttackDef; 1] = [
+    AttackDef { name: "Scratch", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2850: [AttackDef; 2] = [
+    AttackDef { name: "Rear Kick", cost: &[EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Smash Turn", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_2851: [AttackDef; 2] = [
+    AttackDef { name: "Corner", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 80, extra: AttackExtra::CannotRetreatNextTurn },
+    AttackDef { name: "Strong Bite", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_2852: [AttackDef; 1] = [
+    AttackDef { name: "Acid Spray", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2853: [AttackDef; 1] = [
+    AttackDef { name: "Sludge Bomb", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2854: [AttackDef; 1] = [
+    AttackDef { name: "Hook", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2855: [AttackDef; 2] = [
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Beam", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2856: [AttackDef; 2] = [
+    AttackDef { name: "Metal Claw", cost: &[EnergyType::Metal], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 70, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+];
+static ATK_2857: [AttackDef; 2] = [
+    AttackDef { name: "Bounce Back", cost: &[EnergyType::Metal], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Metallic Hammer", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2858: [AttackDef; 1] = [
+    AttackDef { name: "Rolling Tackle", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2859: [AttackDef; 1] = [
+    AttackDef { name: "Special Whip", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2860: [AttackDef; 1] = [
+    AttackDef { name: "Power Tackle", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 200, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2861: [AttackDef; 2] = [
+    AttackDef { name: "Corrosive Liquid", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Pernicious Poison", cost: &[EnergyType::Water, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2862: [AttackDef; 1] = [
+    AttackDef { name: "Absorb", cost: &[EnergyType::Water, EnergyType::Psychic], damage: 30, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_2863: [AttackDef; 1] = [
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Water, EnergyType::Psychic], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2864: [AttackDef; 1] = [
+    AttackDef { name: "Dragon Pulse", cost: &[EnergyType::Water, EnergyType::Psychic], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2865: [AttackDef; 1] = [
+    AttackDef { name: "Target Together", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2866: [AttackDef; 1] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2867: [AttackDef; 2] = [
+    AttackDef { name: "Snap Inspection", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Low Kick", cost: &[EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2868: [AttackDef; 1] = [
+    AttackDef { name: "Take Down", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2869: [AttackDef; 1] = [
+    AttackDef { name: "Energized Slap", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::BonusPerSelfEnergy(40) },
+];
+static ATK_2883: [AttackDef; 2] = [
+    AttackDef { name: "Fruity Aroma", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2884: [AttackDef; 1] = [
+    AttackDef { name: "String Shot", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_2885: [AttackDef; 1] = [
+    AttackDef { name: "Reckless Charge", cost: &[EnergyType::Grass], damage: 30, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_2886: [AttackDef; 2] = [
+    AttackDef { name: "Lively Cutter", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Leaf Guard", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 140, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
+];
+static ATK_2887: [AttackDef; 1] = [
+    AttackDef { name: "Furtive Drop", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2888: [AttackDef; 1] = [
+    AttackDef { name: "Matcha Spin", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2889: [AttackDef; 2] = [
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Lava Wall", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2890: [AttackDef; 2] = [
+    AttackDef { name: "Trick Portal", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Eerie Glow", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2891: [AttackDef; 2] = [
+    AttackDef { name: "Controlled Burn", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::MillOpponentDeck(1) },
+    AttackDef { name: "Bug Out", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2892: [AttackDef; 2] = [
+    AttackDef { name: "Controlled Burn", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::MillOpponentDeck(2) },
+    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2893: [AttackDef; 1] = [
+    AttackDef { name: "Best Punch", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_2894: [AttackDef; 1] = [
+    AttackDef { name: "Flame Legion", cost: &[EnergyType::Fire], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2895: [AttackDef; 1] = [
+    AttackDef { name: "Pierce", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2896: [AttackDef; 1] = [
+    AttackDef { name: "Hydro Jet", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2897: [AttackDef; 2] = [
+    AttackDef { name: "Water Gun", cost: &[EnergyType::Water, EnergyType::Water], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Wave Splash", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2898: [AttackDef; 2] = [
+    AttackDef { name: "Surf", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 120, extra: AttackExtra::None },
+    AttackDef { name: "Falling Down", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Water], damage: 270, extra: AttackExtra::None },
+];
+static ATK_2899: [AttackDef; 1] = [
+    AttackDef { name: "Fossil Beatdown", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2900: [AttackDef; 1] = [
+    AttackDef { name: "Pound", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2901: [AttackDef; 1] = [
+    AttackDef { name: "Hyper Voice", cost: &[EnergyType::Water], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2902: [AttackDef; 1] = [
+    AttackDef { name: "Aqua Return", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2903: [AttackDef; 1] = [
+    AttackDef { name: "Draining Fin", cost: &[EnergyType::Water, EnergyType::Water], damage: 20, extra: AttackExtra::HealSelf(20) },
+];
+static ATK_2904: [AttackDef; 1] = [
+    AttackDef { name: "Knuckle Justice", cost: &[EnergyType::Water, EnergyType::Water], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2905: [AttackDef; 2] = [
+    AttackDef { name: "Collect", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Tackle", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2906: [AttackDef; 2] = [
+    AttackDef { name: "Flashing Barrier", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Sonic Edge", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2907: [AttackDef; 2] = [
+    AttackDef { name: "Vise Grip", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Ram", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2908: [AttackDef; 2] = [
+    AttackDef { name: "Quick Dive", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Giga Railgun", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 260, extra: AttackExtra::None },
+];
+static ATK_2909: [AttackDef; 2] = [
+    AttackDef { name: "Thunderous Fist", cost: &[EnergyType::Lightning], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Zepto Turn", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 150, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_2910: [AttackDef; 1] = [
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning], damage: 90, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2911: [AttackDef; 2] = [
+    AttackDef { name: "All-You-Can-Yeet", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2912: [AttackDef; 2] = [
+    AttackDef { name: "All Out", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Zen Headbutt", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2913: [AttackDef; 1] = [
+    AttackDef { name: "Shellnado Spin", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 180, extra: AttackExtra::None },
+];
+static ATK_2914: [AttackDef; 2] = [
+    AttackDef { name: "Intense Kiss", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_2915: [AttackDef; 1] = [
+    AttackDef { name: "Hang Down", cost: &[EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2916: [AttackDef; 1] = [
+    AttackDef { name: "Puppet Pull", cost: &[EnergyType::Psychic], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2917: [AttackDef; 1] = [
+    AttackDef { name: "Spiritual End", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2918: [AttackDef; 1] = [
+    AttackDef { name: "Will-O-Wisp", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2919: [AttackDef; 1] = [
+    AttackDef { name: "Spreading Light", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2920: [AttackDef; 1] = [
+    AttackDef { name: "Phantom Maze", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2921: [AttackDef; 1] = [
+    AttackDef { name: "Vengeful Anchor", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2922: [AttackDef; 1] = [
+    AttackDef { name: "Shadowy Knot", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2923: [AttackDef; 1] = [
+    AttackDef { name: "Ghostly Blow", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2924: [AttackDef; 1] = [
+    AttackDef { name: "Low Kick", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2925: [AttackDef; 1] = [
+    AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2926: [AttackDef; 1] = [
+    AttackDef { name: "Push Down", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 70, extra: AttackExtra::None },
+];
+static ATK_2927: [AttackDef; 1] = [
+    AttackDef { name: "Rowdy Hammer", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 150, extra: AttackExtra::None },
+];
+static ATK_2928: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Dig Claws", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2929: [AttackDef; 2] = [
+    AttackDef { name: "Battle Claw", cost: &[EnergyType::Fighting], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Gaia Impact", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 190, extra: AttackExtra::None },
+];
+static ATK_2930: [AttackDef; 2] = [
+    AttackDef { name: "Dusk Raid", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 110, extra: AttackExtra::None },
+    AttackDef { name: "Abyss Eye", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+];
+static ATK_2931: [AttackDef; 2] = [
+    AttackDef { name: "Flap", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Gust", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2932: [AttackDef; 2] = [
+    AttackDef { name: "Bone Sniper", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Blasting Wind", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_2933: [AttackDef; 2] = [
+    AttackDef { name: "Procurement", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Spinning Attack", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2934: [AttackDef; 2] = [
+    AttackDef { name: "Perplex", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+    AttackDef { name: "Brain Crush", cost: &[EnergyType::Darkness], damage: 130, extra: AttackExtra::None },
+];
+static ATK_2935: [AttackDef; 2] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Rear Kick", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2936: [AttackDef; 2] = [
+    AttackDef { name: "Skill Thief", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Sharp Fang", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2937: [AttackDef; 2] = [
+    AttackDef { name: "Wheely Draw", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Hangry Blaster", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 40, extra: AttackExtra::BonusPerSelfDamageCounter(40) },
+];
+static ATK_2938: [AttackDef; 2] = [
+    AttackDef { name: "Overhead Throw", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Shadowy Whip", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2939: [AttackDef; 1] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2940: [AttackDef; 2] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Plunging Headbutt", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 210, extra: AttackExtra::None },
+];
+static ATK_2941: [AttackDef; 1] = [
+    AttackDef { name: "Whirling Envy", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2942: [AttackDef; 1] = [
+    AttackDef { name: "Steel Cutter", cost: &[EnergyType::Metal], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2943: [AttackDef; 1] = [
+    AttackDef { name: "Smithereen Smash", cost: &[EnergyType::Metal, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2944: [AttackDef; 1] = [
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 160, extra: AttackExtra::None },
+];
+static ATK_2945: [AttackDef; 1] = [
+    AttackDef { name: "Mirror Attack", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2946: [AttackDef; 2] = [
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Metal], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Metal Block", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::SelfDamageReductionNextTurn(100) },
+];
+static ATK_2947: [AttackDef; 2] = [
+    AttackDef { name: "Undermine", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 90, extra: AttackExtra::MillOpponentDeck(2) },
+    AttackDef { name: "Maximum Drilling", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Metal], damage: 200, extra: AttackExtra::None },
+];
+static ATK_2948: [AttackDef; 1] = [
+    AttackDef { name: "Double Stab", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 10 } },
+];
+static ATK_2949: [AttackDef; 1] = [
+    AttackDef { name: "Fly", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2950: [AttackDef; 1] = [
+    AttackDef { name: "Feather Rondo", cost: &[EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2951: [AttackDef; 1] = [
+    AttackDef { name: "Power Edge", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2952: [AttackDef; 1] = [
+    AttackDef { name: "Air Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_2953: [AttackDef; 2] = [
+    AttackDef { name: "Challenging Delivery", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Speed Wing", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2967: [AttackDef; 2] = [
+    AttackDef { name: "Spike Draw", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "High Horsepower", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 130, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_2968: [AttackDef; 2] = [
+    AttackDef { name: "Multiply", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bug Bite", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2969: [AttackDef; 2] = [
+    AttackDef { name: "Frightening Pattern", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Bug Out", cost: &[EnergyType::Grass], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2970: [AttackDef; 1] = [
+    AttackDef { name: "Knock Away", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(10) },
+];
+static ATK_2971: [AttackDef; 2] = [
+    AttackDef { name: "Linear Attack", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Punishing Needles", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2972: [AttackDef; 2] = [
+    AttackDef { name: "Fade Out", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Bug Out", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2973: [AttackDef; 2] = [
+    AttackDef { name: "Pierce", cost: &[EnergyType::Grass], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Clean Hit", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2974: [AttackDef; 1] = [
+    AttackDef { name: "Overrun", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::SnipeBenchDamage(20) },
+];
+static ATK_2975: [AttackDef; 2] = [
+    AttackDef { name: "Double Draw", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(2) },
+    AttackDef { name: "Solar Beam", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_2976: [AttackDef; 1] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2977: [AttackDef; 2] = [
+    AttackDef { name: "Finishing Blow", cost: &[EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Quadruple Hold", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 160, extra: AttackExtra::CannotRetreatNextTurn },
+];
+static ATK_2978: [AttackDef; 1] = [
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_2979: [AttackDef; 1] = [
+    AttackDef { name: "Slash", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2980: [AttackDef; 1] = [
+    AttackDef { name: "Magical Bullet", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 120, extra: AttackExtra::SnipeBenchDamage(120) },
+];
+static ATK_2981: [AttackDef; 1] = [
+    AttackDef { name: "Spray Fluid", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_2982: [AttackDef; 1] = [
+    AttackDef { name: "Leaf Step", cost: &[EnergyType::Grass], damage: 40, extra: AttackExtra::None },
+];
+static ATK_2983: [AttackDef; 1] = [
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 100, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_2984: [AttackDef; 2] = [
+    AttackDef { name: "Roar", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Rear Kick", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_2985: [AttackDef; 2] = [
+    AttackDef { name: "Fervent Fang", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+    AttackDef { name: "Heat Tackle", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 200, extra: AttackExtra::SelfRecoil(50) },
+];
+static ATK_2986: [AttackDef; 2] = [
+    AttackDef { name: "Gather Strength", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Combustion", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2987: [AttackDef; 1] = [
+    AttackDef { name: "Heat Crash", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_2988: [AttackDef; 2] = [
+    AttackDef { name: "Searing Flame", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Combustion Blast", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_2989: [AttackDef; 2] = [
+    AttackDef { name: "Rewarm", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Strong Flare", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 170, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_2990: [AttackDef; 1] = [
+    AttackDef { name: "Destructive Flame", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::None },
+];
+static ATK_2991: [AttackDef; 2] = [
+    AttackDef { name: "Make Waves", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bubble Drain", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_2992: [AttackDef; 2] = [
+    AttackDef { name: "Waterfall", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Brutal Whirlpool", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2993: [AttackDef; 1] = [
+    AttackDef { name: "Hook", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_2994: [AttackDef; 1] = [
+    AttackDef { name: "Gentle Slap", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_2995: [AttackDef; 1] = [
+    AttackDef { name: "Hydro Splash", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+];
+static ATK_2996: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2997: [AttackDef; 2] = [
+    AttackDef { name: "Body Slam", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+    AttackDef { name: "Voltaic Hammer", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_2998: [AttackDef; 2] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Thunderbolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 220, extra: AttackExtra::None },
+];
+static ATK_2999: [AttackDef; 2] = [
+    AttackDef { name: "Thunder-Clad", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Power Rush", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+];
+static ATK_3000: [AttackDef; 1] = [
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_3001: [AttackDef; 1] = [
+    AttackDef { name: "Thunderous Edge", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3002: [AttackDef; 1] = [
+    AttackDef { name: "Energy Crush", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3003: [AttackDef; 1] = [
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_3004: [AttackDef; 1] = [
+    AttackDef { name: "Electro Ball", cost: &[EnergyType::Lightning], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3005: [AttackDef; 1] = [
+    AttackDef { name: "Electric Punch", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3006: [AttackDef; 1] = [
+    AttackDef { name: "Agility", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3007: [AttackDef; 2] = [
+    AttackDef { name: "Raid", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Speed Dive", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_3008: [AttackDef; 2] = [
+    AttackDef { name: "Claw Slash", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Flashing Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_3009: [AttackDef; 1] = [
+    AttackDef { name: "Pound", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3010: [AttackDef; 2] = [
+    AttackDef { name: "Mind Ruler", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Hypnoblast", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
+];
+static ATK_3011: [AttackDef; 1] = [
+    AttackDef { name: "Chaos Crawler", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_3012: [AttackDef; 1] = [
+    AttackDef { name: "Light Punch", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3013: [AttackDef; 1] = [
+    AttackDef { name: "Goliath's Punch", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 300, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_3014: [AttackDef; 1] = [
+    AttackDef { name: "Rising Heart", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3015: [AttackDef; 1] = [
+    AttackDef { name: "Ascension", cost: &[EnergyType::Fighting], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3016: [AttackDef; 1] = [
+    AttackDef { name: "Digging Claw", cost: &[EnergyType::Fighting], damage: 60, extra: AttackExtra::MillOpponentDeck(1) },
+];
+static ATK_3017: [AttackDef; 1] = [
+    AttackDef { name: "Guard Press", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+];
+static ATK_3018: [AttackDef; 1] = [
+    AttackDef { name: "Tough Swing", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_3019: [AttackDef; 2] = [
+    AttackDef { name: "Strength", cost: &[EnergyType::Fighting, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Brutal Lands", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3020: [AttackDef; 1] = [
+    AttackDef { name: "Gaia Crush", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_3021: [AttackDef; 2] = [
+    AttackDef { name: "Find a Friend", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3022: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_3023: [AttackDef; 1] = [
+    AttackDef { name: "Giga Impact", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_3024: [AttackDef; 2] = [
+    AttackDef { name: "Poison Sting", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+    AttackDef { name: "Bug Out", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3025: [AttackDef; 2] = [
+    AttackDef { name: "Tormenting Poison", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Stealthy Sting", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3026: [AttackDef; 2] = [
+    AttackDef { name: "Lure Out", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Ominous Eyes", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3027: [AttackDef; 1] = [
+    AttackDef { name: "Ambush", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_3028: [AttackDef; 1] = [
+    AttackDef { name: "Crunch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_3029: [AttackDef; 2] = [
+    AttackDef { name: "Shadow-Clad", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Dark Cutter", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_3030: [AttackDef; 1] = [
+    AttackDef { name: "Dig Claws", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3031: [AttackDef; 2] = [
+    AttackDef { name: "Follow-Up Claw", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::BonusPerOppDamageCounter(20) },
+    AttackDef { name: "Slash", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3032: [AttackDef; 2] = [
+    AttackDef { name: "Stampede", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Scratch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3033: [AttackDef; 2] = [
+    AttackDef { name: "Riotous Beating", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 210, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_3034: [AttackDef; 1] = [
+    AttackDef { name: "Knock Off", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3035: [AttackDef; 2] = [
+    AttackDef { name: "Psychic Marionette", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 0, extra: AttackExtra::BonusPerOppBench(70) },
+    AttackDef { name: "Eerie Wave", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Darkness], damage: 200, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+];
+static ATK_3036: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Slap", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3037: [AttackDef; 2] = [
+    AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Deadly Whip", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3038: [AttackDef; 2] = [
+    AttackDef { name: "Drag Off", cost: &[EnergyType::Fire, EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Claw Slash", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3039: [AttackDef; 1] = [
+    AttackDef { name: "Hard Head", cost: &[EnergyType::Lightning, EnergyType::Fighting], damage: 30, extra: AttackExtra::SelfDamageReductionNextTurn(30) },
+];
+static ATK_3040: [AttackDef; 1] = [
+    AttackDef { name: "Double Smash", cost: &[EnergyType::Lightning, EnergyType::Fighting], damage: 70, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 70 } },
+];
+static ATK_3041: [AttackDef; 1] = [
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Lightning, EnergyType::Fighting, EnergyType::Colorless], damage: 170, extra: AttackExtra::None },
+];
+static ATK_3042: [AttackDef; 2] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Break Through", cost: &[EnergyType::Grass, EnergyType::Darkness, EnergyType::Colorless], damage: 110, extra: AttackExtra::SnipeBenchDamage(30) },
+];
+static ATK_3043: [AttackDef; 1] = [
+    AttackDef { name: "Raging Horns", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
+];
+static ATK_3044: [AttackDef; 2] = [
+    AttackDef { name: "Nap", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(20) },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3045: [AttackDef; 1] = [
+    AttackDef { name: "Beat", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3047: [AttackDef; 2] = [
+    AttackDef { name: "Run Around", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
+    AttackDef { name: "Peck", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3048: [AttackDef; 1] = [
+    AttackDef { name: "Flap", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3049: [AttackDef; 1] = [
+    AttackDef { name: "Colorful Whip", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3050: [AttackDef; 1] = [
+    AttackDef { name: "Storm Emerald", cost: &[EnergyType::Fire, EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3051: [AttackDef; 1] = [
+    AttackDef { name: "Corkscrew Dive", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_3052: [AttackDef; 1] = [
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_3053: [AttackDef; 1] = [
+    AttackDef { name: "Clutch", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::CannotRetreatNextTurn },
+];
+static ATK_3054: [AttackDef; 1] = [
+    AttackDef { name: "Talon Hunt", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_3062: [AttackDef; 1] = [
+    AttackDef { name: "Delta Gift", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3066: [AttackDef; 1] = [
+    AttackDef { name: "Hypnosis", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::ASLEEP) },
+];
+static ATK_3067: [AttackDef; 1] = [
+    AttackDef { name: "Mega Drain", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::HealSelf(50) },
+];
+static ATK_3068: [AttackDef; 2] = [
+    AttackDef { name: "Luring Glow", cost: &[EnergyType::Grass], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Bug Buzz", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3069: [AttackDef; 1] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3070: [AttackDef; 2] = [
+    AttackDef { name: "Rally Back", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Cutting Wind", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3071: [AttackDef; 2] = [
+    AttackDef { name: "Hide", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Flop", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3072: [AttackDef; 2] = [
+    AttackDef { name: "Energy Gift", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Leafage", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3073: [AttackDef; 1] = [
+    AttackDef { name: "Poison Powder", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 60, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::POISONED) },
+];
+static ATK_3074: [AttackDef; 1] = [
+    AttackDef { name: "Wild Kick", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_3075: [AttackDef; 1] = [
+    AttackDef { name: "Flame Tail", cost: &[EnergyType::Fire], damage: 60, extra: AttackExtra::None },
+];
+static ATK_3076: [AttackDef; 1] = [
+    AttackDef { name: "Fire Spin", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 130, extra: AttackExtra::DiscardSelfEnergy(2) },
+];
+static ATK_3077: [AttackDef; 2] = [
+    AttackDef { name: "Sacred Breath", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Fire Wing", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Fire], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3078: [AttackDef; 2] = [
+    AttackDef { name: "Call for Family", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "V-Flame", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3079: [AttackDef; 2] = [
+    AttackDef { name: "Slash", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Laser Flame", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3080: [AttackDef; 2] = [
+    AttackDef { name: "Singe", cost: &[EnergyType::Fire], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+    AttackDef { name: "Cheerful Flame", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::None },
+];
+static ATK_3081: [AttackDef; 2] = [
+    AttackDef { name: "Well-Hidden", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Water Gun", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3082: [AttackDef; 2] = [
+    AttackDef { name: "Ferry Across", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Ice Beam", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_3083: [AttackDef; 1] = [
+    AttackDef { name: "Hail", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3084: [AttackDef; 1] = [
+    AttackDef { name: "Hydro Pump", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_3085: [AttackDef; 1] = [
+    AttackDef { name: "Wormhole", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3086: [AttackDef; 2] = [
+    AttackDef { name: "Stealthy Slash", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Edge", cost: &[EnergyType::Water, EnergyType::Water], damage: 160, extra: AttackExtra::None },
+];
+static ATK_3087: [AttackDef; 1] = [
+    AttackDef { name: "Surprise Attack", cost: &[EnergyType::Water], damage: 30, extra: AttackExtra::CoinFlipOrNothing },
+];
+static ATK_3088: [AttackDef; 1] = [
+    AttackDef { name: "Thunder Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_3089: [AttackDef; 1] = [
+    AttackDef { name: "Volt Tackle", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_3090: [AttackDef; 1] = [
+    AttackDef { name: "Spark", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::SnipeBenchDamage(20) },
+];
+static ATK_3091: [AttackDef; 1] = [
+    AttackDef { name: "Peer At", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3092: [AttackDef; 1] = [
+    AttackDef { name: "Nap", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::HealSelf(30) },
+];
+static ATK_3093: [AttackDef; 1] = [
+    AttackDef { name: "Pika Ball", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3094: [AttackDef; 1] = [
+    AttackDef { name: "Find a Friend", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3095: [AttackDef; 1] = [
+    AttackDef { name: "Mach Bolt", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3096: [AttackDef; 1] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3097: [AttackDef; 1] = [
+    AttackDef { name: "Scurry About", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_3098: [AttackDef; 1] = [
+    AttackDef { name: "Tiny Charge", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3099: [AttackDef; 1] = [
+    AttackDef { name: "Pika Chain", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3100: [AttackDef; 1] = [
+    AttackDef { name: "Rollout", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3101: [AttackDef; 1] = [
+    AttackDef { name: "Slight Intrusion", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 40, extra: AttackExtra::SelfRecoil(10) },
+];
+static ATK_3102: [AttackDef; 2] = [
+    AttackDef { name: "Energized Tail", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Pika Punch", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3103: [AttackDef; 1] = [
+    AttackDef { name: "Targeted Spark", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3104: [AttackDef; 1] = [
+    AttackDef { name: "Iron Tail", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::FlipUntilTailsDamage(20) },
+];
+static ATK_3105: [AttackDef; 1] = [
+    AttackDef { name: "Overwriting Bolt", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3106: [AttackDef; 2] = [
+    AttackDef { name: "Hang Down", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Zap Kick", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3107: [AttackDef; 2] = [
+    AttackDef { name: "Charge-Up Dash", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Pika Bolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3108: [AttackDef; 1] = [
+    AttackDef { name: "Tropical Vibes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3109: [AttackDef; 1] = [
+    AttackDef { name: "Agility", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3110: [AttackDef; 2] = [
+    AttackDef { name: "Nighttime Stroll", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Static Shock", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3111: [AttackDef; 2] = [
+    AttackDef { name: "Get Some Air", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Smash Kick", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3112: [AttackDef; 1] = [
+    AttackDef { name: "Play Rough", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_3113: [AttackDef; 1] = [
+    AttackDef { name: "Store Up", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3114: [AttackDef; 1] = [
+    AttackDef { name: "Fighting Lightning", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3115: [AttackDef; 1] = [
+    AttackDef { name: "Satisfied Spark", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3116: [AttackDef; 1] = [
+    AttackDef { name: "Lightning Crash", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3117: [AttackDef; 1] = [
+    AttackDef { name: "Angry Bolt", cost: &[EnergyType::Lightning], damage: 10, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
+];
+static ATK_3118: [AttackDef; 2] = [
+    AttackDef { name: "Pika-Pika Parade", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Thunderbolt", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 200, extra: AttackExtra::None },
+];
+static ATK_3119: [AttackDef; 2] = [
+    AttackDef { name: "Zip-Zap Frenzy", cost: &[EnergyType::Lightning], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Thunder", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 200, extra: AttackExtra::SelfRecoil(30) },
+];
+static ATK_3120: [AttackDef; 1] = [
+    AttackDef { name: "Thundering Lightning", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 210, extra: AttackExtra::SelfRecoil(60) },
+];
+static ATK_3121: [AttackDef; 2] = [
+    AttackDef { name: "Slash", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Nitro Thunder", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3122: [AttackDef; 2] = [
+    AttackDef { name: "Rapid Draw", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Electrobullet", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 50, extra: AttackExtra::SnipeBenchDamage(20) },
+];
+static ATK_3123: [AttackDef; 1] = [
+    AttackDef { name: "Ram", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3124: [AttackDef; 1] = [
+    AttackDef { name: "Mach Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3125: [AttackDef; 2] = [
+    AttackDef { name: "Light Punch", cost: &[EnergyType::Lightning], damage: 40, extra: AttackExtra::None },
+    AttackDef { name: "Thunderous Bolt", cost: &[EnergyType::Lightning, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_3126: [AttackDef; 2] = [
+    AttackDef { name: "Select a Snack", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Slap", cost: &[EnergyType::Lightning], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3127: [AttackDef; 2] = [
+    AttackDef { name: "Mach Bolt", cost: &[EnergyType::Lightning], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Electro Drift", cost: &[EnergyType::Lightning, EnergyType::Lightning, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_3128: [AttackDef; 2] = [
+    AttackDef { name: "Empower", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Psydrive", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 120, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_3129: [AttackDef; 2] = [
+    AttackDef { name: "Photon Bullets", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Psychic Powers", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Psychic], damage: 230, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_3130: [AttackDef; 1] = [
+    AttackDef { name: "Psychic", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3131: [AttackDef; 1] = [
+    AttackDef { name: "Teleportation Burst", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3132: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3133: [AttackDef; 1] = [
+    AttackDef { name: "Body Slam", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 90, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_3134: [AttackDef; 2] = [
+    AttackDef { name: "Miraculous Shine", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3135: [AttackDef; 1] = [
+    AttackDef { name: "Solar Beatdown", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3136: [AttackDef; 1] = [
+    AttackDef { name: "Colorful Harmony", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3137: [AttackDef; 1] = [
+    AttackDef { name: "Mysterious Signal", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3138: [AttackDef; 1] = [
+    AttackDef { name: "Float Up", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3139: [AttackDef; 2] = [
+    AttackDef { name: "Aurora Gain", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::HealSelf(30) },
+    AttackDef { name: "Lunar Blast", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3140: [AttackDef; 1] = [
+    AttackDef { name: "Eerie Glow", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 130, extra: AttackExtra::None },
+];
+static ATK_3141: [AttackDef; 2] = [
+    AttackDef { name: "Geonavigation", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Aurora Horns", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3142: [AttackDef; 2] = [
+    AttackDef { name: "Comforting Aroma", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Magical Shot", cost: &[EnergyType::Psychic], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3143: [AttackDef; 1] = [
+    AttackDef { name: "Splash", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3144: [AttackDef; 1] = [
+    AttackDef { name: "Stiffen", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::SelfDamageReductionNextTurn(60) },
+];
+static ATK_3145: [AttackDef; 2] = [
+    AttackDef { name: "Midnight Ray", cost: &[EnergyType::Psychic], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Lunar Blast", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 120, extra: AttackExtra::None },
+];
+static ATK_3146: [AttackDef; 1] = [
+    AttackDef { name: "Strolls So Much", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3147: [AttackDef; 1] = [
+    AttackDef { name: "Break Ground", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting, EnergyType::Fighting], damage: 250, extra: AttackExtra::None },
+];
+static ATK_3148: [AttackDef; 1] = [
+    AttackDef { name: "Aura Sphere", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 100, extra: AttackExtra::SnipeBenchDamage(60) },
+];
+static ATK_3149: [AttackDef; 2] = [
+    AttackDef { name: "Quaking Fist", cost: &[EnergyType::Fighting], damage: 60, extra: AttackExtra::None },
+    AttackDef { name: "Mega Punch", cost: &[EnergyType::Fighting, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 180, extra: AttackExtra::None },
+];
+static ATK_3150: [AttackDef; 2] = [
+    AttackDef { name: "Counter", cost: &[EnergyType::Fighting], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Boulder Crush", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 80, extra: AttackExtra::None },
+];
+static ATK_3151: [AttackDef; 2] = [
+    AttackDef { name: "Low Kick", cost: &[EnergyType::Fighting, EnergyType::Fighting], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Collision Course", cost: &[EnergyType::Fighting, EnergyType::Fighting, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_3152: [AttackDef; 2] = [
+    AttackDef { name: "Growl", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3153: [AttackDef; 1] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3154: [AttackDef; 1] = [
+    AttackDef { name: "Pay Day", cost: &[], damage: 10, extra: AttackExtra::DrawCards(1) },
+];
+static ATK_3155: [AttackDef; 1] = [
+    AttackDef { name: "Chaotic Pain", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3156: [AttackDef; 2] = [
+    AttackDef { name: "Retaliate", cost: &[EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Darkness Fang", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3157: [AttackDef; 1] = [
+    AttackDef { name: "Lunatic Claw", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3158: [AttackDef; 1] = [
+    AttackDef { name: "Clumsily Clutch", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3159: [AttackDef; 2] = [
+    AttackDef { name: "Nitpick", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Corkscrew Punch", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3160: [AttackDef; 1] = [
+    AttackDef { name: "Darkness Fang", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3161: [AttackDef; 1] = [
+    AttackDef { name: "Slashing Claw", cost: &[EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3162: [AttackDef; 2] = [
+    AttackDef { name: "Gnaw", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Headbutt", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3163: [AttackDef; 2] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Hammer In", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3164: [AttackDef; 2] = [
+    AttackDef { name: "Three-Headed Bite", cost: &[EnergyType::Darkness], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Pitch-Black Fangs", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 140, extra: AttackExtra::None },
+];
+static ATK_3165: [AttackDef; 1] = [
+    AttackDef { name: "Dark Cutter", cost: &[EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless], damage: 90, extra: AttackExtra::None },
+];
+static ATK_3166: [AttackDef; 2] = [
+    AttackDef { name: "Pay Day", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::DrawCards(1) },
+    AttackDef { name: "Treasure Rush", cost: &[EnergyType::Metal], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3167: [AttackDef; 2] = [
+    AttackDef { name: "Wish Granter", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Swift", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 150, extra: AttackExtra::None },
+];
+static ATK_3168: [AttackDef; 2] = [
+    AttackDef { name: "Reversed Clock", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Heavy Impact", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 110, extra: AttackExtra::None },
+];
+static ATK_3169: [AttackDef; 2] = [
+    AttackDef { name: "Spike Sting", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+    AttackDef { name: "Kaboom Needles", cost: &[EnergyType::Metal, EnergyType::Metal], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3170: [AttackDef; 1] = [
+    AttackDef { name: "Sunsteel Strike", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless, EnergyType::Colorless], damage: 220, extra: AttackExtra::None },
+];
+static ATK_3171: [AttackDef; 2] = [
+    AttackDef { name: "Hardened Blade", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Slashing Strike", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 120, extra: AttackExtra::CannotAttackNextTurn },
+];
+static ATK_3172: [AttackDef; 2] = [
+    AttackDef { name: "Fend Off", cost: &[EnergyType::Metal], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Shield Press", cost: &[EnergyType::Metal, EnergyType::Metal, EnergyType::Colorless], damage: 100, extra: AttackExtra::SelfDamageReductionNextTurn(50) },
+];
+static ATK_3173: [AttackDef; 2] = [
+    AttackDef { name: "Celebration", cost: &[EnergyType::Metal], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Triple Smash", cost: &[EnergyType::Metal], damage: 50, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 50 } },
+];
+static ATK_3174: [AttackDef; 2] = [
+    AttackDef { name: "Booming Call", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Pulse", cost: &[EnergyType::Fire, EnergyType::Water], damage: 240, extra: AttackExtra::None },
+];
+static ATK_3175: [AttackDef; 2] = [
+    AttackDef { name: "Screech", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Claw", cost: &[EnergyType::Lightning, EnergyType::Fighting], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3176: [AttackDef; 2] = [
+    AttackDef { name: "Sharp Fang", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Dragon Claw", cost: &[EnergyType::Lightning, EnergyType::Fighting], damage: 70, extra: AttackExtra::None },
+];
+static ATK_3177: [AttackDef; 1] = [
+    AttackDef { name: "Blazing Uppercut", cost: &[EnergyType::Lightning, EnergyType::Fighting, EnergyType::Colorless], damage: 250, extra: AttackExtra::None },
+];
+static ATK_3178: [AttackDef; 1] = [
+    AttackDef { name: "Pay Day", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 30, extra: AttackExtra::DrawCards(1) },
+];
+static ATK_3179: [AttackDef; 2] = [
+    AttackDef { name: "Rage", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::BonusPerSelfDamageCounter(10) },
+    AttackDef { name: "Mega Punch", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
+static ATK_3180: [AttackDef; 1] = [
+    AttackDef { name: "Surprisingly Transform", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3181: [AttackDef; 2] = [
+    AttackDef { name: "Fetch and Hide", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Tackle", cost: &[EnergyType::Colorless], damage: 10, extra: AttackExtra::None },
+];
+static ATK_3182: [AttackDef; 1] = [
+    AttackDef { name: "Quick Attack", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::CoinFlipBonusDamage(20) },
+];
+static ATK_3183: [AttackDef; 1] = [
+    AttackDef { name: "Collapse", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 130, extra: AttackExtra::None },
+];
+static ATK_3184: [AttackDef; 1] = [
+    AttackDef { name: "Bouncy Circle", cost: &[], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3185: [AttackDef; 1] = [
+    AttackDef { name: "Elemental Blast", cost: &[EnergyType::Fire, EnergyType::Water, EnergyType::Lightning], damage: 250, extra: AttackExtra::None },
+];
+static ATK_3186: [AttackDef; 1] = [
+    AttackDef { name: "Scratch", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3187: [AttackDef; 2] = [
+    AttackDef { name: "Scratch", cost: &[EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+    AttackDef { name: "Swirling Resentment", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3188: [AttackDef; 1] = [
+    AttackDef { name: "Shoot Meteors", cost: &[EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3189: [AttackDef; 2] = [
+    AttackDef { name: "Gnaw Together", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Pound", cost: &[EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3190: [AttackDef; 1] = [
+    AttackDef { name: "Pull", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::None },
+];
+static ATK_3191: [AttackDef; 2] = [
+    AttackDef { name: "Disruptive Wind", cost: &[EnergyType::Psychic], damage: 0, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+    AttackDef { name: "Balloon Return", cost: &[EnergyType::Psychic, EnergyType::Psychic], damage: 110, extra: AttackExtra::None },
+];
+static ATK_3192: [AttackDef; 1] = [
+    AttackDef { name: "Collision", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3193: [AttackDef; 1] = [
+    AttackDef { name: "Collect", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::DrawCards(1) },
+];
+static ATK_3194: [AttackDef; 2] = [
+    AttackDef { name: "Healing Fluff", cost: &[EnergyType::Colorless], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "U-turn", cost: &[EnergyType::Psychic], damage: 50, extra: AttackExtra::SwitchSelfAfterAttack },
+];
+static ATK_3195: [AttackDef; 2] = [
+    AttackDef { name: "Dig Claws", cost: &[EnergyType::Darkness], damage: 10, extra: AttackExtra::None },
+    AttackDef { name: "Scratch", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3196: [AttackDef; 2] = [
+    AttackDef { name: "Retaliatory Claw", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 20, extra: AttackExtra::None },
+    AttackDef { name: "Cut", cost: &[EnergyType::Darkness, EnergyType::Darkness], damage: 60, extra: AttackExtra::None },
+];
+static ATK_3198: [AttackDef; 1] = [
+    AttackDef { name: "Leech Seed", cost: &[EnergyType::Grass], damage: 10, extra: AttackExtra::HealSelf(10) },
+];
+static ATK_3199: [AttackDef; 1] = [
+    AttackDef { name: "Ember", cost: &[EnergyType::Fire], damage: 30, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_3200: [AttackDef; 1] = [
+    AttackDef { name: "Bubble", cost: &[EnergyType::Water], damage: 10, extra: AttackExtra::CoinFlipCondition(ct_core::types::SpecialConditions::PARALYZED) },
+];
+static ATK_3201: [AttackDef; 1] = [
+    AttackDef { name: "Razor Leaf", cost: &[EnergyType::Grass, EnergyType::Grass, EnergyType::Colorless], damage: 60, extra: AttackExtra::None },
+];
+static ATK_3202: [AttackDef; 1] = [
+    AttackDef { name: "Fury Swipes", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 3, per_heads: 20 } },
+];
+static ATK_3203: [AttackDef; 1] = [
+    AttackDef { name: "Peck", cost: &[EnergyType::Water], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3204: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3205: [AttackDef; 1] = [
+    AttackDef { name: "Fire Fang", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::BURNED) },
+];
+static ATK_3206: [AttackDef; 1] = [
+    AttackDef { name: "Disarming Voice", cost: &[EnergyType::Water, EnergyType::Water], damage: 20, extra: AttackExtra::ApplyCondition(ct_core::types::SpecialConditions::CONFUSED) },
+];
+static ATK_3207: [AttackDef; 1] = [
+    AttackDef { name: "Razor Leaf", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3208: [AttackDef; 1] = [
+    AttackDef { name: "Tackle", cost: &[EnergyType::Fire, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3209: [AttackDef; 1] = [
+    AttackDef { name: "Bite", cost: &[EnergyType::Water, EnergyType::Water, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3210: [AttackDef; 1] = [
+    AttackDef { name: "Vine Whip", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3211: [AttackDef; 1] = [
+    AttackDef { name: "Ember", cost: &[EnergyType::Fire, EnergyType::Fire], damage: 40, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_3212: [AttackDef; 1] = [
+    AttackDef { name: "Branch Poke", cost: &[EnergyType::Grass, EnergyType::Grass], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3213: [AttackDef; 1] = [
+    AttackDef { name: "Double Kick", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 20, extra: AttackExtra::MultiCoinDamage { flips: 2, per_heads: 20 } },
+];
+static ATK_3214: [AttackDef; 1] = [
+    AttackDef { name: "Water Gun", cost: &[EnergyType::Water, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3215: [AttackDef; 1] = [
+    AttackDef { name: "Pound", cost: &[EnergyType::Grass], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3216: [AttackDef; 1] = [
+    AttackDef { name: "Peck", cost: &[EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3217: [AttackDef; 1] = [
+    AttackDef { name: "Mud-Slap", cost: &[EnergyType::Water, EnergyType::Water], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3218: [AttackDef; 1] = [
+    AttackDef { name: "Pin Missile", cost: &[EnergyType::Grass, EnergyType::Colorless], damage: 10, extra: AttackExtra::MultiCoinDamage { flips: 4, per_heads: 10 } },
+];
+static ATK_3219: [AttackDef; 1] = [
+    AttackDef { name: "Scratch", cost: &[EnergyType::Fire, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3220: [AttackDef; 1] = [
+    AttackDef { name: "Pound", cost: &[EnergyType::Colorless, EnergyType::Colorless], damage: 20, extra: AttackExtra::None },
+];
+static ATK_3221: [AttackDef; 1] = [
+    AttackDef { name: "Leafage", cost: &[EnergyType::Grass, EnergyType::Colorless, EnergyType::Colorless], damage: 40, extra: AttackExtra::None },
+];
+static ATK_3222: [AttackDef; 1] = [
+    AttackDef { name: "Flamethrower", cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless], damage: 70, extra: AttackExtra::DiscardSelfEnergy(1) },
+];
+static ATK_3223: [AttackDef; 1] = [
+    AttackDef { name: "Wing Attack", cost: &[EnergyType::Water, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3224: [AttackDef; 1] = [
+    AttackDef { name: "Super Psy Bolt", cost: &[EnergyType::Psychic, EnergyType::Psychic, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3225: [AttackDef; 2] = [
+    AttackDef { name: "Stealthy Slash", cost: &[EnergyType::Water], damage: 0, extra: AttackExtra::None },
+    AttackDef { name: "Aqua Edge", cost: &[EnergyType::Water, EnergyType::Water], damage: 160, extra: AttackExtra::None },
+];
+static ATK_3226: [AttackDef; 1] = [
+    AttackDef { name: "Colorful Harmony", cost: &[EnergyType::Psychic, EnergyType::Colorless, EnergyType::Colorless], damage: 50, extra: AttackExtra::None },
+];
+static ATK_3227: [AttackDef; 1] = [
+    AttackDef { name: "Solar Beatdown", cost: &[EnergyType::Psychic, EnergyType::Colorless], damage: 30, extra: AttackExtra::None },
+];
+static ATK_3228: [AttackDef; 1] = [
+    AttackDef { name: "Lunatic Claw", cost: &[EnergyType::Darkness, EnergyType::Colorless], damage: 100, extra: AttackExtra::None },
+];
 
 pub const fn build_raw_standard_cards() -> [CardDef; NUM_STANDARD_CARDS] {
     [
@@ -9776,10 +12420,1324 @@ pub const fn build_raw_standard_cards() -> [CardDef; NUM_STANDARD_CARDS] {
         CardDef { id: 2368, name_id: 679, name: "Feraligatr", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(678), energy_type: EnergyType::Water, hp: 180, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2368, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
         CardDef { id: 2369, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2369, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
         CardDef { id: 2370, name_id: 593, name: "Toxtricity ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(228), energy_type: EnergyType::Lightning, hp: 260, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2370, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2371, name_id: 20, name: "Bulbasaur", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2371, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2372, name_id: 21, name: "Ivysaur", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(20), energy_type: EnergyType::Grass, hp: 110, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2372, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2373, name_id: 1205, name: "Mega Venusaur ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(21), energy_type: EnergyType::Grass, hp: 380, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 4, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2373, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2374, name_id: 121, name: "Exeggcute", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2374, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2375, name_id: 122, name: "Exeggutor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(121), energy_type: EnergyType::Grass, hp: 140, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2375, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2376, name_id: 133, name: "Tangela", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2376, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2377, name_id: 739, name: "Tangrowth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(133), energy_type: EnergyType::Grass, hp: 150, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2377, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2378, name_id: 1206, name: "Chikorita", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2378, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2379, name_id: 1207, name: "Bayleef", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1206), energy_type: EnergyType::Grass, hp: 110, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2379, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2380, name_id: 1208, name: "Meganium", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1207), energy_type: EnergyType::Grass, hp: 160, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2380, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2381, name_id: 411, name: "Shuckle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2381, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2382, name_id: 835, name: "Celebi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2382, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2383, name_id: 652, name: "Seedot", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2383, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2384, name_id: 653, name: "Nuzleaf", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(652), energy_type: EnergyType::Grass, hp: 100, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2384, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2385, name_id: 654, name: "Shiftry", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(653), energy_type: EnergyType::Grass, hp: 160, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2385, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2386, name_id: 1209, name: "Nincada", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 50, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2386, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2387, name_id: 1210, name: "Ninjask", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1209), energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2387, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2388, name_id: 664, name: "Dhelmise", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2388, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2389, name_id: 56, name: "Vulpix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2389, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2390, name_id: 425, name: "Ninetales", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(56), energy_type: EnergyType::Fire, hp: 120, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2390, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2391, name_id: 427, name: "Numel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2391, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2392, name_id: 1211, name: "Mega Camerupt ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(427), energy_type: EnergyType::Fire, hp: 340, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 4, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2392, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2393, name_id: 321, name: "Litleo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2393, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2394, name_id: 322, name: "Pyroar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(321), energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2394, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2395, name_id: 539, name: "Volcanion", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2395, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2396, name_id: 845, name: "Scorbunny", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2396, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2397, name_id: 846, name: "Raboot", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(845), energy_type: EnergyType::Fire, hp: 100, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2397, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2398, name_id: 1212, name: "Cinderace", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(846), energy_type: EnergyType::Fire, hp: 160, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2398, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2399, name_id: 674, name: "Sizzlipede", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2399, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2400, name_id: 675, name: "Centiskorch", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(674), energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2400, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2401, name_id: 542, name: "Chi-Yu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 110, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2401, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2402, name_id: 897, name: "Mantine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2402, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2403, name_id: 764, name: "Corphish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2403, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2404, name_id: 1213, name: "Kyogre", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 150, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2404, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2405, name_id: 307, name: "Snover", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 90, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2405, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2406, name_id: 1214, name: "Mega Abomasnow ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(307), energy_type: EnergyType::Water, hp: 350, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 4, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2406, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2407, name_id: 211, name: "Clauncher", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2407, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2408, name_id: 212, name: "Clawitzer", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(211), energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2408, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2409, name_id: 1215, name: "Sobble", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2409, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2410, name_id: 1216, name: "Drizzile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1215), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2410, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2411, name_id: 1217, name: "Inteleon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1216), energy_type: EnergyType::Water, hp: 150, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2411, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2412, name_id: 681, name: "Snom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 50, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2412, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2413, name_id: 682, name: "Frosmoth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(681), energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2413, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2414, name_id: 330, name: "Eiscue", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2414, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2415, name_id: 100, name: "Magnemite", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2415, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2416, name_id: 101, name: "Magneton", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(100), energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2416, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2417, name_id: 451, name: "Magnezone", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(101), energy_type: EnergyType::Lightning, hp: 160, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2417, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2418, name_id: 1218, name: "Raikou", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2418, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2419, name_id: 1083, name: "Electrike", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2419, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2420, name_id: 1219, name: "Mega Manectric ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1083), energy_type: EnergyType::Lightning, hp: 330, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2420, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2421, name_id: 226, name: "Pachirisu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2421, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2422, name_id: 777, name: "Helioptile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2422, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2423, name_id: 778, name: "Heliolisk", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(777), energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2423, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2424, name_id: 82, name: "Abra", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 50, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2424, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2425, name_id: 83, name: "Kadabra", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(82), energy_type: EnergyType::Psychic, hp: 80, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2425, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2426, name_id: 780, name: "Alakazam", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(83), energy_type: EnergyType::Psychic, hp: 140, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2426, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2427, name_id: 763, name: "Jynx", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 110, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2427, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2428, name_id: 237, name: "Ralts", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2428, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2429, name_id: 238, name: "Kirlia", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(237), energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2429, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2430, name_id: 1220, name: "Mega Gardevoir ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(238), energy_type: EnergyType::Psychic, hp: 360, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2430, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2431, name_id: 1221, name: "Shedinja", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1209), energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2431, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2432, name_id: 468, name: "Spoink", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2432, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2433, name_id: 469, name: "Grumpig", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(468), energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2433, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2434, name_id: 916, name: "Xerneas", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2434, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2435, name_id: 253, name: "Greavard", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 80, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2435, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2436, name_id: 254, name: "Houndstone", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(253), energy_type: EnergyType::Psychic, hp: 140, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2436, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2437, name_id: 583, name: "Gimmighoul", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2437, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2438, name_id: 46, name: "Sandshrew", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2438, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2439, name_id: 47, name: "Sandslash", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(46), energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2439, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2440, name_id: 114, name: "Onix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2440, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2441, name_id: 1222, name: "Tyrogue", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 30, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2441, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2442, name_id: 364, name: "Makuhita", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 80, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2442, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2443, name_id: 365, name: "Hariyama", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(364), energy_type: EnergyType::Fighting, hp: 150, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2443, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2444, name_id: 470, name: "Lunatone", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2444, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2445, name_id: 471, name: "Solrock", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2445, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2446, name_id: 258, name: "Riolu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 80, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2446, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2447, name_id: 1223, name: "Mega Lucario ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(258), energy_type: EnergyType::Fighting, hp: 340, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2447, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2448, name_id: 273, name: "Croagunk", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2448, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2449, name_id: 366, name: "Toxicroak", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(273), energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2449, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2450, name_id: 1224, name: "Marshadow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 90, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2450, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2451, name_id: 266, name: "Stonjourner", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2451, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2452, name_id: 371, name: "Nacli", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2452, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2453, name_id: 372, name: "Naclstack", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(371), energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2453, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2454, name_id: 373, name: "Garganacl", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(372), energy_type: EnergyType::Fighting, hp: 180, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2454, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2455, name_id: 765, name: "Crawdaunt", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(764), energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2455, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2456, name_id: 1225, name: "Mega Absol ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 280, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2456, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2457, name_id: 272, name: "Spiritomb", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2457, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2458, name_id: 603, name: "Yveltal", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 110, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2458, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2459, name_id: 604, name: "Nickit", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2459, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2460, name_id: 605, name: "Thievul", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(604), energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2460, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2461, name_id: 388, name: "Shroodle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2461, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2462, name_id: 389, name: "Grafaiai", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(388), energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2462, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2463, name_id: 609, name: "Steelix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(114), energy_type: EnergyType::Metal, hp: 200, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2463, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2464, name_id: 1226, name: "Mega Mawile ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 270, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2464, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2465, name_id: 931, name: "Dialga", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 140, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2465, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2466, name_id: 358, name: "Tinkatink", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2466, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2467, name_id: 359, name: "Tinkatuff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(358), energy_type: EnergyType::Metal, hp: 90, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2467, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2468, name_id: 360, name: "Tinkaton", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(359), energy_type: EnergyType::Metal, hp: 160, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2468, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2469, name_id: 651, name: "Gholdengo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(583), energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2469, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2470, name_id: 1227, name: "Mega Latias ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 280, weakness: None, resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2470, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2471, name_id: 576, name: "Latios", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 130, weakness: None, resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2471, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2472, name_id: 40, name: "Spearow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2472, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2473, name_id: 41, name: "Fearow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(40), energy_type: EnergyType::Colorless, hp: 100, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2473, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2474, name_id: 1228, name: "Mega Kangaskhan ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 300, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2474, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2475, name_id: 328, name: "Delibird", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2475, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2476, name_id: 625, name: "Miltank", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2476, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2477, name_id: 959, name: "Buneary", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2477, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2478, name_id: 960, name: "Lopunny", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(959), energy_type: EnergyType::Colorless, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2478, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2479, name_id: 523, name: "Yungoos", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2479, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2480, name_id: 524, name: "Gumshoos", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(523), energy_type: EnergyType::Colorless, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2480, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2481, name_id: 831, name: "Stufful", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2481, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2482, name_id: 832, name: "Bewear", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(831), energy_type: EnergyType::Colorless, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2482, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2483, name_id: 2483, name: "Acerola's Mischief", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2484, name_id: 2484, name: "Fighting Gong", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2485, name_id: 2485, name: "Forest of Vitality", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2486, name_id: 2486, name: "Iron Defender", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2487, name_id: 2487, name: "Lillie's Determination", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2488, name_id: 2488, name: "Lt. Surge's Bargain", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2489, name_id: 2489, name: "Mega Signal", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2490, name_id: 2490, name: "Mystery Garden", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2491, name_id: 2491, name: "Pokémon Center Lady", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2492, name_id: 2492, name: "Premium Power Pro", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2493, name_id: 2493, name: "Repel", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2494, name_id: 2494, name: "Risky Ruins", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2495, name_id: 2495, name: "Strange Timepiece", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2496, name_id: 2496, name: "Surfing Beach", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2497, name_id: 2497, name: "Wally's Compassion", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2498, name_id: 62, name: "Oddish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 50, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2498, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2499, name_id: 63, name: "Gloom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(62), energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2499, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2500, name_id: 64, name: "Vileplume", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(63), energy_type: EnergyType::Grass, hp: 150, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2500, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2501, name_id: 1229, name: "Mega Heracross ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 280, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2501, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2502, name_id: 976, name: "Lotad", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2502, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2503, name_id: 977, name: "Lombre", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(976), energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2503, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2504, name_id: 978, name: "Ludicolo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(977), energy_type: EnergyType::Grass, hp: 160, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2504, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2505, name_id: 824, name: "Genesect", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2505, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2506, name_id: 311, name: "Nymble", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 50, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2506, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2507, name_id: 312, name: "Lokix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(311), energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2507, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2508, name_id: 23, name: "Charmander", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2508, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2509, name_id: 24, name: "Charmeleon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(23), energy_type: EnergyType::Fire, hp: 110, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2509, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2510, name_id: 1230, name: "Mega Charizard X ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(24), energy_type: EnergyType::Fire, hp: 360, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2510, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2511, name_id: 168, name: "Moltres", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 120, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2511, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2512, name_id: 430, name: "Darumaka", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2512, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2513, name_id: 431, name: "Darmanitan", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(430), energy_type: EnergyType::Fire, hp: 150, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2513, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2514, name_id: 844, name: "Reshiram", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2514, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2515, name_id: 1231, name: "Oricorio ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 190, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2515, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2516, name_id: 205, name: "Charcadet", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2516, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2517, name_id: 356, name: "Ceruledge", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(205), energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2517, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2518, name_id: 105, name: "Seel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2518, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2519, name_id: 106, name: "Dewgong", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(105), energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2519, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2520, name_id: 1002, name: "Swinub", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2520, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2521, name_id: 1003, name: "Piloswine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1002), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2521, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2522, name_id: 1232, name: "Mamoswine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1003), energy_type: EnergyType::Water, hp: 180, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2522, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2523, name_id: 947, name: "Suicune", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2523, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2524, name_id: 1233, name: "Piplup", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2524, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2525, name_id: 1234, name: "Prinplup", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1233), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2525, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2526, name_id: 1235, name: "Rotom ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 190, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2526, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2527, name_id: 688, name: "Yamper", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2527, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2528, name_id: 689, name: "Boltund", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(688), energy_type: EnergyType::Lightning, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2528, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2529, name_id: 230, name: "Pawmi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2529, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2530, name_id: 231, name: "Pawmo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(230), energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2530, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2531, name_id: 232, name: "Pawmot", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(231), energy_type: EnergyType::Lightning, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2531, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2532, name_id: 346, name: "Misdreavus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2532, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2533, name_id: 1236, name: "Mismagius ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(346), energy_type: EnergyType::Psychic, hp: 260, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2533, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2534, name_id: 465, name: "Snubbull", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2534, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2535, name_id: 466, name: "Granbull", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(465), energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2535, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2536, name_id: 815, name: "Cresselia", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2536, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2537, name_id: 1237, name: "Meloetta", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 90, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2537, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2538, name_id: 1238, name: "Mega Diancie ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 270, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2538, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2539, name_id: 355, name: "Mimikyu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2539, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2540, name_id: 859, name: "Milcery", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 50, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2540, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2541, name_id: 860, name: "Alcremie", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(859), energy_type: EnergyType::Psychic, hp: 90, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2541, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2542, name_id: 618, name: "Zacian", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2542, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2543, name_id: 313, name: "Bramblin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 50, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2543, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2544, name_id: 314, name: "Brambleghast", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(313), energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2544, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2545, name_id: 317, name: "Paldean Tauros", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2545, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2546, name_id: 585, name: "Gligar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2546, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2547, name_id: 586, name: "Gliscor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(585), energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2547, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2548, name_id: 919, name: "Trapinch", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2548, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2549, name_id: 920, name: "Vibrava", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(919), energy_type: EnergyType::Fighting, hp: 90, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2549, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2550, name_id: 1239, name: "Flygon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(920), energy_type: EnergyType::Fighting, hp: 150, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2550, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2551, name_id: 111, name: "Gastly", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2551, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2552, name_id: 112, name: "Haunter", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(111), energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2552, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2553, name_id: 1240, name: "Mega Gengar ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(112), energy_type: EnergyType::Darkness, hp: 350, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2553, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2554, name_id: 379, name: "Murkrow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2554, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2555, name_id: 380, name: "Honchkrow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(379), energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2555, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2556, name_id: 384, name: "Sableye", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2556, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2557, name_id: 439, name: "Carvanha", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2557, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2558, name_id: 1241, name: "Mega Sharpedo ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(439), energy_type: EnergyType::Darkness, hp: 330, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 0, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2558, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2559, name_id: 271, name: "Seviper", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2559, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2560, name_id: 598, name: "Absol", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2560, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2561, name_id: 260, name: "Sandile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2561, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2562, name_id: 261, name: "Krokorok", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(260), energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2562, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2563, name_id: 262, name: "Krookodile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(261), energy_type: EnergyType::Darkness, hp: 170, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2563, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2564, name_id: 228, name: "Toxel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2564, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2565, name_id: 229, name: "Toxtricity", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(228), energy_type: EnergyType::Darkness, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2565, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2566, name_id: 934, name: "Eternatus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 150, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2566, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2567, name_id: 1242, name: "Empoleon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1234), energy_type: EnergyType::Metal, hp: 320, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2567, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2568, name_id: 502, name: "Bronzor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 80, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2568, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2569, name_id: 503, name: "Bronzong", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(502), energy_type: EnergyType::Metal, hp: 140, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2569, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2570, name_id: 506, name: "Togedemaru", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 80, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2570, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2571, name_id: 878, name: "Duraludon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2571, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2572, name_id: 879, name: "Archaludon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(878), energy_type: EnergyType::Metal, hp: 180, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2572, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2573, name_id: 58, name: "Jigglypuff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2573, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2574, name_id: 344, name: "Wigglytuff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(58), energy_type: EnergyType::Colorless, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2574, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2575, name_id: 623, name: "Aipom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2575, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2576, name_id: 624, name: "Ambipom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(623), energy_type: EnergyType::Colorless, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2576, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2577, name_id: 1243, name: "Smeargle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2577, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2578, name_id: 516, name: "Zigzagoon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2578, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2579, name_id: 517, name: "Linoone", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(516), energy_type: EnergyType::Colorless, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2579, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2580, name_id: 959, name: "Buneary", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2580, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2581, name_id: 1244, name: "Mega Lopunny ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(959), energy_type: EnergyType::Colorless, hp: 330, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2581, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2582, name_id: 2582, name: "Battle Cage", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2583, name_id: 2583, name: "Blowtorch", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2584, name_id: 2584, name: "Dawn", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2585, name_id: 2585, name: "Dizzying Valley", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2586, name_id: 2586, name: "Firebreather", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2587, name_id: 2587, name: "Grimsley's Move", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2588, name_id: 2588, name: "Jumbo Ice Cream", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2589, name_id: 2589, name: "Punk Helmet", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2590, name_id: 2590, name: "Sacred Charm", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2591, name_id: 2591, name: "Wondrous Patch", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2592, name_id: 1245, name: "Erika's Oddish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2592, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2593, name_id: 1246, name: "Erika's Gloom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1245), energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2593, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2594, name_id: 1247, name: "Erika's Vileplume ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1246), energy_type: EnergyType::Grass, hp: 310, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2594, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2595, name_id: 1248, name: "Erika's Bellsprout", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2595, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2596, name_id: 1249, name: "Erika's Weepinbell", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1248), energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2596, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2597, name_id: 1250, name: "Erika's Victreebel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1249), energy_type: EnergyType::Grass, hp: 150, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2597, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2598, name_id: 1251, name: "Erika's Tangela", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2598, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2599, name_id: 1206, name: "Chikorita", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2599, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2600, name_id: 1207, name: "Bayleef", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1206), energy_type: EnergyType::Grass, hp: 100, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2600, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2601, name_id: 1252, name: "Mega Meganium ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1207), energy_type: EnergyType::Grass, hp: 360, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2601, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2602, name_id: 1253, name: "Wurmple", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2602, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2603, name_id: 1254, name: "Silcoon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1253), energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2603, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2604, name_id: 1255, name: "Beautifly", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1254), energy_type: EnergyType::Grass, hp: 130, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2604, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2605, name_id: 1256, name: "Cascoon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1253), energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2605, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2606, name_id: 1257, name: "Dustox", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1256), energy_type: EnergyType::Grass, hp: 140, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2606, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2607, name_id: 23, name: "Charmander", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2607, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2608, name_id: 24, name: "Charmeleon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(23), energy_type: EnergyType::Fire, hp: 100, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2608, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2609, name_id: 1258, name: "Mega Charizard Y ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(24), energy_type: EnergyType::Fire, hp: 360, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2609, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2610, name_id: 426, name: "Entei", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2610, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2611, name_id: 427, name: "Numel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2611, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2612, name_id: 428, name: "Camerupt", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(427), energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2612, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2613, name_id: 1167, name: "Tepig", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2613, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2614, name_id: 1168, name: "Pignite", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1167), energy_type: EnergyType::Fire, hp: 110, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2614, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2615, name_id: 1259, name: "Mega Emboar ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1168), energy_type: EnergyType::Fire, hp: 380, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 4, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2615, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2616, name_id: 73, name: "Psyduck", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2616, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2617, name_id: 74, name: "Golduck", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(73), energy_type: EnergyType::Water, hp: 120, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2617, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2618, name_id: 677, name: "Totodile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2618, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2619, name_id: 678, name: "Croconaw", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(677), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2619, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2620, name_id: 1260, name: "Mega Feraligatr ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(678), energy_type: EnergyType::Water, hp: 370, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 3, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2620, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2621, name_id: 527, name: "Snorunt", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2621, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2622, name_id: 1261, name: "Mega Froslass ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(527), energy_type: EnergyType::Water, hp: 310, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2622, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2623, name_id: 1262, name: "Regice ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 230, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 3, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2623, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2624, name_id: 1263, name: "N's Vanillite", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 60, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2624, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2625, name_id: 1264, name: "N's Vanillish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1263), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2625, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2626, name_id: 1265, name: "N's Vanilluxe", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1264), energy_type: EnergyType::Water, hp: 150, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2626, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2627, name_id: 681, name: "Snom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 50, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2627, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2628, name_id: 682, name: "Frosmoth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(681), energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2628, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2629, name_id: 1266, name: "Glastrier", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2629, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2630, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2630, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2631, name_id: 45, name: "Raichu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(44), energy_type: EnergyType::Lightning, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2631, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2632, name_id: 1267, name: "Voltorb ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 170, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2632, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2633, name_id: 453, name: "Tynamo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 40, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2633, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2634, name_id: 454, name: "Eelektrik", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(453), energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2634, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2635, name_id: 1268, name: "Mega Eelektross ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(454), energy_type: EnergyType::Lightning, hp: 350, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2635, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2636, name_id: 483, name: "Stunfisk", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2636, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2637, name_id: 777, name: "Helioptile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2637, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2638, name_id: 778, name: "Heliolisk", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(777), energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2638, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2639, name_id: 904, name: "Tapu Koko", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2639, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2640, name_id: 1269, name: "Hop's Pincurchin ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 200, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2640, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2641, name_id: 236, name: "Miraidon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 220, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2641, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2642, name_id: 1270, name: "Team Rocket's Exeggcute", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2642, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2643, name_id: 1271, name: "Team Rocket's Exeggutor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1270), energy_type: EnergyType::Psychic, hp: 140, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2643, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2644, name_id: 326, name: "Marill", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2644, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2645, name_id: 1272, name: "Azumarill ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(326), energy_type: EnergyType::Psychic, hp: 270, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2645, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2646, name_id: 346, name: "Misdreavus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2646, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2647, name_id: 347, name: "Mismagius", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(346), energy_type: EnergyType::Psychic, hp: 110, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2647, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2648, name_id: 227, name: "Rotom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2648, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2649, name_id: 781, name: "Swirlix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2649, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2650, name_id: 782, name: "Slurpuff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(781), energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2650, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2651, name_id: 1273, name: "Hop's Phantump", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2651, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2652, name_id: 1274, name: "Hop's Trevenant", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1273), energy_type: EnergyType::Psychic, hp: 140, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2652, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2653, name_id: 1275, name: "Spectrier", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2653, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2654, name_id: 1276, name: "Team Rocket's Diglett", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 60, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2654, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2655, name_id: 1277, name: "Team Rocket's Dugtrio", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1276), energy_type: EnergyType::Fighting, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2655, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2656, name_id: 1278, name: "Hitmontop", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 100, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2656, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2657, name_id: 256, name: "Meditite", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2657, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2658, name_id: 257, name: "Medicham", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(256), energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2658, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2659, name_id: 587, name: "Groudon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 140, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2659, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2660, name_id: 1279, name: "Stunfisk ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 210, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2660, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2661, name_id: 866, name: "Pancham", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2661, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2662, name_id: 1280, name: "Mega Hawlucha ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 250, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2662, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2663, name_id: 1281, name: "Carbink", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 90, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2663, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2664, name_id: 709, name: "Rolycoly", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2664, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2665, name_id: 710, name: "Carkol", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(709), energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2665, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2666, name_id: 711, name: "Coalossal", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(710), energy_type: EnergyType::Fighting, hp: 180, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2666, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2667, name_id: 270, name: "Koraidon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 230, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2667, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2668, name_id: 793, name: "Okidogi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 140, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2668, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2669, name_id: 1282, name: "Team Rocket's Honchkrow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1122), energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2669, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2670, name_id: 1283, name: "Galarian Zigzagoon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2670, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2671, name_id: 1284, name: "Galarian Linoone", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1283), energy_type: EnergyType::Darkness, hp: 90, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2671, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2672, name_id: 1285, name: "Galarian Obstagoon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1284), energy_type: EnergyType::Darkness, hp: 170, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2672, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2673, name_id: 649, name: "Scraggy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2673, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2674, name_id: 1286, name: "Mega Scrafty ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(649), energy_type: EnergyType::Darkness, hp: 330, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2674, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2675, name_id: 1185, name: "Vullaby", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2675, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2676, name_id: 1287, name: "Mandibuzz ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1185), energy_type: EnergyType::Darkness, hp: 260, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2676, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2677, name_id: 871, name: "Pangoro", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(866), energy_type: EnergyType::Darkness, hp: 140, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2677, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2678, name_id: 1288, name: "Hoopa", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2678, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2679, name_id: 1197, name: "Pecharunt", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2679, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2680, name_id: 467, name: "Mawile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 90, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2680, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2681, name_id: 1289, name: "Registeel ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 230, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2681, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2682, name_id: 275, name: "Pawniard", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2682, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2683, name_id: 276, name: "Bisharp", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(275), energy_type: EnergyType::Metal, hp: 120, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2683, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2684, name_id: 277, name: "Kingambit", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(276), energy_type: EnergyType::Metal, hp: 170, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2684, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2685, name_id: 1290, name: "Togedemaru ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 190, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2685, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2686, name_id: 169, name: "Dratini", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 80, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2686, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2687, name_id: 170, name: "Dragonair", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(169), energy_type: EnergyType::Dragon, hp: 100, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2687, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2688, name_id: 1291, name: "Mega Dragonite ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(170), energy_type: EnergyType::Dragon, hp: 370, weakness: None, resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2688, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2689, name_id: 1292, name: "Rayquaza", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 120, weakness: None, resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2689, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2690, name_id: 1293, name: "N's Zekrom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 130, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2690, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2691, name_id: 395, name: "Noibat", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 70, weakness: None, resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2691, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2692, name_id: 1029, name: "Noivern", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(395), energy_type: EnergyType::Dragon, hp: 120, weakness: None, resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2692, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2693, name_id: 1294, name: "Team Rocket's Kangaskhan ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 230, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2693, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2694, name_id: 1295, name: "Larry's Dunsparce", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2694, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2695, name_id: 1296, name: "Larry's Dudunsparce ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1295), energy_type: EnergyType::Colorless, hp: 270, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2695, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2696, name_id: 731, name: "Skitty", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2696, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2697, name_id: 732, name: "Delcatty", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(731), energy_type: EnergyType::Colorless, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2697, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2698, name_id: 1297, name: "Zangoose ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 200, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2698, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2699, name_id: 1298, name: "Larry's Starly", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2699, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2700, name_id: 1299, name: "Larry's Staravia", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1298), energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2700, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2701, name_id: 1300, name: "Larry's Staraptor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1299), energy_type: EnergyType::Colorless, hp: 150, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2701, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2702, name_id: 1301, name: "Mega Audino ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 270, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2702, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2703, name_id: 1302, name: "Larry's Rufflet", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2703, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2704, name_id: 1303, name: "Larry's Braviary", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1302), energy_type: EnergyType::Colorless, hp: 130, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2704, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2705, name_id: 1304, name: "Larry's Komala", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2705, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2706, name_id: 513, name: "Drampa", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2706, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2707, name_id: 2707, name: "Anthea & Concordia", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2708, name_id: 2708, name: "Canari", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2709, name_id: 2709, name: "Light Ball", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2710, name_id: 2710, name: "Nighttime Mine", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2711, name_id: 2711, name: "Poké Pad", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2712, name_id: 2712, name: "Team Rocket's Hypnotizer", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2713, name_id: 2713, name: "Thick Scale", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2714, name_id: 2714, name: "Urbain", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2715, name_id: 2715, name: "Waitress", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2716, name_id: 740, name: "Spinarak", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2716, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2717, name_id: 741, name: "Ariados", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(740), energy_type: EnergyType::Grass, hp: 110, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2717, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2718, name_id: 660, name: "Shaymin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2718, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2719, name_id: 1151, name: "Snivy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2719, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2720, name_id: 1152, name: "Servine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1151), energy_type: EnergyType::Grass, hp: 100, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2720, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2721, name_id: 1305, name: "Serperior", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1152), energy_type: EnergyType::Grass, hp: 160, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2721, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2722, name_id: 181, name: "Scatterbug", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 40, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2722, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2723, name_id: 182, name: "Spewpa", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(181), energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2723, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2724, name_id: 183, name: "Vivillon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(182), energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2724, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2725, name_id: 418, name: "Rowlet", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2725, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2726, name_id: 419, name: "Dartrix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(418), energy_type: EnergyType::Grass, hp: 100, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2726, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2727, name_id: 420, name: "Decidueye ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(419), energy_type: EnergyType::Grass, hp: 320, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2727, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2728, name_id: 318, name: "Fletchinder", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(319), energy_type: EnergyType::Fire, hp: 90, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2728, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2729, name_id: 320, name: "Talonflame", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(318), energy_type: EnergyType::Fire, hp: 150, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2729, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2730, name_id: 498, name: "Salandit", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2730, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2731, name_id: 1306, name: "Salazzle ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(498), energy_type: EnergyType::Fire, hp: 260, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2731, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2732, name_id: 673, name: "Turtonator", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 120, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2732, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2733, name_id: 105, name: "Seel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2733, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2734, name_id: 106, name: "Dewgong", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(105), energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2734, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2735, name_id: 139, name: "Staryu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2735, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2736, name_id: 1307, name: "Mega Starmie ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(139), energy_type: EnergyType::Water, hp: 330, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2736, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2737, name_id: 848, name: "Lapras ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 210, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2737, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2738, name_id: 1308, name: "Amaura", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1309), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2738, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2739, name_id: 1310, name: "Aurorus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1308), energy_type: EnergyType::Water, hp: 170, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2739, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2740, name_id: 539, name: "Volcanion", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2740, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2741, name_id: 338, name: "Shinx", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2741, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2742, name_id: 339, name: "Luxio", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(338), energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2742, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2743, name_id: 340, name: "Luxray", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(339), energy_type: EnergyType::Lightning, hp: 150, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2743, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2744, name_id: 247, name: "Dedenne", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2744, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2745, name_id: 54, name: "Clefairy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2745, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2746, name_id: 1311, name: "Mega Clefable ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(54), energy_type: EnergyType::Psychic, hp: 320, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2746, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2747, name_id: 467, name: "Mawile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 110, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2747, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2748, name_id: 913, name: "Espurr", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2748, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2749, name_id: 914, name: "Meowstic", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(913), energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2749, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2750, name_id: 951, name: "Spritzee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2750, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2751, name_id: 952, name: "Aromatisse", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(951), energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2751, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2752, name_id: 478, name: "Nosepass", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 90, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2752, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2753, name_id: 504, name: "Probopass", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(478), energy_type: EnergyType::Fighting, hp: 140, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2753, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2754, name_id: 953, name: "Hippopotas", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2754, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2755, name_id: 954, name: "Hippowdon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(953), energy_type: EnergyType::Fighting, hp: 150, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2755, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2756, name_id: 923, name: "Landorus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2756, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2757, name_id: 1312, name: "Binacle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2757, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2758, name_id: 1313, name: "Barbaracle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1312), energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2758, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2759, name_id: 1314, name: "Tyrunt", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1315), energy_type: EnergyType::Fighting, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2759, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2760, name_id: 1316, name: "Tyrantrum", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1314), energy_type: EnergyType::Fighting, hp: 180, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2760, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2761, name_id: 263, name: "Hawlucha", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2761, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2762, name_id: 1317, name: "Mega Zygarde ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 310, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2762, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2763, name_id: 111, name: "Gastly", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2763, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2764, name_id: 112, name: "Haunter", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(111), energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2764, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2765, name_id: 113, name: "Gengar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(112), energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2765, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2766, name_id: 1318, name: "Skorupi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2766, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2767, name_id: 1319, name: "Drapion", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1318), energy_type: EnergyType::Darkness, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2767, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2768, name_id: 1320, name: "Yveltal ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 210, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2768, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2769, name_id: 562, name: "Chien-Pao", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2769, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2770, name_id: 1321, name: "Mega Skarmory ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 260, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2770, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2771, name_id: 614, name: "Honedge", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2771, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2772, name_id: 615, name: "Doublade", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(614), energy_type: EnergyType::Metal, hp: 100, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2772, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2773, name_id: 616, name: "Aegislash", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(615), energy_type: EnergyType::Metal, hp: 150, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2773, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2774, name_id: 248, name: "Klefki", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2774, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2775, name_id: 38, name: "Rattata", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 40, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2775, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2776, name_id: 39, name: "Raticate", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(38), energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2776, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2777, name_id: 1322, name: "Meowth ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 170, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2777, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2778, name_id: 165, name: "Snorlax", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 160, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2778, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2779, name_id: 485, name: "Bunnelby", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2779, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2780, name_id: 484, name: "Diggersby", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(485), energy_type: EnergyType::Colorless, hp: 150, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2780, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2781, name_id: 319, name: "Fletchling", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2781, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2782, name_id: 830, name: "Furfrou", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2782, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2783, name_id: 2783, name: "Antique Jaw Fossil", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::HAS_ABILITY, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2784, name_id: 2784, name: "Antique Sail Fossil", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::HAS_ABILITY, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2785, name_id: 2785, name: "Core Memory", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &ATK_2785, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2786, name_id: 2786, name: "Energy Swatter", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2787, name_id: 2787, name: "Hole-Digging Shovel", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2788, name_id: 2788, name: "Jacinthe", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2789, name_id: 2789, name: "Lumiose City", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2790, name_id: 2790, name: "Lumiose Galette", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2791, name_id: 2791, name: "Naveen", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2792, name_id: 2792, name: "Rosa's Encouragement", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2793, name_id: 2793, name: "Tarragon", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2794, name_id: 2794, name: "Growing Grass Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2795, name_id: 2795, name: "Rocky Fighting Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2796, name_id: 2796, name: "Telepathic Psychic Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2797, name_id: 32, name: "Weedle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 50, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2797, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2798, name_id: 33, name: "Kakuna", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(32), energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2798, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2799, name_id: 1323, name: "Beedrill ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(33), energy_type: EnergyType::Grass, hp: 310, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2799, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2800, name_id: 839, name: "Carnivine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 110, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2800, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2801, name_id: 1324, name: "Chespin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2801, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2802, name_id: 1325, name: "Quilladin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1324), energy_type: EnergyType::Grass, hp: 100, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2802, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2803, name_id: 1326, name: "Chesnaught", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1325), energy_type: EnergyType::Grass, hp: 180, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2803, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2804, name_id: 56, name: "Vulpix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2804, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2805, name_id: 425, name: "Ninetales", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(56), energy_type: EnergyType::Fire, hp: 120, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2805, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2806, name_id: 893, name: "Ho-Oh", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2806, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2807, name_id: 1327, name: "Fennekin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2807, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2808, name_id: 1328, name: "Braixen", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1327), energy_type: EnergyType::Fire, hp: 100, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2808, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2809, name_id: 1329, name: "Delphox", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1328), energy_type: EnergyType::Fire, hp: 160, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2809, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2810, name_id: 321, name: "Litleo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2810, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2811, name_id: 1330, name: "Mega Pyroar ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(321), energy_type: EnergyType::Fire, hp: 340, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2811, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2812, name_id: 544, name: "Remoraid", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2812, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2813, name_id: 545, name: "Octillery", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(544), energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2813, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2814, name_id: 328, name: "Delibird", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 90, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2814, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2815, name_id: 680, name: "Keldeo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2815, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2816, name_id: 447, name: "Froakie", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2816, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2817, name_id: 448, name: "Frogadier", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(447), energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2817, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2818, name_id: 1331, name: "Mega Greninja ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(448), energy_type: EnergyType::Water, hp: 350, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2818, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2819, name_id: 1332, name: "Bergmite", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2819, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2820, name_id: 1333, name: "Avalugg", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1332), energy_type: EnergyType::Water, hp: 160, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2820, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2821, name_id: 558, name: "Wimpod", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2821, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2822, name_id: 559, name: "Golisopod", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(558), energy_type: EnergyType::Water, hp: 140, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2822, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2823, name_id: 224, name: "Mareep", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2823, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2824, name_id: 225, name: "Flaaffy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(224), energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2824, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2825, name_id: 1195, name: "Ampharos", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(225), energy_type: EnergyType::Lightning, hp: 160, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2825, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2826, name_id: 776, name: "Emolga", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2826, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2827, name_id: 577, name: "Deoxys", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 110, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2827, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2828, name_id: 577, name: "Deoxys", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2828, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2829, name_id: 577, name: "Deoxys", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2829, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2830, name_id: 577, name: "Deoxys", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2830, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2831, name_id: 1334, name: "Mega Floette ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 250, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2831, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2832, name_id: 913, name: "Espurr", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2832, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2833, name_id: 914, name: "Meowstic", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(913), energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2833, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2834, name_id: 416, name: "Phantump", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2834, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2835, name_id: 417, name: "Trevenant", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(416), energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2835, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2836, name_id: 580, name: "Pumpkaboo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2836, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2837, name_id: 1335, name: "Gourgeist ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(580), energy_type: EnergyType::Psychic, hp: 270, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2837, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2838, name_id: 916, name: "Xerneas", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2838, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2839, name_id: 361, name: "Sudowoodo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2839, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2840, name_id: 645, name: "Phanpy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2840, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2841, name_id: 646, name: "Donphan", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(645), energy_type: EnergyType::Fighting, hp: 150, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2841, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2842, name_id: 472, name: "Baltoy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2842, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2843, name_id: 473, name: "Claydol", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(472), energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2843, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2844, name_id: 1336, name: "Mega Gallade ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(238), energy_type: EnergyType::Fighting, hp: 350, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2844, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2845, name_id: 60, name: "Zubat", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 40, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2845, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2846, name_id: 61, name: "Golbat", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(60), energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2846, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2847, name_id: 597, name: "Crobat", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(61), energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2847, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2848, name_id: 1337, name: "Qwilfish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2848, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2849, name_id: 1338, name: "Stunky", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2849, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2850, name_id: 1339, name: "Skuntank", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1338), energy_type: EnergyType::Darkness, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2850, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2851, name_id: 1340, name: "Krookodile ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(261), energy_type: EnergyType::Darkness, hp: 320, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2851, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2852, name_id: 601, name: "Trubbish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2852, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2853, name_id: 602, name: "Garbodor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(601), energy_type: EnergyType::Darkness, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2853, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2854, name_id: 1341, name: "Skrelp", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2854, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2855, name_id: 722, name: "Beldum", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2855, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2856, name_id: 723, name: "Metang", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(722), energy_type: EnergyType::Metal, hp: 100, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2856, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2857, name_id: 724, name: "Metagross", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(723), energy_type: EnergyType::Metal, hp: 180, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2857, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2858, name_id: 611, name: "Ferroseed", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2858, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2859, name_id: 612, name: "Ferrothorn", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(611), energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2859, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2860, name_id: 1342, name: "Cobalion ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 210, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2860, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2861, name_id: 1343, name: "Mega Dragalge ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1341), energy_type: EnergyType::Dragon, hp: 330, weakness: None, resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2861, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2862, name_id: 1344, name: "Goomy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 60, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2862, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2863, name_id: 1345, name: "Sliggoo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1344), energy_type: EnergyType::Dragon, hp: 90, weakness: None, resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2863, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2864, name_id: 1346, name: "Goodra", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1345), energy_type: EnergyType::Dragon, hp: 160, weakness: None, resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2864, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2865, name_id: 147, name: "Tauros", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2865, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2866, name_id: 1187, name: "Patrat", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2866, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2867, name_id: 1188, name: "Watchog", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1187), energy_type: EnergyType::Colorless, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2867, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2868, name_id: 737, name: "Minccino", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2868, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2869, name_id: 1347, name: "Cinccino ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(737), energy_type: EnergyType::Colorless, hp: 240, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2869, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2870, name_id: 2870, name: "Adversity Policy", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2871, name_id: 2871, name: "Ange Floette", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2872, name_id: 2872, name: "AZ's Tranquility", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2873, name_id: 2873, name: "Emma", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2874, name_id: 2874, name: "Great Haul Net", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2875, name_id: 2875, name: "Philippe", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2876, name_id: 2876, name: "Prism Tower", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2877, name_id: 2877, name: "Roxie's Performance", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2878, name_id: 2878, name: "Special Red Card", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2879, name_id: 2879, name: "Transformation Tome", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2880, name_id: 2880, name: "Bubbly Water Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2881, name_id: 2881, name: "Magnetic Metal Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2882, name_id: 2882, name: "Nitro Fire Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2883, name_id: 180, name: "Tropius", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 110, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2883, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2884, name_id: 663, name: "Grubbin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2884, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2885, name_id: 1040, name: "Fomantis", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2885, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2886, name_id: 1348, name: "Lurantis ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1040), energy_type: EnergyType::Grass, hp: 260, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2886, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2887, name_id: 753, name: "Poltchageist", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 30, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2887, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2888, name_id: 754, name: "Sinistcha", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(753), energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2888, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2889, name_id: 801, name: "Heatran", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2889, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2890, name_id: 1349, name: "Mega Delphox ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1328), energy_type: EnergyType::Fire, hp: 350, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2890, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2891, name_id: 674, name: "Sizzlipede", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2891, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2892, name_id: 675, name: "Centiskorch", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(674), energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2892, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2893, name_id: 205, name: "Charcadet", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2893, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2894, name_id: 206, name: "Armarouge", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(205), energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2894, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2895, name_id: 137, name: "Goldeen", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2895, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2896, name_id: 138, name: "Seaking", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(137), energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2896, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2897, name_id: 979, name: "Wailmer", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2897, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2898, name_id: 1350, name: "Wailord ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(979), energy_type: EnergyType::Water, hp: 380, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 4, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2898, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2899, name_id: 704, name: "Relicanth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 100, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2899, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2900, name_id: 1351, name: "Popplio", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2900, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2901, name_id: 1352, name: "Brionne", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1351), energy_type: EnergyType::Water, hp: 90, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2901, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2902, name_id: 1353, name: "Primarina", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1352), energy_type: EnergyType::Water, hp: 150, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2902, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2903, name_id: 449, name: "Finizen", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2903, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2904, name_id: 450, name: "Palafin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(449), energy_type: EnergyType::Water, hp: 150, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2904, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2905, name_id: 1083, name: "Electrike", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2905, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2906, name_id: 1084, name: "Manectric", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1083), energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2906, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2907, name_id: 685, name: "Charjabug", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(663), energy_type: EnergyType::Lightning, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2907, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2908, name_id: 686, name: "Vikavolt", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(685), energy_type: EnergyType::Lightning, hp: 160, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2908, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2909, name_id: 1354, name: "Mega Zeraora ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 270, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2909, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2910, name_id: 235, name: "Miraidon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2910, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2911, name_id: 98, name: "Slowpoke", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2911, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2912, name_id: 99, name: "Slowbro", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(98), energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2912, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2913, name_id: 1355, name: "Mega Slowbro ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(98), energy_type: EnergyType::Psychic, hp: 330, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2913, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2914, name_id: 763, name: "Jynx", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2914, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2915, name_id: 240, name: "Shuppet", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 50, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2915, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2916, name_id: 995, name: "Banette", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(240), energy_type: EnergyType::Psychic, hp: 80, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2916, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2917, name_id: 272, name: "Spiritomb", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2917, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2918, name_id: 432, name: "Litwick", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2918, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2919, name_id: 433, name: "Lampent", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(432), energy_type: EnergyType::Psychic, hp: 90, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2919, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2920, name_id: 1356, name: "Mega Chandelure ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(433), energy_type: EnergyType::Psychic, hp: 350, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2920, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2921, name_id: 664, name: "Dhelmise", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 140, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2921, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2922, name_id: 1224, name: "Marshadow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 90, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2922, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2923, name_id: 255, name: "Annihilape", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(76), energy_type: EnergyType::Psychic, hp: 150, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2923, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2924, name_id: 75, name: "Mankey", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 50, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2924, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2925, name_id: 76, name: "Primeape", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(75), energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2925, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2926, name_id: 1357, name: "Cranidos", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1358), energy_type: EnergyType::Fighting, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2926, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2927, name_id: 1359, name: "Rampardos ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1357), energy_type: EnergyType::Fighting, hp: 330, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2927, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2928, name_id: 482, name: "Drilbur", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2928, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2929, name_id: 269, name: "Koraidon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2929, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2930, name_id: 1360, name: "Mega Darkrai ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 280, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2930, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2931, name_id: 1185, name: "Vullaby", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2931, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2932, name_id: 1186, name: "Mandibuzz", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1185), energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2932, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2933, name_id: 496, name: "Inkay", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2933, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2934, name_id: 497, name: "Malamar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(496), energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2934, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2935, name_id: 604, name: "Nickit", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2935, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2936, name_id: 605, name: "Thievul", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(604), energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2936, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2937, name_id: 1361, name: "Morpeko ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 180, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2937, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2938, name_id: 892, name: "Zarude", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2938, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2939, name_id: 278, name: "Maschiff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2939, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2940, name_id: 279, name: "Mabosstiff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(278), energy_type: EnergyType::Darkness, hp: 140, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2940, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2941, name_id: 542, name: "Chi-Yu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 90, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2941, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2942, name_id: 501, name: "Skarmory", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 120, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2942, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2943, name_id: 1362, name: "Shieldon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1363), energy_type: EnergyType::Metal, hp: 100, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2943, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2944, name_id: 1364, name: "Bastiodon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1362), energy_type: EnergyType::Metal, hp: 160, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 4, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2944, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2945, name_id: 502, name: "Bronzor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 80, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2945, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2946, name_id: 503, name: "Bronzong", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(502), energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2946, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2947, name_id: 1365, name: "Mega Excadrill ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(482), energy_type: EnergyType::Metal, hp: 340, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 4, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2947, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2948, name_id: 1366, name: "Pikipek", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2948, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2949, name_id: 1367, name: "Trumbeak", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1366), energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2949, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2950, name_id: 1368, name: "Toucannon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(1367), energy_type: EnergyType::Colorless, hp: 150, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2950, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2951, name_id: 1369, name: "Type: Null", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2951, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2952, name_id: 1370, name: "Silvally", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(1369), energy_type: EnergyType::Colorless, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2952, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2953, name_id: 280, name: "Bombirdier", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 100, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2953, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2954, name_id: 2954, name: "Antique Armor Fossil", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::HAS_ABILITY, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2955, name_id: 2955, name: "Antique Skull Fossil", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::HAS_ABILITY, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2956, name_id: 2956, name: "Backtrack Badge", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2957, name_id: 2957, name: "Dark Bell", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2958, name_id: 2958, name: "Fossil Quarry", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2959, name_id: 2959, name: "Gladion's Final Battle", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2960, name_id: 2960, name: "Gwynn", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2961, name_id: 2961, name: "Jett", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2962, name_id: 2962, name: "Misty's Vitality", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2963, name_id: 2963, name: "Rust Syndicate Grunt", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2964, name_id: 2964, name: "Tremendous Bomb", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2965, name_id: 2965, name: "Shadowy Darkness Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2966, name_id: 2966, name: "Voltaic Lightning Energy", kind: CardKind::Energy, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2967, name_id: 175, name: "Heracross", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 130, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2967, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2968, name_id: 412, name: "Surskit", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 50, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2968, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2969, name_id: 413, name: "Masquerain", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 110, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2969, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2970, name_id: 178, name: "Cacnea", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2970, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2971, name_id: 179, name: "Cacturne", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 130, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2971, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2972, name_id: 305, name: "Combee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 50, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2972, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2973, name_id: 306, name: "Vespiquen", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2973, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2974, name_id: 660, name: "Shaymin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2974, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2975, name_id: 968, name: "Virizion", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2975, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2976, name_id: 558, name: "Wimpod", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2976, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2977, name_id: 1371, name: "Mega Golisopod ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 340, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2977, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2978, name_id: 186, name: "Sprigatito", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2978, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2979, name_id: 187, name: "Floragato", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2979, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2980, name_id: 309, name: "Meowscarada ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 320, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2980, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2981, name_id: 191, name: "Smoliv", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2981, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2982, name_id: 192, name: "Dolliv", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2982, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2983, name_id: 193, name: "Arboliva", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Grass, hp: 150, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2983, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2984, name_id: 77, name: "Growlithe", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2984, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2985, name_id: 78, name: "Arcanine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fire, hp: 150, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2985, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2986, name_id: 145, name: "Magmar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 90, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2986, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2987, name_id: 635, name: "Magmortar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fire, hp: 140, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2987, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2988, name_id: 201, name: "Torkoal", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2988, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2989, name_id: 1372, name: "Heat Rotom ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 190, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2989, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2990, name_id: 435, name: "Heatmor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 110, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2990, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2991, name_id: 897, name: "Mantine", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 110, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2991, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2992, name_id: 1213, name: "Kyogre", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 150, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2992, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2993, name_id: 1175, name: "Frillish", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2993, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2994, name_id: 1373, name: "Jellicent", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Water, hp: 120, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_2994, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2995, name_id: 1374, name: "Wishiwashi ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 260, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 3, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_2995, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2996, name_id: 144, name: "Electabuzz", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2996, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2997, name_id: 684, name: "Electivire", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Lightning, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2997, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2998, name_id: 154, name: "Jolteon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Lightning, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_2998, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 2999, name_id: 1375, name: "Raikou ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 200, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_2999, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3000, name_id: 227, name: "Rotom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3000, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3001, name_id: 456, name: "Thundurus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3001, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3002, name_id: 341, name: "Pincurchin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3002, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3003, name_id: 230, name: "Pawmi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3003, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3004, name_id: 231, name: "Pawmo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Lightning, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3004, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3005, name_id: 232, name: "Pawmot", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Lightning, hp: 150, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3005, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3006, name_id: 233, name: "Wattrel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3006, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3007, name_id: 234, name: "Kilowattrel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3007, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3008, name_id: 235, name: "Miraidon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3008, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3009, name_id: 115, name: "Drowzee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 80, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3009, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3010, name_id: 116, name: "Hypno", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3010, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3011, name_id: 1376, name: "Giratina", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3011, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3012, name_id: 705, name: "Golett", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 90, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3012, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3013, name_id: 1377, name: "Mega Golurk ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 350, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_3013, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3014, name_id: 783, name: "Enamorus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3014, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3015, name_id: 46, name: "Sandshrew", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 60, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3015, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3016, name_id: 47, name: "Sandslash", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fighting, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3016, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3017, name_id: 114, name: "Onix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3017, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3018, name_id: 609, name: "Steelix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fighting, hp: 190, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3018, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3019, name_id: 587, name: "Groudon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 150, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3019, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3020, name_id: 923, name: "Landorus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3020, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3021, name_id: 48, name: "Nidoran♀", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3021, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3022, name_id: 49, name: "Nidorina", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3022, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3023, name_id: 50, name: "Nidoqueen", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Darkness, hp: 170, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3023, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3024, name_id: 740, name: "Spinarak", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3024, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3025, name_id: 741, name: "Ariados", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3025, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3026, name_id: 384, name: "Sableye", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3026, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3027, name_id: 439, name: "Carvanha", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3027, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3028, name_id: 440, name: "Sharpedo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3028, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3029, name_id: 495, name: "Darkrai", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3029, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3030, name_id: 599, name: "Purrloin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3030, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3031, name_id: 600, name: "Liepard", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3031, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3032, name_id: 818, name: "Zorua", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3032, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3033, name_id: 1378, name: "Zoroark ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 270, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3033, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3034, name_id: 496, name: "Inkay", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3034, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3035, name_id: 1379, name: "Mega Malamar ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 320, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3035, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3036, name_id: 606, name: "Morpeko", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3036, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3037, name_id: 892, name: "Zarude", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3037, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3038, name_id: 1023, name: "Druddigon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 120, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3038, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3039, name_id: 1380, name: "Jangmo-o", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 70, weakness: None, resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3039, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3040, name_id: 1381, name: "Hakamo-o", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Dragon, hp: 100, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3040, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3041, name_id: 1382, name: "Kommo-o", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Dragon, hp: 160, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3041, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3042, name_id: 299, name: "Cyclizar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 120, weakness: None, resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3042, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3043, name_id: 147, name: "Tauros", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3043, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3044, name_id: 152, name: "Eevee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3044, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3045, name_id: 328, name: "Delibird", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3045, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3046, name_id: 1383, name: "Azurill", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 30, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3047, name_id: 512, name: "Swablu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 50, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3047, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3048, name_id: 511, name: "Altaria", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Colorless, hp: 110, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3048, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3049, name_id: 937, name: "Kecleon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3049, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3050, name_id: 1384, name: "Mega Rayquaza ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 280, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 3, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_3050, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3051, name_id: 885, name: "Tornadus", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 110, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3051, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3052, name_id: 319, name: "Fletchling", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3052, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3053, name_id: 318, name: "Fletchinder", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Colorless, hp: 80, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3053, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3054, name_id: 1385, name: "Talonflame ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 280, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_3054, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3055, name_id: 3055, name: "Aarune", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3056, name_id: 3056, name: "Adventure Lantern", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3057, name_id: 3057, name: "Custom Vest", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3058, name_id: 3058, name: "Grisham", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3059, name_id: 3059, name: "Legendary Pyroduct", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3060, name_id: 3060, name: "Legendary Summit", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3061, name_id: 3061, name: "Legendary Trench", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3062, name_id: 3062, name: "Mega Rayquaza Cap", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Tool), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &ATK_3062, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3063, name_id: 3063, name: "Tasty Rice Ball", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Item), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3064, name_id: 3064, name: "Tate & Liza's Training", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3065, name_id: 3065, name: "Zinnia's Trust", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Supporter), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3066, name_id: 121, name: "Exeggcute", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3066, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3067, name_id: 1386, name: "Alolan Exeggutor", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 150, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3067, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3068, name_id: 744, name: "Volbeat", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3068, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3069, name_id: 745, name: "Illumise", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3069, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3070, name_id: 180, name: "Tropius", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3070, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3071, name_id: 1387, name: "Cherubi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 40, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3071, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3072, name_id: 1388, name: "Cherrim", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3072, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3073, name_id: 183, name: "Vivillon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Grass, hp: 120, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3073, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3074, name_id: 56, name: "Vulpix", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3074, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3075, name_id: 425, name: "Ninetales", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fire, hp: 110, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3075, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3076, name_id: 168, name: "Moltres", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 120, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3076, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3077, name_id: 893, name: "Ho-Oh", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3077, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3078, name_id: 669, name: "Victini", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3078, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3079, name_id: 844, name: "Reshiram", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 130, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3079, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3080, name_id: 1389, name: "Fuecoco ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 210, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3080, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3081, name_id: 98, name: "Slowpoke", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3081, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3082, name_id: 150, name: "Lapras", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3082, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3083, name_id: 166, name: "Articuno", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 120, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3083, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3084, name_id: 1213, name: "Kyogre", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 140, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3084, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3085, name_id: 551, name: "Palkia", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 130, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3085, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3086, name_id: 792, name: "Greninja ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 300, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3086, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3087, name_id: 1390, name: "Wishiwashi", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 30, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3087, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3088, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3088, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3089, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3089, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3090, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3090, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3091, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3091, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3092, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3092, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3093, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3093, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3094, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3094, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3095, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3095, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3096, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 50, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3096, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3097, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 50, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3097, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3098, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3098, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3099, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3099, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3100, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3100, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3101, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3101, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3102, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3102, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3103, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3103, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3104, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3104, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3105, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3105, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3106, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3106, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3107, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3107, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3108, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3108, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3109, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3109, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3110, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3110, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3111, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3111, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3112, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3112, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3113, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3113, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3114, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3114, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3115, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3115, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3116, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3116, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3117, name_id: 44, name: "Pikachu", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3117, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3118, name_id: 337, name: "Pikachu ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 190, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3118, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3119, name_id: 337, name: "Pikachu ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 190, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3119, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3120, name_id: 774, name: "Zapdos", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3120, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3121, name_id: 571, name: "Zekrom", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3121, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3122, name_id: 687, name: "Zeraora", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 110, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3122, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3123, name_id: 228, name: "Toxel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3123, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3124, name_id: 229, name: "Toxtricity", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Lightning, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3124, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3125, name_id: 229, name: "Toxtricity", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Lightning, hp: 140, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3125, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3126, name_id: 606, name: "Morpeko", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3126, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3127, name_id: 235, name: "Miraidon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Lightning, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3127, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3128, name_id: 172, name: "Mewtwo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3128, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3129, name_id: 563, name: "Mewtwo ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 230, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3129, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3130, name_id: 1391, name: "Mew", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3130, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3131, name_id: 173, name: "Mew ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 160, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 0, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_3131, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3132, name_id: 326, name: "Marill", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3132, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3133, name_id: 327, name: "Azumarill", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Psychic, hp: 130, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3133, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3134, name_id: 464, name: "Espeon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Psychic, hp: 110, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3134, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3135, name_id: 950, name: "Espeon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 260, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3135, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3136, name_id: 915, name: "Sylveon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 270, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3136, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3137, name_id: 1392, name: "Unown", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 80, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3137, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3138, name_id: 242, name: "Drifloon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3138, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3139, name_id: 815, name: "Cresselia", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3139, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3140, name_id: 434, name: "Chandelure", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Psychic, hp: 140, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3140, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3141, name_id: 916, name: "Xerneas", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 120, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3141, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3142, name_id: 858, name: "Comfey", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3142, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3143, name_id: 1393, name: "Cosmog", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3143, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3144, name_id: 1394, name: "Cosmoem", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Psychic, hp: 100, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3144, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3145, name_id: 1395, name: "Lunala", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Psychic, hp: 160, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3145, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3146, name_id: 583, name: "Gimmighoul", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3146, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3147, name_id: 587, name: "Groudon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 140, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3147, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3148, name_id: 259, name: "Lucario", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fighting, hp: 120, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3148, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3149, name_id: 443, name: "Seismitoad", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Fighting, hp: 160, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3149, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3150, name_id: 488, name: "Lycanroc", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3150, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3151, name_id: 269, name: "Koraidon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fighting, hp: 130, weakness: Some(EnergyType::Psychic), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3151, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3152, name_id: 48, name: "Nidoran♀", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3152, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3153, name_id: 49, name: "Nidorina", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 90, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3153, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3154, name_id: 1396, name: "Alolan Meowth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 60, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3154, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3155, name_id: 716, name: "Gengar ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 280, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX).union(CardFlags::HAS_ABILITY), attacks: &ATK_3155, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3156, name_id: 492, name: "Umbreon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 110, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3156, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3157, name_id: 955, name: "Umbreon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 270, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3157, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3158, name_id: 379, name: "Murkrow", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3158, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3159, name_id: 649, name: "Scraggy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 80, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3159, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3160, name_id: 818, name: "Zorua", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3160, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3161, name_id: 819, name: "Zoroark", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3161, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3162, name_id: 385, name: "Deino", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3162, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3163, name_id: 386, name: "Zweilous", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Darkness, hp: 100, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3163, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3164, name_id: 387, name: "Hydreigon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Darkness, hp: 170, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3164, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3165, name_id: 603, name: "Yveltal", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 120, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3165, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3166, name_id: 1397, name: "Galarian Meowth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 70, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3166, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3167, name_id: 1398, name: "Jirachi ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 160, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3167, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3168, name_id: 931, name: "Dialga", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3168, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3169, name_id: 612, name: "Ferrothorn", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3169, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3170, name_id: 1399, name: "Solgaleo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Metal, hp: 170, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3170, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3171, name_id: 618, name: "Zacian", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3171, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3172, name_id: 1139, name: "Zamazenta", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3172, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3173, name_id: 651, name: "Gholdengo", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Metal, hp: 130, weakness: Some(EnergyType::Fire), resistance: Some((EnergyType::Grass, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3173, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3174, name_id: 1022, name: "Salamence ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 330, weakness: None, resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3174, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3175, name_id: 1380, name: "Jangmo-o", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Dragon, hp: 70, weakness: None, resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3175, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3176, name_id: 1381, name: "Hakamo-o", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Dragon, hp: 90, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3176, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3177, name_id: 1382, name: "Kommo-o", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: None, energy_type: EnergyType::Dragon, hp: 180, weakness: None, resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3177, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3178, name_id: 71, name: "Meowth", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3178, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3179, name_id: 515, name: "Kangaskhan", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 130, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3179, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3180, name_id: 151, name: "Ditto", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3180, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3181, name_id: 152, name: "Eevee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3181, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3182, name_id: 152, name: "Eevee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 70, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3182, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3183, name_id: 165, name: "Snorlax", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 160, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 4, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3183, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3184, name_id: 1400, name: "Igglybuff", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 30, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 0, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3184, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3185, name_id: 1401, name: "Lugia", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 120, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3185, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3186, name_id: 1402, name: "Hisuian Zorua", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 60, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3186, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3187, name_id: 1403, name: "Hisuian Zoroark", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Colorless, hp: 120, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3187, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3188, name_id: 592, name: "Minior", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 90, weakness: Some(EnergyType::Lightning), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3188, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3189, name_id: 297, name: "Maushold", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: None, energy_type: EnergyType::Colorless, hp: 80, weakness: Some(EnergyType::Fighting), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3189, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3190, name_id: 242, name: "Drifloon", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 70, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3190, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3191, name_id: 243, name: "Drifblim", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(242), energy_type: EnergyType::Psychic, hp: 110, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3191, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3192, name_id: 73, name: "Psyduck", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3192, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3193, name_id: 643, name: "Cottonee", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 60, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3193, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3194, name_id: 644, name: "Whimsicott", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(643), energy_type: EnergyType::Psychic, hp: 90, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3194, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3195, name_id: 381, name: "Sneasel", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Darkness, hp: 70, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3195, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3196, name_id: 382, name: "Weavile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(381), energy_type: EnergyType::Darkness, hp: 90, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3196, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3197, name_id: 3197, name: "Celebratory Fanfare", kind: CardKind::Trainer, trainer_kind: Some(TrainerKind::Stadium), stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Colorless, hp: 0, weakness: None, resistance: None, retreat_cost: 0, prize_value: 0, flags: CardFlags::NONE, attacks: &[], listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3198, name_id: 20, name: "Bulbasaur", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 80, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3198, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3199, name_id: 23, name: "Charmander", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3199, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3200, name_id: 26, name: "Squirtle", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3200, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3201, name_id: 657, name: "Turtwig", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 90, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3201, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3202, name_id: 759, name: "Chimchar", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 60, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3202, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3203, name_id: 1233, name: "Piplup", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3203, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3204, name_id: 418, name: "Rowlet", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3204, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3205, name_id: 670, name: "Litten", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3205, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3206, name_id: 1351, name: "Popplio", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3206, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3207, name_id: 1206, name: "Chikorita", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3207, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3208, name_id: 1404, name: "Cyndaquil", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3208, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3209, name_id: 677, name: "Totodile", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 80, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3209, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3210, name_id: 1151, name: "Snivy", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 60, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3210, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3211, name_id: 1167, name: "Tepig", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 80, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3211, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3212, name_id: 747, name: "Grookey", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3212, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3213, name_id: 845, name: "Scorbunny", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3213, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3214, name_id: 1215, name: "Sobble", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3214, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3215, name_id: 1405, name: "Treecko", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3215, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3216, name_id: 969, name: "Torchic", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 60, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3216, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3217, name_id: 1406, name: "Mudkip", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3217, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3218, name_id: 1324, name: "Chespin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 2, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3218, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3219, name_id: 1327, name: "Fennekin", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 70, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3219, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3220, name_id: 447, name: "Froakie", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3220, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3221, name_id: 186, name: "Sprigatito", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Grass, hp: 70, weakness: Some(EnergyType::Fire), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3221, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3222, name_id: 202, name: "Fuecoco", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Fire, hp: 90, weakness: Some(EnergyType::Water), resistance: None, retreat_cost: 3, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3222, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3223, name_id: 214, name: "Quaxly", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Water, hp: 70, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 1, flags: CardFlags::NONE, attacks: &ATK_3223, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3224, name_id: 98, name: "Slowpoke", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Basic, evolves_from: None, energy_type: EnergyType::Psychic, hp: 80, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 2, prize_value: 1, flags: CardFlags::HAS_ABILITY, attacks: &ATK_3224, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3225, name_id: 792, name: "Greninja ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage2, evolves_from: Some(448), energy_type: EnergyType::Water, hp: 300, weakness: Some(EnergyType::Lightning), resistance: None, retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3225, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3226, name_id: 915, name: "Sylveon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(152), energy_type: EnergyType::Psychic, hp: 270, weakness: Some(EnergyType::Metal), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3226, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3227, name_id: 950, name: "Espeon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(152), energy_type: EnergyType::Psychic, hp: 260, weakness: Some(EnergyType::Darkness), resistance: Some((EnergyType::Fighting, 30)), retreat_cost: 1, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3227, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
+        CardDef { id: 3228, name_id: 955, name: "Umbreon ex", kind: CardKind::Pokemon, trainer_kind: None, stage: Stage::Stage1, evolves_from: Some(152), energy_type: EnergyType::Darkness, hp: 270, weakness: Some(EnergyType::Grass), resistance: None, retreat_cost: 2, prize_value: 2, flags: CardFlags::IS_EX.union(CardFlags::IS_RULE_BOX), attacks: &ATK_3228, listens: EventMask::NONE, zones: ZoneMask::NONE, script: 0 },
     ]
 }
 
-pub static PRINT_INDEX: [(&str, &str, CardDefId); 3663] = [
+pub static PRINT_INDEX: [(&str, &str, CardDefId); 5076] = [
+    ("30TH", "1", 3066),
+    ("30TH", "10", 3075),
+    ("30TH", "100", 3165),
+    ("30TH", "101", 3166),
+    ("30TH", "102", 3167),
+    ("30TH", "103", 3168),
+    ("30TH", "104", 3169),
+    ("30TH", "105", 3170),
+    ("30TH", "106", 3171),
+    ("30TH", "107", 3172),
+    ("30TH", "108", 3173),
+    ("30TH", "109", 3174),
+    ("30TH", "11", 3076),
+    ("30TH", "110", 3175),
+    ("30TH", "111", 3176),
+    ("30TH", "112", 3177),
+    ("30TH", "113", 3178),
+    ("30TH", "114", 3179),
+    ("30TH", "115", 3180),
+    ("30TH", "116", 3181),
+    ("30TH", "117", 3182),
+    ("30TH", "118", 3182),
+    ("30TH", "119", 3183),
+    ("30TH", "12", 3077),
+    ("30TH", "120", 3184),
+    ("30TH", "121", 3185),
+    ("30TH", "122", 3186),
+    ("30TH", "123", 3187),
+    ("30TH", "124", 3188),
+    ("30TH", "125", 3189),
+    ("30TH", "126", 2711),
+    ("30TH", "127", 184),
+    ("30TH", "128", 378),
+    ("30TH", "129", 3067),
+    ("30TH", "13", 3078),
+    ("30TH", "130", 3076),
+    ("30TH", "131", 3082),
+    ("30TH", "132", 3083),
+    ("30TH", "133", 3120),
+    ("30TH", "134", 3125),
+    ("30TH", "135", 3126),
+    ("30TH", "136", 3138),
+    ("30TH", "137", 3140),
+    ("30TH", "138", 3150),
+    ("30TH", "139", 3154),
+    ("30TH", "14", 3079),
+    ("30TH", "140", 3159),
+    ("30TH", "141", 3166),
+    ("30TH", "142", 3173),
+    ("30TH", "143", 3177),
+    ("30TH", "144", 3178),
+    ("30TH", "145", 3186),
+    ("30TH", "146", 3189),
+    ("30TH", "147", 3080),
+    ("30TH", "148", 3086),
+    ("30TH", "149", 3118),
+    ("30TH", "15", 3080),
+    ("30TH", "150", 3119),
+    ("30TH", "151", 3129),
+    ("30TH", "152", 3131),
+    ("30TH", "153", 3136),
+    ("30TH", "154", 3155),
+    ("30TH", "155", 3167),
+    ("30TH", "156", 3174),
+    ("30TH", "157", 3129),
+    ("30TH", "158", 3131),
+    ("30TH", "16", 3081),
+    ("30TH", "17", 3082),
+    ("30TH", "18", 3083),
+    ("30TH", "19", 3084),
+    ("30TH", "2", 3067),
+    ("30TH", "20", 3085),
+    ("30TH", "21", 3086),
+    ("30TH", "22", 3087),
+    ("30TH", "23", 3088),
+    ("30TH", "24", 3089),
+    ("30TH", "25", 3090),
+    ("30TH", "26", 3091),
+    ("30TH", "27", 3092),
+    ("30TH", "28", 3093),
+    ("30TH", "29", 3094),
+    ("30TH", "3", 3068),
+    ("30TH", "30", 3095),
+    ("30TH", "31", 3096),
+    ("30TH", "32", 3097),
+    ("30TH", "33", 3098),
+    ("30TH", "34", 3099),
+    ("30TH", "35", 3100),
+    ("30TH", "36", 3101),
+    ("30TH", "37", 3102),
+    ("30TH", "38", 3103),
+    ("30TH", "39", 3104),
+    ("30TH", "4", 3069),
+    ("30TH", "40", 3105),
+    ("30TH", "41", 3106),
+    ("30TH", "42", 3107),
+    ("30TH", "43", 3108),
+    ("30TH", "44", 3109),
+    ("30TH", "45", 3110),
+    ("30TH", "46", 3111),
+    ("30TH", "47", 3112),
+    ("30TH", "48", 3113),
+    ("30TH", "49", 3114),
+    ("30TH", "5", 3070),
+    ("30TH", "50", 3115),
+    ("30TH", "51", 3116),
+    ("30TH", "52", 3117),
+    ("30TH", "53", 3118),
+    ("30TH", "54", 3119),
+    ("30TH", "55", 3120),
+    ("30TH", "56", 3121),
+    ("30TH", "57", 3122),
+    ("30TH", "58", 3123),
+    ("30TH", "59", 3124),
+    ("30TH", "6", 3071),
+    ("30TH", "60", 3125),
+    ("30TH", "61", 3126),
+    ("30TH", "62", 3127),
+    ("30TH", "63", 3128),
+    ("30TH", "64", 3129),
+    ("30TH", "65", 3130),
+    ("30TH", "66", 3131),
+    ("30TH", "67", 3132),
+    ("30TH", "68", 3133),
+    ("30TH", "69", 3134),
+    ("30TH", "7", 3072),
+    ("30TH", "70", 3135),
+    ("30TH", "71", 3136),
+    ("30TH", "72", 3137),
+    ("30TH", "73", 3138),
+    ("30TH", "74", 3139),
+    ("30TH", "75", 3140),
+    ("30TH", "76", 3141),
+    ("30TH", "77", 3142),
+    ("30TH", "78", 3143),
+    ("30TH", "79", 3144),
+    ("30TH", "8", 3073),
+    ("30TH", "80", 3145),
+    ("30TH", "81", 3146),
+    ("30TH", "82", 3147),
+    ("30TH", "83", 3148),
+    ("30TH", "84", 3149),
+    ("30TH", "85", 3150),
+    ("30TH", "86", 3151),
+    ("30TH", "87", 3152),
+    ("30TH", "88", 3153),
+    ("30TH", "89", 3154),
+    ("30TH", "9", 3074),
+    ("30TH", "90", 3155),
+    ("30TH", "91", 3156),
+    ("30TH", "92", 3157),
+    ("30TH", "93", 3158),
+    ("30TH", "94", 3159),
+    ("30TH", "95", 3160),
+    ("30TH", "96", 3161),
+    ("30TH", "97", 3162),
+    ("30TH", "98", 3163),
+    ("30TH", "99", 3164),
+    ("30TH", "B", 3130),
+    ("30TH", "G", 3130),
+    ("30TH", "R", 3130),
+    ("ASC", "1", 2592),
+    ("ASC", "10", 2601),
+    ("ASC", "100", 2654),
+    ("ASC", "101", 2655),
+    ("ASC", "102", 2656),
+    ("ASC", "103", 2657),
+    ("ASC", "104", 2658),
+    ("ASC", "105", 2444),
+    ("ASC", "106", 2445),
+    ("ASC", "107", 2026),
+    ("ASC", "108", 2659),
+    ("ASC", "109", 2027),
+    ("ASC", "11", 2602),
+    ("ASC", "110", 2028),
+    ("ASC", "111", 2029),
+    ("ASC", "112", 2446),
+    ("ASC", "113", 2447),
+    ("ASC", "114", 2660),
+    ("ASC", "115", 2661),
+    ("ASC", "116", 2662),
+    ("ASC", "117", 2663),
+    ("ASC", "118", 2664),
+    ("ASC", "119", 2665),
+    ("ASC", "12", 2603),
+    ("ASC", "120", 2666),
+    ("ASC", "121", 2667),
+    ("ASC", "122", 2668),
+    ("ASC", "123", 2551),
+    ("ASC", "124", 2552),
+    ("ASC", "125", 2553),
+    ("ASC", "126", 2052),
+    ("ASC", "127", 2669),
+    ("ASC", "128", 1101),
+    ("ASC", "129", 1102),
+    ("ASC", "13", 2604),
+    ("ASC", "130", 2670),
+    ("ASC", "131", 2671),
+    ("ASC", "132", 2672),
+    ("ASC", "133", 2054),
+    ("ASC", "134", 2673),
+    ("ASC", "135", 2674),
+    ("ASC", "136", 1868),
+    ("ASC", "137", 1869),
+    ("ASC", "138", 2675),
+    ("ASC", "139", 2676),
+    ("ASC", "14", 2605),
+    ("ASC", "140", 2677),
+    ("ASC", "141", 2678),
+    ("ASC", "142", 1361),
+    ("ASC", "143", 2679),
+    ("ASC", "144", 2680),
+    ("ASC", "145", 2681),
+    ("ASC", "146", 2682),
+    ("ASC", "147", 2683),
+    ("ASC", "148", 2684),
+    ("ASC", "149", 2685),
+    ("ASC", "15", 2606),
+    ("ASC", "150", 2686),
+    ("ASC", "151", 2687),
+    ("ASC", "152", 2688),
+    ("ASC", "153", 2689),
+    ("ASC", "154", 1887),
+    ("ASC", "155", 2690),
+    ("ASC", "156", 2691),
+    ("ASC", "157", 2692),
+    ("ASC", "158", 1284),
+    ("ASC", "159", 1285),
+    ("ASC", "16", 1720),
+    ("ASC", "160", 1286),
+    ("ASC", "161", 2074),
+    ("ASC", "162", 2693),
+    ("ASC", "163", 2694),
+    ("ASC", "164", 2695),
+    ("ASC", "165", 2696),
+    ("ASC", "166", 2697),
+    ("ASC", "167", 2698),
+    ("ASC", "168", 2699),
+    ("ASC", "169", 2700),
+    ("ASC", "17", 1395),
+    ("ASC", "170", 2701),
+    ("ASC", "171", 1501),
+    ("ASC", "172", 2702),
+    ("ASC", "173", 2703),
+    ("ASC", "174", 2704),
+    ("ASC", "175", 2705),
+    ("ASC", "176", 2706),
+    ("ASC", "177", 1909),
+    ("ASC", "178", 1686),
+    ("ASC", "179", 1511),
+    ("ASC", "18", 1945),
+    ("ASC", "180", 2483),
+    ("ASC", "181", 2185),
+    ("ASC", "182", 2707),
+    ("ASC", "183", 552),
+    ("ASC", "184", 1139),
+    ("ASC", "185", 2708),
+    ("ASC", "186", 1694),
+    ("ASC", "187", 2484),
+    ("ASC", "188", 2485),
+    ("ASC", "189", 1518),
+    ("ASC", "19", 1946),
+    ("ASC", "190", 1917),
+    ("ASC", "191", 2709),
+    ("ASC", "192", 2487),
+    ("ASC", "193", 2489),
+    ("ASC", "194", 2490),
+    ("ASC", "195", 1921),
+    ("ASC", "196", 1384),
+    ("ASC", "197", 2710),
+    ("ASC", "198", 2711),
+    ("ASC", "199", 2492),
+    ("ASC", "2", 2593),
+    ("ASC", "20", 2607),
+    ("ASC", "200", 1712),
+    ("ASC", "201", 2094),
+    ("ASC", "202", 2095),
+    ("ASC", "203", 2097),
+    ("ASC", "204", 2098),
+    ("ASC", "205", 2099),
+    ("ASC", "206", 2712),
+    ("ASC", "207", 2100),
+    ("ASC", "208", 2101),
+    ("ASC", "209", 2102),
+    ("ASC", "21", 2608),
+    ("ASC", "210", 2104),
+    ("ASC", "211", 2713),
+    ("ASC", "212", 2273),
+    ("ASC", "213", 378),
+    ("ASC", "214", 2714),
+    ("ASC", "215", 2715),
+    ("ASC", "216", 2189),
+    ("ASC", "217", 2106),
+    ("ASC", "218", 2598),
+    ("ASC", "219", 2604),
+    ("ASC", "22", 2609),
+    ("ASC", "220", 2606),
+    ("ASC", "221", 1720),
+    ("ASC", "222", 1961),
+    ("ASC", "223", 2611),
+    ("ASC", "224", 1409),
+    ("ASC", "225", 1411),
+    ("ASC", "226", 2616),
+    ("ASC", "227", 2621),
+    ("ASC", "228", 1337),
+    ("ASC", "229", 2638),
+    ("ASC", "23", 1960),
+    ("ASC", "230", 1437),
+    ("ASC", "231", 1825),
+    ("ASC", "232", 2644),
+    ("ASC", "233", 2646),
+    ("ASC", "234", 1831),
+    ("ASC", "235", 1597),
+    ("ASC", "236", 2650),
+    ("ASC", "237", 2652),
+    ("ASC", "238", 2012),
+    ("ASC", "239", 2655),
+    ("ASC", "24", 1961),
+    ("ASC", "240", 2656),
+    ("ASC", "241", 2658),
+    ("ASC", "242", 2663),
+    ("ASC", "243", 1102),
+    ("ASC", "244", 2054),
+    ("ASC", "245", 2672),
+    ("ASC", "246", 2680),
+    ("ASC", "247", 1284),
+    ("ASC", "248", 1285),
+    ("ASC", "249", 2701),
+    ("ASC", "25", 2610),
+    ("ASC", "250", 1501),
+    ("ASC", "251", 2301),
+    ("ASC", "252", 2660),
+    ("ASC", "253", 2702),
+    ("ASC", "254", 2707),
+    ("ASC", "255", 1765),
+    ("ASC", "256", 552),
+    ("ASC", "257", 2708),
+    ("ASC", "258", 2270),
+    ("ASC", "259", 1694),
+    ("ASC", "26", 1964),
+    ("ASC", "260", 1518),
+    ("ASC", "261", 1309),
+    ("ASC", "262", 1921),
+    ("ASC", "263", 2102),
+    ("ASC", "264", 378),
+    ("ASC", "265", 2622),
+    ("ASC", "266", 2635),
+    ("ASC", "267", 2538),
+    ("ASC", "268", 2662),
+    ("ASC", "269", 2553),
+    ("ASC", "27", 2611),
+    ("ASC", "270", 2674),
+    ("ASC", "271", 2688),
+    ("ASC", "272", 2601),
+    ("ASC", "273", 2615),
+    ("ASC", "274", 2620),
+    ("ASC", "275", 2622),
+    ("ASC", "276", 2310),
+    ("ASC", "277", 1582),
+    ("ASC", "278", 2635),
+    ("ASC", "279", 1824),
+    ("ASC", "28", 2612),
+    ("ASC", "280", 1827),
+    ("ASC", "281", 2006),
+    ("ASC", "282", 2538),
+    ("ASC", "283", 2662),
+    ("ASC", "284", 2553),
+    ("ASC", "285", 2674),
+    ("ASC", "286", 1869),
+    ("ASC", "287", 2061),
+    ("ASC", "288", 1361),
+    ("ASC", "289", 2070),
+    ("ASC", "29", 2613),
+    ("ASC", "290", 2688),
+    ("ASC", "291", 2708),
+    ("ASC", "292", 1917),
+    ("ASC", "293", 1712),
+    ("ASC", "294", 2609),
+    ("ASC", "295", 2688),
+    ("ASC", "3", 2594),
+    ("ASC", "30", 2614),
+    ("ASC", "31", 2615),
+    ("ASC", "32", 1797),
+    ("ASC", "33", 1798),
+    ("ASC", "34", 1408),
+    ("ASC", "35", 1409),
+    ("ASC", "36", 1411),
+    ("ASC", "37", 1412),
+    ("ASC", "38", 1413),
+    ("ASC", "39", 2616),
+    ("ASC", "4", 2595),
+    ("ASC", "40", 2617),
+    ("ASC", "41", 2618),
+    ("ASC", "42", 2619),
+    ("ASC", "43", 2620),
+    ("ASC", "44", 1336),
+    ("ASC", "45", 1337),
+    ("ASC", "46", 2621),
+    ("ASC", "47", 2622),
+    ("ASC", "48", 2623),
+    ("ASC", "49", 2624),
+    ("ASC", "5", 2596),
+    ("ASC", "50", 2625),
+    ("ASC", "51", 2626),
+    ("ASC", "52", 2627),
+    ("ASC", "53", 2628),
+    ("ASC", "54", 2629),
+    ("ASC", "55", 2630),
+    ("ASC", "56", 2631),
+    ("ASC", "57", 1582),
+    ("ASC", "58", 2632),
+    ("ASC", "59", 2633),
+    ("ASC", "6", 2597),
+    ("ASC", "60", 2634),
+    ("ASC", "61", 2635),
+    ("ASC", "62", 2636),
+    ("ASC", "63", 2637),
+    ("ASC", "64", 2638),
+    ("ASC", "65", 1051),
+    ("ASC", "66", 1437),
+    ("ASC", "67", 2639),
+    ("ASC", "68", 2640),
+    ("ASC", "69", 1823),
+    ("ASC", "7", 2598),
+    ("ASC", "70", 1824),
+    ("ASC", "71", 1825),
+    ("ASC", "72", 1826),
+    ("ASC", "73", 2641),
+    ("ASC", "74", 1234),
+    ("ASC", "75", 1235),
+    ("ASC", "76", 1827),
+    ("ASC", "77", 2642),
+    ("ASC", "78", 2643),
+    ("ASC", "79", 2006),
+    ("ASC", "8", 2599),
+    ("ASC", "80", 1595),
+    ("ASC", "81", 1596),
+    ("ASC", "82", 1597),
+    ("ASC", "83", 2644),
+    ("ASC", "84", 2645),
+    ("ASC", "85", 2646),
+    ("ASC", "86", 2647),
+    ("ASC", "87", 2428),
+    ("ASC", "88", 2429),
+    ("ASC", "89", 2430),
+    ("ASC", "9", 2600),
+    ("ASC", "90", 1830),
+    ("ASC", "91", 1831),
+    ("ASC", "92", 2648),
+    ("ASC", "93", 2649),
+    ("ASC", "94", 2650),
+    ("ASC", "95", 2651),
+    ("ASC", "96", 2652),
+    ("ASC", "97", 2012),
+    ("ASC", "98", 2653),
+    ("ASC", "99", 1251),
     ("BLK", "1", 2107),
     ("BLK", "10", 2116),
     ("BLK", "100", 2122),
@@ -9952,6 +13910,268 @@ pub static PRINT_INDEX: [(&str, &str, CardDefId); 3663] = [
     ("BLK", "97", 2119),
     ("BLK", "98", 2120),
     ("BLK", "99", 2121),
+    ("CHR", "1", 2797),
+    ("CHR", "10", 2806),
+    ("CHR", "100", 2818),
+    ("CHR", "101", 2831),
+    ("CHR", "102", 2837),
+    ("CHR", "103", 2860),
+    ("CHR", "104", 2861),
+    ("CHR", "105", 2869),
+    ("CHR", "106", 2872),
+    ("CHR", "107", 2873),
+    ("CHR", "108", 355),
+    ("CHR", "109", 2588),
+    ("CHR", "11", 2807),
+    ("CHR", "110", 2875),
+    ("CHR", "111", 2876),
+    ("CHR", "112", 2877),
+    ("CHR", "113", 2878),
+    ("CHR", "114", 2496),
+    ("CHR", "115", 2273),
+    ("CHR", "116", 2818),
+    ("CHR", "117", 2831),
+    ("CHR", "118", 2861),
+    ("CHR", "119", 2869),
+    ("CHR", "12", 2808),
+    ("CHR", "120", 2872),
+    ("CHR", "121", 2877),
+    ("CHR", "122", 2818),
+    ("CHR", "13", 2809),
+    ("CHR", "14", 2810),
+    ("CHR", "15", 2811),
+    ("CHR", "16", 2812),
+    ("CHR", "17", 2813),
+    ("CHR", "18", 2814),
+    ("CHR", "19", 2815),
+    ("CHR", "2", 2798),
+    ("CHR", "20", 2816),
+    ("CHR", "21", 2817),
+    ("CHR", "22", 2818),
+    ("CHR", "23", 2819),
+    ("CHR", "24", 2820),
+    ("CHR", "25", 2821),
+    ("CHR", "26", 2822),
+    ("CHR", "27", 2823),
+    ("CHR", "28", 2824),
+    ("CHR", "29", 2825),
+    ("CHR", "3", 2799),
+    ("CHR", "30", 2826),
+    ("CHR", "31", 2827),
+    ("CHR", "32", 2828),
+    ("CHR", "33", 2829),
+    ("CHR", "34", 2830),
+    ("CHR", "35", 2831),
+    ("CHR", "36", 2832),
+    ("CHR", "37", 2833),
+    ("CHR", "38", 2834),
+    ("CHR", "39", 2835),
+    ("CHR", "4", 2800),
+    ("CHR", "40", 2836),
+    ("CHR", "41", 2837),
+    ("CHR", "42", 2838),
+    ("CHR", "43", 2839),
+    ("CHR", "44", 2840),
+    ("CHR", "45", 2841),
+    ("CHR", "46", 2842),
+    ("CHR", "47", 2843),
+    ("CHR", "48", 2844),
+    ("CHR", "49", 2845),
+    ("CHR", "5", 2801),
+    ("CHR", "50", 2846),
+    ("CHR", "51", 2847),
+    ("CHR", "52", 2848),
+    ("CHR", "53", 2849),
+    ("CHR", "54", 2850),
+    ("CHR", "55", 2851),
+    ("CHR", "56", 2852),
+    ("CHR", "57", 2853),
+    ("CHR", "58", 2854),
+    ("CHR", "59", 2855),
+    ("CHR", "6", 2802),
+    ("CHR", "60", 2856),
+    ("CHR", "61", 2857),
+    ("CHR", "62", 2858),
+    ("CHR", "63", 2859),
+    ("CHR", "64", 2860),
+    ("CHR", "65", 2861),
+    ("CHR", "66", 2862),
+    ("CHR", "67", 2863),
+    ("CHR", "68", 2864),
+    ("CHR", "69", 2865),
+    ("CHR", "7", 2803),
+    ("CHR", "70", 2866),
+    ("CHR", "71", 2867),
+    ("CHR", "72", 2868),
+    ("CHR", "73", 2869),
+    ("CHR", "74", 2870),
+    ("CHR", "75", 2871),
+    ("CHR", "76", 2872),
+    ("CHR", "77", 2873),
+    ("CHR", "78", 2874),
+    ("CHR", "79", 2875),
+    ("CHR", "8", 2804),
+    ("CHR", "80", 2876),
+    ("CHR", "81", 2877),
+    ("CHR", "82", 2878),
+    ("CHR", "83", 2879),
+    ("CHR", "84", 2880),
+    ("CHR", "85", 2881),
+    ("CHR", "86", 2882),
+    ("CHR", "87", 2801),
+    ("CHR", "88", 2816),
+    ("CHR", "89", 2817),
+    ("CHR", "9", 2805),
+    ("CHR", "90", 2825),
+    ("CHR", "91", 2838),
+    ("CHR", "92", 2843),
+    ("CHR", "93", 2847),
+    ("CHR", "94", 2856),
+    ("CHR", "95", 2863),
+    ("CHR", "96", 2865),
+    ("CHR", "97", 2867),
+    ("CHR", "98", 2799),
+    ("CHR", "99", 2811),
+    ("DLR", "1", 2967),
+    ("DLR", "10", 2976),
+    ("DLR", "100", 3062),
+    ("DLR", "101", 3063),
+    ("DLR", "102", 3064),
+    ("DLR", "103", 3065),
+    ("DLR", "104", 2969),
+    ("DLR", "105", 2978),
+    ("DLR", "106", 2984),
+    ("DLR", "107", 2987),
+    ("DLR", "108", 2997),
+    ("DLR", "109", 3002),
+    ("DLR", "11", 2977),
+    ("DLR", "110", 3014),
+    ("DLR", "111", 3019),
+    ("DLR", "112", 3032),
+    ("DLR", "113", 3034),
+    ("DLR", "114", 3044),
+    ("DLR", "115", 3046),
+    ("DLR", "116", 3048),
+    ("DLR", "117", 3049),
+    ("DLR", "118", 2977),
+    ("DLR", "119", 2989),
+    ("DLR", "12", 2978),
+    ("DLR", "120", 2995),
+    ("DLR", "121", 2999),
+    ("DLR", "122", 3013),
+    ("DLR", "123", 3035),
+    ("DLR", "124", 3054),
+    ("DLR", "125", 3055),
+    ("DLR", "126", 3056),
+    ("DLR", "127", 3057),
+    ("DLR", "128", 2088),
+    ("DLR", "129", 371),
+    ("DLR", "13", 2979),
+    ("DLR", "130", 3064),
+    ("DLR", "131", 3065),
+    ("DLR", "132", 2880),
+    ("DLR", "134", 2882),
+    ("DLR", "135", 2977),
+    ("DLR", "136", 2999),
+    ("DLR", "137", 3013),
+    ("DLR", "138", 3050),
+    ("DLR", "139", 3055),
+    ("DLR", "14", 2980),
+    ("DLR", "140", 3065),
+    ("DLR", "141", 3050),
+    ("DLR", "15", 2981),
+    ("DLR", "16", 2982),
+    ("DLR", "17", 2983),
+    ("DLR", "18", 2984),
+    ("DLR", "19", 2985),
+    ("DLR", "2", 2968),
+    ("DLR", "20", 2986),
+    ("DLR", "21", 2987),
+    ("DLR", "22", 2988),
+    ("DLR", "23", 2989),
+    ("DLR", "24", 2990),
+    ("DLR", "25", 2991),
+    ("DLR", "26", 2992),
+    ("DLR", "27", 2993),
+    ("DLR", "28", 2994),
+    ("DLR", "29", 2995),
+    ("DLR", "3", 2969),
+    ("DLR", "30", 2996),
+    ("DLR", "31", 2997),
+    ("DLR", "32", 2998),
+    ("DLR", "33", 2999),
+    ("DLR", "34", 3000),
+    ("DLR", "35", 3001),
+    ("DLR", "36", 3002),
+    ("DLR", "37", 3003),
+    ("DLR", "38", 3004),
+    ("DLR", "39", 3005),
+    ("DLR", "4", 2970),
+    ("DLR", "40", 3006),
+    ("DLR", "41", 3007),
+    ("DLR", "42", 3008),
+    ("DLR", "43", 3009),
+    ("DLR", "44", 3010),
+    ("DLR", "45", 3011),
+    ("DLR", "46", 3012),
+    ("DLR", "47", 3013),
+    ("DLR", "48", 3014),
+    ("DLR", "49", 3015),
+    ("DLR", "5", 2971),
+    ("DLR", "50", 3016),
+    ("DLR", "51", 3017),
+    ("DLR", "52", 3018),
+    ("DLR", "53", 3019),
+    ("DLR", "54", 3020),
+    ("DLR", "55", 3021),
+    ("DLR", "56", 3022),
+    ("DLR", "57", 3023),
+    ("DLR", "58", 3024),
+    ("DLR", "59", 3025),
+    ("DLR", "6", 2972),
+    ("DLR", "60", 3026),
+    ("DLR", "61", 3027),
+    ("DLR", "62", 3028),
+    ("DLR", "63", 3029),
+    ("DLR", "64", 3030),
+    ("DLR", "65", 3031),
+    ("DLR", "66", 3032),
+    ("DLR", "67", 3033),
+    ("DLR", "68", 3034),
+    ("DLR", "69", 3035),
+    ("DLR", "7", 2973),
+    ("DLR", "70", 3036),
+    ("DLR", "71", 3037),
+    ("DLR", "72", 3038),
+    ("DLR", "73", 3039),
+    ("DLR", "74", 3040),
+    ("DLR", "75", 3041),
+    ("DLR", "76", 3042),
+    ("DLR", "77", 3043),
+    ("DLR", "78", 3044),
+    ("DLR", "79", 3045),
+    ("DLR", "8", 2974),
+    ("DLR", "80", 3046),
+    ("DLR", "81", 3047),
+    ("DLR", "82", 3048),
+    ("DLR", "83", 3049),
+    ("DLR", "84", 3050),
+    ("DLR", "85", 3051),
+    ("DLR", "86", 3052),
+    ("DLR", "87", 3053),
+    ("DLR", "88", 3054),
+    ("DLR", "89", 3055),
+    ("DLR", "9", 2975),
+    ("DLR", "90", 3056),
+    ("DLR", "91", 3057),
+    ("DLR", "92", 2088),
+    ("DLR", "93", 3058),
+    ("DLR", "94", 3059),
+    ("DLR", "95", 3059),
+    ("DLR", "96", 3060),
+    ("DLR", "97", 3060),
+    ("DLR", "98", 3061),
+    ("DLR", "99", 3061),
     ("DRI", "1", 1927),
     ("DRI", "10", 1936),
     ("DRI", "100", 2025),
@@ -10386,6 +14606,327 @@ pub static PRINT_INDEX: [(&str, &str, CardDefId); 3663] = [
     ("JTG", "97", 1868),
     ("JTG", "98", 1869),
     ("JTG", "99", 1870),
+    ("MEE", "1", 2),
+    ("MEE", "10", 0),
+    ("MEE", "11", 1),
+    ("MEE", "12", 15),
+    ("MEE", "13", 3),
+    ("MEE", "14", 16),
+    ("MEE", "15", 17),
+    ("MEE", "16", 18),
+    ("MEE", "2", 0),
+    ("MEE", "3", 1),
+    ("MEE", "4", 15),
+    ("MEE", "5", 3),
+    ("MEE", "6", 16),
+    ("MEE", "7", 17),
+    ("MEE", "8", 18),
+    ("MEE", "9", 2),
+    ("MEG", "1", 2371),
+    ("MEG", "10", 2380),
+    ("MEG", "100", 2470),
+    ("MEG", "101", 2471),
+    ("MEG", "102", 2472),
+    ("MEG", "103", 2473),
+    ("MEG", "104", 2474),
+    ("MEG", "105", 2475),
+    ("MEG", "106", 2476),
+    ("MEG", "107", 2477),
+    ("MEG", "108", 2478),
+    ("MEG", "109", 2479),
+    ("MEG", "11", 2381),
+    ("MEG", "110", 2480),
+    ("MEG", "111", 2481),
+    ("MEG", "112", 2482),
+    ("MEG", "113", 2483),
+    ("MEG", "114", 552),
+    ("MEG", "115", 357),
+    ("MEG", "116", 2484),
+    ("MEG", "117", 2485),
+    ("MEG", "118", 2486),
+    ("MEG", "119", 2487),
+    ("MEG", "12", 2382),
+    ("MEG", "120", 2488),
+    ("MEG", "121", 2489),
+    ("MEG", "122", 2490),
+    ("MEG", "123", 2491),
+    ("MEG", "124", 2492),
+    ("MEG", "125", 374),
+    ("MEG", "126", 2493),
+    ("MEG", "127", 2494),
+    ("MEG", "128", 2495),
+    ("MEG", "129", 2496),
+    ("MEG", "13", 2383),
+    ("MEG", "130", 184),
+    ("MEG", "131", 378),
+    ("MEG", "132", 2497),
+    ("MEG", "133", 2371),
+    ("MEG", "134", 2372),
+    ("MEG", "135", 2375),
+    ("MEG", "136", 2381),
+    ("MEG", "137", 2387),
+    ("MEG", "138", 2389),
+    ("MEG", "139", 2393),
+    ("MEG", "14", 2384),
+    ("MEG", "140", 2405),
+    ("MEG", "141", 2408),
+    ("MEG", "142", 2411),
+    ("MEG", "143", 2422),
+    ("MEG", "144", 2431),
+    ("MEG", "145", 2436),
+    ("MEG", "146", 2450),
+    ("MEG", "147", 2454),
+    ("MEG", "148", 2457),
+    ("MEG", "149", 2461),
+    ("MEG", "15", 2385),
+    ("MEG", "150", 2463),
+    ("MEG", "151", 2472),
+    ("MEG", "152", 2475),
+    ("MEG", "153", 2480),
+    ("MEG", "154", 2481),
+    ("MEG", "155", 2373),
+    ("MEG", "156", 2392),
+    ("MEG", "157", 2406),
+    ("MEG", "158", 2420),
+    ("MEG", "159", 2430),
+    ("MEG", "16", 2386),
+    ("MEG", "160", 2447),
+    ("MEG", "161", 2456),
+    ("MEG", "162", 2464),
+    ("MEG", "163", 2470),
+    ("MEG", "164", 2474),
+    ("MEG", "165", 2483),
+    ("MEG", "166", 2185),
+    ("MEG", "167", 1139),
+    ("MEG", "168", 2484),
+    ("MEG", "169", 2487),
+    ("MEG", "17", 2387),
+    ("MEG", "170", 2488),
+    ("MEG", "171", 2489),
+    ("MEG", "172", 2490),
+    ("MEG", "173", 1384),
+    ("MEG", "174", 2492),
+    ("MEG", "175", 374),
+    ("MEG", "176", 2497),
+    ("MEG", "177", 2373),
+    ("MEG", "178", 2430),
+    ("MEG", "179", 2447),
+    ("MEG", "18", 2388),
+    ("MEG", "180", 2456),
+    ("MEG", "181", 2470),
+    ("MEG", "182", 2474),
+    ("MEG", "183", 2483),
+    ("MEG", "184", 2487),
+    ("MEG", "185", 2488),
+    ("MEG", "186", 2497),
+    ("MEG", "187", 2430),
+    ("MEG", "188", 2447),
+    ("MEG", "19", 2389),
+    ("MEG", "2", 2372),
+    ("MEG", "20", 2390),
+    ("MEG", "21", 2391),
+    ("MEG", "22", 2392),
+    ("MEG", "23", 2393),
+    ("MEG", "24", 2394),
+    ("MEG", "25", 2395),
+    ("MEG", "26", 2396),
+    ("MEG", "27", 2397),
+    ("MEG", "28", 2398),
+    ("MEG", "29", 2399),
+    ("MEG", "3", 2373),
+    ("MEG", "30", 2400),
+    ("MEG", "31", 2401),
+    ("MEG", "32", 2402),
+    ("MEG", "33", 2403),
+    ("MEG", "34", 2404),
+    ("MEG", "35", 2405),
+    ("MEG", "36", 2406),
+    ("MEG", "37", 2407),
+    ("MEG", "38", 2408),
+    ("MEG", "39", 2409),
+    ("MEG", "4", 2374),
+    ("MEG", "40", 2410),
+    ("MEG", "41", 2411),
+    ("MEG", "42", 2412),
+    ("MEG", "43", 2413),
+    ("MEG", "44", 2414),
+    ("MEG", "45", 2415),
+    ("MEG", "46", 2416),
+    ("MEG", "47", 2417),
+    ("MEG", "48", 2418),
+    ("MEG", "49", 2419),
+    ("MEG", "5", 2375),
+    ("MEG", "50", 2420),
+    ("MEG", "51", 2421),
+    ("MEG", "52", 2422),
+    ("MEG", "53", 2423),
+    ("MEG", "54", 2424),
+    ("MEG", "55", 2425),
+    ("MEG", "56", 2426),
+    ("MEG", "57", 2427),
+    ("MEG", "58", 2428),
+    ("MEG", "59", 2429),
+    ("MEG", "6", 2376),
+    ("MEG", "60", 2430),
+    ("MEG", "61", 2431),
+    ("MEG", "62", 2432),
+    ("MEG", "63", 2433),
+    ("MEG", "64", 2434),
+    ("MEG", "65", 2435),
+    ("MEG", "66", 2436),
+    ("MEG", "67", 2437),
+    ("MEG", "68", 2438),
+    ("MEG", "69", 2439),
+    ("MEG", "7", 2377),
+    ("MEG", "70", 2440),
+    ("MEG", "71", 2441),
+    ("MEG", "72", 2442),
+    ("MEG", "73", 2443),
+    ("MEG", "74", 2444),
+    ("MEG", "75", 2445),
+    ("MEG", "76", 2446),
+    ("MEG", "77", 2447),
+    ("MEG", "78", 2448),
+    ("MEG", "79", 2449),
+    ("MEG", "8", 2378),
+    ("MEG", "80", 2450),
+    ("MEG", "81", 2451),
+    ("MEG", "82", 2452),
+    ("MEG", "83", 2453),
+    ("MEG", "84", 2454),
+    ("MEG", "85", 2455),
+    ("MEG", "86", 2456),
+    ("MEG", "87", 2457),
+    ("MEG", "88", 2458),
+    ("MEG", "89", 2459),
+    ("MEG", "9", 2379),
+    ("MEG", "90", 2460),
+    ("MEG", "91", 2461),
+    ("MEG", "92", 2462),
+    ("MEG", "93", 2463),
+    ("MEG", "94", 2464),
+    ("MEG", "95", 2465),
+    ("MEG", "96", 2466),
+    ("MEG", "97", 2467),
+    ("MEG", "98", 2468),
+    ("MEG", "99", 2469),
+    ("MEP", "1", 2380),
+    ("MEP", "10", 2446),
+    ("MEP", "100", 3226),
+    ("MEP", "101", 3153),
+    ("MEP", "102", 3078),
+    ("MEP", "103", 3122),
+    ("MEP", "104", 3128),
+    ("MEP", "105", 3130),
+    ("MEP", "106", 3180),
+    ("MEP", "107", 3118),
+    ("MEP", "108", 3227),
+    ("MEP", "109", 3119),
+    ("MEP", "11", 2470),
+    ("MEP", "110", 3228),
+    ("MEP", "111", 2969),
+    ("MEP", "112", 2987),
+    ("MEP", "113", 3014),
+    ("MEP", "114", 3041),
+    ("MEP", "115", 2750),
+    ("MEP", "116", 2733),
+    ("MEP", "117", 2992),
+    ("MEP", "12", 2447),
+    ("MEP", "120", 3197),
+    ("MEP", "13", 2373),
+    ("MEP", "14", 2517),
+    ("MEP", "15", 2542),
+    ("MEP", "16", 2550),
+    ("MEP", "17", 2565),
+    ("MEP", "18", 3193),
+    ("MEP", "19", 3194),
+    ("MEP", "2", 2411),
+    ("MEP", "20", 3195),
+    ("MEP", "21", 3196),
+    ("MEP", "22", 2516),
+    ("MEP", "23", 2510),
+    ("MEP", "24", 2515),
+    ("MEP", "25", 2474),
+    ("MEP", "26", 2537),
+    ("MEP", "27", 2552),
+    ("MEP", "28", 3197),
+    ("MEP", "29", 2510),
+    ("MEP", "3", 2426),
+    ("MEP", "30", 2609),
+    ("MEP", "31", 2690),
+    ("MEP", "32", 2430),
+    ("MEP", "33", 2447),
+    ("MEP", "34", 2601),
+    ("MEP", "35", 2615),
+    ("MEP", "36", 2620),
+    ("MEP", "37", 3198),
+    ("MEP", "38", 3199),
+    ("MEP", "39", 3200),
+    ("MEP", "4", 2444),
+    ("MEP", "40", 3201),
+    ("MEP", "41", 3202),
+    ("MEP", "42", 3203),
+    ("MEP", "43", 3204),
+    ("MEP", "44", 3205),
+    ("MEP", "45", 3206),
+    ("MEP", "46", 3207),
+    ("MEP", "47", 3208),
+    ("MEP", "48", 3209),
+    ("MEP", "49", 3210),
+    ("MEP", "5", 3190),
+    ("MEP", "50", 3211),
+    ("MEP", "52", 3212),
+    ("MEP", "53", 3213),
+    ("MEP", "54", 3214),
+    ("MEP", "55", 3215),
+    ("MEP", "56", 3216),
+    ("MEP", "57", 3217),
+    ("MEP", "58", 3218),
+    ("MEP", "59", 3219),
+    ("MEP", "6", 3191),
+    ("MEP", "60", 3220),
+    ("MEP", "61", 3221),
+    ("MEP", "62", 3222),
+    ("MEP", "63", 3223),
+    ("MEP", "64", 2721),
+    ("MEP", "65", 2758),
+    ("MEP", "66", 2760),
+    ("MEP", "67", 2772),
+    ("MEP", "68", 2442),
+    ("MEP", "69", 2378),
+    ("MEP", "7", 3192),
+    ("MEP", "70", 2759),
+    ("MEP", "71", 2762),
+    ("MEP", "72", 2746),
+    ("MEP", "73", 2553),
+    ("MEP", "74", 2809),
+    ("MEP", "75", 2825),
+    ("MEP", "76", 2847),
+    ("MEP", "77", 2864),
+    ("MEP", "78", 2564),
+    ("MEP", "79", 2509),
+    ("MEP", "8", 2617),
+    ("MEP", "80", 2807),
+    ("MEP", "81", 2818),
+    ("MEP", "82", 2910),
+    ("MEP", "83", 2912),
+    ("MEP", "84", 2921),
+    ("MEP", "85", 2944),
+    ("MEP", "86", 3224),
+    ("MEP", "87", 2757),
+    ("MEP", "88", 2938),
+    ("MEP", "89", 2909),
+    ("MEP", "9", 2426),
+    ("MEP", "90", 2930),
+    ("MEP", "91", 2688),
+    ("MEP", "92", 2293),
+    ("MEP", "93", 2307),
+    ("MEP", "94", 3067),
+    ("MEP", "95", 3148),
+    ("MEP", "96", 3076),
+    ("MEP", "97", 3083),
+    ("MEP", "98", 3120),
+    ("MEP", "99", 3225),
     ("MEW", "1", 19),
     ("MEW", "10", 28),
     ("MEW", "100", 118),
@@ -11613,6 +16154,380 @@ pub static PRINT_INDEX: [(&str, &str, CardDefId); 3663] = [
     ("PAR", "97", 867),
     ("PAR", "98", 868),
     ("PAR", "99", 869),
+    ("PBL", "1", 2883),
+    ("PBL", "10", 2892),
+    ("PBL", "100", 2927),
+    ("PBL", "101", 2930),
+    ("PBL", "102", 2937),
+    ("PBL", "103", 2947),
+    ("PBL", "104", 2269),
+    ("PBL", "105", 352),
+    ("PBL", "106", 2957),
+    ("PBL", "107", 357),
+    ("PBL", "108", 2959),
+    ("PBL", "109", 2960),
+    ("PBL", "11", 2893),
+    ("PBL", "110", 2486),
+    ("PBL", "111", 2962),
+    ("PBL", "112", 2963),
+    ("PBL", "113", 2964),
+    ("PBL", "114", 2909),
+    ("PBL", "115", 2920),
+    ("PBL", "116", 2930),
+    ("PBL", "117", 2937),
+    ("PBL", "118", 2959),
+    ("PBL", "119", 2960),
+    ("PBL", "12", 2894),
+    ("PBL", "120", 2930),
+    ("PBL", "13", 2895),
+    ("PBL", "14", 2896),
+    ("PBL", "15", 2897),
+    ("PBL", "16", 2898),
+    ("PBL", "17", 2899),
+    ("PBL", "18", 2900),
+    ("PBL", "19", 2901),
+    ("PBL", "2", 2884),
+    ("PBL", "20", 2902),
+    ("PBL", "21", 2903),
+    ("PBL", "22", 2904),
+    ("PBL", "23", 2905),
+    ("PBL", "24", 2906),
+    ("PBL", "25", 2907),
+    ("PBL", "26", 2908),
+    ("PBL", "27", 2909),
+    ("PBL", "28", 2910),
+    ("PBL", "29", 2911),
+    ("PBL", "3", 2885),
+    ("PBL", "30", 2912),
+    ("PBL", "31", 2913),
+    ("PBL", "32", 2914),
+    ("PBL", "33", 2915),
+    ("PBL", "34", 2916),
+    ("PBL", "35", 2917),
+    ("PBL", "36", 2918),
+    ("PBL", "37", 2919),
+    ("PBL", "38", 2920),
+    ("PBL", "39", 2921),
+    ("PBL", "4", 2886),
+    ("PBL", "40", 2922),
+    ("PBL", "41", 2923),
+    ("PBL", "42", 2924),
+    ("PBL", "43", 2925),
+    ("PBL", "44", 2926),
+    ("PBL", "45", 2927),
+    ("PBL", "46", 2928),
+    ("PBL", "47", 2929),
+    ("PBL", "48", 2930),
+    ("PBL", "49", 2931),
+    ("PBL", "5", 2887),
+    ("PBL", "50", 2932),
+    ("PBL", "51", 2933),
+    ("PBL", "52", 2934),
+    ("PBL", "53", 2935),
+    ("PBL", "54", 2936),
+    ("PBL", "55", 2937),
+    ("PBL", "56", 2938),
+    ("PBL", "57", 2939),
+    ("PBL", "58", 2940),
+    ("PBL", "59", 2941),
+    ("PBL", "6", 2888),
+    ("PBL", "60", 2942),
+    ("PBL", "61", 2943),
+    ("PBL", "62", 2944),
+    ("PBL", "63", 2945),
+    ("PBL", "64", 2946),
+    ("PBL", "65", 2947),
+    ("PBL", "66", 2948),
+    ("PBL", "67", 2949),
+    ("PBL", "68", 2950),
+    ("PBL", "69", 2951),
+    ("PBL", "7", 2889),
+    ("PBL", "70", 2952),
+    ("PBL", "71", 2953),
+    ("PBL", "72", 2954),
+    ("PBL", "73", 2955),
+    ("PBL", "74", 2956),
+    ("PBL", "75", 2957),
+    ("PBL", "76", 2958),
+    ("PBL", "77", 2959),
+    ("PBL", "78", 2960),
+    ("PBL", "79", 2961),
+    ("PBL", "8", 2890),
+    ("PBL", "80", 2962),
+    ("PBL", "81", 2963),
+    ("PBL", "82", 2964),
+    ("PBL", "83", 2965),
+    ("PBL", "84", 2966),
+    ("PBL", "85", 2885),
+    ("PBL", "86", 2894),
+    ("PBL", "87", 2895),
+    ("PBL", "88", 2902),
+    ("PBL", "89", 2906),
+    ("PBL", "9", 2891),
+    ("PBL", "90", 2912),
+    ("PBL", "91", 2921),
+    ("PBL", "92", 2936),
+    ("PBL", "93", 2944),
+    ("PBL", "94", 2950),
+    ("PBL", "95", 2952),
+    ("PBL", "96", 2886),
+    ("PBL", "97", 2898),
+    ("PBL", "98", 2909),
+    ("PBL", "99", 2920),
+    ("PFL", "1", 2498),
+    ("PFL", "10", 2507),
+    ("PFL", "100", 2542),
+    ("PFL", "101", 2550),
+    ("PFL", "102", 1864),
+    ("PFL", "103", 2565),
+    ("PFL", "104", 2570),
+    ("PFL", "105", 2574),
+    ("PFL", "106", 1371),
+    ("PFL", "107", 2576),
+    ("PFL", "108", 2501),
+    ("PFL", "109", 2510),
+    ("PFL", "11", 2508),
+    ("PFL", "110", 2515),
+    ("PFL", "111", 2526),
+    ("PFL", "112", 2533),
+    ("PFL", "113", 2558),
+    ("PFL", "114", 2567),
+    ("PFL", "115", 2581),
+    ("PFL", "116", 2582),
+    ("PFL", "117", 2583),
+    ("PFL", "118", 2584),
+    ("PFL", "119", 2586),
+    ("PFL", "12", 2509),
+    ("PFL", "120", 2587),
+    ("PFL", "121", 2589),
+    ("PFL", "122", 2590),
+    ("PFL", "123", 184),
+    ("PFL", "124", 2274),
+    ("PFL", "125", 2510),
+    ("PFL", "126", 2526),
+    ("PFL", "127", 2558),
+    ("PFL", "128", 2581),
+    ("PFL", "129", 2584),
+    ("PFL", "13", 2510),
+    ("PFL", "130", 2510),
+    ("PFL", "14", 2511),
+    ("PFL", "15", 2512),
+    ("PFL", "16", 2513),
+    ("PFL", "17", 2514),
+    ("PFL", "18", 2515),
+    ("PFL", "19", 2516),
+    ("PFL", "2", 2499),
+    ("PFL", "20", 2517),
+    ("PFL", "21", 2518),
+    ("PFL", "22", 2519),
+    ("PFL", "23", 2520),
+    ("PFL", "24", 2521),
+    ("PFL", "25", 2522),
+    ("PFL", "26", 2523),
+    ("PFL", "27", 2524),
+    ("PFL", "28", 2525),
+    ("PFL", "29", 2526),
+    ("PFL", "3", 2500),
+    ("PFL", "30", 2527),
+    ("PFL", "31", 2528),
+    ("PFL", "32", 2529),
+    ("PFL", "33", 2530),
+    ("PFL", "34", 2531),
+    ("PFL", "35", 2532),
+    ("PFL", "36", 2533),
+    ("PFL", "37", 2534),
+    ("PFL", "38", 2535),
+    ("PFL", "39", 2536),
+    ("PFL", "4", 2501),
+    ("PFL", "40", 2537),
+    ("PFL", "41", 2538),
+    ("PFL", "42", 2539),
+    ("PFL", "43", 2540),
+    ("PFL", "44", 2541),
+    ("PFL", "45", 2542),
+    ("PFL", "46", 2543),
+    ("PFL", "47", 2544),
+    ("PFL", "48", 2545),
+    ("PFL", "49", 2546),
+    ("PFL", "5", 2502),
+    ("PFL", "50", 2547),
+    ("PFL", "51", 2548),
+    ("PFL", "52", 2549),
+    ("PFL", "53", 2550),
+    ("PFL", "54", 2551),
+    ("PFL", "55", 2552),
+    ("PFL", "56", 2553),
+    ("PFL", "57", 2554),
+    ("PFL", "58", 2555),
+    ("PFL", "59", 2556),
+    ("PFL", "6", 2503),
+    ("PFL", "60", 2557),
+    ("PFL", "61", 2558),
+    ("PFL", "62", 2559),
+    ("PFL", "63", 2560),
+    ("PFL", "64", 2561),
+    ("PFL", "65", 2562),
+    ("PFL", "66", 2563),
+    ("PFL", "67", 2564),
+    ("PFL", "68", 2565),
+    ("PFL", "69", 2566),
+    ("PFL", "7", 2504),
+    ("PFL", "70", 2567),
+    ("PFL", "71", 2568),
+    ("PFL", "72", 2569),
+    ("PFL", "73", 2570),
+    ("PFL", "74", 2571),
+    ("PFL", "75", 2572),
+    ("PFL", "76", 2573),
+    ("PFL", "77", 2574),
+    ("PFL", "78", 2575),
+    ("PFL", "79", 2576),
+    ("PFL", "8", 2505),
+    ("PFL", "80", 2577),
+    ("PFL", "81", 2578),
+    ("PFL", "82", 2579),
+    ("PFL", "83", 2580),
+    ("PFL", "84", 2581),
+    ("PFL", "85", 2582),
+    ("PFL", "86", 2583),
+    ("PFL", "87", 2584),
+    ("PFL", "88", 2585),
+    ("PFL", "89", 2586),
+    ("PFL", "9", 2506),
+    ("PFL", "90", 2587),
+    ("PFL", "91", 2588),
+    ("PFL", "92", 2589),
+    ("PFL", "93", 2590),
+    ("PFL", "94", 2591),
+    ("PFL", "95", 2504),
+    ("PFL", "96", 2506),
+    ("PFL", "97", 2519),
+    ("PFL", "98", 2524),
+    ("PFL", "99", 2527),
+    ("POR", "1", 2716),
+    ("POR", "10", 2725),
+    ("POR", "100", 2727),
+    ("POR", "101", 2731),
+    ("POR", "102", 2736),
+    ("POR", "103", 2746),
+    ("POR", "104", 2762),
+    ("POR", "105", 2768),
+    ("POR", "106", 2770),
+    ("POR", "107", 2777),
+    ("POR", "108", 2089),
+    ("POR", "109", 2485),
+    ("POR", "11", 2726),
+    ("POR", "110", 2788),
+    ("POR", "111", 2789),
+    ("POR", "112", 2791),
+    ("POR", "113", 2711),
+    ("POR", "114", 2792),
+    ("POR", "115", 2092),
+    ("POR", "116", 2793),
+    ("POR", "117", 2591),
+    ("POR", "118", 2736),
+    ("POR", "119", 2746),
+    ("POR", "12", 2727),
+    ("POR", "120", 2762),
+    ("POR", "121", 2777),
+    ("POR", "122", 2788),
+    ("POR", "123", 2792),
+    ("POR", "124", 2762),
+    ("POR", "13", 2728),
+    ("POR", "14", 2729),
+    ("POR", "15", 2730),
+    ("POR", "16", 2731),
+    ("POR", "17", 2732),
+    ("POR", "18", 2733),
+    ("POR", "19", 2734),
+    ("POR", "2", 2717),
+    ("POR", "20", 2735),
+    ("POR", "21", 2736),
+    ("POR", "22", 2737),
+    ("POR", "23", 2738),
+    ("POR", "24", 2739),
+    ("POR", "25", 2740),
+    ("POR", "26", 2741),
+    ("POR", "27", 2742),
+    ("POR", "28", 2743),
+    ("POR", "29", 2744),
+    ("POR", "3", 2718),
+    ("POR", "30", 2745),
+    ("POR", "31", 2746),
+    ("POR", "32", 2747),
+    ("POR", "33", 2748),
+    ("POR", "34", 2749),
+    ("POR", "35", 2750),
+    ("POR", "36", 2751),
+    ("POR", "37", 2752),
+    ("POR", "38", 2753),
+    ("POR", "39", 2754),
+    ("POR", "4", 2719),
+    ("POR", "40", 2755),
+    ("POR", "41", 2756),
+    ("POR", "42", 2757),
+    ("POR", "43", 2758),
+    ("POR", "44", 2759),
+    ("POR", "45", 2760),
+    ("POR", "46", 2761),
+    ("POR", "47", 2762),
+    ("POR", "48", 2763),
+    ("POR", "49", 2764),
+    ("POR", "5", 2720),
+    ("POR", "50", 2765),
+    ("POR", "51", 2766),
+    ("POR", "52", 2767),
+    ("POR", "53", 2768),
+    ("POR", "54", 2769),
+    ("POR", "55", 2770),
+    ("POR", "56", 2771),
+    ("POR", "57", 2772),
+    ("POR", "58", 2773),
+    ("POR", "59", 2774),
+    ("POR", "6", 2721),
+    ("POR", "60", 2775),
+    ("POR", "61", 2776),
+    ("POR", "62", 2777),
+    ("POR", "63", 2778),
+    ("POR", "64", 2779),
+    ("POR", "65", 2780),
+    ("POR", "66", 2781),
+    ("POR", "67", 2782),
+    ("POR", "68", 2783),
+    ("POR", "69", 2784),
+    ("POR", "7", 2722),
+    ("POR", "70", 2785),
+    ("POR", "71", 352),
+    ("POR", "72", 356),
+    ("POR", "73", 2786),
+    ("POR", "74", 2787),
+    ("POR", "75", 2788),
+    ("POR", "76", 360),
+    ("POR", "77", 2789),
+    ("POR", "78", 2790),
+    ("POR", "79", 2791),
+    ("POR", "8", 2723),
+    ("POR", "80", 369),
+    ("POR", "81", 2711),
+    ("POR", "82", 371),
+    ("POR", "83", 372),
+    ("POR", "84", 2792),
+    ("POR", "85", 2793),
+    ("POR", "86", 2794),
+    ("POR", "87", 2795),
+    ("POR", "88", 2796),
+    ("POR", "89", 2723),
+    ("POR", "9", 2724),
+    ("POR", "90", 2725),
+    ("POR", "91", 2729),
+    ("POR", "92", 2739),
+    ("POR", "93", 2744),
+    ("POR", "94", 2745),
+    ("POR", "95", 2748),
+    ("POR", "96", 2753),
+    ("POR", "97", 2767),
+    ("POR", "98", 2772),
+    ("POR", "99", 2776),
     ("PR-SV", "1", 2275),
     ("PR-SV", "10", 2280),
     ("PR-SV", "100", 2306),
