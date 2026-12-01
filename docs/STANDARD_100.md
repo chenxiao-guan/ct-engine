@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3053** 张，未实现 **157** 张（宝可梦 124、训练家 33）。
-- twinleaf 映射：**150 / 157**（set+number 106，名称回退 44）；twinleaf 也没有 **7** 张。
+- 功能标准卡 **3210** 张，已实现 **3055** 张，未实现 **155** 张（宝可梦 123、训练家 32）。
+- twinleaf 映射：**148 / 155**（set+number 104，名称回退 44）；twinleaf 也没有 **7** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**12** 张；需要新核心原语 **138** 张，聚合为 **39** 组。
-- 这 157 张里有 **50** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**12** 张；需要新核心原语 **136** 张，聚合为 **38** 组。
+- 这 155 张里有 **49** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -20,7 +20,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | ASC | Ascended Heroes | 2026-01-30 | 305 天 | 2 | 1 | 36 |
 | BLK | Black Bolt | 2025-07-17 | 502 天 | 6 | 0 | 0 |
 | CHR | Chaos Rising | 2026-05-22 | 193 天 | 1 | 1 | 12 |
-| DLR | Delta Reign | 2026-11-06 | 25 天 | 6 | 5 | 278 |
+| DLR | Delta Reign | 2026-11-06 | 25 天 | 5 | 4 | 230 |
 | DRI | Destined Rivals | 2025-05-30 | 550 天 | 16 | 7 | 183 |
 | JTG | Journey Together | 2025-03-28 | 613 天 | 11 | 3 | 20 |
 | MEG | Mega Evolution | 2025-09-26 | 431 天 | 2 | 2 | 890 |
@@ -37,7 +37,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | SCR | Stellar Crown | 2024-09-13 | 809 天 | 8 | 4 | 354 |
 | SFA | Shrouded Fable | 2024-08-02 | 851 天 | 6 | 3 | 92 |
 | SSP | Surging Sparks | 2024-11-08 | 753 天 | 20 | 5 | 32 |
-| TEF | Temporal Forces | 2024-03-22 | 984 天 | 18 | 3 | 12 |
+| TEF | Temporal Forces | 2024-03-22 | 984 天 | 17 | 3 | 12 |
 | TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 16 | 8 | 482 |
 | WHT | White Flare | 2025-07-17 | 502 天 | 7 | 1 | 1 |
 
@@ -81,21 +81,20 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 22 | `extra-attack` Attack twice / attack again | 2 | core/src/engine.rs turn action loop | Festival Lead (Dipplin / Seaking) allows a second attack after a KO. |
 | 23 | `bench-placement-trigger` Bench-placement event for any player | 2 | core/src/engine.rs place-on-bench + core/src/cards.rs on_bench | Risky Ruins / Drilbur need a global "a Basic Pokémon was placed on the Bench" event, not a self-ability hook. |
 | 24 | `opponent-trigger` Opponent-action triggers | 2 | core/src/engine.rs + ScriptHooks | Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO). |
-| 25 | `heal-target` Heal chosen target / all Pokémon | 2 | core/src/pending.rs new PendingStep + engine handler | Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench). |
-| 26 | `move-damage-counters` Move arbitrary damage counters | 1 | core/src/pending.rs MoveDamageTarget extension | Sableye moves any number of counters from the opponent's Bench to their Active. |
-| 27 | `counter-placement-prevention` PutCounters interception | 1 | core/src/engine.rs PutCounters layer | Battle Cage prevents counters on benched Pokémon. |
-| 28 | `coin-flip-control` Coin-flip result control | 1 | core/src/rng.rs + attack resolution | Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API. |
-| 29 | `look-at-prizes` Look at face-down Prize cards | 1 | core/src/pending.rs new PendingStep + obs | Team Rocket's Blipbug. |
-| 30 | `ace-spec-lock` ACE SPEC play lock | 1 | core/src/state.rs ModifierKind | Genesect locks ACE SPEC while a Tool is attached. |
-| 31 | `deck-discard-prevention` Deck-discard / mill prevention | 1 | core/src/engine.rs discard-from-deck paths | Patrol Cap. |
-| 32 | `attack-history` Per-attack usage history | 1 | core/src/state.rs (last attack per slot) + engine attack resolution | Miltank / Weezing check "if this Pokémon used X during your last turn". |
-| 33 | `opponent-guess` Opponent guesses a card from hand | 1 | core/src/pending.rs new PendingStep + hidden-info policy | Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step. |
-| 34 | `play-two-at-once` Play N copies at once | 1 | core/src/engine.rs play-from-hand action | Transformation Tome must be played as a pair. |
-| 35 | `card-return-lock` Cards cannot be returned to hand | 1 | core/src/engine.rs return-to-hand paths | Milotic: opponent's Pokémon and attached cards cannot be put into hand. |
-| 36 | `attack-damage-override` Next-turn attack base-damage override | 1 | core/src/state.rs ModifierKind / attack resolution | Watchog Focus Energy sets Hyper Fang's base damage to 240 next turn. |
-| 37 | `search-deck-to-discard` Search deck into discard pile | 1 | core/src/pending.rs SearchDest | Drilbur searches Basic Fighting Energy and discards it. |
-| 38 | `opponent-bench-bounce` Shuffle opponent's Benched Pokémon into deck | 1 | core/src/pending.rs new PendingStep | Illumise shuffles a Benched Pokémon and all attached cards into the opponent's deck. |
-| 39 | `swap-card-in-play` Swap a card in play without evolving | 1 | core/src/pending.rs new PendingStep + engine | Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state. |
+| 25 | `move-damage-counters` Move arbitrary damage counters | 1 | core/src/pending.rs MoveDamageTarget extension | Sableye moves any number of counters from the opponent's Bench to their Active. |
+| 26 | `counter-placement-prevention` PutCounters interception | 1 | core/src/engine.rs PutCounters layer | Battle Cage prevents counters on benched Pokémon. |
+| 27 | `coin-flip-control` Coin-flip result control | 1 | core/src/rng.rs + attack resolution | Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API. |
+| 28 | `look-at-prizes` Look at face-down Prize cards | 1 | core/src/pending.rs new PendingStep + obs | Team Rocket's Blipbug. |
+| 29 | `ace-spec-lock` ACE SPEC play lock | 1 | core/src/state.rs ModifierKind | Genesect locks ACE SPEC while a Tool is attached. |
+| 30 | `deck-discard-prevention` Deck-discard / mill prevention | 1 | core/src/engine.rs discard-from-deck paths | Patrol Cap. |
+| 31 | `attack-history` Per-attack usage history | 1 | core/src/state.rs (last attack per slot) + engine attack resolution | Miltank / Weezing check "if this Pokémon used X during your last turn". |
+| 32 | `opponent-guess` Opponent guesses a card from hand | 1 | core/src/pending.rs new PendingStep + hidden-info policy | Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step. |
+| 33 | `play-two-at-once` Play N copies at once | 1 | core/src/engine.rs play-from-hand action | Transformation Tome must be played as a pair. |
+| 34 | `card-return-lock` Cards cannot be returned to hand | 1 | core/src/engine.rs return-to-hand paths | Milotic: opponent's Pokémon and attached cards cannot be put into hand. |
+| 35 | `attack-damage-override` Next-turn attack base-damage override | 1 | core/src/state.rs ModifierKind / attack resolution | Watchog Focus Energy sets Hyper Fang's base damage to 240 next turn. |
+| 36 | `search-deck-to-discard` Search deck into discard pile | 1 | core/src/pending.rs SearchDest | Drilbur searches Basic Fighting Energy and discards it. |
+| 37 | `opponent-bench-bounce` Shuffle opponent's Benched Pokémon into deck | 1 | core/src/pending.rs new PendingStep | Illumise shuffles a Benched Pokémon and all attached cards into the opponent's deck. |
+| 38 | `swap-card-in-play` Swap a card in play without evolving | 1 | core/src/pending.rs new PendingStep + engine | Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state. |
 
 ### `query-damage-prevention` — Full damage + effect prevention query（11 张）
 
@@ -241,12 +240,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **要解决的问题**：Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO).
 - **影响卡**：Minun (PAR 61)、Team Rocket's Ampharos (DRI 74)
 
-### `heal-target` — Heal chosen target / all Pokémon（2 张）
-
-- **core**：core/src/pending.rs new PendingStep + engine handler
-- **要解决的问题**：Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench).
-- **影响卡**：Whimsicott (TEF 15)、Legendary Trench (DLR 98)
-
 ### `move-damage-counters` — Move arbitrary damage counters（1 张）
 
 - **core**：core/src/pending.rs MoveDamageTarget extension
@@ -340,7 +333,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 12 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 138 张按上面的原语组推进。
+> 说明：B2 的 12 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 136 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -388,7 +381,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1004 | Roselia | Pokemon | TEF 8 | H |  | roselia.ts | needs_core_primitive | `on-damaged-trigger` |
 | 1005 | Roserade | Pokemon | TEF 9 | H |  | roserade.ts | needs_core_primitive | `on-damaged-trigger` |
 | 1006 | Turtwig | Pokemon | TEF 10 | H |  | turtwig.ts | needs_core_primitive | `query-damage-reduction` |
-| 1011 | Whimsicott | Pokemon | TEF 15 | H |  | whimsicott.ts | needs_core_primitive | `heal-target` |
 | 1025 | Magcargo | Pokemon | TEF 29 | H |  | magcargo.ts | needs_core_primitive | `switch-trigger` |
 | 1030 | Incineroar ex | Pokemon | TEF 34 | H |  | incineroar-ex.ts | needs_core_primitive | `query-attack-cost` |
 | 1037 | Feraligatr | Pokemon | TEF 41 | H |  | feraligatr.ts | needs_core_primitive | `damage-bonus-query` |
@@ -519,7 +511,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |
 | 3055 | Aarune | Trainer | DLR 89 | J | 86 | aarune.ts | needs_core_primitive | `search-filter-extension` |
 | 3056 | Adventure Lantern | Trainer | DLR 90 | J | 113 | adventuring-lantern.ts | needs_core_primitive | `search-filter-extension` |
-| 3061 | Legendary Trench | Trainer | DLR 98 | J | 48 | legendary-ocean-trench-left.ts | needs_core_primitive | `heal-target` |
 | 3062 | Mega Rayquaza Cap | Trainer | DLR 100 | J | 1 | mega-rayquaza-cap.ts | portable | — |
 | 3064 | Tate & Liza's Training | Trainer | DLR 102 | J |  | tate-and-lizas-training.ts | needs_core_primitive | `trainer-return-to-hand` |
 | 3065 | Zinnia's Trust | Trainer | DLR 103 | J | 30 | zinnias-trust.ts | needs_core_primitive | `move-energy` |

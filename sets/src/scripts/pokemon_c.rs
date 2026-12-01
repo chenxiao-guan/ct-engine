@@ -854,8 +854,9 @@ const BENCH_CARDS: [CardDefId; 1] = [
 const GENGAR_PAF: CardDefId = 984;
 const SAWSBUCK_TEF: CardDefId = 1013;
 const NOCTOWL_SCR: CardDefId = 1498;
+const WHIMSICOTT_TEF: CardDefId = 1011;
 
-const SCRIPTS: [(CardDefId, CardFlags); 375] = [
+const SCRIPTS: [(CardDefId, CardFlags); 376] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1233,6 +1234,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 375] = [
     (GENGAR_PAF, CardFlags::HAS_ACTIVE_ABILITY),
     (SAWSBUCK_TEF, CardFlags::HAS_ACTIVE_ABILITY),
     (NOCTOWL_SCR, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (WHIMSICOTT_TEF, CardFlags::HAS_ON_EVOLVE_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -1664,9 +1666,8 @@ fn damage_all_own_bench(state: &mut GameState, p: PlayerId, dmg: u16) {
 // ---------------------------------------------------------------------------
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amt);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amt)
 }
 
 fn heal_all_own(state: &mut GameState, p: PlayerId, amt: u16) {
@@ -3474,6 +3475,26 @@ pub fn on_evolve(
 ) -> bool {
     let _ = slot;
     match def_id {
+        WHIMSICOTT_TEF => {
+            // Wafting Heal: heal all damage from the Active {G} Pokémon, then
+            // discard all Energy from it if any damage was healed.
+            let active_is_grass = get_slot(state, player, SlotRef::Active)
+                .top_card()
+                .map(|c| card_def(state.cards[c as usize].def_id).energy_type == EnergyType::Grass)
+                .unwrap_or(false);
+            if !active_is_grass {
+                return false;
+            }
+            let healed = heal_slot(state, player, SlotRef::Active, u16::MAX);
+            if healed > 0 {
+                let n = state.players[player as usize].active.energies.len();
+                for _ in 0..n {
+                    let e = state.players[player as usize].active.energies.pop().unwrap();
+                    state.players[player as usize].discard.push(e);
+                }
+            }
+            healed > 0
+        }
         NOCTOWL_SCR => {
             if !has_tera_in_play(state, player)
                 || !deck_has_filter(state, player, CardFilter::Trainer)

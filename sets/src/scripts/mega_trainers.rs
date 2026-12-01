@@ -49,6 +49,7 @@ pub const CARD_CUSTOM_VEST: CardDefId = 3057;
 const CARD_GRISHAM: CardDefId = 3058;
 pub const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
 pub const CARD_LEGENDARY_SUMMIT: CardDefId = 3060;
+pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 const CARD_TASTY_RICE_BALL: CardDefId = 3063;
 
 // ---------------------------------------------------------------------------
@@ -233,15 +234,20 @@ const SCRIPTED: [CardDefId; 66] = [
     CARD_CELEBRATORY_FANFARE,
 ];
 
-const DLR_SCRIPTED: [CardDefId; 5] = [
+const DLR_SCRIPTED: [CardDefId; 6] = [
     CARD_CUSTOM_VEST,
     CARD_GRISHAM,
     CARD_LEGENDARY_PYRODUCT,
     CARD_LEGENDARY_SUMMIT,
+    CARD_LEGENDARY_TRENCH,
     CARD_TASTY_RICE_BALL,
 ];
 
-const DLR_PASSIVE_STADIUMS: [CardDefId; 2] = [CARD_LEGENDARY_PYRODUCT, CARD_LEGENDARY_SUMMIT];
+const DLR_PASSIVE_STADIUMS: [CardDefId; 3] = [
+    CARD_LEGENDARY_PYRODUCT,
+    CARD_LEGENDARY_SUMMIT,
+    CARD_LEGENDARY_TRENCH,
+];
 
 const SCRIPTED_STADIUMS: [CardDefId; 7] = [
     CARD_MYSTERY_GARDEN,
@@ -839,9 +845,8 @@ fn discard_tool_from_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef,
     }
 }
 
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amount);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amount)
 }
 
 /// Swap `player`'s Active with the given Bench slot (leaving-Active effects applied).

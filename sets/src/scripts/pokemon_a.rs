@@ -636,9 +636,8 @@ fn add_damage(state: &mut GameState, owner: PlayerId, slot: SlotRef, dmg: u16) {
 }
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amount);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amount)
 }
 
 /// Heal `amount` from the most-damaged Pokémon in play (Active first on ties).

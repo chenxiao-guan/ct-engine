@@ -175,6 +175,9 @@ pub struct PokemonSlot {
     pub burn_damage: u16,
     pub played_turn: u16,
     pub ability_used_turn: u16,
+    /// Turn on which this Pokémon was last healed (Miltank / Maractus conditions).
+    #[serde(default)]
+    pub healed_turn: u16,
     pub modifiers: ModList<12>,
 }
 
@@ -196,6 +199,7 @@ impl PokemonSlot {
             burn_damage: 20,
             played_turn: 0,
             ability_used_turn: 0,
+            healed_turn: 0,
             modifiers: ModList::new(),
         }
     }

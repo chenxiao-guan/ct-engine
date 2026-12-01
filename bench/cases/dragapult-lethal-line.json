@@ -7,7 +7,7 @@
   "objective": "MaxDamage",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "c5ac616313cb873b",
+    "rule_hash": "1f02113189dcb8e0",
     "name": "Dragapult vs Basic Box (attack line)",
     "description": "Midgame snapshot with an active attacker and a 32-action golden line.",
     "source": "ct-engine",
@@ -594,6 +594,7 @@
             "burn_damage": 20,
             "played_turn": 0,
             "ability_used_turn": 0,
+            "healed_turn": 0,
             "modifiers": []
           },
           "bench": [
@@ -607,6 +608,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -619,6 +621,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -631,6 +634,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -643,6 +647,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -655,6 +660,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -667,6 +673,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -679,6 +686,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -691,6 +699,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             }
           ],
@@ -819,6 +828,7 @@
             "burn_damage": 20,
             "played_turn": 0,
             "ability_used_turn": 0,
+            "healed_turn": 0,
             "modifiers": []
           },
           "bench": [
@@ -832,6 +842,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -844,6 +855,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -856,6 +868,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -868,6 +881,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -880,6 +894,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -892,6 +907,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -904,6 +920,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             },
             {
@@ -916,6 +933,7 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
               "modifiers": []
             }
           ],
