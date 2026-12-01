@@ -26,7 +26,7 @@
 {
   "format": "ct-replay/1",
   "rule_hash": "2028fe36b4fd5b0e",
-  "engine_version": "0.1.0",
+  "engine_version": "0.2.0",
   "seed": 42,
   "deck0": [1284, 1285, "..."],
   "deck1": [1868, 1869, "..."],
