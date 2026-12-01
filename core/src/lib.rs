@@ -11,6 +11,7 @@ pub mod rules;
 pub mod search;
 pub mod state;
 pub mod types;
+pub mod ui;
 
 pub use action::{Action, N_ACTIONS};
 pub use cards::{
@@ -27,3 +28,4 @@ pub use obs::{
 pub use search::ActionProbe;
 pub use state::{GameOutcome, GamePhase, GameState};
 pub use types::{CardDefId, CardInstId, EnergyType, PlayerId, SlotRef, SpecialConditions};
+pub use ui::{UI_ACTION_SPACE, UI_PROTOCOL, UiAction, UiActionKind, UiPending, UiSnapshot};

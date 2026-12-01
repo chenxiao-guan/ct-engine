@@ -10,9 +10,12 @@
 ```text
 ct-engine/
 ├── Cargo.toml                 # Cargo workspace root (members = ["core", "sets"], exclude = ["py"])
+├── VERSION                    # 唯一版本源（core/sets/py/pyproject 由脚本同步）
 ├── LICENSE                    # MIT
 ├── docs/
-│   └── ARCHITECTURE.md        # 本文档（架构、不变量与信息隔离契约）
+│   ├── ARCHITECTURE.md        # 本文档（架构、不变量与信息隔离契约）
+│   ├── UI_PROTOCOL.md         # ct-ui/1 引擎侧 UI 协议与 ct-arena 交接
+│   └── RELEASE.md             # 构建、版本与 tag 发布流程
 ├── core/                      # [M1 + M3] crate `ct-core`：纯 Rust 核心规则状态机与 AI 能力层
 │   ├── src/
 │   │   ├── lib.rs             # 公共导出
@@ -25,13 +28,15 @@ ct-engine/
 │   │   ├── search.rs          # [M3] determinize() 合法隐藏信息重采样 & probe_actions() 批量单步前瞻
 │   │   ├── effect.rs          # CheckEffect 问询管道、EventMask / ZoneMask、三层伤害拦截
 │   │   ├── pending.rs         # PendingStep 纯数据待办指令栈（零闭包，100% Clone/Serialize）
-│   │   ├── action.rs          # Action 枚举、平铺离散动作空间 (N_ACTIONS = 801) 与精确 legal_mask()
+│   │   ├── action.rs          # Action 枚举、平铺离散动作空间 (N_ACTIONS = 802) 与精确 legal_mask()
 │   │   ├── rules.rs           # [M4] 规则集版本、卡库 FNV-1a rule_hash、回放/评测格式常量
 │   │   ├── engine.rs          # 主状态机：Setup、主阶段、三层伤害管道、CheckState、BetweenTurns
+│   │   ├── ui.rs              # [M5] ct-ui/1 只读动作描述、UiSnapshot、UiPending
 │   │   └── invariants.rs      # 120 张牌物理守恒（含 in_flight / TopDeck 中转牌）、死锁/僵尸检测与 legal_mask 双向契约校验
 │   ├── tests/
 │   │   ├── rules.rs           # 基础规则边界测试 + 5 大机制探针卡测试
-│   │   └── ai_capabilities.rs # [M3] 逐字节迷雾隔离测试、记牌器测试、determinize 守恒与 probe 测试
+│   │   ├── ai_capabilities.rs # [M3] 逐字节迷雾隔离测试、记牌器测试、determinize 守恒与 probe 测试
+│   │   └── ui_contract.rs     # [M5] ct-ui/1 golden fixture、动作一一对应、增量事件与迷雾测试
 │   └── examples/
 │       ├── fuzz.rs            # 随机合法动作模糊测试器（10 万局不变量校验）
 │       ├── bench.rs           # 单核吞吐量与 clone() 性能门禁
@@ -61,8 +66,16 @@ ct-engine/
 │   │   ├── __init__.py        # 统一 Python API 导出
 │   │   └── gym_env.py         # 标准 Gymnasium 封装 (PTCGEnv) 与零拷贝向量环境 (PTCGVectorEnv)
 │   └── tests/
-│       └── test_ct_engine.py  # Python 端到端功能测试与 BatchEnv(512, 16) 吞吐门禁测试
-└── tools/                     # 差分测试与数据管线工具
+│       ├── test_ct_engine.py  # Python 端到端功能测试与 BatchEnv(512, 16) 吞吐门禁测试
+│       └── test_ui_contract.py# [M5] ct-ui/1 Python 契约与 golden fixture 测试
+├── contracts/ct-ui/1/         # [M5] 跨仓 golden JSON：action-index / golden-game
+├── tools/                     # 差分测试、数据管线与发布工具
+│   ├── release/version.mjs    # VERSION -> Cargo/pyproject 同步与 --check
+│   └── contract/gen_ui_fixture.py  # 由公开 Python API 生成 ct-ui/1 fixture
+└── .github/workflows/
+    ├── ci.yml                 # Rust / fuzz / card pipeline / Python wheel
+    ├── pr-policy.yml          # 每个 PR 必须引用 issue
+    └── release.yml            # tag -> linux x86_64 wheels -> GitHub Release
 ```
 
 ---
@@ -171,6 +184,29 @@ ct-engine/
 - 全卡池 10 万局 Fuzz：`100,000` 局 / `18,646,265` 步，0 Panic、0 死锁、0 守恒破坏；
 - `cargo test --release`、CT-Bench 黄金用例、`pip install` Wheel 与 10 行 Python 示例全部通过。
 
+## 4.6 M5：`ct-ui/1` 引擎侧 UI 协议（#6）
+
+> 产品层（FastAPI/Socket.IO server、Twinleaf Web UI、房间/会话、AI 插件）拆分到
+> 新仓库 **ct-arena**；本仓只保留确定性、无网络依赖的引擎协议。
+
+- **`core/src/ui.rs`（只读，零规则改动）**
+  - `describe_action(idx)`：纯 `Action::decode` 描述，不读取局面，供任意客户端生成/
+    校验离散动作索引表；
+  - `GameState::action_descriptors(viewer)`：与 `legal_actions()` 严格一一对应，且只在
+    `viewer == acting_player()` 时非空，防止对手通过描述窥探行动方手牌/牌库；
+  - `GameState::ui_snapshot(viewer)`：`ct-ui/1` envelope + 现有 `ObserverView` +
+    动作描述 + `UiPending` + 事件游标；
+  - `UiPending`：稳定的 `PendingStep` 名称与 `remaining`/`count`，供前端渲染提示层。
+- **增量 EventLog**：`EventLog::events_from` / `visible_events_from` / `oldest_seq`，
+  Python 侧 `Game.event_log_from(viewer, seq)`；64 条定长环缓冲不变。
+- **回放/Undo**：继续使用 `ct-replay/1`、`ct-scenario/1`、`Game.clone()` 与
+  `state_digest()`；HistoryTree/Undo/分叉属于 ct-arena 产品层，不进入 `ct-core`。
+- **跨仓契约**：`contracts/ct-ui/1/`（`action-index.json`、`golden-game.json`）由公开
+  Python API 生成；`core/tests/ui_contract.rs` 与 `py/tests/test_ui_contract.py` 双向校验。
+- **发布前置**：`VERSION` 单一版本源、`tools/release/version.mjs` 校验、
+  `.github/workflows/release.yml` 在 tag 上构建 CPython 3.10–3.13 linux x86_64
+  manylinux wheel 并上传 GitHub Release（可选 TestPyPI）。
+
 ## 5. 各阶段验收标准（Definition of Done）
 
 ### M1（已完成）
@@ -195,4 +231,8 @@ ct-engine/
 4. `maturin build` + `pip install` 通过，10 行 Python 示例可驱动标准 60 张对局、残局快照与 CT-Bench 评分。
 
 ### 后续演进规划
-* **M5 (#6)**：面向 UI 与人机对战的 JSON 协议层与 HTTP/WebSocket Server（支持浏览器直接与已训练模型实时对打与复盘）。
+* **M5 引擎侧（#6，本仓）**：`ct-ui/1` 只读协议、动作描述、UI 快照、增量事件与
+  确定性回放接口；tag 触发的 wheel 发布流水线。
+* **M5 产品层（ct-arena，新仓）**：FastAPI + Socket.IO server、Twinleaf
+  `ptcg-server` 协议适配、房间/会话、HistoryTree/Undo/分叉、Agent 插件与 Web UI。
+  本仓继续遵守“纯无头引擎”定位，不引入 Web/Node 运行时依赖。

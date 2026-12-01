@@ -1,0 +1,5372 @@
+[
+  {
+    "index": 0,
+    "kind": "end_or_done",
+    "label": "End turn or confirm"
+  },
+  {
+    "index": 1,
+    "kind": "attack",
+    "label": "Use attack 0",
+    "slot_index": 0,
+    "attack_index": 0
+  },
+  {
+    "index": 2,
+    "kind": "attack",
+    "label": "Use attack 1",
+    "slot_index": 0,
+    "attack_index": 1
+  },
+  {
+    "index": 3,
+    "kind": "attack",
+    "label": "Use attack 2",
+    "slot_index": 0,
+    "attack_index": 2
+  },
+  {
+    "index": 4,
+    "kind": "attack",
+    "label": "Use attack 3",
+    "slot_index": 0,
+    "attack_index": 3
+  },
+  {
+    "index": 5,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 0",
+    "slot_index": 1,
+    "bench_index": 0
+  },
+  {
+    "index": 6,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 1",
+    "slot_index": 2,
+    "bench_index": 1
+  },
+  {
+    "index": 7,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 2",
+    "slot_index": 3,
+    "bench_index": 2
+  },
+  {
+    "index": 8,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 3",
+    "slot_index": 4,
+    "bench_index": 3
+  },
+  {
+    "index": 9,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 4",
+    "slot_index": 5,
+    "bench_index": 4
+  },
+  {
+    "index": 10,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 5",
+    "slot_index": 6,
+    "bench_index": 5
+  },
+  {
+    "index": 11,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 6",
+    "slot_index": 7,
+    "bench_index": 6
+  },
+  {
+    "index": 12,
+    "kind": "retreat_to_bench",
+    "label": "Retreat to bench slot 7",
+    "slot_index": 8,
+    "bench_index": 7
+  },
+  {
+    "index": 13,
+    "kind": "select_bench",
+    "label": "Select bench slot 0",
+    "slot_index": 1,
+    "bench_index": 0
+  },
+  {
+    "index": 14,
+    "kind": "select_bench",
+    "label": "Select bench slot 1",
+    "slot_index": 2,
+    "bench_index": 1
+  },
+  {
+    "index": 15,
+    "kind": "select_bench",
+    "label": "Select bench slot 2",
+    "slot_index": 3,
+    "bench_index": 2
+  },
+  {
+    "index": 16,
+    "kind": "select_bench",
+    "label": "Select bench slot 3",
+    "slot_index": 4,
+    "bench_index": 3
+  },
+  {
+    "index": 17,
+    "kind": "select_bench",
+    "label": "Select bench slot 4",
+    "slot_index": 5,
+    "bench_index": 4
+  },
+  {
+    "index": 18,
+    "kind": "select_bench",
+    "label": "Select bench slot 5",
+    "slot_index": 6,
+    "bench_index": 5
+  },
+  {
+    "index": 19,
+    "kind": "select_bench",
+    "label": "Select bench slot 6",
+    "slot_index": 7,
+    "bench_index": 6
+  },
+  {
+    "index": 20,
+    "kind": "select_bench",
+    "label": "Select bench slot 7",
+    "slot_index": 8,
+    "bench_index": 7
+  },
+  {
+    "index": 21,
+    "kind": "select_prize",
+    "label": "Select prize slot 0",
+    "prize_index": 0
+  },
+  {
+    "index": 22,
+    "kind": "select_prize",
+    "label": "Select prize slot 1",
+    "prize_index": 1
+  },
+  {
+    "index": 23,
+    "kind": "select_prize",
+    "label": "Select prize slot 2",
+    "prize_index": 2
+  },
+  {
+    "index": 24,
+    "kind": "select_prize",
+    "label": "Select prize slot 3",
+    "prize_index": 3
+  },
+  {
+    "index": 25,
+    "kind": "select_prize",
+    "label": "Select prize slot 4",
+    "prize_index": 4
+  },
+  {
+    "index": 26,
+    "kind": "select_prize",
+    "label": "Select prize slot 5",
+    "prize_index": 5
+  },
+  {
+    "index": 27,
+    "kind": "select_active_energy",
+    "label": "Select active energy 0",
+    "energy_index": 0
+  },
+  {
+    "index": 28,
+    "kind": "select_active_energy",
+    "label": "Select active energy 1",
+    "energy_index": 1
+  },
+  {
+    "index": 29,
+    "kind": "select_active_energy",
+    "label": "Select active energy 2",
+    "energy_index": 2
+  },
+  {
+    "index": 30,
+    "kind": "select_active_energy",
+    "label": "Select active energy 3",
+    "energy_index": 3
+  },
+  {
+    "index": 31,
+    "kind": "select_active_energy",
+    "label": "Select active energy 4",
+    "energy_index": 4
+  },
+  {
+    "index": 32,
+    "kind": "select_active_energy",
+    "label": "Select active energy 5",
+    "energy_index": 5
+  },
+  {
+    "index": 33,
+    "kind": "select_active_energy",
+    "label": "Select active energy 6",
+    "energy_index": 6
+  },
+  {
+    "index": 34,
+    "kind": "select_active_energy",
+    "label": "Select active energy 7",
+    "energy_index": 7
+  },
+  {
+    "index": 35,
+    "kind": "select_active_energy",
+    "label": "Select active energy 8",
+    "energy_index": 8
+  },
+  {
+    "index": 36,
+    "kind": "select_active_energy",
+    "label": "Select active energy 9",
+    "energy_index": 9
+  },
+  {
+    "index": 37,
+    "kind": "select_active_energy",
+    "label": "Select active energy 10",
+    "energy_index": 10
+  },
+  {
+    "index": 38,
+    "kind": "select_active_energy",
+    "label": "Select active energy 11",
+    "energy_index": 11
+  },
+  {
+    "index": 39,
+    "kind": "select_active_energy",
+    "label": "Select active energy 12",
+    "energy_index": 12
+  },
+  {
+    "index": 40,
+    "kind": "select_active_energy",
+    "label": "Select active energy 13",
+    "energy_index": 13
+  },
+  {
+    "index": 41,
+    "kind": "select_active_energy",
+    "label": "Select active energy 14",
+    "energy_index": 14
+  },
+  {
+    "index": 42,
+    "kind": "select_active_energy",
+    "label": "Select active energy 15",
+    "energy_index": 15
+  },
+  {
+    "index": 43,
+    "kind": "select_active_energy",
+    "label": "Select active energy 16",
+    "energy_index": 16
+  },
+  {
+    "index": 44,
+    "kind": "select_active_energy",
+    "label": "Select active energy 17",
+    "energy_index": 17
+  },
+  {
+    "index": 45,
+    "kind": "select_active_energy",
+    "label": "Select active energy 18",
+    "energy_index": 18
+  },
+  {
+    "index": 46,
+    "kind": "select_active_energy",
+    "label": "Select active energy 19",
+    "energy_index": 19
+  },
+  {
+    "index": 47,
+    "kind": "select_number",
+    "label": "Select number 0",
+    "number": 0
+  },
+  {
+    "index": 48,
+    "kind": "select_number",
+    "label": "Select number 1",
+    "number": 1
+  },
+  {
+    "index": 49,
+    "kind": "select_number",
+    "label": "Select number 2",
+    "number": 2
+  },
+  {
+    "index": 50,
+    "kind": "select_number",
+    "label": "Select number 3",
+    "number": 3
+  },
+  {
+    "index": 51,
+    "kind": "select_number",
+    "label": "Select number 4",
+    "number": 4
+  },
+  {
+    "index": 52,
+    "kind": "select_number",
+    "label": "Select number 5",
+    "number": 5
+  },
+  {
+    "index": 53,
+    "kind": "select_number",
+    "label": "Select number 6",
+    "number": 6
+  },
+  {
+    "index": 54,
+    "kind": "select_number",
+    "label": "Select number 7",
+    "number": 7
+  },
+  {
+    "index": 55,
+    "kind": "select_number",
+    "label": "Select number 8",
+    "number": 8
+  },
+  {
+    "index": 56,
+    "kind": "select_number",
+    "label": "Select number 9",
+    "number": 9
+  },
+  {
+    "index": 57,
+    "kind": "select_number",
+    "label": "Select number 10",
+    "number": 10
+  },
+  {
+    "index": 58,
+    "kind": "select_number",
+    "label": "Select number 11",
+    "number": 11
+  },
+  {
+    "index": 59,
+    "kind": "select_number",
+    "label": "Select number 12",
+    "number": 12
+  },
+  {
+    "index": 60,
+    "kind": "select_number",
+    "label": "Select number 13",
+    "number": 13
+  },
+  {
+    "index": 61,
+    "kind": "select_number",
+    "label": "Select number 14",
+    "number": 14
+  },
+  {
+    "index": 62,
+    "kind": "select_number",
+    "label": "Select number 15",
+    "number": 15
+  },
+  {
+    "index": 63,
+    "kind": "select_hand",
+    "label": "Select hand card 0",
+    "hand_index": 0
+  },
+  {
+    "index": 64,
+    "kind": "select_hand",
+    "label": "Select hand card 1",
+    "hand_index": 1
+  },
+  {
+    "index": 65,
+    "kind": "select_hand",
+    "label": "Select hand card 2",
+    "hand_index": 2
+  },
+  {
+    "index": 66,
+    "kind": "select_hand",
+    "label": "Select hand card 3",
+    "hand_index": 3
+  },
+  {
+    "index": 67,
+    "kind": "select_hand",
+    "label": "Select hand card 4",
+    "hand_index": 4
+  },
+  {
+    "index": 68,
+    "kind": "select_hand",
+    "label": "Select hand card 5",
+    "hand_index": 5
+  },
+  {
+    "index": 69,
+    "kind": "select_hand",
+    "label": "Select hand card 6",
+    "hand_index": 6
+  },
+  {
+    "index": 70,
+    "kind": "select_hand",
+    "label": "Select hand card 7",
+    "hand_index": 7
+  },
+  {
+    "index": 71,
+    "kind": "select_hand",
+    "label": "Select hand card 8",
+    "hand_index": 8
+  },
+  {
+    "index": 72,
+    "kind": "select_hand",
+    "label": "Select hand card 9",
+    "hand_index": 9
+  },
+  {
+    "index": 73,
+    "kind": "select_hand",
+    "label": "Select hand card 10",
+    "hand_index": 10
+  },
+  {
+    "index": 74,
+    "kind": "select_hand",
+    "label": "Select hand card 11",
+    "hand_index": 11
+  },
+  {
+    "index": 75,
+    "kind": "select_hand",
+    "label": "Select hand card 12",
+    "hand_index": 12
+  },
+  {
+    "index": 76,
+    "kind": "select_hand",
+    "label": "Select hand card 13",
+    "hand_index": 13
+  },
+  {
+    "index": 77,
+    "kind": "select_hand",
+    "label": "Select hand card 14",
+    "hand_index": 14
+  },
+  {
+    "index": 78,
+    "kind": "select_hand",
+    "label": "Select hand card 15",
+    "hand_index": 15
+  },
+  {
+    "index": 79,
+    "kind": "select_hand",
+    "label": "Select hand card 16",
+    "hand_index": 16
+  },
+  {
+    "index": 80,
+    "kind": "select_hand",
+    "label": "Select hand card 17",
+    "hand_index": 17
+  },
+  {
+    "index": 81,
+    "kind": "select_hand",
+    "label": "Select hand card 18",
+    "hand_index": 18
+  },
+  {
+    "index": 82,
+    "kind": "select_hand",
+    "label": "Select hand card 19",
+    "hand_index": 19
+  },
+  {
+    "index": 83,
+    "kind": "select_hand",
+    "label": "Select hand card 20",
+    "hand_index": 20
+  },
+  {
+    "index": 84,
+    "kind": "select_hand",
+    "label": "Select hand card 21",
+    "hand_index": 21
+  },
+  {
+    "index": 85,
+    "kind": "select_hand",
+    "label": "Select hand card 22",
+    "hand_index": 22
+  },
+  {
+    "index": 86,
+    "kind": "select_hand",
+    "label": "Select hand card 23",
+    "hand_index": 23
+  },
+  {
+    "index": 87,
+    "kind": "select_hand",
+    "label": "Select hand card 24",
+    "hand_index": 24
+  },
+  {
+    "index": 88,
+    "kind": "select_hand",
+    "label": "Select hand card 25",
+    "hand_index": 25
+  },
+  {
+    "index": 89,
+    "kind": "select_hand",
+    "label": "Select hand card 26",
+    "hand_index": 26
+  },
+  {
+    "index": 90,
+    "kind": "select_hand",
+    "label": "Select hand card 27",
+    "hand_index": 27
+  },
+  {
+    "index": 91,
+    "kind": "select_hand",
+    "label": "Select hand card 28",
+    "hand_index": 28
+  },
+  {
+    "index": 92,
+    "kind": "select_hand",
+    "label": "Select hand card 29",
+    "hand_index": 29
+  },
+  {
+    "index": 93,
+    "kind": "select_hand",
+    "label": "Select hand card 30",
+    "hand_index": 30
+  },
+  {
+    "index": 94,
+    "kind": "select_hand",
+    "label": "Select hand card 31",
+    "hand_index": 31
+  },
+  {
+    "index": 95,
+    "kind": "select_hand",
+    "label": "Select hand card 32",
+    "hand_index": 32
+  },
+  {
+    "index": 96,
+    "kind": "select_hand",
+    "label": "Select hand card 33",
+    "hand_index": 33
+  },
+  {
+    "index": 97,
+    "kind": "select_hand",
+    "label": "Select hand card 34",
+    "hand_index": 34
+  },
+  {
+    "index": 98,
+    "kind": "select_hand",
+    "label": "Select hand card 35",
+    "hand_index": 35
+  },
+  {
+    "index": 99,
+    "kind": "select_hand",
+    "label": "Select hand card 36",
+    "hand_index": 36
+  },
+  {
+    "index": 100,
+    "kind": "select_hand",
+    "label": "Select hand card 37",
+    "hand_index": 37
+  },
+  {
+    "index": 101,
+    "kind": "select_hand",
+    "label": "Select hand card 38",
+    "hand_index": 38
+  },
+  {
+    "index": 102,
+    "kind": "select_hand",
+    "label": "Select hand card 39",
+    "hand_index": 39
+  },
+  {
+    "index": 103,
+    "kind": "select_hand",
+    "label": "Select hand card 40",
+    "hand_index": 40
+  },
+  {
+    "index": 104,
+    "kind": "select_hand",
+    "label": "Select hand card 41",
+    "hand_index": 41
+  },
+  {
+    "index": 105,
+    "kind": "select_hand",
+    "label": "Select hand card 42",
+    "hand_index": 42
+  },
+  {
+    "index": 106,
+    "kind": "select_hand",
+    "label": "Select hand card 43",
+    "hand_index": 43
+  },
+  {
+    "index": 107,
+    "kind": "select_hand",
+    "label": "Select hand card 44",
+    "hand_index": 44
+  },
+  {
+    "index": 108,
+    "kind": "select_hand",
+    "label": "Select hand card 45",
+    "hand_index": 45
+  },
+  {
+    "index": 109,
+    "kind": "select_hand",
+    "label": "Select hand card 46",
+    "hand_index": 46
+  },
+  {
+    "index": 110,
+    "kind": "select_hand",
+    "label": "Select hand card 47",
+    "hand_index": 47
+  },
+  {
+    "index": 111,
+    "kind": "select_hand",
+    "label": "Select hand card 48",
+    "hand_index": 48
+  },
+  {
+    "index": 112,
+    "kind": "select_hand",
+    "label": "Select hand card 49",
+    "hand_index": 49
+  },
+  {
+    "index": 113,
+    "kind": "select_hand",
+    "label": "Select hand card 50",
+    "hand_index": 50
+  },
+  {
+    "index": 114,
+    "kind": "select_hand",
+    "label": "Select hand card 51",
+    "hand_index": 51
+  },
+  {
+    "index": 115,
+    "kind": "select_hand",
+    "label": "Select hand card 52",
+    "hand_index": 52
+  },
+  {
+    "index": 116,
+    "kind": "select_hand",
+    "label": "Select hand card 53",
+    "hand_index": 53
+  },
+  {
+    "index": 117,
+    "kind": "select_hand",
+    "label": "Select hand card 54",
+    "hand_index": 54
+  },
+  {
+    "index": 118,
+    "kind": "select_hand",
+    "label": "Select hand card 55",
+    "hand_index": 55
+  },
+  {
+    "index": 119,
+    "kind": "select_hand",
+    "label": "Select hand card 56",
+    "hand_index": 56
+  },
+  {
+    "index": 120,
+    "kind": "select_hand",
+    "label": "Select hand card 57",
+    "hand_index": 57
+  },
+  {
+    "index": 121,
+    "kind": "select_hand",
+    "label": "Select hand card 58",
+    "hand_index": 58
+  },
+  {
+    "index": 122,
+    "kind": "select_hand",
+    "label": "Select hand card 59",
+    "hand_index": 59
+  },
+  {
+    "index": 123,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 0",
+    "hand_index": 0,
+    "slot_index": 0
+  },
+  {
+    "index": 124,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 1",
+    "hand_index": 0,
+    "slot_index": 1
+  },
+  {
+    "index": 125,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 2",
+    "hand_index": 0,
+    "slot_index": 2
+  },
+  {
+    "index": 126,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 3",
+    "hand_index": 0,
+    "slot_index": 3
+  },
+  {
+    "index": 127,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 4",
+    "hand_index": 0,
+    "slot_index": 4
+  },
+  {
+    "index": 128,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 5",
+    "hand_index": 0,
+    "slot_index": 5
+  },
+  {
+    "index": 129,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 6",
+    "hand_index": 0,
+    "slot_index": 6
+  },
+  {
+    "index": 130,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 7",
+    "hand_index": 0,
+    "slot_index": 7
+  },
+  {
+    "index": 131,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 0 on slot 8",
+    "hand_index": 0,
+    "slot_index": 8
+  },
+  {
+    "index": 132,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 0",
+    "hand_index": 1,
+    "slot_index": 0
+  },
+  {
+    "index": 133,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 1",
+    "hand_index": 1,
+    "slot_index": 1
+  },
+  {
+    "index": 134,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 2",
+    "hand_index": 1,
+    "slot_index": 2
+  },
+  {
+    "index": 135,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 3",
+    "hand_index": 1,
+    "slot_index": 3
+  },
+  {
+    "index": 136,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 4",
+    "hand_index": 1,
+    "slot_index": 4
+  },
+  {
+    "index": 137,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 5",
+    "hand_index": 1,
+    "slot_index": 5
+  },
+  {
+    "index": 138,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 6",
+    "hand_index": 1,
+    "slot_index": 6
+  },
+  {
+    "index": 139,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 7",
+    "hand_index": 1,
+    "slot_index": 7
+  },
+  {
+    "index": 140,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 1 on slot 8",
+    "hand_index": 1,
+    "slot_index": 8
+  },
+  {
+    "index": 141,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 0",
+    "hand_index": 2,
+    "slot_index": 0
+  },
+  {
+    "index": 142,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 1",
+    "hand_index": 2,
+    "slot_index": 1
+  },
+  {
+    "index": 143,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 2",
+    "hand_index": 2,
+    "slot_index": 2
+  },
+  {
+    "index": 144,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 3",
+    "hand_index": 2,
+    "slot_index": 3
+  },
+  {
+    "index": 145,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 4",
+    "hand_index": 2,
+    "slot_index": 4
+  },
+  {
+    "index": 146,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 5",
+    "hand_index": 2,
+    "slot_index": 5
+  },
+  {
+    "index": 147,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 6",
+    "hand_index": 2,
+    "slot_index": 6
+  },
+  {
+    "index": 148,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 7",
+    "hand_index": 2,
+    "slot_index": 7
+  },
+  {
+    "index": 149,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 2 on slot 8",
+    "hand_index": 2,
+    "slot_index": 8
+  },
+  {
+    "index": 150,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 0",
+    "hand_index": 3,
+    "slot_index": 0
+  },
+  {
+    "index": 151,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 1",
+    "hand_index": 3,
+    "slot_index": 1
+  },
+  {
+    "index": 152,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 2",
+    "hand_index": 3,
+    "slot_index": 2
+  },
+  {
+    "index": 153,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 3",
+    "hand_index": 3,
+    "slot_index": 3
+  },
+  {
+    "index": 154,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 4",
+    "hand_index": 3,
+    "slot_index": 4
+  },
+  {
+    "index": 155,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 5",
+    "hand_index": 3,
+    "slot_index": 5
+  },
+  {
+    "index": 156,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 6",
+    "hand_index": 3,
+    "slot_index": 6
+  },
+  {
+    "index": 157,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 7",
+    "hand_index": 3,
+    "slot_index": 7
+  },
+  {
+    "index": 158,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 3 on slot 8",
+    "hand_index": 3,
+    "slot_index": 8
+  },
+  {
+    "index": 159,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 0",
+    "hand_index": 4,
+    "slot_index": 0
+  },
+  {
+    "index": 160,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 1",
+    "hand_index": 4,
+    "slot_index": 1
+  },
+  {
+    "index": 161,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 2",
+    "hand_index": 4,
+    "slot_index": 2
+  },
+  {
+    "index": 162,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 3",
+    "hand_index": 4,
+    "slot_index": 3
+  },
+  {
+    "index": 163,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 4",
+    "hand_index": 4,
+    "slot_index": 4
+  },
+  {
+    "index": 164,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 5",
+    "hand_index": 4,
+    "slot_index": 5
+  },
+  {
+    "index": 165,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 6",
+    "hand_index": 4,
+    "slot_index": 6
+  },
+  {
+    "index": 166,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 7",
+    "hand_index": 4,
+    "slot_index": 7
+  },
+  {
+    "index": 167,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 4 on slot 8",
+    "hand_index": 4,
+    "slot_index": 8
+  },
+  {
+    "index": 168,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 0",
+    "hand_index": 5,
+    "slot_index": 0
+  },
+  {
+    "index": 169,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 1",
+    "hand_index": 5,
+    "slot_index": 1
+  },
+  {
+    "index": 170,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 2",
+    "hand_index": 5,
+    "slot_index": 2
+  },
+  {
+    "index": 171,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 3",
+    "hand_index": 5,
+    "slot_index": 3
+  },
+  {
+    "index": 172,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 4",
+    "hand_index": 5,
+    "slot_index": 4
+  },
+  {
+    "index": 173,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 5",
+    "hand_index": 5,
+    "slot_index": 5
+  },
+  {
+    "index": 174,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 6",
+    "hand_index": 5,
+    "slot_index": 6
+  },
+  {
+    "index": 175,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 7",
+    "hand_index": 5,
+    "slot_index": 7
+  },
+  {
+    "index": 176,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 5 on slot 8",
+    "hand_index": 5,
+    "slot_index": 8
+  },
+  {
+    "index": 177,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 0",
+    "hand_index": 6,
+    "slot_index": 0
+  },
+  {
+    "index": 178,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 1",
+    "hand_index": 6,
+    "slot_index": 1
+  },
+  {
+    "index": 179,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 2",
+    "hand_index": 6,
+    "slot_index": 2
+  },
+  {
+    "index": 180,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 3",
+    "hand_index": 6,
+    "slot_index": 3
+  },
+  {
+    "index": 181,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 4",
+    "hand_index": 6,
+    "slot_index": 4
+  },
+  {
+    "index": 182,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 5",
+    "hand_index": 6,
+    "slot_index": 5
+  },
+  {
+    "index": 183,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 6",
+    "hand_index": 6,
+    "slot_index": 6
+  },
+  {
+    "index": 184,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 7",
+    "hand_index": 6,
+    "slot_index": 7
+  },
+  {
+    "index": 185,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 6 on slot 8",
+    "hand_index": 6,
+    "slot_index": 8
+  },
+  {
+    "index": 186,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 0",
+    "hand_index": 7,
+    "slot_index": 0
+  },
+  {
+    "index": 187,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 1",
+    "hand_index": 7,
+    "slot_index": 1
+  },
+  {
+    "index": 188,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 2",
+    "hand_index": 7,
+    "slot_index": 2
+  },
+  {
+    "index": 189,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 3",
+    "hand_index": 7,
+    "slot_index": 3
+  },
+  {
+    "index": 190,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 4",
+    "hand_index": 7,
+    "slot_index": 4
+  },
+  {
+    "index": 191,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 5",
+    "hand_index": 7,
+    "slot_index": 5
+  },
+  {
+    "index": 192,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 6",
+    "hand_index": 7,
+    "slot_index": 6
+  },
+  {
+    "index": 193,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 7",
+    "hand_index": 7,
+    "slot_index": 7
+  },
+  {
+    "index": 194,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 7 on slot 8",
+    "hand_index": 7,
+    "slot_index": 8
+  },
+  {
+    "index": 195,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 0",
+    "hand_index": 8,
+    "slot_index": 0
+  },
+  {
+    "index": 196,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 1",
+    "hand_index": 8,
+    "slot_index": 1
+  },
+  {
+    "index": 197,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 2",
+    "hand_index": 8,
+    "slot_index": 2
+  },
+  {
+    "index": 198,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 3",
+    "hand_index": 8,
+    "slot_index": 3
+  },
+  {
+    "index": 199,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 4",
+    "hand_index": 8,
+    "slot_index": 4
+  },
+  {
+    "index": 200,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 5",
+    "hand_index": 8,
+    "slot_index": 5
+  },
+  {
+    "index": 201,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 6",
+    "hand_index": 8,
+    "slot_index": 6
+  },
+  {
+    "index": 202,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 7",
+    "hand_index": 8,
+    "slot_index": 7
+  },
+  {
+    "index": 203,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 8 on slot 8",
+    "hand_index": 8,
+    "slot_index": 8
+  },
+  {
+    "index": 204,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 0",
+    "hand_index": 9,
+    "slot_index": 0
+  },
+  {
+    "index": 205,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 1",
+    "hand_index": 9,
+    "slot_index": 1
+  },
+  {
+    "index": 206,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 2",
+    "hand_index": 9,
+    "slot_index": 2
+  },
+  {
+    "index": 207,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 3",
+    "hand_index": 9,
+    "slot_index": 3
+  },
+  {
+    "index": 208,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 4",
+    "hand_index": 9,
+    "slot_index": 4
+  },
+  {
+    "index": 209,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 5",
+    "hand_index": 9,
+    "slot_index": 5
+  },
+  {
+    "index": 210,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 6",
+    "hand_index": 9,
+    "slot_index": 6
+  },
+  {
+    "index": 211,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 7",
+    "hand_index": 9,
+    "slot_index": 7
+  },
+  {
+    "index": 212,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 9 on slot 8",
+    "hand_index": 9,
+    "slot_index": 8
+  },
+  {
+    "index": 213,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 0",
+    "hand_index": 10,
+    "slot_index": 0
+  },
+  {
+    "index": 214,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 1",
+    "hand_index": 10,
+    "slot_index": 1
+  },
+  {
+    "index": 215,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 2",
+    "hand_index": 10,
+    "slot_index": 2
+  },
+  {
+    "index": 216,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 3",
+    "hand_index": 10,
+    "slot_index": 3
+  },
+  {
+    "index": 217,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 4",
+    "hand_index": 10,
+    "slot_index": 4
+  },
+  {
+    "index": 218,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 5",
+    "hand_index": 10,
+    "slot_index": 5
+  },
+  {
+    "index": 219,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 6",
+    "hand_index": 10,
+    "slot_index": 6
+  },
+  {
+    "index": 220,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 7",
+    "hand_index": 10,
+    "slot_index": 7
+  },
+  {
+    "index": 221,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 10 on slot 8",
+    "hand_index": 10,
+    "slot_index": 8
+  },
+  {
+    "index": 222,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 0",
+    "hand_index": 11,
+    "slot_index": 0
+  },
+  {
+    "index": 223,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 1",
+    "hand_index": 11,
+    "slot_index": 1
+  },
+  {
+    "index": 224,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 2",
+    "hand_index": 11,
+    "slot_index": 2
+  },
+  {
+    "index": 225,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 3",
+    "hand_index": 11,
+    "slot_index": 3
+  },
+  {
+    "index": 226,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 4",
+    "hand_index": 11,
+    "slot_index": 4
+  },
+  {
+    "index": 227,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 5",
+    "hand_index": 11,
+    "slot_index": 5
+  },
+  {
+    "index": 228,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 6",
+    "hand_index": 11,
+    "slot_index": 6
+  },
+  {
+    "index": 229,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 7",
+    "hand_index": 11,
+    "slot_index": 7
+  },
+  {
+    "index": 230,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 11 on slot 8",
+    "hand_index": 11,
+    "slot_index": 8
+  },
+  {
+    "index": 231,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 0",
+    "hand_index": 12,
+    "slot_index": 0
+  },
+  {
+    "index": 232,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 1",
+    "hand_index": 12,
+    "slot_index": 1
+  },
+  {
+    "index": 233,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 2",
+    "hand_index": 12,
+    "slot_index": 2
+  },
+  {
+    "index": 234,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 3",
+    "hand_index": 12,
+    "slot_index": 3
+  },
+  {
+    "index": 235,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 4",
+    "hand_index": 12,
+    "slot_index": 4
+  },
+  {
+    "index": 236,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 5",
+    "hand_index": 12,
+    "slot_index": 5
+  },
+  {
+    "index": 237,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 6",
+    "hand_index": 12,
+    "slot_index": 6
+  },
+  {
+    "index": 238,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 7",
+    "hand_index": 12,
+    "slot_index": 7
+  },
+  {
+    "index": 239,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 12 on slot 8",
+    "hand_index": 12,
+    "slot_index": 8
+  },
+  {
+    "index": 240,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 0",
+    "hand_index": 13,
+    "slot_index": 0
+  },
+  {
+    "index": 241,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 1",
+    "hand_index": 13,
+    "slot_index": 1
+  },
+  {
+    "index": 242,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 2",
+    "hand_index": 13,
+    "slot_index": 2
+  },
+  {
+    "index": 243,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 3",
+    "hand_index": 13,
+    "slot_index": 3
+  },
+  {
+    "index": 244,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 4",
+    "hand_index": 13,
+    "slot_index": 4
+  },
+  {
+    "index": 245,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 5",
+    "hand_index": 13,
+    "slot_index": 5
+  },
+  {
+    "index": 246,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 6",
+    "hand_index": 13,
+    "slot_index": 6
+  },
+  {
+    "index": 247,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 7",
+    "hand_index": 13,
+    "slot_index": 7
+  },
+  {
+    "index": 248,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 13 on slot 8",
+    "hand_index": 13,
+    "slot_index": 8
+  },
+  {
+    "index": 249,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 0",
+    "hand_index": 14,
+    "slot_index": 0
+  },
+  {
+    "index": 250,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 1",
+    "hand_index": 14,
+    "slot_index": 1
+  },
+  {
+    "index": 251,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 2",
+    "hand_index": 14,
+    "slot_index": 2
+  },
+  {
+    "index": 252,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 3",
+    "hand_index": 14,
+    "slot_index": 3
+  },
+  {
+    "index": 253,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 4",
+    "hand_index": 14,
+    "slot_index": 4
+  },
+  {
+    "index": 254,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 5",
+    "hand_index": 14,
+    "slot_index": 5
+  },
+  {
+    "index": 255,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 6",
+    "hand_index": 14,
+    "slot_index": 6
+  },
+  {
+    "index": 256,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 7",
+    "hand_index": 14,
+    "slot_index": 7
+  },
+  {
+    "index": 257,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 14 on slot 8",
+    "hand_index": 14,
+    "slot_index": 8
+  },
+  {
+    "index": 258,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 0",
+    "hand_index": 15,
+    "slot_index": 0
+  },
+  {
+    "index": 259,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 1",
+    "hand_index": 15,
+    "slot_index": 1
+  },
+  {
+    "index": 260,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 2",
+    "hand_index": 15,
+    "slot_index": 2
+  },
+  {
+    "index": 261,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 3",
+    "hand_index": 15,
+    "slot_index": 3
+  },
+  {
+    "index": 262,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 4",
+    "hand_index": 15,
+    "slot_index": 4
+  },
+  {
+    "index": 263,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 5",
+    "hand_index": 15,
+    "slot_index": 5
+  },
+  {
+    "index": 264,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 6",
+    "hand_index": 15,
+    "slot_index": 6
+  },
+  {
+    "index": 265,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 7",
+    "hand_index": 15,
+    "slot_index": 7
+  },
+  {
+    "index": 266,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 15 on slot 8",
+    "hand_index": 15,
+    "slot_index": 8
+  },
+  {
+    "index": 267,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 0",
+    "hand_index": 16,
+    "slot_index": 0
+  },
+  {
+    "index": 268,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 1",
+    "hand_index": 16,
+    "slot_index": 1
+  },
+  {
+    "index": 269,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 2",
+    "hand_index": 16,
+    "slot_index": 2
+  },
+  {
+    "index": 270,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 3",
+    "hand_index": 16,
+    "slot_index": 3
+  },
+  {
+    "index": 271,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 4",
+    "hand_index": 16,
+    "slot_index": 4
+  },
+  {
+    "index": 272,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 5",
+    "hand_index": 16,
+    "slot_index": 5
+  },
+  {
+    "index": 273,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 6",
+    "hand_index": 16,
+    "slot_index": 6
+  },
+  {
+    "index": 274,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 7",
+    "hand_index": 16,
+    "slot_index": 7
+  },
+  {
+    "index": 275,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 16 on slot 8",
+    "hand_index": 16,
+    "slot_index": 8
+  },
+  {
+    "index": 276,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 0",
+    "hand_index": 17,
+    "slot_index": 0
+  },
+  {
+    "index": 277,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 1",
+    "hand_index": 17,
+    "slot_index": 1
+  },
+  {
+    "index": 278,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 2",
+    "hand_index": 17,
+    "slot_index": 2
+  },
+  {
+    "index": 279,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 3",
+    "hand_index": 17,
+    "slot_index": 3
+  },
+  {
+    "index": 280,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 4",
+    "hand_index": 17,
+    "slot_index": 4
+  },
+  {
+    "index": 281,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 5",
+    "hand_index": 17,
+    "slot_index": 5
+  },
+  {
+    "index": 282,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 6",
+    "hand_index": 17,
+    "slot_index": 6
+  },
+  {
+    "index": 283,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 7",
+    "hand_index": 17,
+    "slot_index": 7
+  },
+  {
+    "index": 284,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 17 on slot 8",
+    "hand_index": 17,
+    "slot_index": 8
+  },
+  {
+    "index": 285,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 0",
+    "hand_index": 18,
+    "slot_index": 0
+  },
+  {
+    "index": 286,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 1",
+    "hand_index": 18,
+    "slot_index": 1
+  },
+  {
+    "index": 287,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 2",
+    "hand_index": 18,
+    "slot_index": 2
+  },
+  {
+    "index": 288,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 3",
+    "hand_index": 18,
+    "slot_index": 3
+  },
+  {
+    "index": 289,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 4",
+    "hand_index": 18,
+    "slot_index": 4
+  },
+  {
+    "index": 290,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 5",
+    "hand_index": 18,
+    "slot_index": 5
+  },
+  {
+    "index": 291,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 6",
+    "hand_index": 18,
+    "slot_index": 6
+  },
+  {
+    "index": 292,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 7",
+    "hand_index": 18,
+    "slot_index": 7
+  },
+  {
+    "index": 293,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 18 on slot 8",
+    "hand_index": 18,
+    "slot_index": 8
+  },
+  {
+    "index": 294,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 0",
+    "hand_index": 19,
+    "slot_index": 0
+  },
+  {
+    "index": 295,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 1",
+    "hand_index": 19,
+    "slot_index": 1
+  },
+  {
+    "index": 296,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 2",
+    "hand_index": 19,
+    "slot_index": 2
+  },
+  {
+    "index": 297,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 3",
+    "hand_index": 19,
+    "slot_index": 3
+  },
+  {
+    "index": 298,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 4",
+    "hand_index": 19,
+    "slot_index": 4
+  },
+  {
+    "index": 299,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 5",
+    "hand_index": 19,
+    "slot_index": 5
+  },
+  {
+    "index": 300,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 6",
+    "hand_index": 19,
+    "slot_index": 6
+  },
+  {
+    "index": 301,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 7",
+    "hand_index": 19,
+    "slot_index": 7
+  },
+  {
+    "index": 302,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 19 on slot 8",
+    "hand_index": 19,
+    "slot_index": 8
+  },
+  {
+    "index": 303,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 0",
+    "hand_index": 20,
+    "slot_index": 0
+  },
+  {
+    "index": 304,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 1",
+    "hand_index": 20,
+    "slot_index": 1
+  },
+  {
+    "index": 305,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 2",
+    "hand_index": 20,
+    "slot_index": 2
+  },
+  {
+    "index": 306,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 3",
+    "hand_index": 20,
+    "slot_index": 3
+  },
+  {
+    "index": 307,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 4",
+    "hand_index": 20,
+    "slot_index": 4
+  },
+  {
+    "index": 308,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 5",
+    "hand_index": 20,
+    "slot_index": 5
+  },
+  {
+    "index": 309,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 6",
+    "hand_index": 20,
+    "slot_index": 6
+  },
+  {
+    "index": 310,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 7",
+    "hand_index": 20,
+    "slot_index": 7
+  },
+  {
+    "index": 311,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 20 on slot 8",
+    "hand_index": 20,
+    "slot_index": 8
+  },
+  {
+    "index": 312,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 0",
+    "hand_index": 21,
+    "slot_index": 0
+  },
+  {
+    "index": 313,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 1",
+    "hand_index": 21,
+    "slot_index": 1
+  },
+  {
+    "index": 314,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 2",
+    "hand_index": 21,
+    "slot_index": 2
+  },
+  {
+    "index": 315,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 3",
+    "hand_index": 21,
+    "slot_index": 3
+  },
+  {
+    "index": 316,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 4",
+    "hand_index": 21,
+    "slot_index": 4
+  },
+  {
+    "index": 317,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 5",
+    "hand_index": 21,
+    "slot_index": 5
+  },
+  {
+    "index": 318,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 6",
+    "hand_index": 21,
+    "slot_index": 6
+  },
+  {
+    "index": 319,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 7",
+    "hand_index": 21,
+    "slot_index": 7
+  },
+  {
+    "index": 320,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 21 on slot 8",
+    "hand_index": 21,
+    "slot_index": 8
+  },
+  {
+    "index": 321,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 0",
+    "hand_index": 22,
+    "slot_index": 0
+  },
+  {
+    "index": 322,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 1",
+    "hand_index": 22,
+    "slot_index": 1
+  },
+  {
+    "index": 323,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 2",
+    "hand_index": 22,
+    "slot_index": 2
+  },
+  {
+    "index": 324,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 3",
+    "hand_index": 22,
+    "slot_index": 3
+  },
+  {
+    "index": 325,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 4",
+    "hand_index": 22,
+    "slot_index": 4
+  },
+  {
+    "index": 326,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 5",
+    "hand_index": 22,
+    "slot_index": 5
+  },
+  {
+    "index": 327,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 6",
+    "hand_index": 22,
+    "slot_index": 6
+  },
+  {
+    "index": 328,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 7",
+    "hand_index": 22,
+    "slot_index": 7
+  },
+  {
+    "index": 329,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 22 on slot 8",
+    "hand_index": 22,
+    "slot_index": 8
+  },
+  {
+    "index": 330,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 0",
+    "hand_index": 23,
+    "slot_index": 0
+  },
+  {
+    "index": 331,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 1",
+    "hand_index": 23,
+    "slot_index": 1
+  },
+  {
+    "index": 332,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 2",
+    "hand_index": 23,
+    "slot_index": 2
+  },
+  {
+    "index": 333,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 3",
+    "hand_index": 23,
+    "slot_index": 3
+  },
+  {
+    "index": 334,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 4",
+    "hand_index": 23,
+    "slot_index": 4
+  },
+  {
+    "index": 335,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 5",
+    "hand_index": 23,
+    "slot_index": 5
+  },
+  {
+    "index": 336,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 6",
+    "hand_index": 23,
+    "slot_index": 6
+  },
+  {
+    "index": 337,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 7",
+    "hand_index": 23,
+    "slot_index": 7
+  },
+  {
+    "index": 338,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 23 on slot 8",
+    "hand_index": 23,
+    "slot_index": 8
+  },
+  {
+    "index": 339,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 0",
+    "hand_index": 24,
+    "slot_index": 0
+  },
+  {
+    "index": 340,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 1",
+    "hand_index": 24,
+    "slot_index": 1
+  },
+  {
+    "index": 341,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 2",
+    "hand_index": 24,
+    "slot_index": 2
+  },
+  {
+    "index": 342,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 3",
+    "hand_index": 24,
+    "slot_index": 3
+  },
+  {
+    "index": 343,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 4",
+    "hand_index": 24,
+    "slot_index": 4
+  },
+  {
+    "index": 344,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 5",
+    "hand_index": 24,
+    "slot_index": 5
+  },
+  {
+    "index": 345,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 6",
+    "hand_index": 24,
+    "slot_index": 6
+  },
+  {
+    "index": 346,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 7",
+    "hand_index": 24,
+    "slot_index": 7
+  },
+  {
+    "index": 347,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 24 on slot 8",
+    "hand_index": 24,
+    "slot_index": 8
+  },
+  {
+    "index": 348,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 0",
+    "hand_index": 25,
+    "slot_index": 0
+  },
+  {
+    "index": 349,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 1",
+    "hand_index": 25,
+    "slot_index": 1
+  },
+  {
+    "index": 350,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 2",
+    "hand_index": 25,
+    "slot_index": 2
+  },
+  {
+    "index": 351,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 3",
+    "hand_index": 25,
+    "slot_index": 3
+  },
+  {
+    "index": 352,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 4",
+    "hand_index": 25,
+    "slot_index": 4
+  },
+  {
+    "index": 353,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 5",
+    "hand_index": 25,
+    "slot_index": 5
+  },
+  {
+    "index": 354,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 6",
+    "hand_index": 25,
+    "slot_index": 6
+  },
+  {
+    "index": 355,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 7",
+    "hand_index": 25,
+    "slot_index": 7
+  },
+  {
+    "index": 356,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 25 on slot 8",
+    "hand_index": 25,
+    "slot_index": 8
+  },
+  {
+    "index": 357,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 0",
+    "hand_index": 26,
+    "slot_index": 0
+  },
+  {
+    "index": 358,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 1",
+    "hand_index": 26,
+    "slot_index": 1
+  },
+  {
+    "index": 359,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 2",
+    "hand_index": 26,
+    "slot_index": 2
+  },
+  {
+    "index": 360,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 3",
+    "hand_index": 26,
+    "slot_index": 3
+  },
+  {
+    "index": 361,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 4",
+    "hand_index": 26,
+    "slot_index": 4
+  },
+  {
+    "index": 362,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 5",
+    "hand_index": 26,
+    "slot_index": 5
+  },
+  {
+    "index": 363,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 6",
+    "hand_index": 26,
+    "slot_index": 6
+  },
+  {
+    "index": 364,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 7",
+    "hand_index": 26,
+    "slot_index": 7
+  },
+  {
+    "index": 365,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 26 on slot 8",
+    "hand_index": 26,
+    "slot_index": 8
+  },
+  {
+    "index": 366,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 0",
+    "hand_index": 27,
+    "slot_index": 0
+  },
+  {
+    "index": 367,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 1",
+    "hand_index": 27,
+    "slot_index": 1
+  },
+  {
+    "index": 368,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 2",
+    "hand_index": 27,
+    "slot_index": 2
+  },
+  {
+    "index": 369,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 3",
+    "hand_index": 27,
+    "slot_index": 3
+  },
+  {
+    "index": 370,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 4",
+    "hand_index": 27,
+    "slot_index": 4
+  },
+  {
+    "index": 371,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 5",
+    "hand_index": 27,
+    "slot_index": 5
+  },
+  {
+    "index": 372,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 6",
+    "hand_index": 27,
+    "slot_index": 6
+  },
+  {
+    "index": 373,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 7",
+    "hand_index": 27,
+    "slot_index": 7
+  },
+  {
+    "index": 374,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 27 on slot 8",
+    "hand_index": 27,
+    "slot_index": 8
+  },
+  {
+    "index": 375,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 0",
+    "hand_index": 28,
+    "slot_index": 0
+  },
+  {
+    "index": 376,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 1",
+    "hand_index": 28,
+    "slot_index": 1
+  },
+  {
+    "index": 377,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 2",
+    "hand_index": 28,
+    "slot_index": 2
+  },
+  {
+    "index": 378,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 3",
+    "hand_index": 28,
+    "slot_index": 3
+  },
+  {
+    "index": 379,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 4",
+    "hand_index": 28,
+    "slot_index": 4
+  },
+  {
+    "index": 380,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 5",
+    "hand_index": 28,
+    "slot_index": 5
+  },
+  {
+    "index": 381,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 6",
+    "hand_index": 28,
+    "slot_index": 6
+  },
+  {
+    "index": 382,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 7",
+    "hand_index": 28,
+    "slot_index": 7
+  },
+  {
+    "index": 383,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 28 on slot 8",
+    "hand_index": 28,
+    "slot_index": 8
+  },
+  {
+    "index": 384,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 0",
+    "hand_index": 29,
+    "slot_index": 0
+  },
+  {
+    "index": 385,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 1",
+    "hand_index": 29,
+    "slot_index": 1
+  },
+  {
+    "index": 386,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 2",
+    "hand_index": 29,
+    "slot_index": 2
+  },
+  {
+    "index": 387,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 3",
+    "hand_index": 29,
+    "slot_index": 3
+  },
+  {
+    "index": 388,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 4",
+    "hand_index": 29,
+    "slot_index": 4
+  },
+  {
+    "index": 389,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 5",
+    "hand_index": 29,
+    "slot_index": 5
+  },
+  {
+    "index": 390,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 6",
+    "hand_index": 29,
+    "slot_index": 6
+  },
+  {
+    "index": 391,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 7",
+    "hand_index": 29,
+    "slot_index": 7
+  },
+  {
+    "index": 392,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 29 on slot 8",
+    "hand_index": 29,
+    "slot_index": 8
+  },
+  {
+    "index": 393,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 0",
+    "hand_index": 30,
+    "slot_index": 0
+  },
+  {
+    "index": 394,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 1",
+    "hand_index": 30,
+    "slot_index": 1
+  },
+  {
+    "index": 395,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 2",
+    "hand_index": 30,
+    "slot_index": 2
+  },
+  {
+    "index": 396,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 3",
+    "hand_index": 30,
+    "slot_index": 3
+  },
+  {
+    "index": 397,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 4",
+    "hand_index": 30,
+    "slot_index": 4
+  },
+  {
+    "index": 398,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 5",
+    "hand_index": 30,
+    "slot_index": 5
+  },
+  {
+    "index": 399,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 6",
+    "hand_index": 30,
+    "slot_index": 6
+  },
+  {
+    "index": 400,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 7",
+    "hand_index": 30,
+    "slot_index": 7
+  },
+  {
+    "index": 401,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 30 on slot 8",
+    "hand_index": 30,
+    "slot_index": 8
+  },
+  {
+    "index": 402,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 0",
+    "hand_index": 31,
+    "slot_index": 0
+  },
+  {
+    "index": 403,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 1",
+    "hand_index": 31,
+    "slot_index": 1
+  },
+  {
+    "index": 404,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 2",
+    "hand_index": 31,
+    "slot_index": 2
+  },
+  {
+    "index": 405,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 3",
+    "hand_index": 31,
+    "slot_index": 3
+  },
+  {
+    "index": 406,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 4",
+    "hand_index": 31,
+    "slot_index": 4
+  },
+  {
+    "index": 407,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 5",
+    "hand_index": 31,
+    "slot_index": 5
+  },
+  {
+    "index": 408,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 6",
+    "hand_index": 31,
+    "slot_index": 6
+  },
+  {
+    "index": 409,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 7",
+    "hand_index": 31,
+    "slot_index": 7
+  },
+  {
+    "index": 410,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 31 on slot 8",
+    "hand_index": 31,
+    "slot_index": 8
+  },
+  {
+    "index": 411,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 0",
+    "hand_index": 32,
+    "slot_index": 0
+  },
+  {
+    "index": 412,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 1",
+    "hand_index": 32,
+    "slot_index": 1
+  },
+  {
+    "index": 413,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 2",
+    "hand_index": 32,
+    "slot_index": 2
+  },
+  {
+    "index": 414,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 3",
+    "hand_index": 32,
+    "slot_index": 3
+  },
+  {
+    "index": 415,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 4",
+    "hand_index": 32,
+    "slot_index": 4
+  },
+  {
+    "index": 416,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 5",
+    "hand_index": 32,
+    "slot_index": 5
+  },
+  {
+    "index": 417,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 6",
+    "hand_index": 32,
+    "slot_index": 6
+  },
+  {
+    "index": 418,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 7",
+    "hand_index": 32,
+    "slot_index": 7
+  },
+  {
+    "index": 419,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 32 on slot 8",
+    "hand_index": 32,
+    "slot_index": 8
+  },
+  {
+    "index": 420,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 0",
+    "hand_index": 33,
+    "slot_index": 0
+  },
+  {
+    "index": 421,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 1",
+    "hand_index": 33,
+    "slot_index": 1
+  },
+  {
+    "index": 422,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 2",
+    "hand_index": 33,
+    "slot_index": 2
+  },
+  {
+    "index": 423,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 3",
+    "hand_index": 33,
+    "slot_index": 3
+  },
+  {
+    "index": 424,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 4",
+    "hand_index": 33,
+    "slot_index": 4
+  },
+  {
+    "index": 425,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 5",
+    "hand_index": 33,
+    "slot_index": 5
+  },
+  {
+    "index": 426,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 6",
+    "hand_index": 33,
+    "slot_index": 6
+  },
+  {
+    "index": 427,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 7",
+    "hand_index": 33,
+    "slot_index": 7
+  },
+  {
+    "index": 428,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 33 on slot 8",
+    "hand_index": 33,
+    "slot_index": 8
+  },
+  {
+    "index": 429,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 0",
+    "hand_index": 34,
+    "slot_index": 0
+  },
+  {
+    "index": 430,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 1",
+    "hand_index": 34,
+    "slot_index": 1
+  },
+  {
+    "index": 431,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 2",
+    "hand_index": 34,
+    "slot_index": 2
+  },
+  {
+    "index": 432,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 3",
+    "hand_index": 34,
+    "slot_index": 3
+  },
+  {
+    "index": 433,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 4",
+    "hand_index": 34,
+    "slot_index": 4
+  },
+  {
+    "index": 434,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 5",
+    "hand_index": 34,
+    "slot_index": 5
+  },
+  {
+    "index": 435,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 6",
+    "hand_index": 34,
+    "slot_index": 6
+  },
+  {
+    "index": 436,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 7",
+    "hand_index": 34,
+    "slot_index": 7
+  },
+  {
+    "index": 437,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 34 on slot 8",
+    "hand_index": 34,
+    "slot_index": 8
+  },
+  {
+    "index": 438,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 0",
+    "hand_index": 35,
+    "slot_index": 0
+  },
+  {
+    "index": 439,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 1",
+    "hand_index": 35,
+    "slot_index": 1
+  },
+  {
+    "index": 440,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 2",
+    "hand_index": 35,
+    "slot_index": 2
+  },
+  {
+    "index": 441,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 3",
+    "hand_index": 35,
+    "slot_index": 3
+  },
+  {
+    "index": 442,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 4",
+    "hand_index": 35,
+    "slot_index": 4
+  },
+  {
+    "index": 443,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 5",
+    "hand_index": 35,
+    "slot_index": 5
+  },
+  {
+    "index": 444,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 6",
+    "hand_index": 35,
+    "slot_index": 6
+  },
+  {
+    "index": 445,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 7",
+    "hand_index": 35,
+    "slot_index": 7
+  },
+  {
+    "index": 446,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 35 on slot 8",
+    "hand_index": 35,
+    "slot_index": 8
+  },
+  {
+    "index": 447,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 0",
+    "hand_index": 36,
+    "slot_index": 0
+  },
+  {
+    "index": 448,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 1",
+    "hand_index": 36,
+    "slot_index": 1
+  },
+  {
+    "index": 449,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 2",
+    "hand_index": 36,
+    "slot_index": 2
+  },
+  {
+    "index": 450,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 3",
+    "hand_index": 36,
+    "slot_index": 3
+  },
+  {
+    "index": 451,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 4",
+    "hand_index": 36,
+    "slot_index": 4
+  },
+  {
+    "index": 452,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 5",
+    "hand_index": 36,
+    "slot_index": 5
+  },
+  {
+    "index": 453,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 6",
+    "hand_index": 36,
+    "slot_index": 6
+  },
+  {
+    "index": 454,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 7",
+    "hand_index": 36,
+    "slot_index": 7
+  },
+  {
+    "index": 455,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 36 on slot 8",
+    "hand_index": 36,
+    "slot_index": 8
+  },
+  {
+    "index": 456,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 0",
+    "hand_index": 37,
+    "slot_index": 0
+  },
+  {
+    "index": 457,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 1",
+    "hand_index": 37,
+    "slot_index": 1
+  },
+  {
+    "index": 458,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 2",
+    "hand_index": 37,
+    "slot_index": 2
+  },
+  {
+    "index": 459,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 3",
+    "hand_index": 37,
+    "slot_index": 3
+  },
+  {
+    "index": 460,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 4",
+    "hand_index": 37,
+    "slot_index": 4
+  },
+  {
+    "index": 461,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 5",
+    "hand_index": 37,
+    "slot_index": 5
+  },
+  {
+    "index": 462,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 6",
+    "hand_index": 37,
+    "slot_index": 6
+  },
+  {
+    "index": 463,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 7",
+    "hand_index": 37,
+    "slot_index": 7
+  },
+  {
+    "index": 464,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 37 on slot 8",
+    "hand_index": 37,
+    "slot_index": 8
+  },
+  {
+    "index": 465,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 0",
+    "hand_index": 38,
+    "slot_index": 0
+  },
+  {
+    "index": 466,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 1",
+    "hand_index": 38,
+    "slot_index": 1
+  },
+  {
+    "index": 467,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 2",
+    "hand_index": 38,
+    "slot_index": 2
+  },
+  {
+    "index": 468,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 3",
+    "hand_index": 38,
+    "slot_index": 3
+  },
+  {
+    "index": 469,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 4",
+    "hand_index": 38,
+    "slot_index": 4
+  },
+  {
+    "index": 470,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 5",
+    "hand_index": 38,
+    "slot_index": 5
+  },
+  {
+    "index": 471,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 6",
+    "hand_index": 38,
+    "slot_index": 6
+  },
+  {
+    "index": 472,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 7",
+    "hand_index": 38,
+    "slot_index": 7
+  },
+  {
+    "index": 473,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 38 on slot 8",
+    "hand_index": 38,
+    "slot_index": 8
+  },
+  {
+    "index": 474,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 0",
+    "hand_index": 39,
+    "slot_index": 0
+  },
+  {
+    "index": 475,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 1",
+    "hand_index": 39,
+    "slot_index": 1
+  },
+  {
+    "index": 476,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 2",
+    "hand_index": 39,
+    "slot_index": 2
+  },
+  {
+    "index": 477,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 3",
+    "hand_index": 39,
+    "slot_index": 3
+  },
+  {
+    "index": 478,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 4",
+    "hand_index": 39,
+    "slot_index": 4
+  },
+  {
+    "index": 479,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 5",
+    "hand_index": 39,
+    "slot_index": 5
+  },
+  {
+    "index": 480,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 6",
+    "hand_index": 39,
+    "slot_index": 6
+  },
+  {
+    "index": 481,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 7",
+    "hand_index": 39,
+    "slot_index": 7
+  },
+  {
+    "index": 482,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 39 on slot 8",
+    "hand_index": 39,
+    "slot_index": 8
+  },
+  {
+    "index": 483,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 0",
+    "hand_index": 40,
+    "slot_index": 0
+  },
+  {
+    "index": 484,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 1",
+    "hand_index": 40,
+    "slot_index": 1
+  },
+  {
+    "index": 485,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 2",
+    "hand_index": 40,
+    "slot_index": 2
+  },
+  {
+    "index": 486,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 3",
+    "hand_index": 40,
+    "slot_index": 3
+  },
+  {
+    "index": 487,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 4",
+    "hand_index": 40,
+    "slot_index": 4
+  },
+  {
+    "index": 488,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 5",
+    "hand_index": 40,
+    "slot_index": 5
+  },
+  {
+    "index": 489,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 6",
+    "hand_index": 40,
+    "slot_index": 6
+  },
+  {
+    "index": 490,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 7",
+    "hand_index": 40,
+    "slot_index": 7
+  },
+  {
+    "index": 491,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 40 on slot 8",
+    "hand_index": 40,
+    "slot_index": 8
+  },
+  {
+    "index": 492,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 0",
+    "hand_index": 41,
+    "slot_index": 0
+  },
+  {
+    "index": 493,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 1",
+    "hand_index": 41,
+    "slot_index": 1
+  },
+  {
+    "index": 494,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 2",
+    "hand_index": 41,
+    "slot_index": 2
+  },
+  {
+    "index": 495,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 3",
+    "hand_index": 41,
+    "slot_index": 3
+  },
+  {
+    "index": 496,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 4",
+    "hand_index": 41,
+    "slot_index": 4
+  },
+  {
+    "index": 497,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 5",
+    "hand_index": 41,
+    "slot_index": 5
+  },
+  {
+    "index": 498,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 6",
+    "hand_index": 41,
+    "slot_index": 6
+  },
+  {
+    "index": 499,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 7",
+    "hand_index": 41,
+    "slot_index": 7
+  },
+  {
+    "index": 500,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 41 on slot 8",
+    "hand_index": 41,
+    "slot_index": 8
+  },
+  {
+    "index": 501,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 0",
+    "hand_index": 42,
+    "slot_index": 0
+  },
+  {
+    "index": 502,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 1",
+    "hand_index": 42,
+    "slot_index": 1
+  },
+  {
+    "index": 503,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 2",
+    "hand_index": 42,
+    "slot_index": 2
+  },
+  {
+    "index": 504,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 3",
+    "hand_index": 42,
+    "slot_index": 3
+  },
+  {
+    "index": 505,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 4",
+    "hand_index": 42,
+    "slot_index": 4
+  },
+  {
+    "index": 506,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 5",
+    "hand_index": 42,
+    "slot_index": 5
+  },
+  {
+    "index": 507,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 6",
+    "hand_index": 42,
+    "slot_index": 6
+  },
+  {
+    "index": 508,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 7",
+    "hand_index": 42,
+    "slot_index": 7
+  },
+  {
+    "index": 509,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 42 on slot 8",
+    "hand_index": 42,
+    "slot_index": 8
+  },
+  {
+    "index": 510,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 0",
+    "hand_index": 43,
+    "slot_index": 0
+  },
+  {
+    "index": 511,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 1",
+    "hand_index": 43,
+    "slot_index": 1
+  },
+  {
+    "index": 512,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 2",
+    "hand_index": 43,
+    "slot_index": 2
+  },
+  {
+    "index": 513,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 3",
+    "hand_index": 43,
+    "slot_index": 3
+  },
+  {
+    "index": 514,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 4",
+    "hand_index": 43,
+    "slot_index": 4
+  },
+  {
+    "index": 515,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 5",
+    "hand_index": 43,
+    "slot_index": 5
+  },
+  {
+    "index": 516,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 6",
+    "hand_index": 43,
+    "slot_index": 6
+  },
+  {
+    "index": 517,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 7",
+    "hand_index": 43,
+    "slot_index": 7
+  },
+  {
+    "index": 518,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 43 on slot 8",
+    "hand_index": 43,
+    "slot_index": 8
+  },
+  {
+    "index": 519,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 0",
+    "hand_index": 44,
+    "slot_index": 0
+  },
+  {
+    "index": 520,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 1",
+    "hand_index": 44,
+    "slot_index": 1
+  },
+  {
+    "index": 521,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 2",
+    "hand_index": 44,
+    "slot_index": 2
+  },
+  {
+    "index": 522,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 3",
+    "hand_index": 44,
+    "slot_index": 3
+  },
+  {
+    "index": 523,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 4",
+    "hand_index": 44,
+    "slot_index": 4
+  },
+  {
+    "index": 524,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 5",
+    "hand_index": 44,
+    "slot_index": 5
+  },
+  {
+    "index": 525,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 6",
+    "hand_index": 44,
+    "slot_index": 6
+  },
+  {
+    "index": 526,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 7",
+    "hand_index": 44,
+    "slot_index": 7
+  },
+  {
+    "index": 527,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 44 on slot 8",
+    "hand_index": 44,
+    "slot_index": 8
+  },
+  {
+    "index": 528,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 0",
+    "hand_index": 45,
+    "slot_index": 0
+  },
+  {
+    "index": 529,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 1",
+    "hand_index": 45,
+    "slot_index": 1
+  },
+  {
+    "index": 530,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 2",
+    "hand_index": 45,
+    "slot_index": 2
+  },
+  {
+    "index": 531,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 3",
+    "hand_index": 45,
+    "slot_index": 3
+  },
+  {
+    "index": 532,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 4",
+    "hand_index": 45,
+    "slot_index": 4
+  },
+  {
+    "index": 533,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 5",
+    "hand_index": 45,
+    "slot_index": 5
+  },
+  {
+    "index": 534,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 6",
+    "hand_index": 45,
+    "slot_index": 6
+  },
+  {
+    "index": 535,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 7",
+    "hand_index": 45,
+    "slot_index": 7
+  },
+  {
+    "index": 536,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 45 on slot 8",
+    "hand_index": 45,
+    "slot_index": 8
+  },
+  {
+    "index": 537,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 0",
+    "hand_index": 46,
+    "slot_index": 0
+  },
+  {
+    "index": 538,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 1",
+    "hand_index": 46,
+    "slot_index": 1
+  },
+  {
+    "index": 539,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 2",
+    "hand_index": 46,
+    "slot_index": 2
+  },
+  {
+    "index": 540,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 3",
+    "hand_index": 46,
+    "slot_index": 3
+  },
+  {
+    "index": 541,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 4",
+    "hand_index": 46,
+    "slot_index": 4
+  },
+  {
+    "index": 542,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 5",
+    "hand_index": 46,
+    "slot_index": 5
+  },
+  {
+    "index": 543,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 6",
+    "hand_index": 46,
+    "slot_index": 6
+  },
+  {
+    "index": 544,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 7",
+    "hand_index": 46,
+    "slot_index": 7
+  },
+  {
+    "index": 545,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 46 on slot 8",
+    "hand_index": 46,
+    "slot_index": 8
+  },
+  {
+    "index": 546,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 0",
+    "hand_index": 47,
+    "slot_index": 0
+  },
+  {
+    "index": 547,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 1",
+    "hand_index": 47,
+    "slot_index": 1
+  },
+  {
+    "index": 548,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 2",
+    "hand_index": 47,
+    "slot_index": 2
+  },
+  {
+    "index": 549,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 3",
+    "hand_index": 47,
+    "slot_index": 3
+  },
+  {
+    "index": 550,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 4",
+    "hand_index": 47,
+    "slot_index": 4
+  },
+  {
+    "index": 551,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 5",
+    "hand_index": 47,
+    "slot_index": 5
+  },
+  {
+    "index": 552,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 6",
+    "hand_index": 47,
+    "slot_index": 6
+  },
+  {
+    "index": 553,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 7",
+    "hand_index": 47,
+    "slot_index": 7
+  },
+  {
+    "index": 554,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 47 on slot 8",
+    "hand_index": 47,
+    "slot_index": 8
+  },
+  {
+    "index": 555,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 0",
+    "hand_index": 48,
+    "slot_index": 0
+  },
+  {
+    "index": 556,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 1",
+    "hand_index": 48,
+    "slot_index": 1
+  },
+  {
+    "index": 557,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 2",
+    "hand_index": 48,
+    "slot_index": 2
+  },
+  {
+    "index": 558,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 3",
+    "hand_index": 48,
+    "slot_index": 3
+  },
+  {
+    "index": 559,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 4",
+    "hand_index": 48,
+    "slot_index": 4
+  },
+  {
+    "index": 560,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 5",
+    "hand_index": 48,
+    "slot_index": 5
+  },
+  {
+    "index": 561,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 6",
+    "hand_index": 48,
+    "slot_index": 6
+  },
+  {
+    "index": 562,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 7",
+    "hand_index": 48,
+    "slot_index": 7
+  },
+  {
+    "index": 563,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 48 on slot 8",
+    "hand_index": 48,
+    "slot_index": 8
+  },
+  {
+    "index": 564,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 0",
+    "hand_index": 49,
+    "slot_index": 0
+  },
+  {
+    "index": 565,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 1",
+    "hand_index": 49,
+    "slot_index": 1
+  },
+  {
+    "index": 566,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 2",
+    "hand_index": 49,
+    "slot_index": 2
+  },
+  {
+    "index": 567,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 3",
+    "hand_index": 49,
+    "slot_index": 3
+  },
+  {
+    "index": 568,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 4",
+    "hand_index": 49,
+    "slot_index": 4
+  },
+  {
+    "index": 569,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 5",
+    "hand_index": 49,
+    "slot_index": 5
+  },
+  {
+    "index": 570,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 6",
+    "hand_index": 49,
+    "slot_index": 6
+  },
+  {
+    "index": 571,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 7",
+    "hand_index": 49,
+    "slot_index": 7
+  },
+  {
+    "index": 572,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 49 on slot 8",
+    "hand_index": 49,
+    "slot_index": 8
+  },
+  {
+    "index": 573,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 0",
+    "hand_index": 50,
+    "slot_index": 0
+  },
+  {
+    "index": 574,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 1",
+    "hand_index": 50,
+    "slot_index": 1
+  },
+  {
+    "index": 575,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 2",
+    "hand_index": 50,
+    "slot_index": 2
+  },
+  {
+    "index": 576,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 3",
+    "hand_index": 50,
+    "slot_index": 3
+  },
+  {
+    "index": 577,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 4",
+    "hand_index": 50,
+    "slot_index": 4
+  },
+  {
+    "index": 578,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 5",
+    "hand_index": 50,
+    "slot_index": 5
+  },
+  {
+    "index": 579,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 6",
+    "hand_index": 50,
+    "slot_index": 6
+  },
+  {
+    "index": 580,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 7",
+    "hand_index": 50,
+    "slot_index": 7
+  },
+  {
+    "index": 581,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 50 on slot 8",
+    "hand_index": 50,
+    "slot_index": 8
+  },
+  {
+    "index": 582,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 0",
+    "hand_index": 51,
+    "slot_index": 0
+  },
+  {
+    "index": 583,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 1",
+    "hand_index": 51,
+    "slot_index": 1
+  },
+  {
+    "index": 584,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 2",
+    "hand_index": 51,
+    "slot_index": 2
+  },
+  {
+    "index": 585,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 3",
+    "hand_index": 51,
+    "slot_index": 3
+  },
+  {
+    "index": 586,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 4",
+    "hand_index": 51,
+    "slot_index": 4
+  },
+  {
+    "index": 587,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 5",
+    "hand_index": 51,
+    "slot_index": 5
+  },
+  {
+    "index": 588,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 6",
+    "hand_index": 51,
+    "slot_index": 6
+  },
+  {
+    "index": 589,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 7",
+    "hand_index": 51,
+    "slot_index": 7
+  },
+  {
+    "index": 590,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 51 on slot 8",
+    "hand_index": 51,
+    "slot_index": 8
+  },
+  {
+    "index": 591,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 0",
+    "hand_index": 52,
+    "slot_index": 0
+  },
+  {
+    "index": 592,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 1",
+    "hand_index": 52,
+    "slot_index": 1
+  },
+  {
+    "index": 593,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 2",
+    "hand_index": 52,
+    "slot_index": 2
+  },
+  {
+    "index": 594,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 3",
+    "hand_index": 52,
+    "slot_index": 3
+  },
+  {
+    "index": 595,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 4",
+    "hand_index": 52,
+    "slot_index": 4
+  },
+  {
+    "index": 596,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 5",
+    "hand_index": 52,
+    "slot_index": 5
+  },
+  {
+    "index": 597,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 6",
+    "hand_index": 52,
+    "slot_index": 6
+  },
+  {
+    "index": 598,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 7",
+    "hand_index": 52,
+    "slot_index": 7
+  },
+  {
+    "index": 599,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 52 on slot 8",
+    "hand_index": 52,
+    "slot_index": 8
+  },
+  {
+    "index": 600,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 0",
+    "hand_index": 53,
+    "slot_index": 0
+  },
+  {
+    "index": 601,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 1",
+    "hand_index": 53,
+    "slot_index": 1
+  },
+  {
+    "index": 602,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 2",
+    "hand_index": 53,
+    "slot_index": 2
+  },
+  {
+    "index": 603,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 3",
+    "hand_index": 53,
+    "slot_index": 3
+  },
+  {
+    "index": 604,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 4",
+    "hand_index": 53,
+    "slot_index": 4
+  },
+  {
+    "index": 605,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 5",
+    "hand_index": 53,
+    "slot_index": 5
+  },
+  {
+    "index": 606,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 6",
+    "hand_index": 53,
+    "slot_index": 6
+  },
+  {
+    "index": 607,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 7",
+    "hand_index": 53,
+    "slot_index": 7
+  },
+  {
+    "index": 608,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 53 on slot 8",
+    "hand_index": 53,
+    "slot_index": 8
+  },
+  {
+    "index": 609,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 0",
+    "hand_index": 54,
+    "slot_index": 0
+  },
+  {
+    "index": 610,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 1",
+    "hand_index": 54,
+    "slot_index": 1
+  },
+  {
+    "index": 611,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 2",
+    "hand_index": 54,
+    "slot_index": 2
+  },
+  {
+    "index": 612,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 3",
+    "hand_index": 54,
+    "slot_index": 3
+  },
+  {
+    "index": 613,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 4",
+    "hand_index": 54,
+    "slot_index": 4
+  },
+  {
+    "index": 614,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 5",
+    "hand_index": 54,
+    "slot_index": 5
+  },
+  {
+    "index": 615,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 6",
+    "hand_index": 54,
+    "slot_index": 6
+  },
+  {
+    "index": 616,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 7",
+    "hand_index": 54,
+    "slot_index": 7
+  },
+  {
+    "index": 617,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 54 on slot 8",
+    "hand_index": 54,
+    "slot_index": 8
+  },
+  {
+    "index": 618,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 0",
+    "hand_index": 55,
+    "slot_index": 0
+  },
+  {
+    "index": 619,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 1",
+    "hand_index": 55,
+    "slot_index": 1
+  },
+  {
+    "index": 620,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 2",
+    "hand_index": 55,
+    "slot_index": 2
+  },
+  {
+    "index": 621,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 3",
+    "hand_index": 55,
+    "slot_index": 3
+  },
+  {
+    "index": 622,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 4",
+    "hand_index": 55,
+    "slot_index": 4
+  },
+  {
+    "index": 623,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 5",
+    "hand_index": 55,
+    "slot_index": 5
+  },
+  {
+    "index": 624,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 6",
+    "hand_index": 55,
+    "slot_index": 6
+  },
+  {
+    "index": 625,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 7",
+    "hand_index": 55,
+    "slot_index": 7
+  },
+  {
+    "index": 626,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 55 on slot 8",
+    "hand_index": 55,
+    "slot_index": 8
+  },
+  {
+    "index": 627,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 0",
+    "hand_index": 56,
+    "slot_index": 0
+  },
+  {
+    "index": 628,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 1",
+    "hand_index": 56,
+    "slot_index": 1
+  },
+  {
+    "index": 629,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 2",
+    "hand_index": 56,
+    "slot_index": 2
+  },
+  {
+    "index": 630,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 3",
+    "hand_index": 56,
+    "slot_index": 3
+  },
+  {
+    "index": 631,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 4",
+    "hand_index": 56,
+    "slot_index": 4
+  },
+  {
+    "index": 632,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 5",
+    "hand_index": 56,
+    "slot_index": 5
+  },
+  {
+    "index": 633,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 6",
+    "hand_index": 56,
+    "slot_index": 6
+  },
+  {
+    "index": 634,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 7",
+    "hand_index": 56,
+    "slot_index": 7
+  },
+  {
+    "index": 635,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 56 on slot 8",
+    "hand_index": 56,
+    "slot_index": 8
+  },
+  {
+    "index": 636,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 0",
+    "hand_index": 57,
+    "slot_index": 0
+  },
+  {
+    "index": 637,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 1",
+    "hand_index": 57,
+    "slot_index": 1
+  },
+  {
+    "index": 638,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 2",
+    "hand_index": 57,
+    "slot_index": 2
+  },
+  {
+    "index": 639,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 3",
+    "hand_index": 57,
+    "slot_index": 3
+  },
+  {
+    "index": 640,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 4",
+    "hand_index": 57,
+    "slot_index": 4
+  },
+  {
+    "index": 641,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 5",
+    "hand_index": 57,
+    "slot_index": 5
+  },
+  {
+    "index": 642,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 6",
+    "hand_index": 57,
+    "slot_index": 6
+  },
+  {
+    "index": 643,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 7",
+    "hand_index": 57,
+    "slot_index": 7
+  },
+  {
+    "index": 644,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 57 on slot 8",
+    "hand_index": 57,
+    "slot_index": 8
+  },
+  {
+    "index": 645,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 0",
+    "hand_index": 58,
+    "slot_index": 0
+  },
+  {
+    "index": 646,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 1",
+    "hand_index": 58,
+    "slot_index": 1
+  },
+  {
+    "index": 647,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 2",
+    "hand_index": 58,
+    "slot_index": 2
+  },
+  {
+    "index": 648,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 3",
+    "hand_index": 58,
+    "slot_index": 3
+  },
+  {
+    "index": 649,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 4",
+    "hand_index": 58,
+    "slot_index": 4
+  },
+  {
+    "index": 650,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 5",
+    "hand_index": 58,
+    "slot_index": 5
+  },
+  {
+    "index": 651,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 6",
+    "hand_index": 58,
+    "slot_index": 6
+  },
+  {
+    "index": 652,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 7",
+    "hand_index": 58,
+    "slot_index": 7
+  },
+  {
+    "index": 653,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 58 on slot 8",
+    "hand_index": 58,
+    "slot_index": 8
+  },
+  {
+    "index": 654,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 0",
+    "hand_index": 59,
+    "slot_index": 0
+  },
+  {
+    "index": 655,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 1",
+    "hand_index": 59,
+    "slot_index": 1
+  },
+  {
+    "index": 656,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 2",
+    "hand_index": 59,
+    "slot_index": 2
+  },
+  {
+    "index": 657,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 3",
+    "hand_index": 59,
+    "slot_index": 3
+  },
+  {
+    "index": 658,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 4",
+    "hand_index": 59,
+    "slot_index": 4
+  },
+  {
+    "index": 659,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 5",
+    "hand_index": 59,
+    "slot_index": 5
+  },
+  {
+    "index": 660,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 6",
+    "hand_index": 59,
+    "slot_index": 6
+  },
+  {
+    "index": 661,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 7",
+    "hand_index": 59,
+    "slot_index": 7
+  },
+  {
+    "index": 662,
+    "kind": "play_hand_on_slot",
+    "label": "Play hand card 59 on slot 8",
+    "hand_index": 59,
+    "slot_index": 8
+  },
+  {
+    "index": 663,
+    "kind": "use_ability",
+    "label": "Use ability on slot 0",
+    "slot_index": 0
+  },
+  {
+    "index": 664,
+    "kind": "use_ability",
+    "label": "Use ability on slot 1",
+    "slot_index": 1
+  },
+  {
+    "index": 665,
+    "kind": "use_ability",
+    "label": "Use ability on slot 2",
+    "slot_index": 2
+  },
+  {
+    "index": 666,
+    "kind": "use_ability",
+    "label": "Use ability on slot 3",
+    "slot_index": 3
+  },
+  {
+    "index": 667,
+    "kind": "use_ability",
+    "label": "Use ability on slot 4",
+    "slot_index": 4
+  },
+  {
+    "index": 668,
+    "kind": "use_ability",
+    "label": "Use ability on slot 5",
+    "slot_index": 5
+  },
+  {
+    "index": 669,
+    "kind": "use_ability",
+    "label": "Use ability on slot 6",
+    "slot_index": 6
+  },
+  {
+    "index": 670,
+    "kind": "use_ability",
+    "label": "Use ability on slot 7",
+    "slot_index": 7
+  },
+  {
+    "index": 671,
+    "kind": "use_ability",
+    "label": "Use ability on slot 8",
+    "slot_index": 8
+  },
+  {
+    "index": 672,
+    "kind": "use_stadium",
+    "label": "Use stadium"
+  },
+  {
+    "index": 673,
+    "kind": "select_slot",
+    "label": "Select slot 0",
+    "slot_index": 0
+  },
+  {
+    "index": 674,
+    "kind": "select_slot",
+    "label": "Select slot 1",
+    "slot_index": 1
+  },
+  {
+    "index": 675,
+    "kind": "select_slot",
+    "label": "Select slot 2",
+    "slot_index": 2
+  },
+  {
+    "index": 676,
+    "kind": "select_slot",
+    "label": "Select slot 3",
+    "slot_index": 3
+  },
+  {
+    "index": 677,
+    "kind": "select_slot",
+    "label": "Select slot 4",
+    "slot_index": 4
+  },
+  {
+    "index": 678,
+    "kind": "select_slot",
+    "label": "Select slot 5",
+    "slot_index": 5
+  },
+  {
+    "index": 679,
+    "kind": "select_slot",
+    "label": "Select slot 6",
+    "slot_index": 6
+  },
+  {
+    "index": 680,
+    "kind": "select_slot",
+    "label": "Select slot 7",
+    "slot_index": 7
+  },
+  {
+    "index": 681,
+    "kind": "select_slot",
+    "label": "Select slot 8",
+    "slot_index": 8
+  },
+  {
+    "index": 682,
+    "kind": "select_deck",
+    "label": "Select deck card 0",
+    "deck_index": 0
+  },
+  {
+    "index": 683,
+    "kind": "select_deck",
+    "label": "Select deck card 1",
+    "deck_index": 1
+  },
+  {
+    "index": 684,
+    "kind": "select_deck",
+    "label": "Select deck card 2",
+    "deck_index": 2
+  },
+  {
+    "index": 685,
+    "kind": "select_deck",
+    "label": "Select deck card 3",
+    "deck_index": 3
+  },
+  {
+    "index": 686,
+    "kind": "select_deck",
+    "label": "Select deck card 4",
+    "deck_index": 4
+  },
+  {
+    "index": 687,
+    "kind": "select_deck",
+    "label": "Select deck card 5",
+    "deck_index": 5
+  },
+  {
+    "index": 688,
+    "kind": "select_deck",
+    "label": "Select deck card 6",
+    "deck_index": 6
+  },
+  {
+    "index": 689,
+    "kind": "select_deck",
+    "label": "Select deck card 7",
+    "deck_index": 7
+  },
+  {
+    "index": 690,
+    "kind": "select_deck",
+    "label": "Select deck card 8",
+    "deck_index": 8
+  },
+  {
+    "index": 691,
+    "kind": "select_deck",
+    "label": "Select deck card 9",
+    "deck_index": 9
+  },
+  {
+    "index": 692,
+    "kind": "select_deck",
+    "label": "Select deck card 10",
+    "deck_index": 10
+  },
+  {
+    "index": 693,
+    "kind": "select_deck",
+    "label": "Select deck card 11",
+    "deck_index": 11
+  },
+  {
+    "index": 694,
+    "kind": "select_deck",
+    "label": "Select deck card 12",
+    "deck_index": 12
+  },
+  {
+    "index": 695,
+    "kind": "select_deck",
+    "label": "Select deck card 13",
+    "deck_index": 13
+  },
+  {
+    "index": 696,
+    "kind": "select_deck",
+    "label": "Select deck card 14",
+    "deck_index": 14
+  },
+  {
+    "index": 697,
+    "kind": "select_deck",
+    "label": "Select deck card 15",
+    "deck_index": 15
+  },
+  {
+    "index": 698,
+    "kind": "select_deck",
+    "label": "Select deck card 16",
+    "deck_index": 16
+  },
+  {
+    "index": 699,
+    "kind": "select_deck",
+    "label": "Select deck card 17",
+    "deck_index": 17
+  },
+  {
+    "index": 700,
+    "kind": "select_deck",
+    "label": "Select deck card 18",
+    "deck_index": 18
+  },
+  {
+    "index": 701,
+    "kind": "select_deck",
+    "label": "Select deck card 19",
+    "deck_index": 19
+  },
+  {
+    "index": 702,
+    "kind": "select_deck",
+    "label": "Select deck card 20",
+    "deck_index": 20
+  },
+  {
+    "index": 703,
+    "kind": "select_deck",
+    "label": "Select deck card 21",
+    "deck_index": 21
+  },
+  {
+    "index": 704,
+    "kind": "select_deck",
+    "label": "Select deck card 22",
+    "deck_index": 22
+  },
+  {
+    "index": 705,
+    "kind": "select_deck",
+    "label": "Select deck card 23",
+    "deck_index": 23
+  },
+  {
+    "index": 706,
+    "kind": "select_deck",
+    "label": "Select deck card 24",
+    "deck_index": 24
+  },
+  {
+    "index": 707,
+    "kind": "select_deck",
+    "label": "Select deck card 25",
+    "deck_index": 25
+  },
+  {
+    "index": 708,
+    "kind": "select_deck",
+    "label": "Select deck card 26",
+    "deck_index": 26
+  },
+  {
+    "index": 709,
+    "kind": "select_deck",
+    "label": "Select deck card 27",
+    "deck_index": 27
+  },
+  {
+    "index": 710,
+    "kind": "select_deck",
+    "label": "Select deck card 28",
+    "deck_index": 28
+  },
+  {
+    "index": 711,
+    "kind": "select_deck",
+    "label": "Select deck card 29",
+    "deck_index": 29
+  },
+  {
+    "index": 712,
+    "kind": "select_deck",
+    "label": "Select deck card 30",
+    "deck_index": 30
+  },
+  {
+    "index": 713,
+    "kind": "select_deck",
+    "label": "Select deck card 31",
+    "deck_index": 31
+  },
+  {
+    "index": 714,
+    "kind": "select_deck",
+    "label": "Select deck card 32",
+    "deck_index": 32
+  },
+  {
+    "index": 715,
+    "kind": "select_deck",
+    "label": "Select deck card 33",
+    "deck_index": 33
+  },
+  {
+    "index": 716,
+    "kind": "select_deck",
+    "label": "Select deck card 34",
+    "deck_index": 34
+  },
+  {
+    "index": 717,
+    "kind": "select_deck",
+    "label": "Select deck card 35",
+    "deck_index": 35
+  },
+  {
+    "index": 718,
+    "kind": "select_deck",
+    "label": "Select deck card 36",
+    "deck_index": 36
+  },
+  {
+    "index": 719,
+    "kind": "select_deck",
+    "label": "Select deck card 37",
+    "deck_index": 37
+  },
+  {
+    "index": 720,
+    "kind": "select_deck",
+    "label": "Select deck card 38",
+    "deck_index": 38
+  },
+  {
+    "index": 721,
+    "kind": "select_deck",
+    "label": "Select deck card 39",
+    "deck_index": 39
+  },
+  {
+    "index": 722,
+    "kind": "select_deck",
+    "label": "Select deck card 40",
+    "deck_index": 40
+  },
+  {
+    "index": 723,
+    "kind": "select_deck",
+    "label": "Select deck card 41",
+    "deck_index": 41
+  },
+  {
+    "index": 724,
+    "kind": "select_deck",
+    "label": "Select deck card 42",
+    "deck_index": 42
+  },
+  {
+    "index": 725,
+    "kind": "select_deck",
+    "label": "Select deck card 43",
+    "deck_index": 43
+  },
+  {
+    "index": 726,
+    "kind": "select_deck",
+    "label": "Select deck card 44",
+    "deck_index": 44
+  },
+  {
+    "index": 727,
+    "kind": "select_deck",
+    "label": "Select deck card 45",
+    "deck_index": 45
+  },
+  {
+    "index": 728,
+    "kind": "select_deck",
+    "label": "Select deck card 46",
+    "deck_index": 46
+  },
+  {
+    "index": 729,
+    "kind": "select_deck",
+    "label": "Select deck card 47",
+    "deck_index": 47
+  },
+  {
+    "index": 730,
+    "kind": "select_deck",
+    "label": "Select deck card 48",
+    "deck_index": 48
+  },
+  {
+    "index": 731,
+    "kind": "select_deck",
+    "label": "Select deck card 49",
+    "deck_index": 49
+  },
+  {
+    "index": 732,
+    "kind": "select_deck",
+    "label": "Select deck card 50",
+    "deck_index": 50
+  },
+  {
+    "index": 733,
+    "kind": "select_deck",
+    "label": "Select deck card 51",
+    "deck_index": 51
+  },
+  {
+    "index": 734,
+    "kind": "select_deck",
+    "label": "Select deck card 52",
+    "deck_index": 52
+  },
+  {
+    "index": 735,
+    "kind": "select_deck",
+    "label": "Select deck card 53",
+    "deck_index": 53
+  },
+  {
+    "index": 736,
+    "kind": "select_deck",
+    "label": "Select deck card 54",
+    "deck_index": 54
+  },
+  {
+    "index": 737,
+    "kind": "select_deck",
+    "label": "Select deck card 55",
+    "deck_index": 55
+  },
+  {
+    "index": 738,
+    "kind": "select_deck",
+    "label": "Select deck card 56",
+    "deck_index": 56
+  },
+  {
+    "index": 739,
+    "kind": "select_deck",
+    "label": "Select deck card 57",
+    "deck_index": 57
+  },
+  {
+    "index": 740,
+    "kind": "select_deck",
+    "label": "Select deck card 58",
+    "deck_index": 58
+  },
+  {
+    "index": 741,
+    "kind": "select_deck",
+    "label": "Select deck card 59",
+    "deck_index": 59
+  },
+  {
+    "index": 742,
+    "kind": "select_discard",
+    "label": "Select discard card 0",
+    "discard_index": 0
+  },
+  {
+    "index": 743,
+    "kind": "select_discard",
+    "label": "Select discard card 1",
+    "discard_index": 1
+  },
+  {
+    "index": 744,
+    "kind": "select_discard",
+    "label": "Select discard card 2",
+    "discard_index": 2
+  },
+  {
+    "index": 745,
+    "kind": "select_discard",
+    "label": "Select discard card 3",
+    "discard_index": 3
+  },
+  {
+    "index": 746,
+    "kind": "select_discard",
+    "label": "Select discard card 4",
+    "discard_index": 4
+  },
+  {
+    "index": 747,
+    "kind": "select_discard",
+    "label": "Select discard card 5",
+    "discard_index": 5
+  },
+  {
+    "index": 748,
+    "kind": "select_discard",
+    "label": "Select discard card 6",
+    "discard_index": 6
+  },
+  {
+    "index": 749,
+    "kind": "select_discard",
+    "label": "Select discard card 7",
+    "discard_index": 7
+  },
+  {
+    "index": 750,
+    "kind": "select_discard",
+    "label": "Select discard card 8",
+    "discard_index": 8
+  },
+  {
+    "index": 751,
+    "kind": "select_discard",
+    "label": "Select discard card 9",
+    "discard_index": 9
+  },
+  {
+    "index": 752,
+    "kind": "select_discard",
+    "label": "Select discard card 10",
+    "discard_index": 10
+  },
+  {
+    "index": 753,
+    "kind": "select_discard",
+    "label": "Select discard card 11",
+    "discard_index": 11
+  },
+  {
+    "index": 754,
+    "kind": "select_discard",
+    "label": "Select discard card 12",
+    "discard_index": 12
+  },
+  {
+    "index": 755,
+    "kind": "select_discard",
+    "label": "Select discard card 13",
+    "discard_index": 13
+  },
+  {
+    "index": 756,
+    "kind": "select_discard",
+    "label": "Select discard card 14",
+    "discard_index": 14
+  },
+  {
+    "index": 757,
+    "kind": "select_discard",
+    "label": "Select discard card 15",
+    "discard_index": 15
+  },
+  {
+    "index": 758,
+    "kind": "select_discard",
+    "label": "Select discard card 16",
+    "discard_index": 16
+  },
+  {
+    "index": 759,
+    "kind": "select_discard",
+    "label": "Select discard card 17",
+    "discard_index": 17
+  },
+  {
+    "index": 760,
+    "kind": "select_discard",
+    "label": "Select discard card 18",
+    "discard_index": 18
+  },
+  {
+    "index": 761,
+    "kind": "select_discard",
+    "label": "Select discard card 19",
+    "discard_index": 19
+  },
+  {
+    "index": 762,
+    "kind": "select_discard",
+    "label": "Select discard card 20",
+    "discard_index": 20
+  },
+  {
+    "index": 763,
+    "kind": "select_discard",
+    "label": "Select discard card 21",
+    "discard_index": 21
+  },
+  {
+    "index": 764,
+    "kind": "select_discard",
+    "label": "Select discard card 22",
+    "discard_index": 22
+  },
+  {
+    "index": 765,
+    "kind": "select_discard",
+    "label": "Select discard card 23",
+    "discard_index": 23
+  },
+  {
+    "index": 766,
+    "kind": "select_discard",
+    "label": "Select discard card 24",
+    "discard_index": 24
+  },
+  {
+    "index": 767,
+    "kind": "select_discard",
+    "label": "Select discard card 25",
+    "discard_index": 25
+  },
+  {
+    "index": 768,
+    "kind": "select_discard",
+    "label": "Select discard card 26",
+    "discard_index": 26
+  },
+  {
+    "index": 769,
+    "kind": "select_discard",
+    "label": "Select discard card 27",
+    "discard_index": 27
+  },
+  {
+    "index": 770,
+    "kind": "select_discard",
+    "label": "Select discard card 28",
+    "discard_index": 28
+  },
+  {
+    "index": 771,
+    "kind": "select_discard",
+    "label": "Select discard card 29",
+    "discard_index": 29
+  },
+  {
+    "index": 772,
+    "kind": "select_discard",
+    "label": "Select discard card 30",
+    "discard_index": 30
+  },
+  {
+    "index": 773,
+    "kind": "select_discard",
+    "label": "Select discard card 31",
+    "discard_index": 31
+  },
+  {
+    "index": 774,
+    "kind": "select_discard",
+    "label": "Select discard card 32",
+    "discard_index": 32
+  },
+  {
+    "index": 775,
+    "kind": "select_discard",
+    "label": "Select discard card 33",
+    "discard_index": 33
+  },
+  {
+    "index": 776,
+    "kind": "select_discard",
+    "label": "Select discard card 34",
+    "discard_index": 34
+  },
+  {
+    "index": 777,
+    "kind": "select_discard",
+    "label": "Select discard card 35",
+    "discard_index": 35
+  },
+  {
+    "index": 778,
+    "kind": "select_discard",
+    "label": "Select discard card 36",
+    "discard_index": 36
+  },
+  {
+    "index": 779,
+    "kind": "select_discard",
+    "label": "Select discard card 37",
+    "discard_index": 37
+  },
+  {
+    "index": 780,
+    "kind": "select_discard",
+    "label": "Select discard card 38",
+    "discard_index": 38
+  },
+  {
+    "index": 781,
+    "kind": "select_discard",
+    "label": "Select discard card 39",
+    "discard_index": 39
+  },
+  {
+    "index": 782,
+    "kind": "select_discard",
+    "label": "Select discard card 40",
+    "discard_index": 40
+  },
+  {
+    "index": 783,
+    "kind": "select_discard",
+    "label": "Select discard card 41",
+    "discard_index": 41
+  },
+  {
+    "index": 784,
+    "kind": "select_discard",
+    "label": "Select discard card 42",
+    "discard_index": 42
+  },
+  {
+    "index": 785,
+    "kind": "select_discard",
+    "label": "Select discard card 43",
+    "discard_index": 43
+  },
+  {
+    "index": 786,
+    "kind": "select_discard",
+    "label": "Select discard card 44",
+    "discard_index": 44
+  },
+  {
+    "index": 787,
+    "kind": "select_discard",
+    "label": "Select discard card 45",
+    "discard_index": 45
+  },
+  {
+    "index": 788,
+    "kind": "select_discard",
+    "label": "Select discard card 46",
+    "discard_index": 46
+  },
+  {
+    "index": 789,
+    "kind": "select_discard",
+    "label": "Select discard card 47",
+    "discard_index": 47
+  },
+  {
+    "index": 790,
+    "kind": "select_discard",
+    "label": "Select discard card 48",
+    "discard_index": 48
+  },
+  {
+    "index": 791,
+    "kind": "select_discard",
+    "label": "Select discard card 49",
+    "discard_index": 49
+  },
+  {
+    "index": 792,
+    "kind": "select_discard",
+    "label": "Select discard card 50",
+    "discard_index": 50
+  },
+  {
+    "index": 793,
+    "kind": "select_discard",
+    "label": "Select discard card 51",
+    "discard_index": 51
+  },
+  {
+    "index": 794,
+    "kind": "select_discard",
+    "label": "Select discard card 52",
+    "discard_index": 52
+  },
+  {
+    "index": 795,
+    "kind": "select_discard",
+    "label": "Select discard card 53",
+    "discard_index": 53
+  },
+  {
+    "index": 796,
+    "kind": "select_discard",
+    "label": "Select discard card 54",
+    "discard_index": 54
+  },
+  {
+    "index": 797,
+    "kind": "select_discard",
+    "label": "Select discard card 55",
+    "discard_index": 55
+  },
+  {
+    "index": 798,
+    "kind": "select_discard",
+    "label": "Select discard card 56",
+    "discard_index": 56
+  },
+  {
+    "index": 799,
+    "kind": "select_discard",
+    "label": "Select discard card 57",
+    "discard_index": 57
+  },
+  {
+    "index": 800,
+    "kind": "select_discard",
+    "label": "Select discard card 58",
+    "discard_index": 58
+  },
+  {
+    "index": 801,
+    "kind": "select_discard",
+    "label": "Select discard card 59",
+    "discard_index": 59
+  }
+]

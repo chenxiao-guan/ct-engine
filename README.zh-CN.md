@@ -32,7 +32,7 @@
 - **M2（已完成）**：`ct-sets` 标准环境卡库（`tcgdex` 数据管线）、可复用效果原语库、主流标准 Meta 卡组以及 `twinleafgg` 双引擎差分对拍。
 - **M3（已完成）**：面向 AI 与研究的引擎能力层——严格迷雾隔离视角 `observe_view` 与上帝视角 `omniscient_view`、内置合法记牌器（`PlayerKnowledge` / Prize Tracker）、分权限事件流 `EventLog`、合法隐藏信息重采样 `determinize`、极速动作前瞻 `probe_actions`、对齐官方 `cabt` 的元数据与搜索接口，以及无 GIL PyO3 `BatchEnv` 与 Gymnasium 封装。
 - **M4（已完成，#5）**：完整标准环境卡池覆盖（LimitlessTCG 赛事卡位覆盖率 **96.75%**）、ID 稳定的轮替/Overlay 管线、确定性 `ct-replay/1` + `ct-bench/1` 评测协议与 `pip install` Wheel 打包。
-- **M5（规划中，#6）**：面向 UI 与人机对战的 JSON 协议层及 HTTP/WebSocket Server（`FastAPI` + `ct_engine`），支持浏览器直接与已训练模型实时对打与复盘。
+- **M5（引擎侧已完成，#6）**：`ct-ui/1` 只读 UI 协议——`UiSnapshot`、语义化 `UiAction` 描述、增量 `EventLog` 与 `PendingStep` 提示描述。FastAPI/Socket.IO server、Twinleaf 适配与 Web UI 拆分到独立仓库 **ct-arena**。
 
 ## 仓库目录结构
 
@@ -42,8 +42,10 @@
 - [`tools/`](tools/)：`tcgdex` 卡库生成器 + 轮替/Overlay 管线、LimitlessTCG 快照构建器，以及 `twinleafgg` 双引擎差分对拍。
 - [`bench/`](bench/)：随仓库托管的 `CT-Bench` 残局用例、黄金分数与可验证回放。
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：架构设计、内存布局、迷雾隔离契约与各阶段验收标准。
+- [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md)：`ct-ui/1` UI 协议、Python API、与 `ct-arena` 的任务边界及 gap 清单。
 - [`docs/CT_BENCH.md`](docs/CT_BENCH.md)：回放/快照/评分协议与外部 AI 接入方式。
 - [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md)：轮替配置、Overlay、Limitless 快照与贡献门禁。
+- [`contracts/ct-ui/1/`](contracts/ct-ui/1/)：供 `ct-arena` CI 消费的跨仓 golden JSON。
 
 ## 快速验证
 
@@ -107,6 +109,8 @@ view = g.observe_view(viewer=0)              # 严格迷雾隔离视角 + 内置
 oracle = g.omniscient_view(perspective=0)    # 上帝视角（供非对称 Critic / 信念网络监督）
 det = g.determinize(viewer=0, new_seed=999)  # 合法隐藏信息重采样（独立 RNG 种子）
 probes = g.probe_actions(probe_seed=123)     # 批量单步动作前瞻摘要
+ui = g.ui_snapshot(viewer=0)                 # ct-ui/1: 视角 + 动作描述 + 事件游标
+acts = g.action_descriptors(0)               # 语义化合法动作（无需在 Python 重写规则）
 
 # 2. 高并发无 GIL 向量化强化学习环境（零拷贝 NumPy Buffer）
 vec = PTCGVectorEnv(n_games=512, threads=16, include_oracle=True)

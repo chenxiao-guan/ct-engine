@@ -10,9 +10,10 @@ use rayon::prelude::*;
 use ct_core::action::Action;
 use ct_core::rng::Rng;
 use ct_core::types::DECK_SIZE;
+use ct_core::ui;
 use ct_core::{
     CardDefId, GameOutcome, GameState, N_ACTIONS, OBS_DIM, OBS_IDS_DIM, OMNISCIENT_DIM,
-    all_attack_metadata, all_card_metadata, check_invariants, sample_fire_deck,
+    UI_PROTOCOL, all_attack_metadata, all_card_metadata, check_invariants, sample_fire_deck,
     sample_water_grass_deck,
 };
 
@@ -32,6 +33,31 @@ fn json_to_py(py: Python<'_>, json_str: &str) -> PyResult<Py<PyAny>> {
     let json_mod = py.import("json")?;
     let obj = json_mod.call_method1("loads", (json_str,))?;
     Ok(obj.unbind())
+}
+
+/// Decode one flat action index into a pure `ct-ui/1` structural descriptor.
+///
+/// This mirrors `Action::decode` exactly and never touches hidden state, so it
+/// is safe to call for any action index. Returns `None` when `action_idx` is
+/// outside `0..N_ACTIONS`.
+#[pyfunction]
+fn describe_action(py: Python<'_>, action_idx: usize) -> PyResult<Py<PyAny>> {
+    match ui::describe_action(action_idx) {
+        Some(desc) => {
+            let s = serde_json::to_string(&desc)
+                .map_err(|e| PyValueError::new_err(e.to_string()))?;
+            json_to_py(py, &s)
+        }
+        None => Ok(py.None()),
+    }
+}
+
+/// Return the pure `ct-ui/1` descriptor for every action index in `0..N_ACTIONS`.
+#[pyfunction]
+fn action_index_descriptors(py: Python<'_>) -> PyResult<Py<PyAny>> {
+    let descs = ui::action_index_descriptors();
+    let s = serde_json::to_string(&descs).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    json_to_py(py, &s)
 }
 
 /// Export static metadata for all registered cards (aligns with `cabt`'s `all_card_data()`).
@@ -257,6 +283,66 @@ impl Game {
             None => self.state.event_log.all_events(),
         };
         let s = serde_json::to_string(&evs).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        json_to_py(py, &s)
+    }
+
+    /// Return legal events with `seq >= from_seq`, legally visible to `viewer`.
+    ///
+    /// Use `ui_snapshot(viewer)["next_event_seq"]` as the initial cursor. If the
+    /// cursor is older than `oldest_event_seq`, reload a full snapshot instead.
+    #[pyo3(signature = (viewer, from_seq))]
+    fn event_log_from(
+        &self,
+        py: Python<'_>,
+        viewer: u8,
+        from_seq: u32,
+    ) -> PyResult<Py<PyAny>> {
+        if viewer > 1 {
+            return Err(PyValueError::new_err("viewer must be 0 or 1"));
+        }
+        let evs = self.state.event_log.visible_events_from(viewer, from_seq);
+        let s = serde_json::to_string(&evs).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        json_to_py(py, &s)
+    }
+
+    /// One `ct-ui/1` descriptor per legal action for `viewer` (empty if not acting).
+    fn action_descriptors(&self, py: Python<'_>, viewer: u8) -> PyResult<Py<PyAny>> {
+        if viewer > 1 {
+            return Err(PyValueError::new_err("viewer must be 0 or 1"));
+        }
+        let actions = self.state.action_descriptors(viewer);
+        let s = serde_json::to_string(&actions).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        json_to_py(py, &s)
+    }
+
+    /// Describe one legal action for `viewer` (`None` if not acting / not legal).
+    fn describe_action(
+        &self,
+        py: Python<'_>,
+        viewer: u8,
+        action_idx: usize,
+    ) -> PyResult<Py<PyAny>> {
+        if viewer > 1 {
+            return Err(PyValueError::new_err("viewer must be 0 or 1"));
+        }
+        match self.state.describe_action(viewer, action_idx) {
+            Some(desc) => {
+                let s = serde_json::to_string(&desc)
+                    .map_err(|e| PyValueError::new_err(e.to_string()))?;
+                json_to_py(py, &s)
+            }
+            None => Ok(py.None()),
+        }
+    }
+
+    /// Complete `ct-ui/1` snapshot for `viewer`.
+    fn ui_snapshot(&self, py: Python<'_>, viewer: u8) -> PyResult<Py<PyAny>> {
+        if viewer > 1 {
+            return Err(PyValueError::new_err("viewer must be 0 or 1"));
+        }
+        let snapshot = self.state.ui_snapshot(viewer);
+        let s = serde_json::to_string(&snapshot)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
         json_to_py(py, &s)
     }
 
@@ -870,7 +956,11 @@ fn _ct_engine(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("OBS_IDS_DIM", OBS_IDS_DIM)?;
     m.add("OMNISCIENT_DIM", OMNISCIENT_DIM)?;
     m.add("DECK_SIZE", DECK_SIZE)?;
+    m.add("UI_PROTOCOL", UI_PROTOCOL)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
 
+    m.add_function(wrap_pyfunction!(describe_action, m)?)?;
+    m.add_function(wrap_pyfunction!(action_index_descriptors, m)?)?;
     m.add_function(wrap_pyfunction!(all_card_data, m)?)?;
     m.add_function(wrap_pyfunction!(all_attacks, m)?)?;
     m.add_function(wrap_pyfunction!(builtin_decks, m)?)?;
