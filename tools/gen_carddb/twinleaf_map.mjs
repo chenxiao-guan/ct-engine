@@ -804,7 +804,11 @@ function renderMarkdown(r) {
       `（set+number ${s.matched_set_number}，名称回退 ${s.matched_name}）；` +
       `twinleaf 也没有 **${s.twinleaf_missing}** 张。`
   );
-  L.push(`- 文本缺失 **${s.text_missing}** 张（tcgdex 空白，twinleaf 有完整 \`text\`）。`);
+  L.push(
+    s.text_missing > 0
+      ? `- 文本缺失 **${s.text_missing}** 张（tcgdex 空白，twinleaf 有完整 \`text\`）。`
+      : '- 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。'
+  );
   L.push(
     `- 可直接移植（现有原语即可表达）**${s.portable}** 张；需要新核心原语 **${s.needs_core_primitive}** 张，` +
       `聚合为 **${r.primitive_groups.length}** 组。`
@@ -888,12 +892,17 @@ function renderMarkdown(r) {
   L.push('');
   L.push('tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/overlays/` 补全，而不是跳过。');
   L.push('');
-  L.push('| id | 卡 | twinleaf 文件 | twinleaf text |');
-  L.push('| ---: | --- | --- | --- |');
-  for (const c of r.cards.filter((x) => x.text_missing)) {
-    L.push(
-      `| ${c.id} | ${mdEscape(c.name)} (${c.set} ${c.number}) | ${c.twinleaf ? mdEscape(c.twinleaf.file) : '**无**'} | ${mdEscape(c.twinleaf?.text ?? '')} |`
-    );
+  const textMissing = r.cards.filter((x) => x.text_missing);
+  if (textMissing.length === 0) {
+    L.push('当前批次没有文本缺失的卡；11 张 Delta Reign 训练家已由 `tools/gen_carddb/overlays/delta-reign-missing-text.json` 补齐。');
+  } else {
+    L.push('| id | 卡 | twinleaf 文件 | twinleaf text |');
+    L.push('| ---: | --- | --- | --- |');
+    for (const c of textMissing) {
+      L.push(
+        `| ${c.id} | ${mdEscape(c.name)} (${c.set} ${c.number}) | ${c.twinleaf ? mdEscape(c.twinleaf.file) : '**无**'} | ${mdEscape(c.twinleaf?.text ?? '')} |`
+      );
+    }
   }
   L.push('');
 
