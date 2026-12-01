@@ -99,6 +99,9 @@ const CARD_MANDIBUZZ: CardDefId = 2253;
 const CARD_LILLIES_RIBOMBEE: CardDefId = 2345;
 const CARD_GOURGEIST: CardDefId = 848;
 const CARD_CURSED_DUSTER: CardDefId = 931;
+const CARD_PIKACHU_EX: CardDefId = 1582;
+const CARD_CRUSTLE: CardDefId = 2158;
+const CARD_MIRAIDON: CardDefId = 1594;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1126,4 +1129,30 @@ fn on_ko_random_hand_discard() {
     }
     (hooks.on_before_ko)(&mut g, 0, SlotRef::Active);
     assert_eq!(g.players[1].hand.len(), 1);
+}
+
+
+#[test]
+fn full_hp_survival_and_future_shield() {
+    init_standard();
+    let hook = script_hooks().expect("standard hooks").query_incoming_damage;
+
+    for def in [CARD_PIKACHU_EX, CARD_CRUSTLE] {
+        let mut g = setup_turn2_p0();
+        set_active(&mut g, 0, def);
+        let hp = card_def(def).hp;
+        assert_eq!(hook(&g, 1, 0, SlotRef::Active, hp + 50), Some(hp - 10));
+        // Not at full HP: the ability does not apply.
+        g.players[0].active.damage = 10;
+        assert_eq!(hook(&g, 1, 0, SlotRef::Active, hp + 50), Some(hp + 50));
+    }
+
+    // Miraidon puts its Future-damage shield on the Active slot.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MIRAIDON);
+    let hooks = script_hooks().expect("standard hooks");
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_MIRAIDON, 0));
+    assert!(g.players[0].active.modifiers.as_slice().iter().any(|m| {
+        m.kind == ct_core::state::ModifierKind::PreventFutureDamageFromExNextTurn
+    }));
 }

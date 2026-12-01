@@ -42,6 +42,8 @@ pub enum ModifierKind {
     AttackCostSurchargeNextTurn(u8),
     /// This Pokémon's Retreat Cost is higher next turn.
     RetreatCostBonusNextTurn(u8),
+    /// Prevent attack damage to your Future Pokémon from Pokémon ex next turn.
+    PreventFutureDamageFromExNextTurn,
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

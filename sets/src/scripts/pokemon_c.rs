@@ -878,9 +878,10 @@ const THIEVUL_PAR: CardDefId = 890;
 const LICKITUNG_TEF: CardDefId = 1120;
 const MANDIBUZZ_WHT: CardDefId = 2253;
 const LILLIES_RIBOMBEE_PRSV: CardDefId = 2345;
+const MIRAIDON_SSP: CardDefId = 1594;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 398] = [
+const SCRIPTS: [(CardDefId, CardFlags); 399] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1281,6 +1282,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 398] = [
     (LICKITUNG_TEF, CardFlags::NONE),
     (MANDIBUZZ_WHT, CardFlags::HAS_ACTIVE_ABILITY),
     (LILLIES_RIBOMBEE_PRSV, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (MIRAIDON_SSP, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3741,6 +3743,21 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Miraidon (SSP 69) C.O.D.E.: Protect: 40 damage + Future shield next turn.
+        (MIRAIDON_SSP, 0) => {
+            hit(state, attacker, 40);
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::PreventFutureDamageFromExNextTurn,
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
         // Lickitung (TEF 124) Tongue Pull: put up to 2 Basic Pokémon from the
         // opponent's hand onto their Bench.
         (LICKITUNG_TEF, 0) => {

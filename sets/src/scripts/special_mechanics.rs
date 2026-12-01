@@ -88,6 +88,9 @@ pub const CARD_FOREST_OF_VITALITY: CardDefId = 2485;
 pub const CARD_SLAKING_EX: CardDefId = 1672;
 pub const CARD_GOURGEIST_PAR: CardDefId = 848;
 pub const CARD_CURSED_DUSTER: CardDefId = 931;
+pub const CARD_PIKACHU_EX_SSP: CardDefId = 1582;
+pub const CARD_CRUSTLE_BLK: CardDefId = 2158;
+pub const CARD_MIRAIDON_SSP: CardDefId = 1594;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -164,7 +167,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 70] = [
+    let hook_only: [CardDefId; 72] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -221,6 +224,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_SHELMET_WHT,
         CARD_GOURGEIST_PAR,
         CARD_CURSED_DUSTER,
+        CARD_PIKACHU_EX_SSP,
+        CARD_CRUSTLE_BLK,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -471,6 +476,35 @@ pub fn query_incoming_damage(
             })
     {
         damage = damage.saturating_sub(20);
+    }
+
+    // Miraidon C.O.D.E. Protect: your Future Pokémon take no damage from ex.
+    if def.flags.contains(CardFlags::IS_FUTURE) {
+        let attacker_is_ex = state.players[attacker as usize]
+            .active
+            .top_card()
+            .map(|c| {
+                card_def(state.cards[c as usize].def_id)
+                    .flags
+                    .contains(CardFlags::IS_EX)
+            })
+            .unwrap_or(false);
+        let has_shield = get_slot(state, target_owner, SlotRef::Active)
+            .modifiers
+            .as_slice()
+            .iter()
+            .any(|m| m.kind == ModifierKind::PreventFutureDamageFromExNextTurn);
+        if attacker_is_ex && has_shield {
+            return None;
+        }
+    }
+
+    // Pikachu ex / Crustle: at full HP they survive a KO with 10 HP left.
+    if slot.damage == 0 && (def.id == CARD_PIKACHU_EX_SSP || def.id == CARD_CRUSTLE_BLK) {
+        let max_hp = query_max_hp(state, target_owner, target_slot);
+        if damage >= max_hp && max_hp > 10 {
+            damage = max_hp - 10;
+        }
     }
 
     // Damage-only prevention abilities (no effect prevention needed).
