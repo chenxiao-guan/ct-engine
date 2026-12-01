@@ -108,6 +108,11 @@ const CARD_RIBOMBEE: CardDefId = 1072;
 const CARD_TOGEKISS: CardDefId = 1597;
 const CARD_RISKY_RUINS: CardDefId = 2494;
 const CARD_DRILBUR: CardDefId = 1081;
+const CARD_GRAPPLOCT: CardDefId = 980;
+const CARD_PINSIR: CardDefId = 1159;
+const CARD_GLACEON_TWM: CardDefId = 1210;
+const CARD_GLACEON_PRSV: CardDefId = 2335;
+const CARD_ROCKETS_GRIMER: CardDefId = 2048;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1239,4 +1244,49 @@ fn risky_ruins_and_drilbur_bench_triggers() {
         }
         other => panic!("expected discard search, got {other:?}"),
     }
+}
+
+
+#[test]
+fn delayed_end_of_turn_effects() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Grapploct: 30 now, KO at the end of the opponent's next turn.
+    let mut probe = setup_turn2_p0();
+    probe.deal_active_damage(0, 30);
+    println!("DBG probe dmg {}", probe.players[1].active.damage);
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_GRAPPLOCT);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_GRAPPLOCT, 0));
+    println!("DBG p1active {:?} mods {:?} dmg {}", g.players[1].active.top_card(), g.players[1].active.modifiers.as_slice().iter().map(|m| m.kind).collect::<Vec<_>>(), g.players[1].active.damage);
+    g.resolve_delayed_end_of_turn(1);
+    assert_eq!(g.players[1].active.damage, card_def(CARD_PIDGEY_OBF).hp);
+
+    // Glaceon (both printings): 9 counters next turn.
+    for def in [CARD_GLACEON_TWM, CARD_GLACEON_PRSV] {
+        let mut g = setup_turn2_p0();
+        set_active(&mut g, 0, def);
+        assert!((hooks.execute_attack)(&mut g, 0, def, 0));
+        g.resolve_delayed_end_of_turn(1);
+        assert_eq!(g.players[1].active.damage, 30 + 90);
+    }
+
+    // Grimer: discard (KO) at the end of the opponent's next turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ROCKETS_GRIMER);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ROCKETS_GRIMER, 0));
+    g.resolve_delayed_end_of_turn(1);
+    assert!(g.players[1].active.damage >= card_def(CARD_PIDGEY_OBF).hp);
+
+    // Pinsir: discards all of its Energy and schedules the delayed KO.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PINSIR);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_GRASS_ENERGY;
+    g.players[0].active.energies.push(e);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PINSIR, 0));
+    assert!(g.players[0].active.energies.is_empty());
+    g.resolve_delayed_end_of_turn(1);
+    assert_eq!(g.players[1].active.damage, card_def(CARD_PIDGEY_OBF).hp);
 }

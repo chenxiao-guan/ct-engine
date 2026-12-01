@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:04:31.013Z",
+  "generated_at": "2026-12-01T05:08:12.023Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3136,
-    "missing": 74,
+    "implemented": 3141,
+    "missing": 69,
     "by_kind": {
       "Trainer": 18,
-      "Pokemon": 56
+      "Pokemon": 51
     },
     "by_set": {
       "MEW": {
@@ -46,7 +46,7 @@
         "set": "PAF",
         "name": "Paldean Fates",
         "release": "2024-01-26",
-        "cards": 4,
+        "cards": 3,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1040
@@ -64,7 +64,7 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 12,
+        "cards": 10,
         "seen": 5,
         "copies": 291,
         "days_before_snapshot": 921
@@ -118,7 +118,7 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 10,
+        "cards": 9,
         "seen": 5,
         "copies": 48,
         "days_before_snapshot": 550
@@ -145,7 +145,7 @@
         "set": "PR-SV",
         "name": "SVP Black Star Promos",
         "release": "2023-03-31",
-        "cards": 3,
+        "cards": 2,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1341
@@ -197,11 +197,11 @@
       }
     },
     "matched_set_number": 49,
-    "matched_name": 19,
-    "twinleaf_missing": 6,
+    "matched_name": 15,
+    "twinleaf_missing": 5,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 61,
+    "needs_core_primitive": 57,
     "seen_in_limitless": 26,
     "sets": 20
   },
@@ -473,20 +473,6 @@
         2013,
         2075,
         2231
-      ]
-    },
-    {
-      "id": "delayed-next-turn-effect",
-      "title": "Delayed end-of-opponent-turn effect",
-      "core": "core/src/pending.rs new PendingStep + engine handler",
-      "desc": "Effects that resolve at the end of the opponent's next turn (delayed KO, delayed counters).",
-      "card_count": 5,
-      "cards": [
-        980,
-        1159,
-        1210,
-        2048,
-        2335
       ]
     },
     {
@@ -1091,45 +1077,6 @@
       }
     },
     {
-      "id": 980,
-      "name": "Grapploct",
-      "kind": "Pokemon",
-      "set": "PAF",
-      "set_name": "Paldean Fates",
-      "set_release_date": "2024-01-26",
-      "days_before_snapshot": 1040,
-      "number": "52",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "At the end of your opponent's next turn, the Defending Pokémon will be Knocked Out.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "delayed-next-turn-effect"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/grapploct.ts",
-        "class": "Grapploct",
-        "set": "SSP",
-        "number": "113",
-        "name": "Grapploct",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckAttackCostEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
-    {
       "id": 1025,
       "name": "Magcargo",
       "kind": "Pokemon",
@@ -1388,47 +1335,6 @@
       }
     },
     {
-      "id": 1159,
-      "name": "Pinsir",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "3",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Discard all Energy from this Pokémon. At the end of your opponent's next turn, the Defending Pokémon will be Knocked Out.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "delayed-next-turn-effect"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-evolving-skies/pinsir.ts",
-        "class": "Pinsir",
-        "set": "EVS",
-        "number": "1",
-        "name": "Pinsir",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1166,
       "name": "Illumise",
       "kind": "Pokemon",
@@ -1590,46 +1496,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1210,
-      "name": "Glaceon",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "54",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "At the end of your opponent's next turn, put 9 damage counters on the Defending Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "delayed-next-turn-effect"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-astral-radiance/glaceon.ts",
-        "class": "Glaceon",
-        "set": "ASR",
-        "number": "38",
-        "name": "Glaceon",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "PREVENT_DAMAGE",
-          "WAS_ATTACK_USED"
         ]
       }
     },
@@ -2960,30 +2826,6 @@
       }
     },
     {
-      "id": 2048,
-      "name": "Team Rocket's Grimer",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "123",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "At the end of your opponent's next turn, discard the Defending Pokémon and all attached cards.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [
-        "delayed-next-turn-effect"
-      ],
-      "note": null,
-      "twinleaf": null
-    },
-    {
       "id": 2050,
       "name": "Team Rocket's Koffing",
       "kind": "Pokemon",
@@ -3281,46 +3123,6 @@
           "MOVE_CARDS",
           "MULTIPLE_COIN_FLIPS_PROMPT",
           "SHUFFLE_DECK",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2335,
-      "name": "Glaceon",
-      "kind": "Pokemon",
-      "set": "PR-SV",
-      "set_name": "SVP Black Star Promos",
-      "set_release_date": "2023-03-31",
-      "days_before_snapshot": 1341,
-      "number": "171",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "At the end of your opponent's next turn, put 9 damage counters on the Defending Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "delayed-next-turn-effect"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-astral-radiance/glaceon.ts",
-        "class": "Glaceon",
-        "set": "ASR",
-        "number": "38",
-        "name": "Glaceon",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "PREVENT_DAMAGE",
           "WAS_ATTACK_USED"
         ]
       }

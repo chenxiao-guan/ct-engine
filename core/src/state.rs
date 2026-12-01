@@ -46,6 +46,10 @@ pub enum ModifierKind {
     PreventFutureDamageFromExNextTurn,
     /// Take this many extra Prize cards if this Pokémon is KO'd next turn.
     PrizeBonusNextTurn(u8),
+    /// At the end of this Pokémon's owner's next turn, it is Knocked Out.
+    DelayedKoNextTurn,
+    /// At the end of this Pokémon's owner's next turn, place N counters on it.
+    DelayedCountersNextTurn(u8),
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

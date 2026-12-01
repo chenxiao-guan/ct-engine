@@ -2495,6 +2495,46 @@ impl GameState {
         true
     }
 
+    /// Resolve "at the end of your next turn" delayed effects on `player`'s board.
+    pub fn resolve_delayed_end_of_turn(&mut self, player: PlayerId) {
+        for i in 0..MAX_SLOTS {
+            let Some(sref) = SlotRef::from_index(i) else {
+                continue;
+            };
+            let slot = get_slot(self, player, sref);
+            if slot.is_empty() {
+                continue;
+            }
+            let mut ko = false;
+            let mut counters = 0u16;
+            for m in slot.modifiers.as_slice() {
+                match m.kind {
+                    ModifierKind::DelayedKoNextTurn => ko = true,
+                    ModifierKind::DelayedCountersNextTurn(n) => {
+                        counters = counters.saturating_add(n as u16 * 10)
+                    }
+                    _ => {}
+                }
+            }
+            if !ko && counters == 0 {
+                continue;
+            }
+            let max_hp = query_max_hp(self, player, sref);
+            let s = get_slot_mut(self, player, sref);
+            s.damage = if ko {
+                max_hp
+            } else {
+                s.damage.saturating_add(counters)
+            };
+            s.modifiers.retain(|m| {
+                !matches!(
+                    m.kind,
+                    ModifierKind::DelayedKoNextTurn | ModifierKind::DelayedCountersNextTurn(_)
+                )
+            });
+        }
+    }
+
     fn run_between_turns_and_advance(&mut self) {
         let ending_player = self.active_player;
 
@@ -2551,6 +2591,8 @@ impl GameState {
                         .tick_end_of_turn(ending_player);
                 }
             }
+
+            self.resolve_delayed_end_of_turn(ending_player);
 
             for p in [ending_player, opponent(ending_player)] {
                 let active = &mut self.players[p as usize].active;

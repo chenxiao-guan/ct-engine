@@ -881,9 +881,14 @@ const LILLIES_RIBOMBEE_PRSV: CardDefId = 2345;
 const MIRAIDON_SSP: CardDefId = 1594;
 const RIBOMBEE_TEF: CardDefId = 1072;
 const DRILBUR_TEF: CardDefId = 1081;
+const GRAPPLOCT_PAF: CardDefId = 980;
+const PINSIR_TWM: CardDefId = 1159;
+const GLACEON_TWM: CardDefId = 1210;
+const GLACEON_PRSV: CardDefId = 2335;
+const TEAM_ROCKETS_GRIMER_DRI: CardDefId = 2048;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 401] = [
+const SCRIPTS: [(CardDefId, CardFlags); 406] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1287,6 +1292,11 @@ const SCRIPTS: [(CardDefId, CardFlags); 401] = [
     (MIRAIDON_SSP, CardFlags::NONE),
     (RIBOMBEE_TEF, CardFlags::NONE),
     (DRILBUR_TEF, CardFlags::HAS_ON_BENCH_ABILITY),
+    (GRAPPLOCT_PAF, CardFlags::NONE),
+    (PINSIR_TWM, CardFlags::NONE),
+    (GLACEON_TWM, CardFlags::NONE),
+    (GLACEON_PRSV, CardFlags::NONE),
+    (TEAM_ROCKETS_GRIMER_DRI, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3766,6 +3776,59 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Grapploct (PAF 52) Slow-Acting Syncope: KO at the end of the
+        // opponent's next turn.
+        (GRAPPLOCT_PAF, 0) => {
+            hit(state, attacker, 30);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedKoNextTurn,
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Pinsir (TWM 3) Slow Crunch: discard all Energy, delayed KO.
+        (PINSIR_TWM, 0) => {
+            let n = state.players[attacker as usize].active.energies.len();
+            for _ in 0..n {
+                let e = state.players[attacker as usize].active.energies.pop().unwrap();
+                state.players[attacker as usize].discard.push(e);
+            }
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedKoNextTurn,
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Glaceon (TWM 54 / PR-SV 171) Permeating Chill: 9 counters next turn.
+        (GLACEON_TWM, 0) | (GLACEON_PRSV, 0) => {
+            hit(state, attacker, 30);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedCountersNextTurn(9),
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Team Rocket's Grimer (DRI 123) Corrosive Sludge: discard the Defending
+        // Pokémon at the end of the opponent's next turn.
+        (TEAM_ROCKETS_GRIMER_DRI, 0) => {
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedKoNextTurn,
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
         // Ribombee (TEF 76) Plentiful Pollen: +2 Prizes if the Defending
         // Pokémon is KO'd during your next turn.
         (RIBOMBEE_TEF, 0) => {
