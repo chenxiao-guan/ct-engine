@@ -111,6 +111,8 @@ pub const CARD_ROCKETS_KOFFING_DRI: CardDefId = 2050;
 pub const CARD_BATTLE_CAGE: CardDefId = 2582;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
+pub const CARD_POWERGLASS: CardDefId = 1386;
+pub const CARD_HANDHELD_FAN: CardDefId = 1306;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -712,6 +714,23 @@ pub fn on_after_damage(
                 .rng
                 .shuffle(state.players[target_owner as usize].deck.as_mut_slice());
             state.pending.push(PendingStep::RunCheckState);
+        }
+    }
+
+    // Handheld Fan: move an Energy from the Attacker to the Attacker's Bench.
+    if slot_has_tool(state, target_owner, target_slot, CARD_HANDHELD_FAN) {
+        let energy = get_slot_mut(state, attacker, SlotRef::Active).energies.pop();
+        if let Some(e) = energy {
+            let bench_idx = (1..MAX_SLOTS).find(|&i| {
+                !get_slot(state, attacker, SlotRef::from_index(i).unwrap()).is_empty()
+            });
+            if let Some(b) = bench_idx {
+                get_slot_mut(state, attacker, SlotRef::Bench((b - 1) as u8))
+                    .energies
+                    .push(e);
+            } else {
+                get_slot_mut(state, attacker, SlotRef::Active).energies.push(e);
+            }
         }
     }
 
@@ -1413,6 +1432,29 @@ pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
         && !get_slot(state, player, SlotRef::Active).is_empty()
     {
         ct_core::effect::heal_slot(state, player, SlotRef::Active, 20);
+    }
+
+    // Powerglass: attach a Basic Energy from the discard pile to the holder.
+    for i in 0..MAX_SLOTS {
+        let Some(sref) = SlotRef::from_index(i) else {
+            continue;
+        };
+        if !slot_has_tool(state, player, sref, CARD_POWERGLASS) {
+            continue;
+        }
+        if let Some(pos) = state.players[player as usize]
+            .discard
+            .as_slice()
+            .iter()
+            .position(|&c| {
+                card_def(state.cards[c as usize].def_id)
+                    .flags
+                    .contains(CardFlags::IS_BASIC_ENERGY)
+            })
+        {
+            let energy = state.players[player as usize].discard.remove_at(pos).unwrap();
+            get_slot_mut(state, player, sref).energies.push(energy);
+        }
     }
 
     // Amarys: at the end of this turn, if the hand has 5+ cards, discard it.

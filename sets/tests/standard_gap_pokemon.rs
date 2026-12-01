@@ -139,6 +139,8 @@ const CARD_BATTLE_CAGE: CardDefId = 2582;
 const CARD_GENESECT: CardDefId = 1363;
 const CARD_ALCREMIE: CardDefId = 1448;
 const CARD_ACE_SPEC_DRUM: CardDefId = 1136;
+const CARD_POWERGLASS: CardDefId = 1386;
+const CARD_HANDHELD_FAN: CardDefId = 1306;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1626,4 +1628,41 @@ fn ace_spec_lock_and_type_filtered_search() {
         }
         other => panic!("expected type-filtered search, got {other:?}"),
     }
+}
+
+
+#[test]
+fn powerglass_and_handheld_fan() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Powerglass: attach a Basic Energy from discard at end of turn.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_POWERGLASS);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].discard.push(e);
+    (hooks.on_end_turn)(&mut g, 0);
+    assert_eq!(g.players[0].active.energies.len(), 1);
+
+    // Handheld Fan: move an Energy from the Attacker to its Bench.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_HANDHELD_FAN);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    give_to_bench(&mut g, 1, 0, CARD_PIDGEY_OBF);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[1].active.energies.push(e);
+    (hooks.on_after_damage)(&mut g, 1, 0, SlotRef::Active, 50);
+    assert!(g.players[1].active.energies.is_empty());
+    assert_eq!(g.players[1].bench[0].energies.len(), 1);
 }

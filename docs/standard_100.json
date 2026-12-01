@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:47:10.598Z",
+  "generated_at": "2026-12-01T05:52:20.910Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,10 +8,10 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3165,
-    "missing": 45,
+    "implemented": 3167,
+    "missing": 43,
     "by_kind": {
-      "Trainer": 12,
+      "Trainer": 10,
       "Pokemon": 33
     },
     "by_set": {
@@ -55,18 +55,18 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 8,
-        "seen": 4,
-        "copies": 49,
+        "cards": 7,
+        "seen": 3,
+        "copies": 8,
         "days_before_snapshot": 921
       },
       "SFA": {
         "set": "SFA",
         "name": "Shrouded Fable",
         "release": "2024-08-02",
-        "cards": 4,
-        "seen": 2,
-        "copies": 26,
+        "cards": 3,
+        "seen": 1,
+        "copies": 1,
         "days_before_snapshot": 851
       },
       "SCR": {
@@ -178,13 +178,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 33,
+    "matched_set_number": 31,
     "matched_name": 8,
     "twinleaf_missing": 4,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 36,
-    "seen_in_limitless": 16,
+    "needs_core_primitive": 34,
+    "seen_in_limitless": 14,
     "sets": 18
   },
   "primitives": [
@@ -443,19 +443,6 @@
       ]
     },
     {
-      "id": "move-energy",
-      "title": "Move / attach Energy between slots",
-      "core": "core/src/pending.rs new PendingStep + engine handler",
-      "desc": "Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass).",
-      "card_count": 4,
-      "cards": [
-        1127,
-        1306,
-        1386,
-        3065
-      ]
-    },
-    {
       "id": "evolve-in-play",
       "title": "Evolve in play / same-turn evolution permission",
       "core": "core/src/engine.rs evolve action + query hook",
@@ -479,6 +466,17 @@
       ]
     },
     {
+      "id": "move-energy",
+      "title": "Move / attach Energy between slots",
+      "core": "core/src/pending.rs new PendingStep + engine handler",
+      "desc": "Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass).",
+      "card_count": 2,
+      "cards": [
+        1127,
+        3065
+      ]
+    },
+    {
       "id": "attack-restriction",
       "title": "Per-attack / conditional attack lock",
       "core": "core/src/state.rs ModifierKind + core/src/engine.rs legal_mask",
@@ -498,16 +496,6 @@
       "cards": [
         1356,
         2075
-      ]
-    },
-    {
-      "id": "end-of-turn-hook",
-      "title": "End-of-turn / Checkup trigger",
-      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
-      "desc": "Scripts cannot observe \"at the end of your turn\" or Pokémon Checkup; only fixed poison/burn damage runs.",
-      "card_count": 1,
-      "cards": [
-        1386
       ]
     },
     {
@@ -1293,50 +1281,6 @@
       }
     },
     {
-      "id": 1306,
-      "name": "Handheld Fan",
-      "kind": "Trainer",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "150",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 41,
-      "our_text": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), move an Energy from the Attacking Pokémon to 1 of your opponent's Benched Pokémon.",
-      "card_text": "Whenever the Active Pokémon this card is attached to takes damage from an opponent's attack, move an Energy from the attacking Pokémon to 1 of your opponent's Benched Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "move-energy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/handy-fan.ts",
-        "class": "HandyFan",
-        "set": "TWM",
-        "number": "150",
-        "name": "Handheld Fan",
-        "regulation_mark": "H",
-        "text": "Whenever the Active Pokémon this card is attached to takes damage from an opponent's attack, move an Energy from the attacking Pokémon to 1 of your opponent's Benched Pokémon.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AfterDamageEffect",
-          "ToolEffect"
-        ],
-        "prompts": [
-          "AttachEnergyPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS"
-        ]
-      }
-    },
-    {
       "id": 1315,
       "name": "Ogre's Mask",
       "kind": "Trainer",
@@ -1477,51 +1421,6 @@
         "prefabs": [
           "MOVE_CARDS",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1386,
-      "name": "Powerglass",
-      "kind": "Trainer",
-      "set": "SFA",
-      "set_name": "Shrouded Fable",
-      "set_release_date": "2024-08-02",
-      "days_before_snapshot": 851,
-      "number": "63",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 25,
-      "our_text": "At the end of your turn (after your attack), if the Pokémon this card is attached to is in the Active Spot, you may attach a Basic Energy card from your discard pile to it.",
-      "card_text": "At the end of your turn, if the Pokémon this card is attached to is in the Active Spot, you may attach a Basic Energy from your discard pile to that Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "end-of-turn-hook",
-        "move-energy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-shrouded-fable/power-hourglass.ts",
-        "class": "PowerHourglass",
-        "set": "SFA",
-        "number": "63",
-        "name": "Powerglass",
-        "regulation_mark": "H",
-        "text": "At the end of your turn, if the Pokémon this card is attached to is in the Active Spot, you may attach a Basic Energy from your discard pile to that Pokémon.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "EndTurnEffect",
-          "ToolEffect"
-        ],
-        "prompts": [
-          "AttachEnergyPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS"
         ]
       }
     },
