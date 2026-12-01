@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ct-engine"
-version = "0.2.0"
+version = "0.2.1"
 description = "High-performance deterministic Pokémon TCG rules, replay & CT-Bench research engine (Rust + PyO3)"
 readme = "README.md"
 requires-python = ">=3.10"
