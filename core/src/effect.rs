@@ -55,6 +55,7 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
             def.kind == CardKind::Pokemon
                 || (def.kind == CardKind::Energy && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
         }
+        CardFilter::Trainer => def.kind == CardKind::Trainer,
     }
 }
 

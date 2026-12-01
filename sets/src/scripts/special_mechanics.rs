@@ -31,6 +31,7 @@ pub const CARD_HEAVY_BATON: CardDefId = 1145;
 pub const CARD_LUCKY_HELMET: CardDefId = 1314;
 pub const CARD_SURVIVAL_BRACE: CardDefId = 1320;
 pub const CARD_LILLIES_PEARL: CardDefId = 1919;
+pub const CARD_AMULET_OF_HOPE: CardDefId = 1687;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -107,7 +108,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 25] = [
+    let hook_only: [CardDefId; 26] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -119,6 +120,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_LUCKY_HELMET,
         CARD_SURVIVAL_BRACE,
         CARD_LILLIES_PEARL,
+        CARD_AMULET_OF_HOPE,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -548,6 +550,12 @@ pub fn query_ko_prize_delta(state: &GameState, ko_owner: PlayerId, ko_slot: Slot
 
 /// Hook 4b: Before-KO energy transfer (Exp. Share, Heavy Baton).
 pub fn on_before_ko(state: &mut GameState, ko_owner: PlayerId, ko_slot: SlotRef) {
+    // Amulet of Hope: when the holder is KO'd, search the deck for up to 3 cards.
+    // It is not restricted to the Active Spot.
+    if !tools_blocked(state) && slot_has_tool(state, ko_owner, ko_slot, CARD_AMULET_OF_HOPE) {
+        primitives::search_deck_to_hand(state, ko_owner, CardFilter::Any, 3, true);
+    }
+
     if ko_slot != SlotRef::Active || tools_blocked(state) {
         return;
     }
