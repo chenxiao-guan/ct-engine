@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3044** 张，未实现 **166** 张（宝可梦 127、训练家 39）。
-- twinleaf 映射：**159 / 166**（set+number 114，名称回退 45）；twinleaf 也没有 **7** 张。
+- 功能标准卡 **3210** 张，已实现 **3049** 张，未实现 **161** 张（宝可梦 127、训练家 34）。
+- twinleaf 映射：**154 / 161**（set+number 110，名称回退 44）；twinleaf 也没有 **7** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**17** 张；需要新核心原语 **142** 张，聚合为 **39** 组。
-- 这 166 张里有 **57** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**16** 张；需要新核心原语 **138** 张，聚合为 **39** 组。
+- 这 161 张里有 **52** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -20,7 +20,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | ASC | Ascended Heroes | 2026-01-30 | 305 天 | 2 | 1 | 36 |
 | BLK | Black Bolt | 2025-07-17 | 502 天 | 6 | 0 | 0 |
 | CHR | Chaos Rising | 2026-05-22 | 193 天 | 1 | 1 | 12 |
-| DLR | Delta Reign | 2026-11-06 | 25 天 | 11 | 10 | 953 |
+| DLR | Delta Reign | 2026-11-06 | 25 天 | 6 | 5 | 278 |
 | DRI | Destined Rivals | 2025-05-30 | 550 天 | 16 | 7 | 183 |
 | JTG | Journey Together | 2025-03-28 | 613 天 | 11 | 3 | 20 |
 | MEG | Mega Evolution | 2025-09-26 | 431 天 | 2 | 2 | 890 |
@@ -61,8 +61,8 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 2 | `on-damaged-trigger` On-damaged reactive hook | 11 | core/src/cards.rs on_after_damage / on_before_ko + engine call sites | Needs bench defenders, "even if Knocked Out", attacker energy/type and opponent-attack source context. |
 | 3 | `evolve-in-play` Evolve in play / same-turn evolution permission | 11 | core/src/engine.rs evolve action + query hook | Search-and-evolve (Eevee, Exeggcute, Vivillon, Pidove), Rainbow DNA, Forest of Vitality, Karrablast/Shelmet. |
 | 4 | `query-attack-cost` Per-attack dynamic cost query | 10 | core/src/cards.rs ScriptHooks (replace query_attack_cost_discount) + core/src/engine.rs legal_mask | Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill). |
-| 5 | `query-damage-reduction` Per-slot damage reduction query | 9 | core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage | The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context. |
-| 6 | `attack-copy` Attack copying | 9 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
+| 5 | `attack-copy` Attack copying | 9 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
+| 6 | `query-damage-reduction` Per-slot damage reduction query | 8 | core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage | The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context. |
 | 7 | `on-ko-trigger` On-KO reactive hook | 7 | core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path | Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes. |
 | 8 | `damage-bonus-query` Per-attack damage bonus query | 7 | core/src/cards.rs query_outgoing_damage_bonus | The current hook is player-wide; "healed this turn", "used X last turn", "Hop's Pokémon" need attack/source context. |
 | 9 | `end-of-turn-hook` End-of-turn / Checkup trigger | 6 | core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance | Scripts cannot observe "at the end of your turn" or Pokémon Checkup; only fixed poison/burn damage runs. |
@@ -72,16 +72,16 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 13 | `delayed-next-turn-effect` Delayed end-of-opponent-turn effect | 5 | core/src/pending.rs new PendingStep + engine handler | Effects that resolve at the end of the opponent's next turn (delayed KO, delayed counters). |
 | 14 | `move-energy` Move / attach Energy between slots | 5 | core/src/pending.rs new PendingStep + engine handler | Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass). |
 | 15 | `attack-restriction` Per-attack / conditional attack lock | 5 | core/src/state.rs ModifierKind + core/src/engine.rs legal_mask | CannotAttack exists, but not per-attack, per-energy-count or "their turn ends" (Electivire, Walrein, Slaking, Pangoro, Hypno). |
-| 16 | `ability-suppression` Ability suppression / condition immunity | 4 | core/src/cards.rs query_ability_locked + engine | Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep). |
-| 17 | `search-filter-extension` Richer search filters | 4 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
-| 18 | `heal-target` Heal chosen target / all Pokémon | 4 | core/src/pending.rs new PendingStep + engine handler | Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench). |
-| 19 | `energy-attach-trigger` Energy-attach trigger (any player, basic + special) | 4 | core/src/cards.rs ScriptHooks + core/src/engine.rs attach path | on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti). |
-| 20 | `query-weakness-type` Weakness / type-change query | 3 | core/src/effect.rs apply_weakness_resistance + new ScriptHooks query | No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru). |
-| 21 | `switch-trigger` Bench ↔ Active movement trigger | 3 | core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths | Iron Valiant, Palafin, Magcargo and Hero's Spirit need "moved from Bench to Active / Active to Bench" events. |
-| 22 | `survive-at-full-hp` KO replacement at full HP | 2 | core/src/engine.rs KO resolution | Pikachu ex / Crustle survive at 10 HP instead of being Knocked Out. |
-| 23 | `extra-attack` Attack twice / attack again | 2 | core/src/engine.rs turn action loop | Festival Lead (Dipplin / Seaking) allows a second attack after a KO. |
-| 24 | `bench-placement-trigger` Bench-placement event for any player | 2 | core/src/engine.rs place-on-bench + core/src/cards.rs on_bench | Risky Ruins / Drilbur need a global "a Basic Pokémon was placed on the Bench" event, not a self-ability hook. |
-| 25 | `opponent-trigger` Opponent-action triggers | 2 | core/src/engine.rs + ScriptHooks | Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO). |
+| 16 | `search-filter-extension` Richer search filters | 4 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
+| 17 | `energy-attach-trigger` Energy-attach trigger (any player, basic + special) | 4 | core/src/cards.rs ScriptHooks + core/src/engine.rs attach path | on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti). |
+| 18 | `query-weakness-type` Weakness / type-change query | 3 | core/src/effect.rs apply_weakness_resistance + new ScriptHooks query | No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru). |
+| 19 | `ability-suppression` Ability suppression / condition immunity | 3 | core/src/cards.rs query_ability_locked + engine | Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep). |
+| 20 | `switch-trigger` Bench ↔ Active movement trigger | 3 | core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths | Iron Valiant, Palafin, Magcargo and Hero's Spirit need "moved from Bench to Active / Active to Bench" events. |
+| 21 | `survive-at-full-hp` KO replacement at full HP | 2 | core/src/engine.rs KO resolution | Pikachu ex / Crustle survive at 10 HP instead of being Knocked Out. |
+| 22 | `extra-attack` Attack twice / attack again | 2 | core/src/engine.rs turn action loop | Festival Lead (Dipplin / Seaking) allows a second attack after a KO. |
+| 23 | `bench-placement-trigger` Bench-placement event for any player | 2 | core/src/engine.rs place-on-bench + core/src/cards.rs on_bench | Risky Ruins / Drilbur need a global "a Basic Pokémon was placed on the Bench" event, not a self-ability hook. |
+| 24 | `opponent-trigger` Opponent-action triggers | 2 | core/src/engine.rs + ScriptHooks | Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO). |
+| 25 | `heal-target` Heal chosen target / all Pokémon | 2 | core/src/pending.rs new PendingStep + engine handler | Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench). |
 | 26 | `move-damage-counters` Move arbitrary damage counters | 1 | core/src/pending.rs MoveDamageTarget extension | Sableye moves any number of counters from the opponent's Bench to their Active. |
 | 27 | `counter-placement-prevention` PutCounters interception | 1 | core/src/engine.rs PutCounters layer | Battle Cage prevents counters on benched Pokémon. |
 | 28 | `coin-flip-control` Coin-flip result control | 1 | core/src/rng.rs + attack resolution | Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API. |
@@ -121,17 +121,17 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **要解决的问题**：Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill).
 - **影响卡**：Pokémon League Headquarters (OBF 192)、Espathra ex (PAF 6)、Incineroar ex (TEF 34)、Rillaboom (TWM 16)、Bloodmoon Ursaluna ex (TWM 141)、Azumarill (SSP 74)、Counter Gain (SSP 169)、Noivern (JTG 128)、Bloodmoon Ursaluna ex (PR-SV 177)、Nighttime Mine (ASC 197)
 
-### `query-damage-reduction` — Per-slot damage reduction query（9 张）
-
-- **core**：core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage
-- **要解决的问题**：The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context.
-- **影响卡**：Turtwig (TEF 10)、Bouffalant (SCR 119)、Cetitan (SSP 54)、Bronzong (PRE 67)、Furfrou (PRE 88)、Steven's Carbink (DRI 86)、Mudsdale (DRI 108)、Klinklang (BLK 63)、Custom Vest (DLR 91)
-
 ### `attack-copy` — Attack copying（9 张）
 
 - **core**：core/src/engine.rs execute_attack + new PendingStep
 - **要解决的问题**：Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.
 - **影响卡**：Mime Jr. (PAF 31)、Mr. Mime (TEF 63)、Relicanth (TEF 84)、Clefable (TWM 79)、Slowking (SCR 58)、Team Rocket's Mimikyu (DRI 87)、Ethan's Sudowoodo (DRI 93)、Team Rocket's Persian ex (DRI 150)、Zoroark (WHT 62)
+
+### `query-damage-reduction` — Per-slot damage reduction query（8 张）
+
+- **core**：core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage
+- **要解决的问题**：The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context.
+- **影响卡**：Turtwig (TEF 10)、Bouffalant (SCR 119)、Cetitan (SSP 54)、Bronzong (PRE 67)、Furfrou (PRE 88)、Steven's Carbink (DRI 86)、Mudsdale (DRI 108)、Klinklang (BLK 63)
 
 ### `on-ko-trigger` — On-KO reactive hook（7 张）
 
@@ -187,23 +187,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **要解决的问题**：CannotAttack exists, but not per-attack, per-energy-count or "their turn ends" (Electivire, Walrein, Slaking, Pangoro, Hypno).
 - **影响卡**：Hypno (SFA 17)、Electivire (SCR 47)、Walrein (SSP 45)、Slaking ex (SSP 147)、Pangoro (JTG 99)
 
-### `ability-suppression` — Ability suppression / condition immunity（4 张）
-
-- **core**：core/src/cards.rs query_ability_locked + engine
-- **要解决的问题**：Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep).
-- **影响卡**：Garganacl ex (SCR 89)、Gastrodon (SSP 107)、Hoothoot (PRE 77)、Legendary Pyroduct (DLR 94)
-
 ### `search-filter-extension` — Richer search filters（4 张）
 
 - **core**：core/src/pending.rs CardFilter
 - **要解决的问题**：Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search).
 - **影响卡**：Eevee (SFA 50)、Alcremie (SCR 65)、Aarune (DLR 89)、Adventure Lantern (DLR 90)
-
-### `heal-target` — Heal chosen target / all Pokémon（4 张）
-
-- **core**：core/src/pending.rs new PendingStep + engine handler
-- **要解决的问题**：Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench).
-- **影响卡**：Whimsicott (TEF 15)、Grisham (DLR 93)、Legendary Trench (DLR 98)、Tasty Rice Ball (DLR 101)
 
 ### `energy-attach-trigger` — Energy-attach trigger (any player, basic + special)（4 张）
 
@@ -216,6 +204,12 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **core**：core/src/effect.rs apply_weakness_resistance + new ScriptHooks query
 - **要解决的问题**：No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru).
 - **影响卡**：Protective Goggles (MEW 164)、Scovillain ex (SSP 37)、Oranguru (SSP 156)
+
+### `ability-suppression` — Ability suppression / condition immunity（3 张）
+
+- **core**：core/src/cards.rs query_ability_locked + engine
+- **要解决的问题**：Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep).
+- **影响卡**：Garganacl ex (SCR 89)、Gastrodon (SSP 107)、Hoothoot (PRE 77)
 
 ### `switch-trigger` — Bench ↔ Active movement trigger（3 张）
 
@@ -246,6 +240,12 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **core**：core/src/engine.rs + ScriptHooks
 - **要解决的问题**：Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO).
 - **影响卡**：Minun (PAR 61)、Team Rocket's Ampharos (DRI 74)
+
+### `heal-target` — Heal chosen target / all Pokémon（2 张）
+
+- **core**：core/src/pending.rs new PendingStep + engine handler
+- **要解决的问题**：Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench).
+- **影响卡**：Whimsicott (TEF 15)、Legendary Trench (DLR 98)
 
 ### `move-damage-counters` — Move arbitrary damage counters（1 张）
 
@@ -336,11 +336,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
-| B2 | 可直接移植 17 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
+| B2 | 可直接移植 16 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 17 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 142 张按上面的原语组推进。
+> 说明：B2 的 16 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 138 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -523,12 +523,7 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |
 | 3055 | Aarune | Trainer | DLR 89 | J | 86 | aarune.ts | needs_core_primitive | `search-filter-extension` |
 | 3056 | Adventure Lantern | Trainer | DLR 90 | J | 113 | adventuring-lantern.ts | needs_core_primitive | `search-filter-extension` |
-| 3057 | Custom Vest | Trainer | DLR 91 | J | 7 | custom-vest.ts | needs_core_primitive | `query-damage-reduction` |
-| 3058 | Grisham | Trainer | DLR 93 | J | 6 | grisham.ts | needs_core_primitive | `heal-target` |
-| 3059 | Legendary Pyroduct | Trainer | DLR 94 | J | 456 | legendary-lava-lake-left.ts | needs_core_primitive | `ability-suppression` |
-| 3060 | Legendary Summit | Trainer | DLR 96 | J | 30 | legendary-summit-left.ts | portable | — |
 | 3061 | Legendary Trench | Trainer | DLR 98 | J | 48 | legendary-ocean-trench-left.ts | needs_core_primitive | `heal-target` |
 | 3062 | Mega Rayquaza Cap | Trainer | DLR 100 | J | 1 | mega-rayquaza-cap.ts | portable | — |
-| 3063 | Tasty Rice Ball | Trainer | DLR 101 | J | 176 | tasty-rice-ball.ts | needs_core_primitive | `heal-target` |
 | 3064 | Tate & Liza's Training | Trainer | DLR 102 | J |  | tate-and-lizas-training.ts | needs_core_primitive | `trainer-return-to-hand` |
 | 3065 | Zinnia's Trust | Trainer | DLR 103 | J | 30 | zinnias-trust.ts | needs_core_primitive | `move-energy` |
