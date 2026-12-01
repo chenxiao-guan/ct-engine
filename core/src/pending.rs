@@ -35,6 +35,8 @@ pub enum SearchDest {
     /// selected cards on top in selection order (bottom-most first).
     TopDeck,
     AttachToOwnPokemon { slot_filter: SlotFilter },
+    /// Put the selected card onto the target slot to evolve it.
+    EvolveOnto { slot: SlotRef },
 }
 
 /// Pure-data destination for cards selected via `SearchDiscard`.

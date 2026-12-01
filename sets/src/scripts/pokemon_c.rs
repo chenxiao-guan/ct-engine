@@ -18,7 +18,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
@@ -866,9 +866,13 @@ const SPIKY_ENERGY: CardDefId = 1926;
 const ETHANS_ADVENTURE_NAME_ID: u16 = 2090;
 const MILTANK_PAR: CardDefId = 917;
 const ETHANS_TYPHLOSION_DRI: CardDefId = 1959;
+const EEVEE_TWM: CardDefId = 1291;
+const VIVILLON_SSP: CardDefId = 1532;
+const PIDOVE_TEF: CardDefId = 1129;
+const UNFEZANT_NAME_ID: u16 = 736;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 387] = [
+const SCRIPTS: [(CardDefId, CardFlags); 390] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1258,6 +1262,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 387] = [
     (ETHANS_TYPHLOSION_DRI, CardFlags::NONE),
     (1888, CardFlags::NONE),
     (2346, CardFlags::NONE),
+    (EEVEE_TWM, CardFlags::NONE),
+    (VIVILLON_SSP, CardFlags::NONE),
+    (PIDOVE_TEF, CardFlags::HAS_ACTIVE_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3102,6 +3109,14 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        PIDOVE_TEF => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && slot == SlotRef::Active
+                && core_max_hp(state, player, SlotRef::Active)
+                    .saturating_sub(get_slot(state, player, SlotRef::Active).damage)
+                    <= 30
+                && deck_has_filter(state, player, CardFilter::NameId(UNFEZANT_NAME_ID))
+        }
         ETHANS_QUILAVA_DRI => {
             get_slot(state, player, slot).ability_used_turn != state.turn
                 && deck_has_filter(state, player, CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID))
@@ -3270,6 +3285,30 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        PIDOVE_TEF => {
+            let target = state.players[player as usize]
+                .deck
+                .as_slice()
+                .iter()
+                .position(|&c| {
+                    card_def(state.cards[c as usize].def_id).name_id == UNFEZANT_NAME_ID
+                });
+            let Some(idx) = target else { return false };
+            let card = state.players[player as usize].deck.remove_at(idx).unwrap();
+            let evo_def = state.cards[card as usize].def_id;
+            let cur_turn = state.turn;
+            let s = get_slot_mut(state, player, SlotRef::Active);
+            s.pokemon_stack.push(card);
+            s.played_turn = cur_turn;
+            s.clear_on_leave_active_or_evolve();
+            s.ability_used_turn = cur_turn;
+            state.pending.push(PendingStep::RunCheckState);
+            crate::scripts::on_evolve(state, player, SlotRef::Active, evo_def);
+            state
+                .rng
+                .shuffle(state.players[player as usize].deck.as_mut_slice());
+            true
+        }
         ETHANS_QUILAVA_DRI => {
             if !deck_has_filter(state, player, CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID)) {
                 return false;
@@ -3640,6 +3679,42 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Eevee (TWM 135) Ascension: search the evolution and evolve this Pokémon.
+        (EEVEE_TWM, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: SearchDest::EvolveOnto {
+                        slot: SlotRef::Active,
+                    },
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
+        // Vivillon (SSP 7) Evo-Powder: evolve each of your Benched Pokémon.
+        (VIVILLON_SSP, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                for b in (0..MAX_BENCH).rev() {
+                    if !get_slot(state, attacker, SlotRef::Bench(b as u8)).is_empty() {
+                        state.pending.push(PendingStep::SearchDeck {
+                            player: attacker,
+                            filter: CardFilter::Any,
+                            remaining: 1,
+                            dest: SearchDest::EvolveOnto {
+                                slot: SlotRef::Bench(b as u8),
+                            },
+                            allow_fail_to_find: true,
+                            shuffle_after: true,
+                        });
+                    }
+                }
+            }
+            true
+        }
         // Harden: during the opponent's next turn, prevent attack damage at
         // or below the threshold.
         (METAPOD_JTG, 0) | (ROGGENROLA_WHT, 0) => {

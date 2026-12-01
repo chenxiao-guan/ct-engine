@@ -84,6 +84,11 @@ const CARD_WATER_ENERGY: CardDefId = 1;
 const CARD_MILTANK_PAR: CardDefId = 917;
 const CARD_ETHANS_TYPHLOSION: CardDefId = 1959;
 const CARD_HOPS_SNORLAX_JTG: CardDefId = 1888;
+const CARD_EEVEE_TWM: CardDefId = 1291;
+const CARD_VAPOREON: CardDefId = 152;
+const CARD_VIVILLON: CardDefId = 1532;
+const CARD_PIDOVE_TEF: CardDefId = 1129;
+const CARD_UNFEZANT: CardDefId = 1131;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -900,4 +905,62 @@ fn outgoing_damage_bonus_cards() {
     let mut g = setup_turn2_p0();
     set_active(&mut g, 0, CARD_HOPS_SNORLAX_JTG);
     assert_eq!(bonus(&g, 0, 0), 30);
+}
+
+
+#[test]
+fn evolve_from_deck_cards() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Eevee Ascension: search the deck and evolve the Active.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_EEVEE_TWM);
+    let top = *g.players[0].deck.as_slice().last().unwrap();
+    g.cards[top as usize].def_id = CARD_VAPOREON;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_EEVEE_TWM, 0));
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            dest: SearchDest::EvolveOnto { slot },
+            ..
+        }) => assert_eq!(slot, SlotRef::Active),
+        other => panic!("expected EvolveOnto, got {other:?}"),
+    }
+    let idx = g.players[0]
+        .deck
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_VAPOREON)
+        .unwrap() as u8;
+    g.step(Action::SelectDeck(idx)).unwrap();
+    assert_eq!(
+        card_def(g.cards[g.players[0].active.top_card().unwrap() as usize].def_id).id,
+        CARD_VAPOREON
+    );
+
+    // Vivillon Evo-Powder: one EvolveOnto step per occupied Bench slot.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_VIVILLON);
+    give_to_bench(&mut g, 0, 0, CARD_PIDGEY_OBF);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_VIVILLON, 0));
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            dest: SearchDest::EvolveOnto { slot },
+            ..
+        }) => assert_eq!(slot, SlotRef::Bench(0)),
+        other => panic!("expected Bench EvolveOnto, got {other:?}"),
+    }
+
+    // Pidove Emergency Evolution: search Unfezant when at 30 HP or less.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PIDOVE_TEF);
+    g.players[0].active.damage = card_def(CARD_PIDOVE_TEF).hp - 20;
+    let top = *g.players[0].deck.as_slice().last().unwrap();
+    g.cards[top as usize].def_id = CARD_UNFEZANT;
+    assert!((hooks.can_use_ability)(&g, 0, SlotRef::Active, CARD_PIDOVE_TEF));
+    (hooks.use_ability)(&mut g, 0, SlotRef::Active, CARD_PIDOVE_TEF);
+    assert_eq!(
+        card_def(g.cards[g.players[0].active.top_card().unwrap() as usize].def_id).id,
+        CARD_UNFEZANT
+    );
 }

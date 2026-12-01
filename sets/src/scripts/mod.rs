@@ -154,6 +154,15 @@ pub fn query_cannot_play_items(state: &GameState, player: PlayerId) -> bool {
     special_mechanics::query_cannot_play_items(state, player)
 }
 
+pub fn query_can_evolve(
+    state: &GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    evo_def_id: CardDefId,
+) -> bool {
+    special_mechanics::query_can_evolve(state, player, slot, evo_def_id)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

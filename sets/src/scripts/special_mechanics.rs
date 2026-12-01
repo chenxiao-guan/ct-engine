@@ -80,6 +80,11 @@ pub const CARD_BRIAR: CardDefId = 1515;
 pub const CARD_ANTHEA_CONCORDIA: CardDefId = 2707;
 pub const CARD_HUNTAIL: CardDefId = 1980;
 pub const CARD_PECHARUNT_EX: CardDefId = 1362;
+pub const CARD_EEVEE_SSP: CardDefId = 1668;
+pub const CARD_EEVEE_PRSV: CardDefId = 2337;
+pub const CARD_KARRABLAST_BLK: CardDefId = 2115;
+pub const CARD_SHELMET_WHT: CardDefId = 2197;
+pub const CARD_FOREST_OF_VITALITY: CardDefId = 2485;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -156,7 +161,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 64] = [
+    let hook_only: [CardDefId; 68] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -207,6 +212,10 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_BRIAR,
         CARD_ANTHEA_CONCORDIA,
         CARD_HUNTAIL,
+        CARD_EEVEE_SSP,
+        CARD_EEVEE_PRSV,
+        CARD_KARRABLAST_BLK,
+        CARD_SHELMET_WHT,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1234,6 +1243,60 @@ pub fn on_checkup(state: &mut GameState) {
     }
 }
 
+
+/// Extra evolution permissions: first turn / turn played / Stadium auras.
+pub fn query_can_evolve(
+    state: &GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    evo_def_id: CardDefId,
+) -> bool {
+    let Some(top) = get_slot(state, player, slot).top_card() else {
+        return false;
+    };
+    let top_def = card_def(state.cards[top as usize].def_id);
+    let evo_def = card_def(evo_def_id);
+    if evo_def.evolves_from != Some(top_def.name_id) {
+        return false;
+    }
+    let s = get_slot(state, player, slot);
+
+    // Boosting Evolution (Eevee SSP/PR-SV): Active can evolve on the first turn
+    // or the turn it was played.
+    if slot == SlotRef::Active
+        && (top_def.id == CARD_EEVEE_SSP || top_def.id == CARD_EEVEE_PRSV)
+        && (state.turn == 1 || s.played_turn == state.turn)
+    {
+        return true;
+    }
+
+    // Karrablast / Shelmet: evolve on the first turn / turn played while the
+    // counterpart is in play.
+    if top_def.id == CARD_KARRABLAST_BLK && has_unlocked_def_in_play(state, player, CARD_SHELMET_WHT)
+    {
+        return true;
+    }
+    if top_def.id == CARD_SHELMET_WHT && has_unlocked_def_in_play(state, player, CARD_KARRABLAST_BLK)
+    {
+        return true;
+    }
+
+    // Forest of Vitality: {G} Pokémon may evolve into {G} Pokémon on the turn
+    // they were played, except during that player's first turn.
+    let first_turn_of_player = (player == state.first_player && state.turn == 1)
+        || (player != state.first_player && state.turn == 2);
+    if matches!(
+        state.stadium,
+        Some((_, st)) if state.cards[st as usize].def_id == CARD_FOREST_OF_VITALITY
+    ) && !first_turn_of_player
+        && s.played_turn == state.turn
+        && top_def.energy_type == EnergyType::Grass
+        && evo_def.energy_type == EnergyType::Grass
+    {
+        return true;
+    }
+    false
+}
 
 /// Tyranitar: while it is in the opponent's Active Spot, Item cards are locked.
 pub fn query_cannot_play_items(state: &GameState, player: PlayerId) -> bool {

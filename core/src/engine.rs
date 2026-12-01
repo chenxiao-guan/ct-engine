@@ -298,14 +298,29 @@ impl GameState {
                                 slot_filter,
                             )
                         }),
+                        SearchDest::EvolveOnto { slot } => {
+                            get_slot(self, player, slot).top_card().is_some()
+                        }
                     };
                     let mut any_match = false;
                     if can_dest {
                         for (i, &c) in pl.deck.as_slice().iter().enumerate() {
-                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
-                                mask[Action::SelectDeck(i as u8).encode()] = true;
-                                any_match = true;
+                            if !matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                continue;
                             }
+                            if let SearchDest::EvolveOnto { slot } = dest {
+                                let Some(top) = get_slot(self, player, slot).top_card() else {
+                                    continue;
+                                };
+                                let target_name = card_def(self.cards[top as usize].def_id).name_id;
+                                if card_def(self.cards[c as usize].def_id).evolves_from
+                                    != Some(target_name)
+                                {
+                                    continue;
+                                }
+                            }
+                            mask[Action::SelectDeck(i as u8).encode()] = true;
+                            any_match = true;
                         }
                     }
                     if allow_fail_to_find || !any_match {
@@ -377,6 +392,7 @@ impl GameState {
                                 slot_filter,
                             )
                         }),
+                        SearchDest::EvolveOnto { .. } => false,
                     };
                     if can_dest && !pl.deck.is_empty() {
                         let len = pl.deck.len();
@@ -561,11 +577,18 @@ impl GameState {
                         if can_bench_basic {
                             mask[Action::SelectHand(h_idx as u8).encode()] = true;
                         }
-                    } else if self.turn > 2 {
+                    } else {
+                        // Normal rule (turn > 2 and not played this turn) OR a
+                        // script-granted permission (Forest of Vitality, Boosted
+                        // Evolution, Karrablast/Shelmet, ...).
                         for s_idx in 0..MAX_SLOTS {
                             let sref = SlotRef::from_index(s_idx).unwrap();
                             let slot = get_slot(self, p, sref);
-                            if self.can_evolve_slot(slot, def.id) {
+                            let normal = self.turn > 2 && self.can_evolve_slot(slot, def.id);
+                            let scripted = script_hooks()
+                                .map(|h| (h.query_can_evolve)(self, p, sref, def.id))
+                                .unwrap_or(false);
+                            if normal || scripted {
                                 mask[Action::PlayHandOnSlot {
                                     hand_idx: h_idx as u8,
                                     slot_idx: s_idx as u8,
@@ -997,6 +1020,16 @@ impl GameState {
                         });
                         return Ok(());
                     }
+                    SearchDest::EvolveOnto { slot } => {
+                        let evo_def_id = self.cards[card as usize].def_id;
+                        let cur_turn = self.turn;
+                        let s = get_slot_mut(self, player, slot);
+                        s.pokemon_stack.push(card);
+                        s.played_turn = cur_turn;
+                        s.clear_on_leave_active_or_evolve();
+                        self.pending.push(PendingStep::RunCheckState);
+                        self.trigger_on_evolve(player, slot, evo_def_id);
+                    }
                 }
                 if done {
                     self.pending.pop();
@@ -1193,6 +1226,7 @@ impl GameState {
                     SearchDest::TopDeck => {
                         self.step_ctx.top_deck_selected.push(card);
                     }
+                    SearchDest::EvolveOnto { .. } => {}
                     SearchDest::AttachToOwnPokemon { slot_filter } => {
                         if done {
                             self.pending.pop();
