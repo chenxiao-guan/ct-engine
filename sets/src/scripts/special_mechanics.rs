@@ -11,7 +11,7 @@ use ct_core::effect::{get_slot, get_slot_mut, query_ability_locked, query_max_hp
 use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{GameState, PokemonSlot};
 use ct_core::types::{
-    CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions as SC, Stage,
+    CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     opponent,
 };
 
@@ -36,6 +36,10 @@ pub const CARD_MINUN: CardDefId = 831;
 pub const CARD_PLUSLE: CardDefId = 830;
 pub const CARD_MAGEARNA: CardDefId = 1878;
 pub const CARD_CALAMITOUS_SNOWY_MOUNTAIN: CardDefId = 554;
+pub const CARD_FARIGIRAF_EX: CardDefId = 1104;
+pub const CARD_SYLVEON_PRE: CardDefId = 1736;
+pub const CARD_MILOTIC_EX_SSP: CardDefId = 1567;
+pub const CARD_CARRACOSTA_BLK: CardDefId = 2129;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -112,7 +116,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 28] = [
+    let hook_only: [CardDefId; 32] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -127,6 +131,10 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_AMULET_OF_HOPE,
         CARD_MINUN,
         CARD_MAGEARNA,
+        CARD_FARIGIRAF_EX,
+        CARD_SYLVEON_PRE,
+        CARD_MILOTIC_EX_SSP,
+        CARD_CARRACOSTA_BLK,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -275,14 +283,14 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
 /// Hook 1a: Incoming attack damage filter (Rigid Band, Rock Chestplate, Defiance Vest, Full Metal Lab, Survival Brace).
 pub fn query_incoming_damage(
     state: &GameState,
-    _attacker: PlayerId,
+    attacker: PlayerId,
     target_owner: PlayerId,
     target_slot: SlotRef,
     mut damage: u16,
 ) -> Option<u16> {
     // Shaymin (1936) Flower Curtain: prevent all attack damage to this player's
     // Benched Pokémon that do not have a Rule Box.
-    if target_slot != SlotRef::Active && target_owner != _attacker {
+    if target_slot != SlotRef::Active && target_owner != attacker {
         let target_def = get_slot(state, target_owner, target_slot)
             .top_card()
             .map(|c| card_def(state.cards[c as usize].def_id));
@@ -336,6 +344,35 @@ pub fn query_incoming_damage(
             let max_hp = query_max_hp(state, target_owner, target_slot);
             if damage >= max_hp && max_hp > 10 {
                 damage = max_hp - 10;
+            }
+        }
+    }
+
+    // Damage-only prevention abilities (no effect prevention needed).
+    if attacker != target_owner {
+        if let Some(atk) = state.players[attacker as usize]
+            .active
+            .top_card()
+            .map(|c| card_def(state.cards[c as usize].def_id))
+        {
+            let is_ex = atk.flags.contains(CardFlags::IS_EX);
+            let attacker_has_special_energy = get_slot(state, attacker, SlotRef::Active)
+                .energies
+                .as_slice()
+                .iter()
+                .any(|&e| {
+                    let ed = card_def(state.cards[e as usize].def_id);
+                    ed.kind == CardKind::Energy && !ed.flags.contains(CardFlags::IS_BASIC_ENERGY)
+                });
+            let prevent = match def.id {
+                CARD_FARIGIRAF_EX => atk.stage == Stage::Basic && is_ex,
+                CARD_SYLVEON_PRE => is_ex,
+                CARD_MILOTIC_EX_SSP => atk.flags.contains(CardFlags::IS_TERA),
+                CARD_CARRACOSTA_BLK => attacker_has_special_energy,
+                _ => false,
+            };
+            if prevent {
+                return None;
             }
         }
     }

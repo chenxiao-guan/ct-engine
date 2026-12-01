@@ -23,6 +23,13 @@ const CARD_MINUN: CardDefId = 831;
 const CARD_PLUSLE: CardDefId = 830;
 const CARD_MAGEARNA: CardDefId = 1878;
 const CARD_CALAMITOUS_SNOWY_MOUNTAIN: CardDefId = 554;
+const CARD_FARIGIRAF_EX: CardDefId = 1104;
+const CARD_SYLVEON_PRE: CardDefId = 1736;
+const CARD_MILOTIC_EX_SSP: CardDefId = 1567;
+const CARD_CARRACOSTA_BLK: CardDefId = 2129;
+const CARD_METAPOD_JTG: CardDefId = 1773;
+const CARD_ROGGENROLA_WHT: CardDefId = 2235;
+const CARD_JET_ENERGY: CardDefId = 570;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -287,4 +294,69 @@ fn minun_punishes_opponent_energy_attach_when_plusle_is_in_play() {
     let hooks = script_hooks().expect("standard hooks");
     (hooks.on_energy_attached)(&mut g, 0, SlotRef::Active, CARD_FIRE_ENERGY);
     assert_eq!(g.players[0].active.damage, 20);
+}
+
+
+#[test]
+fn damage_only_prevention_abilities() {
+    init_standard();
+    let hook = script_hooks().expect("standard hooks").query_incoming_damage;
+
+    // Farigiraf ex: no damage from Basic Pokémon ex.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_FARIGIRAF_EX);
+    set_active(&mut g, 1, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), None);
+    set_active(&mut g, 1, CARD_CHARMANDER_OBF);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(100));
+
+    // Sylveon: no damage from Pokémon ex.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SYLVEON_PRE);
+    set_active(&mut g, 1, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), None);
+
+    // Milotic ex: no damage from Tera Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MILOTIC_EX_SSP);
+    set_active(&mut g, 1, CARD_TEAL_MASK_OGERPON_EX_TWM); // Tera
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), None);
+
+    // Carracosta: no damage from attackers with Special Energy.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_CARRACOSTA_BLK);
+    let e = g.players[1].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_JET_ENERGY;
+    g.players[1].active.energies.push(e);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), None);
+}
+
+#[test]
+fn harden_prevents_small_attack_damage_next_turn() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_METAPOD_JTG);
+    let hooks = script_hooks().expect("standard hooks");
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_METAPOD_JTG, 0));
+    assert_eq!(
+        ct_core::effect::resolve_put_damage_hooks(&g, 1, 0, SlotRef::Active, 60, true),
+        None
+    );
+    assert_eq!(
+        ct_core::effect::resolve_put_damage_hooks(&g, 1, 0, SlotRef::Active, 70, true),
+        Some(70)
+    );
+
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ROGGENROLA_WHT);
+    let hooks = script_hooks().expect("standard hooks");
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ROGGENROLA_WHT, 0));
+    assert_eq!(
+        ct_core::effect::resolve_put_damage_hooks(&g, 1, 0, SlotRef::Active, 40, true),
+        None
+    );
+    assert_eq!(
+        ct_core::effect::resolve_put_damage_hooks(&g, 1, 0, SlotRef::Active, 50, true),
+        Some(50)
+    );
 }

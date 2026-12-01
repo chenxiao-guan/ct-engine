@@ -355,6 +355,11 @@ pub fn resolve_put_damage_hooks(
         for m in slot.modifiers.as_slice() {
             match m.kind {
                 ModifierKind::PreventAttackDamageNextTurn => return None,
+                ModifierKind::PreventAttackDamageAtMostNextTurn(max) => {
+                    if damage <= max {
+                        return None;
+                    }
+                }
                 ModifierKind::DamageReductionNextTurn(red) => {
                     damage = damage.saturating_sub(red);
                 }
