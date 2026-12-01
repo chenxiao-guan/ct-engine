@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:23:47.432Z",
+  "generated_at": "2026-12-01T04:26:40.911Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,10 +8,10 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3068,
-    "missing": 142,
+    "implemented": 3071,
+    "missing": 139,
     "by_kind": {
-      "Trainer": 29,
+      "Trainer": 26,
       "Pokemon": 113
     },
     "by_set": {
@@ -37,7 +37,7 @@
         "set": "PAR",
         "name": "Paradox Rift",
         "release": "2023-11-03",
-        "cards": 8,
+        "cards": 7,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1124
@@ -82,9 +82,9 @@
         "set": "SCR",
         "name": "Stellar Crown",
         "release": "2024-09-13",
-        "cards": 8,
-        "seen": 4,
-        "copies": 354,
+        "cards": 7,
+        "seen": 3,
+        "copies": 349,
         "days_before_snapshot": 809
       },
       "SSP": {
@@ -100,7 +100,7 @@
         "set": "PRE",
         "name": "Prismatic Evolutions",
         "release": "2025-01-17",
-        "cards": 7,
+        "cards": 6,
         "seen": 3,
         "copies": 77,
         "days_before_snapshot": 683
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 93,
+    "matched_set_number": 90,
     "matched_name": 42,
     "twinleaf_missing": 7,
     "text_missing": 0,
-    "portable": 12,
-    "needs_core_primitive": 123,
-    "seen_in_limitless": 44,
+    "portable": 11,
+    "needs_core_primitive": 121,
+    "seen_in_limitless": 43,
     "sets": 22
   },
   "primitives": [
@@ -461,26 +461,6 @@
   ],
   "primitive_groups": [
     {
-      "id": "on-damaged-trigger",
-      "title": "On-damaged reactive hook",
-      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
-      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
-      "card_count": 11,
-      "cards": [
-        925,
-        1004,
-        1005,
-        1135,
-        1252,
-        1493,
-        1517,
-        1574,
-        1779,
-        2050,
-        2071
-      ]
-    },
-    {
       "id": "evolve-in-play",
       "title": "Evolve in play / same-turn evolution permission",
       "core": "core/src/engine.rs evolve action + query hook",
@@ -498,6 +478,25 @@
         2337,
         2338,
         2485
+      ]
+    },
+    {
+      "id": "on-damaged-trigger",
+      "title": "On-damaged reactive hook",
+      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
+      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
+      "card_count": 10,
+      "cards": [
+        925,
+        1004,
+        1005,
+        1135,
+        1252,
+        1493,
+        1574,
+        1779,
+        2050,
+        2071
       ]
     },
     {
@@ -737,17 +736,6 @@
       ]
     },
     {
-      "id": "end-of-turn-hook",
-      "title": "End-of-turn / Checkup trigger",
-      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
-      "desc": "Scripts cannot observe \"at the end of your turn\" or Pokémon Checkup; only fixed poison/burn damage runs.",
-      "card_count": 2,
-      "cards": [
-        1386,
-        1764
-      ]
-    },
-    {
       "id": "survive-at-full-hp",
       "title": "KO replacement at full HP",
       "core": "core/src/engine.rs KO resolution",
@@ -778,6 +766,16 @@
       "cards": [
         1081,
         2494
+      ]
+    },
+    {
+      "id": "end-of-turn-hook",
+      "title": "End-of-turn / Checkup trigger",
+      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
+      "desc": "Scripts cannot observe \"at the end of your turn\" or Pokémon Checkup; only fixed poison/burn damage runs.",
+      "card_count": 1,
+      "cards": [
+        1386
       ]
     },
     {
@@ -1308,46 +1306,6 @@
       ],
       "note": null,
       "twinleaf": null
-    },
-    {
-      "id": 936,
-      "name": "Luxurious Cape",
-      "kind": "Trainer",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "166",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "If the Pokémon this card is attached to doesn't have a Rule Box, it gets +100 HP, and if it is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 more Prize card. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
-      "card_text": "If the Pokémon this card is attached to doesn't have a Rule Box, it gets +100 HP, and if it is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 more Prize card. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: query_max_hp (+100 HP) and query_ko_prize_delta (+1 Prize) already exist; add leave-play cleanup.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paradox-rift/luxurious-cape.ts",
-        "class": "LuxuriousCape",
-        "set": "PAR",
-        "number": "166",
-        "name": "Luxurious Cape",
-        "regulation_mark": "G",
-        "text": "If the Pokémon this card is attached to doesn't have a Rule Box, it gets +100 HP, and if it is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 more Prize card. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckHpEffect",
-          "KnockOutEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_TOOL_BLOCKED"
-        ]
-      }
     },
     {
       "id": 948,
@@ -3406,48 +3364,6 @@
       }
     },
     {
-      "id": 1517,
-      "name": "Deluxe Bomb",
-      "kind": "Trainer",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "134",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 5,
-      "our_text": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
-      "card_text": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/deluxe-bomb.ts",
-        "class": "DeluxeBomb",
-        "set": "SCR",
-        "number": "134",
-        "name": "Deluxe Bomb",
-        "regulation_mark": "G",
-        "text": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AfterDamageEffect",
-          "ToolEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "MOVE_CARDS"
-        ]
-      }
-    },
-    {
       "id": 1526,
       "name": "Exeggcute",
       "kind": "Pokemon",
@@ -4475,52 +4391,6 @@
         "prefabs": [
           "MOVE_CARDS",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1764,
-      "name": "Amarys",
-      "kind": "Trainer",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "93",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "Draw 4 cards. At the end of this turn, if you have 5 or more cards in your hand, discard your hand.",
-      "card_text": "Draw 4 cards. At the end of this turn, if you have 5 or more cards in your hand, discard your hand.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "end-of-turn-hook"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-prismatic-evolution/amarys.ts",
-        "class": "Amarys",
-        "set": "PRE",
-        "number": "93",
-        "name": "Amarys",
-        "regulation_mark": "H",
-        "text": "Draw 4 cards. At the end of this turn, if you have 5 or more cards in your hand, discard your hand.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "EndTurnEffect",
-          "TrainerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "ADD_MARKER",
-          "DRAW_CARDS",
-          "HAS_MARKER",
-          "MOVE_CARDS",
-          "REMOVE_MARKER_AT_END_OF_TURN"
         ]
       }
     },

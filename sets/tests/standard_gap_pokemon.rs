@@ -34,6 +34,9 @@ const CARD_LEFTOVERS: CardDefId = 181;
 const CARD_PERILOUS_JUNGLE: CardDefId = 1150;
 const CARD_FROSLAKE: CardDefId = 1209;
 const CARD_MAGMORTAR: CardDefId = 1792;
+const CARD_LUXURIOUS_CAPE: CardDefId = 936;
+const CARD_DELUXE_BOMB: CardDefId = 1517;
+const CARD_AMARYS: CardDefId = 1764;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -417,4 +420,65 @@ fn checkup_froslass_and_magmortar_add_counters() {
     let hooks = script_hooks().expect("standard hooks");
     (hooks.on_checkup)(&mut g);
     assert_eq!(g.players[1].active.damage, 30);
+}
+
+
+#[test]
+fn luxurious_cape_adds_hp_and_prize() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_LUXURIOUS_CAPE);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    let hooks = script_hooks().expect("standard hooks");
+    assert_eq!(
+        (hooks.query_max_hp)(&g, 0, SlotRef::Active, 50),
+        150,
+        "no-Rule-Box holder gets +100 HP"
+    );
+    assert_eq!(
+        (hooks.query_ko_prize_delta)(&g, 0, SlotRef::Active),
+        1,
+        "opponent takes one more Prize"
+    );
+}
+
+#[test]
+fn deluxe_bomb_puts_12_counters_and_discards_itself() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_DELUXE_BOMB);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.players[0].active.damage = 100;
+    let discard_before = g.players[0].discard.len();
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_after_damage)(&mut g, 1, 0, SlotRef::Active, 100);
+    assert_eq!(g.players[1].active.damage, 120);
+    assert!(g.players[0].active.tools.is_empty(), "Tool is discarded");
+    assert_eq!(g.players[0].discard.len(), discard_before + 1);
+}
+
+#[test]
+fn amarys_discards_a_large_hand_at_end_of_turn() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_AMARYS);
+    for _ in 0..4 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.players[0].hand.push(c);
+    }
+    g.step(Action::SelectHand(idx)).unwrap();
+    assert!(g.players[0].hand.len() >= 5);
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_end_turn)(&mut g, 0);
+    assert_eq!(g.players[0].hand.len(), 0, "Amarys empties a 5+ hand");
 }

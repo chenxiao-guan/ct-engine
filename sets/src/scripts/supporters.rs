@@ -46,6 +46,7 @@ const CARD_XEROSICS_MACHINATIONS: CardDefId = 1387;
 const CARD_LACEY: CardDefId = 1522;
 const CARD_CLEMONTS_QUICK_WIT: CardDefId = 1692;
 const CARD_DRASNA: CardDefId = 1698;
+const CARD_AMARYS: CardDefId = 1764;
 const CARD_SURFER: CardDefId = 1712;
 const CARD_FRIENDS_IN_PALDEA: CardDefId = 1766;
 const CARD_LARRYS_SKILL: CardDefId = 1768;
@@ -59,7 +60,7 @@ const CARD_HARLEQUIN: CardDefId = 2271;
 const CARD_PICNICKER: CardDefId = 2318;
 const CARD_CIPHERMANIACS_CODEBREAKING: CardDefId = 1140;
 
-const SCRIPTED_SUPPORTERS: [CardDefId; 41] = [
+const SCRIPTED_SUPPORTERS: [CardDefId; 42] = [
     CARD_DAISYS_HELP,
     CARD_KATY,
     CARD_MIRIAM,
@@ -101,6 +102,7 @@ const SCRIPTED_SUPPORTERS: [CardDefId; 41] = [
     CARD_HARLEQUIN,
     CARD_PICNICKER,
     CARD_CIPHERMANIACS_CODEBREAKING,
+    CARD_AMARYS,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -336,6 +338,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
     match def_id {
         CARD_DAISYS_HELP => {
             primitives::draw_cards(state, player, 2);
+            true
+        }
+        CARD_AMARYS => {
+            // Draw 4; the end-of-turn hand discard is handled by `on_end_turn`.
+            primitives::draw_cards(state, player, 4);
             true
         }
         CARD_NEMONA | CARD_FRIENDS_IN_PALDEA | CARD_CHEREN => {
