@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:37:02.479Z",
+  "generated_at": "2026-12-01T04:41:07.118Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3100,
-    "missing": 110,
+    "implemented": 3105,
+    "missing": 105,
     "by_kind": {
-      "Trainer": 23,
-      "Pokemon": 87
+      "Trainer": 21,
+      "Pokemon": 84
     },
     "by_set": {
       "MEW": {
@@ -73,7 +73,7 @@
         "set": "SFA",
         "name": "Shrouded Fable",
         "release": "2024-08-02",
-        "cards": 6,
+        "cards": 5,
         "seen": 3,
         "copies": 92,
         "days_before_snapshot": 851
@@ -82,9 +82,9 @@
         "set": "SCR",
         "name": "Stellar Crown",
         "release": "2024-09-13",
-        "cards": 5,
-        "seen": 2,
-        "copies": 320,
+        "cards": 4,
+        "seen": 1,
+        "copies": 246,
         "days_before_snapshot": 809
       },
       "SSP": {
@@ -118,7 +118,7 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 12,
+        "cards": 11,
         "seen": 6,
         "copies": 107,
         "days_before_snapshot": 550
@@ -136,7 +136,7 @@
         "set": "WHT",
         "name": "White Flare",
         "release": "2025-07-17",
-        "cards": 6,
+        "cards": 5,
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 502
@@ -167,15 +167,6 @@
         "seen": 1,
         "copies": 466,
         "days_before_snapshot": 382
-      },
-      "ASC": {
-        "set": "ASC",
-        "name": "Ascended Heroes",
-        "release": "2026-01-30",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 305
       },
       "POR": {
         "set": "POR",
@@ -214,14 +205,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 71,
+    "matched_set_number": 66,
     "matched_name": 32,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 96,
-    "seen_in_limitless": 37,
-    "sets": 22
+    "needs_core_primitive": 91,
+    "seen_in_limitless": 36,
+    "sets": 21
   },
   "primitives": [
     {
@@ -499,21 +490,6 @@
       ]
     },
     {
-      "id": "on-ko-trigger",
-      "title": "On-KO reactive hook",
-      "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
-      "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes.",
-      "card_count": 6,
-      "cards": [
-        848,
-        931,
-        1360,
-        1597,
-        1980,
-        2256
-      ]
-    },
-    {
       "id": "opponent-hand-choice",
       "title": "Choose cards from the opponent's hand",
       "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
@@ -526,21 +502,6 @@
         1838,
         2253,
         2345
-      ]
-    },
-    {
-      "id": "prize-delta-context",
-      "title": "Context-aware Prize delta",
-      "core": "core/src/cards.rs query_ko_prize_delta",
-      "desc": "The hook lacks attacker/attack/source context; needed by Hydreigon, Togekiss, Ribombee, Munkidori, Briar, Anthea & Concordia.",
-      "card_count": 6,
-      "cards": [
-        1072,
-        1360,
-        1515,
-        1597,
-        2256,
-        2707
       ]
     },
     {
@@ -602,20 +563,6 @@
       ]
     },
     {
-      "id": "move-energy",
-      "title": "Move / attach Energy between slots",
-      "core": "core/src/pending.rs new PendingStep + engine handler",
-      "desc": "Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass).",
-      "card_count": 5,
-      "cards": [
-        1127,
-        1306,
-        1386,
-        1980,
-        3065
-      ]
-    },
-    {
       "id": "attack-restriction",
       "title": "Per-attack / conditional attack lock",
       "core": "core/src/state.rs ModifierKind + core/src/engine.rs legal_mask",
@@ -627,6 +574,19 @@
         1570,
         1672,
         1870
+      ]
+    },
+    {
+      "id": "move-energy",
+      "title": "Move / attach Energy between slots",
+      "core": "core/src/pending.rs new PendingStep + engine handler",
+      "desc": "Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass).",
+      "card_count": 4,
+      "cards": [
+        1127,
+        1306,
+        1386,
+        3065
       ]
     },
     {
@@ -652,6 +612,18 @@
         182,
         1562,
         1681
+      ]
+    },
+    {
+      "id": "on-ko-trigger",
+      "title": "On-KO reactive hook",
+      "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
+      "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes.",
+      "card_count": 3,
+      "cards": [
+        848,
+        931,
+        1597
       ]
     },
     {
@@ -710,6 +682,17 @@
       "cards": [
         1174,
         1727
+      ]
+    },
+    {
+      "id": "prize-delta-context",
+      "title": "Context-aware Prize delta",
+      "core": "core/src/cards.rs query_ko_prize_delta",
+      "desc": "The hook lacks attacker/attack/source context; needed by Hydreigon, Togekiss, Ribombee, Munkidori, Briar, Anthea & Concordia.",
+      "card_count": 2,
+      "cards": [
+        1072,
+        1597
       ]
     },
     {
@@ -2471,49 +2454,6 @@
       }
     },
     {
-      "id": 1360,
-      "name": "Munkidori ex",
-      "kind": "Pokemon",
-      "set": "SFA",
-      "set_name": "Shrouded Fable",
-      "set_release_date": "2024-08-02",
-      "days_before_snapshot": 851,
-      "number": "37",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, and if you have any Pecharunt ex in play, your opponent takes 1 fewer Prize card.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-ko-trigger",
-        "prize-delta-context"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-shrouded-fable/munkidori-ex.ts",
-        "class": "Munkidoriex",
-        "set": "SFA",
-        "number": "37",
-        "name": "Munkidori ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1363,
       "name": "Genesect",
       "kind": "Pokemon",
@@ -2810,48 +2750,6 @@
         "prompts": [],
         "prefabs": [
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1515,
-      "name": "Briar",
-      "kind": "Trainer",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "132",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 74,
-      "our_text": "You can use this card only if your opponent has exactly 2 Prize cards remaining.\n\nDuring this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card.",
-      "card_text": "You can use this card only if your opponent has exactly 2 Prize cards remaining.\n\nDuring this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "prize-delta-context"
-      ],
-      "note": "Needs attacker context (Tera Pokémon) to decide the +1 Prize.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/briar.ts",
-        "class": "Briar",
-        "set": "SCR",
-        "number": "132",
-        "name": "Briar",
-        "regulation_mark": "H",
-        "text": "You can use this card only if your opponent has exactly 2 Prize cards remaining.\n\nDuring this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect",
-          "TrainerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "MOVE_CARDS"
         ]
       }
     },
@@ -3920,51 +3818,6 @@
       }
     },
     {
-      "id": 1980,
-      "name": "Huntail",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "55",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When 1 of your {W} Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, you may put all Basic {W} Energy attached to that Pokémon into your hand instead of the discard pile.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-ko-trigger",
-        "move-energy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/huntail.ts",
-        "class": "Huntail",
-        "set": "DRI",
-        "number": "55",
-        "name": "Huntail",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "BetweenTurnsEffect",
-          "KnockOutEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "CONFIRMATION_PROMPT",
-          "IS_ABILITY_BLOCKED",
-          "MOVE_CARDS"
-        ]
-      }
-    },
-    {
       "id": 1999,
       "name": "Team Rocket's Ampharos",
       "kind": "Pokemon",
@@ -4563,48 +4416,6 @@
       }
     },
     {
-      "id": 2256,
-      "name": "Hydreigon ex",
-      "kind": "Pokemon",
-      "set": "WHT",
-      "set_name": "White Flare",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "67",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-ko-trigger",
-        "prize-delta-context"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-black-bolt-white-flare/hydreigon-ex.ts",
-        "class": "Hydreigonex",
-        "set": "WHT",
-        "number": "67",
-        "name": "Hydreigon ex",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "BLOCK_RETREAT",
-          "IF_OPPONENTS_POKEMON_KO_BY_ATTACK_DAMAGE_TAKE_MORE_PRIZES",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 2262,
       "name": "Watchog",
       "kind": "Pokemon",
@@ -5043,48 +4854,6 @@
       "primitives": [],
       "note": null,
       "twinleaf": null
-    },
-    {
-      "id": 2707,
-      "name": "Anthea & Concordia",
-      "kind": "Trainer",
-      "set": "ASC",
-      "set_name": "Ascended Heroes",
-      "set_release_date": "2026-01-30",
-      "days_before_snapshot": 305,
-      "number": "182",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "You can use this card only if you have N's Darmanitan, N's Zoroark ex, N's Vanilluxe, N's Klinklang, N's Reshiram, and N's Zekrom in play.\n\nDuring this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your N's Pokémon, take 3 more Prize cards.",
-      "card_text": "You can use this card only if you have N's Darmanitan, N's Zoroark ex, N's Vanilluxe, N's Klinklang, N's Reshiram, and N's Zekrom in play.\n\nDuring this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your N's Pokémon, take 3 more Prize cards.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "prize-delta-context"
-      ],
-      "note": "Needs attacker context (N's Pokémon) to decide the +3 Prize.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-ascended-heroes/anthea-and-concordia.ts",
-        "class": "AntheaAndConcordia",
-        "set": "ASC",
-        "number": "182",
-        "name": "Anthea & Concordia",
-        "regulation_mark": "I",
-        "text": "You can use this card only if you have N's Darmanitan, N's Zoroark ex, N's Vanilluxe, N's Klinklang, N's Reshiram, and N's Zekrom in play.\n\nDuring this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your N's Pokémon, take 3 more Prize cards.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect",
-          "TrainerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "MOVE_CARDS"
-        ]
-      }
     },
     {
       "id": 2785,

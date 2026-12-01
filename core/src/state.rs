@@ -380,4 +380,7 @@ pub struct GameState {
     pub ability_lock_counter: u32,
     #[serde(default)]
     pub event_log: EventLog,
+    /// Player who declared the attack currently resolving (KO prize context).
+    #[serde(default)]
+    pub last_attacker: Option<PlayerId>,
 }
