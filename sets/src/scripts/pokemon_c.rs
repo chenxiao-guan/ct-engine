@@ -880,9 +880,10 @@ const MANDIBUZZ_WHT: CardDefId = 2253;
 const LILLIES_RIBOMBEE_PRSV: CardDefId = 2345;
 const MIRAIDON_SSP: CardDefId = 1594;
 const RIBOMBEE_TEF: CardDefId = 1072;
+const DRILBUR_TEF: CardDefId = 1081;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 400] = [
+const SCRIPTS: [(CardDefId, CardFlags); 401] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1285,6 +1286,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 400] = [
     (LILLIES_RIBOMBEE_PRSV, CardFlags::HAS_ON_EVOLVE_ABILITY),
     (MIRAIDON_SSP, CardFlags::NONE),
     (RIBOMBEE_TEF, CardFlags::NONE),
+    (DRILBUR_TEF, CardFlags::HAS_ON_BENCH_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3728,6 +3730,25 @@ pub fn on_bench(
 ) -> bool {
     let _ = slot;
     match def_id {
+        DRILBUR_TEF => {
+            if deck_has_filter(
+                state,
+                player,
+                CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+            ) {
+                state.pending.push(PendingStep::SearchDeck {
+                    player,
+                    filter: CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+                    remaining: 3,
+                    dest: SearchDest::Discard,
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+                true
+            } else {
+                false
+            }
+        }
         INDEEDEE_SSP => {
             heal_slot(state, player, SlotRef::Active, 30);
             clear_conditions(state, player);

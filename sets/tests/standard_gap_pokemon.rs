@@ -106,6 +106,8 @@ const CARD_GARGANACL_EX: CardDefId = 1472;
 const CARD_HOOTHOOT: CardDefId = 1753;
 const CARD_RIBOMBEE: CardDefId = 1072;
 const CARD_TOGEKISS: CardDefId = 1597;
+const CARD_RISKY_RUINS: CardDefId = 2494;
+const CARD_DRILBUR: CardDefId = 1081;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1200,4 +1202,41 @@ fn condition_immunity_and_prize_bonuses() {
         }
     }
     assert!(seen, "coin flip never produced heads in 100 attempts");
+}
+
+
+#[test]
+fn risky_ruins_and_drilbur_bench_triggers() {
+    init_standard();
+
+    // Risky Ruins: 2 counters on a Basic non-{D} Pokémon placed on the Bench.
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_RISKY_RUINS);
+    let idx = give_to_hand(&mut g, 0, CARD_PIDGEY_OBF);
+    g.step(Action::SelectHand(idx)).unwrap();
+    assert_eq!(g.players[0].bench[0].damage, 20);
+
+    // Drilbur: when played to the Bench, discard up to 3 Basic {F} Energy from deck.
+    let mut g = setup_turn2_p0();
+    let f1 = g.players[0].deck.pop().unwrap();
+    let f2 = g.players[0].deck.pop().unwrap();
+    let f3 = g.players[0].deck.pop().unwrap();
+    for c in [f1, f2, f3] {
+        g.cards[c as usize].def_id = 16; // Basic Fighting Energy (builtin id)
+        g.players[0].deck.push(c);
+    }
+    assert!(card_def(CARD_DRILBUR).flags.contains(ct_core::types::CardFlags::HAS_ON_BENCH_ABILITY));
+    let idx = give_to_hand(&mut g, 0, CARD_DRILBUR);
+    g.step(Action::SelectHand(idx)).unwrap();
+
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, dest, ..
+        }) => {
+            assert_eq!(filter, CardFilter::BasicEnergyOfType(ct_core::types::EnergyType::Fighting));
+            assert_eq!(remaining, 3);
+            assert_eq!(dest, SearchDest::Discard);
+        }
+        other => panic!("expected discard search, got {other:?}"),
+    }
 }

@@ -47,6 +47,8 @@ pub enum SearchDest {
     AttachToOwnPokemon { slot_filter: SlotFilter },
     /// Put the selected card onto the target slot to evolve it.
     EvolveOnto { slot: SlotRef },
+    /// Discard the selected card.
+    Discard,
 }
 
 /// Pure-data destination for cards selected via `SearchDiscard`.

@@ -24,6 +24,7 @@ pub const CARD_LUXURIOUS_CAPE: CardDefId = 936;
 pub const CARD_LEAGUE_HQ: CardDefId = 766;
 pub const CARD_NIGHTTIME_MINE: CardDefId = 2710;
 pub const CARD_FOREST_OF_VITALITY: CardDefId = 2485;
+pub const CARD_RISKY_RUINS: CardDefId = 2494;
 use crate::primitives;
 
 // ---------------------------------------------------------------------------
@@ -61,7 +62,7 @@ const CARD_NS_CASTLE: CardDefId = 1920;
 const CARD_POSTWICK: CardDefId = 1922;
 const CARD_PARADISE_RESORT: CardDefId = 2293;
 
-const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 30] = [
+const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 31] = [
     // Tools (12)
     CARD_BIG_AIR_BALLOON,
     CARD_VITALITY_BAND,
@@ -94,6 +95,7 @@ const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 30] = [
     CARD_LEAGUE_HQ,
     CARD_NIGHTTIME_MINE,
     CARD_FOREST_OF_VITALITY,
+    CARD_RISKY_RUINS,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -148,6 +150,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     cards[CARD_LEAGUE_HQ as usize].zones = ZoneMask::STADIUM;
     cards[CARD_NIGHTTIME_MINE as usize].zones = ZoneMask::STADIUM;
     cards[CARD_FOREST_OF_VITALITY as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_RISKY_RUINS as usize].zones = ZoneMask::STADIUM;
 
     let active_stadiums: [CardDefId; 4] = [
         CARD_TOWN_STORE,

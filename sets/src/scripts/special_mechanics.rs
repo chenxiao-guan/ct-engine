@@ -95,6 +95,7 @@ pub const CARD_GARGANACL_EX: CardDefId = 1472;
 pub const CARD_HOOTHOOT_PRE: CardDefId = 1753;
 pub const CARD_RIBOMBEE_TEF: CardDefId = 1072;
 pub const CARD_TOGEKISS_SSP: CardDefId = 1597;
+pub const CARD_RISKY_RUINS: CardDefId = 2494;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -1560,4 +1561,24 @@ pub fn query_attack_cost(
     } else {
         AttackCostModifier::None
     }
+}
+
+
+/// Global bench-placement trigger: Risky Ruins puts 2 counters on Basic
+/// non-{D} Pokémon placed on either player's Bench.
+pub fn on_bench_placed(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+    let active = matches!(
+        state.stadium,
+        Some((_, st)) if state.cards[st as usize].def_id == CARD_RISKY_RUINS
+    );
+    if !active {
+        return;
+    }
+    let def = card_def(def_id);
+    if def.stage != Stage::Basic || def.energy_type == EnergyType::Darkness {
+        return;
+    }
+    let s = get_slot_mut(state, player, slot);
+    s.damage = s.damage.saturating_add(20);
+    state.pending.push(PendingStep::RunCheckState);
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:00:43.031Z",
+  "generated_at": "2026-12-01T05:04:31.013Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3134,
-    "missing": 76,
+    "implemented": 3136,
+    "missing": 74,
     "by_kind": {
-      "Trainer": 19,
-      "Pokemon": 57
+      "Trainer": 18,
+      "Pokemon": 56
     },
     "by_set": {
       "MEW": {
@@ -55,9 +55,9 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 7,
-        "seen": 2,
-        "copies": 8,
+        "cards": 6,
+        "seen": 1,
+        "copies": 3,
         "days_before_snapshot": 984
       },
       "TWM": {
@@ -150,15 +150,6 @@
         "copies": 0,
         "days_before_snapshot": 1341
       },
-      "MEG": {
-        "set": "MEG",
-        "name": "Mega Evolution",
-        "release": "2025-09-26",
-        "cards": 1,
-        "seen": 1,
-        "copies": 419,
-        "days_before_snapshot": 431
-      },
       "PFL": {
         "set": "PFL",
         "name": "Phantasmal Flames",
@@ -205,14 +196,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 51,
+    "matched_set_number": 49,
     "matched_name": 19,
     "twinleaf_missing": 6,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 63,
-    "seen_in_limitless": 28,
-    "sets": 21
+    "needs_core_primitive": 61,
+    "seen_in_limitless": 26,
+    "sets": 20
   },
   "primitives": [
     {
@@ -608,17 +599,6 @@
       ]
     },
     {
-      "id": "bench-placement-trigger",
-      "title": "Bench-placement event for any player",
-      "core": "core/src/engine.rs place-on-bench + core/src/cards.rs on_bench",
-      "desc": "Risky Ruins / Drilbur need a global \"a Basic Pokémon was placed on the Bench\" event, not a self-ability hook.",
-      "card_count": 2,
-      "cards": [
-        1081,
-        2494
-      ]
-    },
-    {
       "id": "damage-bonus-query",
       "title": "Per-attack damage bonus query",
       "core": "core/src/cards.rs query_outgoing_damage_bonus",
@@ -787,16 +767,6 @@
       "card_count": 1,
       "cards": [
         2262
-      ]
-    },
-    {
-      "id": "search-deck-to-discard",
-      "title": "Search deck into discard pile",
-      "core": "core/src/pending.rs SearchDest",
-      "desc": "Drilbur searches Basic Fighting Energy and discards it.",
-      "card_count": 1,
-      "cards": [
-        1081
       ]
     },
     {
@@ -1331,54 +1301,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1081,
-      "name": "Drilbur",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "85",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 5,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand onto your Bench during your turn, you may search your deck for up to 3 Basic {F} Energy cards and discard them. Then, shuffle your deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "bench-placement-trigger",
-        "search-deck-to-discard"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/drilbur.ts",
-        "class": "Drilbur",
-        "set": "TEF",
-        "number": "85",
-        "name": "Drilbur",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlayPokemonEffect",
-          "PowerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ConfirmPrompt",
-          "ShuffleDeckPrompt"
-        ],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "MOVE_CARDS"
         ]
       }
     },
@@ -3478,49 +3400,6 @@
         "effects": [],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 2494,
-      "name": "Risky Ruins",
-      "kind": "Trainer",
-      "set": "MEG",
-      "set_name": "Mega Evolution",
-      "set_release_date": "2025-09-26",
-      "days_before_snapshot": 431,
-      "number": "127",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 419,
-      "our_text": "Whenever any player puts a Basic non-{D} Pokémon onto their Bench during their turn, place 2 damage counters on that Pokémon.",
-      "card_text": "Whenever any player puts a Basic non-[D] Pokémon onto their Bench, put 2 damage counters on that Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "bench-placement-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-mega-evolution/risky-ruins.ts",
-        "class": "DangerousRuins",
-        "set": "MEG",
-        "number": "127",
-        "name": "Risky Ruins",
-        "regulation_mark": "I",
-        "text": "Whenever any player puts a Basic non-[D] Pokémon onto their Bench, put 2 damage counters on that Pokémon.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlayPokemonEffect",
-          "PlayPokemonFromDeckEffect",
-          "PlayPokemonFromDiscardEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
       }
     },
     {

@@ -182,6 +182,10 @@ pub fn query_condition_immune(
     special_mechanics::query_condition_immune(state, owner, slot, cond)
 }
 
+pub fn on_bench_placed(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+    special_mechanics::on_bench_placed(state, player, slot, def_id);
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

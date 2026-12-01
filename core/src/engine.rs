@@ -290,7 +290,7 @@ impl GameState {
                 } => {
                     let pl = &self.players[player as usize];
                     let can_dest = match dest {
-                        SearchDest::Hand | SearchDest::TopDeck => true,
+                        SearchDest::Hand | SearchDest::TopDeck | SearchDest::Discard => true,
                         SearchDest::Bench => pl.first_empty_bench().is_some(),
                         SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
                             matches_slot_filter(
@@ -384,7 +384,7 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     let pl = &self.players[player as usize];
                     let can_dest = match dest {
-                        SearchDest::Hand | SearchDest::TopDeck => true,
+                        SearchDest::Hand | SearchDest::TopDeck | SearchDest::Discard => true,
                         SearchDest::Bench => pl.first_empty_bench().is_some(),
                         SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
                             matches_slot_filter(
@@ -985,6 +985,8 @@ impl GameState {
                         let slot = &mut self.players[opp as usize].bench[b];
                         slot.pokemon_stack.push(card);
                         slot.played_turn = self.turn;
+                        let def = self.cards[card as usize].def_id;
+                        self.notify_bench_placed(opp, SlotRef::Bench(b as u8), def);
                     }
                 }
                 if remaining <= 1 {
@@ -1071,6 +1073,7 @@ impl GameState {
                         let slot = &mut self.players[player as usize].bench[b_idx];
                         slot.pokemon_stack.push(card);
                         slot.played_turn = self.turn;
+                        self.notify_bench_placed(player, SlotRef::Bench(b_idx as u8), self.cards[card as usize].def_id);
                         if self.players[player as usize].first_empty_bench().is_none() {
                             done = true;
                         }
@@ -1098,6 +1101,9 @@ impl GameState {
                             },
                         });
                         return Ok(());
+                    }
+                    SearchDest::Discard => {
+                        self.players[player as usize].discard.push(card);
                     }
                     SearchDest::EvolveOnto { slot } => {
                         let evo_def_id = self.cards[card as usize].def_id;
@@ -1298,6 +1304,7 @@ impl GameState {
                         let slot = &mut self.players[player as usize].bench[b_idx];
                         slot.pokemon_stack.push(card);
                         slot.played_turn = self.turn;
+                        self.notify_bench_placed(player, SlotRef::Bench(b_idx as u8), self.cards[card as usize].def_id);
                         if self.players[player as usize].first_empty_bench().is_none() {
                             done = true;
                         }
@@ -1306,6 +1313,9 @@ impl GameState {
                         self.step_ctx.top_deck_selected.push(card);
                     }
                     SearchDest::EvolveOnto { .. } => {}
+                    SearchDest::Discard => {
+                        self.players[player as usize].discard.push(card);
+                    }
                     SearchDest::AttachToOwnPokemon { slot_filter } => {
                         if done {
                             self.pending.pop();
@@ -1683,6 +1693,7 @@ impl GameState {
                         slot.pokemon_stack.push(card);
                         slot.played_turn = self.turn;
                         self.trigger_on_bench(p, SlotRef::Bench(b_idx as u8), def_id);
+                        self.notify_bench_placed(p, SlotRef::Bench(b_idx as u8), def_id);
                         Ok(())
                     }
                     CardKind::Trainer => self.play_trainer_from_hand(p, h_idx as usize, def.id),
@@ -1775,6 +1786,12 @@ impl GameState {
             if let Some(hooks) = script_hooks() {
                 (hooks.on_evolve)(self, player, slot, def_id);
             }
+        }
+    }
+
+    fn notify_bench_placed(&mut self, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+        if let Some(hooks) = script_hooks() {
+            (hooks.on_bench_placed)(self, player, slot, def_id);
         }
     }
 
