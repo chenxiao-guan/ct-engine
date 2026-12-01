@@ -120,6 +120,8 @@ pub struct ScriptHooks {
     pub query_retreat_cost: fn(&GameState, PlayerId, u8) -> u8,
     /// Adjust the cost of a specific attack (def id + attack index) for `player`.
     pub query_attack_cost: fn(&GameState, PlayerId, CardDefId, usize) -> AttackCostModifier,
+    /// Global "can't play Item cards" lock (e.g. Tyranitar in the opponent's Active).
+    pub query_cannot_play_items: fn(&GameState, PlayerId) -> bool,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

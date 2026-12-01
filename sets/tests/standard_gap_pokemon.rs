@@ -3,6 +3,7 @@
 
 use ct_core::action::Action;
 use ct_core::cards::{AttackCostModifier, CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
+use ct_core::effect::can_play_trainer;
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
@@ -45,6 +46,14 @@ const CARD_INCINEROAR_EX: CardDefId = 1030;
 const CARD_BLOODMOON: CardDefId = 1297;
 const CARD_AZUMARILL: CardDefId = 1599;
 const CARD_NOIVERN: CardDefId = 1899;
+const CARD_LYCANROC: CardDefId = 1856;
+const CARD_ETHANS_QUILAVA: CardDefId = 1958;
+const CARD_ARVENS_GREEDENT: CardDefId = 2084;
+const CARD_TYRANITAR: CardDefId = 1866;
+const CARD_SPIKY_ENERGY: CardDefId = 1926;
+const CARD_ETHANS_ADVENTURE: CardDefId = 2090;
+const CARD_ARVENS_SANDWICH: CardDefId = 2086;
+const CARD_ULTRA_BALL: CardDefId = 378;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -596,4 +605,90 @@ fn bloodmoon_cost_discount_changes_legal_mask() {
     g.players[1].prizes[0].card = None;
     g.players[1].prizes[1].card = None;
     assert!(g.legal_mask()[Action::Attack(0).encode()]);
+}
+
+
+#[test]
+fn ethans_quilava_searches_a_named_supporter() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ETHANS_QUILAVA);
+    let top = *g.players[0].deck.as_slice().last().unwrap();
+    g.cards[top as usize].def_id = CARD_ETHANS_ADVENTURE;
+
+    assert!(g.legal_mask()[Action::UseAbility(0).encode()]);
+    g.step(Action::UseAbility(0)).unwrap();
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::NameId(2090));
+            assert_eq!(remaining, 1);
+        }
+        other => panic!("expected SearchDeck, got {other:?}"),
+    }
+    let idx = g.players[0]
+        .deck
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_ETHANS_ADVENTURE)
+        .unwrap() as u8;
+    g.step(Action::SelectDeck(idx)).unwrap();
+    assert!(g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .any(|&c| g.cards[c as usize].def_id == CARD_ETHANS_ADVENTURE));
+}
+
+#[test]
+fn arvens_greedent_recovers_named_items() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ARVENS_GREEDENT);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_ARVENS_SANDWICH;
+        g.players[0].discard.push(c);
+    }
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_ARVENS_GREEDENT);
+    match g.pending.top() {
+        Some(PendingStep::SearchDiscard {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::NameId(2086));
+            assert_eq!(remaining, 2);
+        }
+        other => panic!("expected SearchDiscard, got {other:?}"),
+    }
+}
+
+#[test]
+fn lycanroc_attaches_spiky_energy_from_discard() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_LYCANROC);
+    for _ in 0..3 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_SPIKY_ENERGY;
+        g.players[0].discard.push(c);
+    }
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_LYCANROC);
+    assert_eq!(g.players[0].active.energies.len(), 2, "up to 2 Spiky Energy");
+}
+
+#[test]
+fn tyranitar_locks_items_from_the_opponent() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 1, CARD_TYRANITAR);
+    let hooks = script_hooks().expect("standard hooks");
+    assert!((hooks.query_cannot_play_items)(&g, 0));
+    assert!(!(hooks.query_cannot_play_items)(&g, 1), "owner is unaffected");
+    assert!(!can_play_trainer(&g, 0, CARD_ULTRA_BALL));
+
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    assert!(!(hooks.query_cannot_play_items)(&g, 0));
 }

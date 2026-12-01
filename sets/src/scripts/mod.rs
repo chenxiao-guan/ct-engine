@@ -150,6 +150,10 @@ pub fn query_attack_cost(
     special_mechanics::query_attack_cost(state, player, def_id, attack_idx)
 }
 
+pub fn query_cannot_play_items(state: &GameState, player: PlayerId) -> bool {
+    special_mechanics::query_cannot_play_items(state, player)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

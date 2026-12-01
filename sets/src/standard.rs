@@ -219,6 +219,7 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_bench_limit: hook_query_bench_limit,
     query_retreat_cost: hook_query_retreat_cost,
     query_attack_cost: crate::scripts::query_attack_cost,
+    query_cannot_play_items: crate::scripts::query_cannot_play_items,
     query_outgoing_damage_bonus: hook_query_outgoing_damage_bonus,
     query_incoming_damage: crate::scripts::query_incoming_damage,
     on_after_damage: crate::scripts::on_after_damage,
