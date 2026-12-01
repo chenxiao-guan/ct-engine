@@ -54,7 +54,7 @@ const baseOut = path.join(tmp, 'base.rs');
 const rotatedOut = path.join(tmp, 'rotated.rs');
 const newSetOut = path.join(tmp, 'newset.rs');
 
-run(baseOut);
+const baseResult = run(baseOut);
 run(rotatedOut, ['--rotation', 'standard-2026']);
 run(newSetOut, ['--overlay', 'tools/gen_carddb/fixtures/overlays']);
 
@@ -73,6 +73,16 @@ check(
   'checked-in generated_cards.rs is reproducible',
   fs.readFileSync(baseOut, 'utf8') === fs.readFileSync(checkedIn, 'utf8'),
   'run `node tools/gen_carddb/gen_carddb.mjs` if this fails'
+);
+
+const baseManifest = JSON.parse(fs.readFileSync(baseResult.manifest, 'utf8'));
+const blankTrainers = baseManifest.filter(
+  (e) => e.category === 'Trainer' && !(e.effect || '').trim()
+);
+check(
+  'every Standard Trainer needing a script has text',
+  blankTrainers.length === 0,
+  blankTrainers.map((e) => `${e.set} ${e.num} ${e.name}`).join(', ')
 );
 
 check('rotation keeps every ID + name stable', digestIds(base) === digestIds(rotated));

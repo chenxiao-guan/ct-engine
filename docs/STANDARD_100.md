@@ -7,8 +7,8 @@
 
 - 功能标准卡 **3210** 张，已实现 **3044** 张，未实现 **166** 张（宝可梦 127、训练家 39）。
 - twinleaf 映射：**159 / 166**（set+number 114，名称回退 45）；twinleaf 也没有 **7** 张。
-- 文本缺失 **11** 张（tcgdex 空白，twinleaf 有完整 `text`）。
-- 可直接移植（现有原语即可表达）**15** 张；需要新核心原语 **133** 张，聚合为 **39** 组。
+- 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
+- 可直接移植（现有原语即可表达）**17** 张；需要新核心原语 **142** 张，聚合为 **39** 组。
 - 这 166 张里有 **57** 张在 LimitlessTCG 快照中真实出现（共 23 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
@@ -44,7 +44,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 结论：
 
 1. **不是“没人用”**：缺口卡中有相当一部分出现在 1,591 套赛事卡表中；发布会/新系列卡也会先出现在少量卡组里。
-2. **不是“未发售”**：所有能对上 `releaseDate` 的缺口系列都早于快照日期（最新 Delta Reign 也早 25 天）；PR-SV 是促销卡批次，没有单一发售日。也就是说它们都是已上市卡，只是新系列样本少。
+2. **不是“未发售”**：所有能对上 `releaseDate` 的缺口系列都早于快照日期（最新 Delta Reign 也早 25 天）；PR-SV 是促销卡批次，其 releaseDate 只是批次起始日。也就是说它们都是已上市卡，只是新系列样本少。
 3. 覆盖率门禁按“赛事卡位”加权会把新系列和冷门卡稀释掉，这正是用户否定 95% 门禁的原因；本路线图按**卡库全集**收敛到 0 缺口。
 
 > 说明：分类是“文本规则 + 逐卡 overrides”的第一版，刻意偏保守（宁可标成需要原语，也不漏）。
@@ -336,29 +336,17 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
-| B2 | 可直接移植 15 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
+| B2 | 可直接移植 17 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 15 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 133 张按上面的原语组推进。
+> 说明：B2 的 17 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 142 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
 tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/overlays/` 补全，而不是跳过。
 
-| id | 卡 | twinleaf 文件 | twinleaf text |
-| ---: | --- | --- | --- |
-| 3055 | Aarune (DLR 89) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/aarune.ts | Search your deck for up to 3 in any combination of Supporter and Stadium cards, reveal them, and put them into your hand. Then, shuffle your deck. |
-| 3056 | Adventure Lantern (DLR 90) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/adventuring-lantern.ts | Search your deck for a Basic [R] Energy card and a Basic [L] Energy card, reveal them, and put them into your hand. Then, shuffle your deck. |
-| 3057 | Custom Vest (DLR 91) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/custom-vest.ts | If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance). |
-| 3058 | Grisham (DLR 93) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-mega-evolution-promos/grisham.ts | Heal 50 damage from all Pokémon in play (both yours and your opponent's). |
-| 3059 | Legendary Pyroduct (DLR 94) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/legendary-lava-lake-left.ts | Evolution Pokémon in play (both yours and your opponent's) have no Abilities. |
-| 3060 | Legendary Summit (DLR 96) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/legendary-summit-left.ts | Whenever a [C] Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card. |
-| 3061 | Legendary Trench (DLR 98) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/legendary-ocean-trench-left.ts | Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed. |
-| 3062 | Mega Rayquaza Cap (DLR 100) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/mega-rayquaza-cap.ts | The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) |
-| 3063 | Tasty Rice Ball (DLR 101) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/tasty-rice-ball.ts | Heal 30 damage from your Active Pokémon. For each Tasty Rice Ball card (not including this card) in your discard pile, heal 30 more damage. |
-| 3064 | Tate & Liza's Training (DLR 102) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/tate-and-lizas-training.ts | Draw 2 cards. If you drew any cards in this way, and if a Stadium that has "Legendary" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile. |
-| 3065 | Zinnia's Trust (DLR 103) | .cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/zinnias-trust.ts | Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon. |
+当前批次没有文本缺失的卡；11 张 Delta Reign 训练家已由 `tools/gen_carddb/overlays/delta-reign-missing-text.json` 补齐。
 
 ## 5. twinleaf 也没有的卡
 
@@ -533,14 +521,14 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 2785 | Core Memory | Trainer | POR 70 | J | 4 | core-memory.ts | portable | — |
 | 2879 | Transformation Tome | Trainer | CHR 83 | J | 12 | transformation-tome.ts | needs_core_primitive | `play-two-at-once` |
 | 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |
-| 3055 | Aarune | Trainer | DLR 89 | J | 86 | aarune.ts | text_missing | `search-filter-extension` |
-| 3056 | Adventure Lantern | Trainer | DLR 90 | J | 113 | adventuring-lantern.ts | text_missing | `search-filter-extension` |
-| 3057 | Custom Vest | Trainer | DLR 91 | J | 7 | custom-vest.ts | text_missing | `query-damage-reduction` |
-| 3058 | Grisham | Trainer | DLR 93 | J | 6 | grisham.ts | text_missing | `heal-target` |
-| 3059 | Legendary Pyroduct | Trainer | DLR 94 | J | 456 | legendary-lava-lake-left.ts | text_missing | `ability-suppression` |
-| 3060 | Legendary Summit | Trainer | DLR 96 | J | 30 | legendary-summit-left.ts | text_missing | — |
-| 3061 | Legendary Trench | Trainer | DLR 98 | J | 48 | legendary-ocean-trench-left.ts | text_missing | `heal-target` |
-| 3062 | Mega Rayquaza Cap | Trainer | DLR 100 | J | 1 | mega-rayquaza-cap.ts | text_missing | — |
-| 3063 | Tasty Rice Ball | Trainer | DLR 101 | J | 176 | tasty-rice-ball.ts | text_missing | `heal-target` |
-| 3064 | Tate & Liza's Training | Trainer | DLR 102 | J |  | tate-and-lizas-training.ts | text_missing | `trainer-return-to-hand` |
-| 3065 | Zinnia's Trust | Trainer | DLR 103 | J | 30 | zinnias-trust.ts | text_missing | `move-energy` |
+| 3055 | Aarune | Trainer | DLR 89 | J | 86 | aarune.ts | needs_core_primitive | `search-filter-extension` |
+| 3056 | Adventure Lantern | Trainer | DLR 90 | J | 113 | adventuring-lantern.ts | needs_core_primitive | `search-filter-extension` |
+| 3057 | Custom Vest | Trainer | DLR 91 | J | 7 | custom-vest.ts | needs_core_primitive | `query-damage-reduction` |
+| 3058 | Grisham | Trainer | DLR 93 | J | 6 | grisham.ts | needs_core_primitive | `heal-target` |
+| 3059 | Legendary Pyroduct | Trainer | DLR 94 | J | 456 | legendary-lava-lake-left.ts | needs_core_primitive | `ability-suppression` |
+| 3060 | Legendary Summit | Trainer | DLR 96 | J | 30 | legendary-summit-left.ts | portable | — |
+| 3061 | Legendary Trench | Trainer | DLR 98 | J | 48 | legendary-ocean-trench-left.ts | needs_core_primitive | `heal-target` |
+| 3062 | Mega Rayquaza Cap | Trainer | DLR 100 | J | 1 | mega-rayquaza-cap.ts | portable | — |
+| 3063 | Tasty Rice Ball | Trainer | DLR 101 | J | 176 | tasty-rice-ball.ts | needs_core_primitive | `heal-target` |
+| 3064 | Tate & Liza's Training | Trainer | DLR 102 | J |  | tate-and-lizas-training.ts | needs_core_primitive | `trainer-return-to-hand` |
+| 3065 | Zinnia's Trust | Trainer | DLR 103 | J | 30 | zinnias-trust.ts | needs_core_primitive | `move-energy` |
