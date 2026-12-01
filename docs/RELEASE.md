@@ -94,18 +94,52 @@ cargo test --release -p ct-core --test ui_contract
    - 汇总 wheel，生成 `SHA256SUMS`；
    - 将 `contracts/ct-ui/1/` 的 golden JSON（`action-index.json`、`golden-game.json`）
      一并作为 Release asset 上传；
-   - 上传到对应 tag 的 **GitHub Release**（自动 release notes）。
+   - 上传到对应 tag 的 **GitHub Release**（自动 release notes）；
+   - **自动上传 wheel 到 PyPI**（`publish_pypi` job）。
 
-### 可选：TestPyPI
+### PyPI / TestPyPI 凭据
+
+| 索引 | 方式 | 配置 |
+| --- | --- | --- |
+| 正式 PyPI | API token | GitHub secret `PYPI_API_TOKEN`（已配置） |
+| TestPyPI | OIDC trusted publishing（可选） | TestPyPI pending publisher + `testpypi` environment |
+
+正式 PyPI 使用 `pypi` environment + `PYPI_API_TOKEN`。首次发布新项目时 token 需要
+是 **Entire account** 范围（项目还不存在，无法使用 project-scoped token）；首次上传
+成功后建议改成只允许 `ct-engine` 项目的 token。
+
+```bash
+# 重新设置/轮换 token（从标准输入读取，不进入 shell history）
+gh secret set PYPI_API_TOKEN --repo chenxiao-guan/ct-engine < /path/to/pypi-token
+```
+
+TestPyPI 是可选通道，使用 **OIDC trusted publishing**。首次使用前在
+https://test.pypi.org/manage/account/publishing/ 添加 pending publisher：
+
+| 字段 | 值 |
+| --- | --- |
+| PyPI Project Name | `ct-engine` |
+| Owner | `chenxiao-guan` |
+| Repository name | `ct-engine` |
+| Workflow name | `release.yml` |
+| Environment name | `testpypi` |
+
+### 可选：TestPyPI 手动发布
 
 在 Actions 页面手动运行 `release`，勾选 `publish_testpypi`：
 
-- job 使用 `environment: testpypi` + OIDC trusted publishing；
-- 需要先在 TestPyPI 配置该仓库的 trusted publisher；
-- 不配置也不影响正常 tag 发布（TestPyPI job 只在手动勾选时运行）。
+- 只上传 TestPyPI，不创建 GitHub Release（`github-release` 仅 tag push 触发）；
+- 若同时勾选 `publish_pypi`，会按顺序/并行分别发布到两个索引；
+- 同一个版本不能重复上传；需要重发时先 bump `VERSION`。
 
-当前**未发布到 PyPI**；在 ct-arena 开始消费之前，先通过 GitHub Release 的 wheel
-或 TestPyPI 验证安装。等 API 稳定后再决定正式 PyPI 项目名与发布策略。
+手动发布到 PyPI（不创建新 tag，用于补发当前版本）：
+
+```bash
+gh workflow run release.yml --repo chenxiao-guan/ct-engine --ref main \
+  -f publish_pypi=true
+```
+
+> PyPI/TestPyPI 对已存在版本会拒绝上传；补发前确认版本号尚未被占用。
 
 ## 6. 发布检查清单
 
@@ -116,8 +150,11 @@ cargo test --release -p ct-core --test ui_contract
 - [ ] `rotation_drill.mjs` 通过
 - [ ] `node tools/release/version.mjs --check` 通过
 - [ ] Wheel 在干净虚拟环境 `pip install` 成功
-- [ ] `pytest py/tests/test_ct_engine.py py/tests/test_ui_contract.py` 全绿
+- [ ] `pytest py/tests` 全绿
 - [ ] `contracts/ct-ui/1/` 与 `ui_snapshot()` 输出一致
+- [ ] `PYPI_API_TOKEN` 已配置且对当前版本有效
+- [ ] 若使用 TestPyPI：pending publisher 已配置
+- [ ] PyPI / TestPyPI 发布后 `pip install ct-engine==<version>` 可安装（首次发布后）
 - [ ] 若脚本语义变化：`SCRIPT_REVISION` 已 bump
 - [ ] 若核心规则变化：`RULESET_VERSION` 已 bump
 - [ ] README / ARCHITECTURE / UI_PROTOCOL / CT_BENCH / CARD_PIPELINE 已同步

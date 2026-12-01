@@ -205,7 +205,7 @@ ct-engine/
   Python API 生成；`core/tests/ui_contract.rs` 与 `py/tests/test_ui_contract.py` 双向校验。
 - **发布前置**：`VERSION` 单一版本源、`tools/release/version.mjs` 校验、
   `.github/workflows/release.yml` 在 tag 上构建 CPython 3.10–3.13 linux x86_64
-  manylinux wheel 并上传 GitHub Release（可选 TestPyPI）。
+  manylinux wheel，上传 GitHub Release 并发布 PyPI（TestPyPI 可选手动）。
 
 ## 5. 各阶段验收标准（Definition of Done）
 
