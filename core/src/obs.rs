@@ -216,6 +216,9 @@ pub struct ObserverView {
 
     // Opponent's strictly public zones
     pub opp_hand_count: u8,
+    /// Opponent's hand contents when legally revealed this turn.
+    #[serde(default)]
+    pub opp_revealed_hand: Vec<CardDefId>,
     pub opp_deck_count: u8,
     pub opp_discard: Vec<CardDefId>,
     pub opp_lost_zone: Vec<CardDefId>,
@@ -435,6 +438,15 @@ impl GameState {
             my_known_bottom_unordered: me.knowledge.known_bottom_unordered,
             my_search_visible_deck,
             opp_hand_count: op.hand.len() as u8,
+            opp_revealed_hand: if me.revealed_opp_hand_turn == self.turn {
+                op.hand
+                    .as_slice()
+                    .iter()
+                    .map(|&c| self.cards[c as usize].def_id)
+                    .collect()
+            } else {
+                Vec::new()
+            },
             opp_deck_count: op.deck.len() as u8,
             opp_discard: op
                 .discard

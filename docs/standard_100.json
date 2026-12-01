@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:35:51.461Z",
+  "generated_at": "2026-12-01T06:41:24.509Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3195,
-    "missing": 15,
+    "implemented": 3198,
+    "missing": 12,
     "by_kind": {
       "Trainer": 3,
-      "Pokemon": 12
+      "Pokemon": 9
     },
     "by_set": {
       "OBF": {
@@ -64,7 +64,7 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 3,
+        "cards": 2,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 753
@@ -78,24 +78,6 @@
         "copies": 2,
         "days_before_snapshot": 550
       },
-      "BLK": {
-        "set": "BLK",
-        "name": "Black Bolt",
-        "release": "2025-07-17",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 502
-      },
-      "PR-SV": {
-        "set": "PR-SV",
-        "name": "SVP Black Star Promos",
-        "release": "2023-03-31",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 1341
-      },
       "PBL": {
         "set": "PBL",
         "name": "Pitch Black",
@@ -106,14 +88,14 @@
         "days_before_snapshot": 137
       }
     },
-    "matched_set_number": 13,
-    "matched_name": 1,
+    "matched_set_number": 11,
+    "matched_name": 0,
     "twinleaf_missing": 1,
     "text_missing": 0,
-    "portable": 3,
+    "portable": 0,
     "needs_core_primitive": 11,
     "seen_in_limitless": 4,
-    "sets": 10
+    "sets": 8
   },
   "primitives": [
     {
@@ -795,45 +777,6 @@
       }
     },
     {
-      "id": 1609,
-      "name": "Espurr",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "84",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent reveals their hand.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/espurr.ts",
-        "class": "Espurr",
-        "set": "SSP",
-        "number": "84",
-        "name": "Espurr",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "ShowCardsPrompt"
-        ],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1715,
       "name": "Tyme",
       "kind": "Trainer",
@@ -949,80 +892,6 @@
           "SHUFFLE_DECK",
           "WAS_ATTACK_USED"
         ]
-      }
-    },
-    {
-      "id": 2177,
-      "name": "Pidove",
-      "kind": "Pokemon",
-      "set": "BLK",
-      "set_name": "Black Bolt",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "71",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent reveals their hand.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-black-bolt-white-flare/pidove.ts",
-        "class": "Pidove",
-        "set": "BLK",
-        "number": "71",
-        "name": "Pidove",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "ShowCardsPrompt"
-        ],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2347,
-      "name": "Yanma",
-      "kind": "Pokemon",
-      "set": "PR-SV",
-      "set_name": "SVP Black Star Promos",
-      "set_release_date": "2023-03-31",
-      "days_before_snapshot": 1341,
-      "number": "185",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent reveals their hand.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: reveal-only opponent hand.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-aura-seeker/yanma.ts",
-        "class": "Yanma",
-        "set": "M7",
-        "number": "4",
-        "name": "Yanma",
-        "regulation_mark": "J",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": false,
-        "effects": [],
-        "prompts": [],
-        "prefabs": []
       }
     },
     {

@@ -7,7 +7,7 @@
   "objective": "PrizeDifferential",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "77c04ad78eb68eea",
+    "rule_hash": "cd62899725e21060",
     "name": "Dragapult vs N's Zoroark (midgame)",
     "description": "Turn-2+ decision point from the current LimitlessTCG #1 archetype.",
     "source": "ct-engine",
@@ -745,7 +745,8 @@
             "known_deck_top": [],
             "known_deck_bottom": [],
             "known_bottom_unordered": false
-          }
+          },
+          "revealed_opp_hand_turn": 0
         },
         {
           "deck": [
@@ -997,7 +998,8 @@
             "known_deck_top": [],
             "known_deck_bottom": [],
             "known_bottom_unordered": false
-          }
+          },
+          "revealed_opp_hand_turn": 0
         }
       ],
       "stadium": null,

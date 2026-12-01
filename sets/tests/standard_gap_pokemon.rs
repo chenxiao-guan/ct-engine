@@ -175,6 +175,9 @@ const CARD_CHARMANDER: CardDefId = 22;
 const CARD_CHARMELEON_EVO: CardDefId = 955;
 const CARD_DELCATTY: CardDefId = 1127;
 const CARD_ZINNIAS_TRUST: CardDefId = 3065;
+const CARD_ESPURR: CardDefId = 1609;
+const CARD_PIDOVE: CardDefId = 2177;
+const CARD_YANMA: CardDefId = 2347;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -2085,4 +2088,28 @@ fn delcatty_and_zinnia_move_energy() {
     assert_eq!(g.players[0].active.top_card().map(|c| g.cards[c as usize].def_id), Some(CARD_PIDGEY_OBF));
     assert_eq!(g.players[0].active.energies.len(), 1);
     assert_eq!(g.players[0].bench[0].energies.len(), 0);
+}
+
+
+#[test]
+fn reveal_hand_attacks_expose_opponent_hand() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ESPURR);
+    assert!(g.observe_view(0).opp_revealed_hand.is_empty());
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ESPURR, 0));
+    assert!(!g.observe_view(0).opp_revealed_hand.is_empty());
+
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PIDOVE);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PIDOVE, 0));
+    assert!(!g.observe_view(0).opp_revealed_hand.is_empty());
+
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_YANMA);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_YANMA, 0));
+    assert_eq!(g.players[1].active.damage, 20);
+    assert!(!g.observe_view(0).opp_revealed_hand.is_empty());
 }

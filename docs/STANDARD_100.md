@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3195** 张，未实现 **15** 张（宝可梦 12、训练家 3）。
-- twinleaf 映射：**14 / 15**（set+number 13，名称回退 1）；twinleaf 也没有 **1** 张。
+- 功能标准卡 **3210** 张，已实现 **3198** 张，未实现 **12** 张（宝可梦 9、训练家 3）。
+- twinleaf 映射：**11 / 12**（set+number 11，名称回退 0）；twinleaf 也没有 **1** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**3** 张；需要新核心原语 **11** 张，聚合为 **10** 组。
-- 这 15 张里有 **4** 张在 LimitlessTCG 快照中真实出现（共 10 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**0** 张；需要新核心原语 **11** 张，聚合为 **10** 组。
+- 这 12 张里有 **4** 张在 LimitlessTCG 快照中真实出现（共 8 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -17,14 +17,12 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 
 | 系列 | 名称 | 发售日 | 距快照 | 缺口卡 | 快照中出现 | 总使用量 |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| BLK | Black Bolt | 2025-07-17 | 502 天 | 1 | 0 | 0 |
 | DRI | Destined Rivals | 2025-05-30 | 550 天 | 2 | 1 | 2 |
 | OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 1 | 0 | 0 |
 | PAF | Paldean Fates | 2024-01-26 | 1040 天 | 2 | 0 | 0 |
 | PBL | Pitch Black | 2026-07-17 | 137 天 | 1 | 1 | 8 |
-| PR-SV | SVP Black Star Promos | 2023-03-31 | 1341 天 | 1 | 0 | 0 |
 | SFA | Shrouded Fable | 2024-08-02 | 851 天 | 1 | 1 | 1 |
-| SSP | Surging Sparks | 2024-11-08 | 753 天 | 3 | 0 | 0 |
+| SSP | Surging Sparks | 2024-11-08 | 753 天 | 2 | 0 | 0 |
 | TEF | Temporal Forces | 2024-03-22 | 984 天 | 2 | 1 | 3 |
 | TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 1 | 0 | 0 |
 
@@ -120,11 +118,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
-| B2 | 可直接移植 3 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
+| B2 | 可直接移植 0 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 3 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 11 张按上面的原语组推进。
+> 说明：B2 的 0 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 11 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -152,10 +150,7 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1206 | Milotic | Pokemon | TWM 50 | H |  | milotic.ts | needs_core_primitive | `card-return-lock` |
 | 1373 | Eevee | Pokemon | SFA 50 | H | 1 | eevee.ts | needs_core_primitive | `search-filter-extension` |
 | 1562 | Scovillain ex | Pokemon | SSP 37 | H |  | scovillain-ex.ts | needs_core_primitive | `query-weakness-type` |
-| 1609 | Espurr | Pokemon | SSP 84 | H |  | espurr.ts | portable | — |
 | 1715 | Tyme | Trainer | SSP 190 | H |  | tyme.ts | needs_core_primitive | `opponent-guess` |
 | 1941 | Team Rocket's Blipbug | Pokemon | DRI 15 | I | 2 | **无** | twinleaf_missing | `look-at-prizes` |
 | 2075 | Team Rocket's Persian ex | Pokemon | DRI 150 | I |  | team-rockets-persian-ex.ts | needs_core_primitive | `attack-copy`, `deck-order` |
-| 2177 | Pidove | Pokemon | BLK 71 | I |  | pidove.ts | portable | — |
-| 2347 | Yanma | Pokemon | PR-SV 185 | H |  | yanma.ts | portable | — |
 | 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |

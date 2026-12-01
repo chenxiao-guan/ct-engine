@@ -293,6 +293,9 @@ pub struct PlayerState {
     pub modifiers: ModList<16>,
     #[serde(default)]
     pub knowledge: PlayerKnowledge,
+    /// Turn on which this player last revealed the opponent's hand.
+    #[serde(default)]
+    pub revealed_opp_hand_turn: u16,
 }
 
 impl Default for PlayerState {
@@ -326,6 +329,7 @@ impl PlayerState {
             mulligans: 0,
             modifiers: ModList::new(),
             knowledge: PlayerKnowledge::new(),
+            revealed_opp_hand_turn: 0,
         }
     }
 

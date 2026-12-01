@@ -913,9 +913,12 @@ const ILLUMISE_TWM: CardDefId = 1166;
 const PALAFIN_EX_TWM: CardDefId = 1217;
 const PALAFIN_TWM: CardDefId = 1216;
 const DELCATTY_TEF: CardDefId = 1127;
+const ESPURR_SSP: CardDefId = 1609;
+const PIDOVE_BLK: CardDefId = 2177;
+const YANMA_PRSV: CardDefId = 2347;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 433] = [
+const SCRIPTS: [(CardDefId, CardFlags); 436] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1351,6 +1354,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 433] = [
     (PALAFIN_EX_TWM, CardFlags::NONE),
     (PALAFIN_TWM, CardFlags::NONE),
     (DELCATTY_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (ESPURR_SSP, CardFlags::NONE),
+    (PIDOVE_BLK, CardFlags::NONE),
+    (YANMA_PRSV, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3861,6 +3867,17 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Espurr / Pidove: reveal the opponent's hand.
+        (ESPURR_SSP, 0) | (PIDOVE_BLK, 0) => {
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            true
+        }
+        // Yanma: 20 damage and reveal the opponent's hand.
+        (YANMA_PRSV, 0) => {
+            hit(state, attacker, 20);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            true
+        }
         // Pangoro (DRI 118) Torment: lock one of the Defending Pokémon's attacks.
         (PANGORO_DRI, 0) => {
             hit(state, attacker, 30);
