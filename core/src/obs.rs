@@ -292,6 +292,8 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::EvolveFromDeckChoose { .. }) => 36,
         Some(PendingStep::MoveEnergyAny { .. }) => 37,
         Some(PendingStep::LookAtOpponentPrize { .. }) => 38,
+        Some(PendingStep::ChooseRevealedAttack { .. }) => 39,
+        Some(PendingStep::ExecuteCopiedAttack { .. }) => 40,
         Some(PendingStep::RunCheckState) => 27,
         Some(PendingStep::FinishEndTurn) => 28,
     }

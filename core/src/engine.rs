@@ -616,6 +616,19 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::ChooseRevealedAttack { player } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    for (pos, &c) in self.step_ctx.top_deck_selected.as_slice().iter().enumerate() {
+                        let def = card_def(self.cards[c as usize].def_id);
+                        if def.kind != CardKind::Pokemon {
+                            continue;
+                        }
+                        for a in 0..def.attacks.len() {
+                            mask[Action::SelectNumber((pos * 4 + a) as u8).encode()] = true;
+                        }
+                    }
+                    let _ = player;
+                }
                 PendingStep::LookAtOpponentPrize { player } => {
                     let opp = opponent(player);
                     for i in 0..PRIZE_COUNT {
@@ -688,7 +701,8 @@ impl GameState {
                 | PendingStep::DiscardHandAndDraw { .. }
                 | PendingStep::DealAccumulatedDamage { .. }
                 | PendingStep::RunCheckState
-                | PendingStep::FinishEndTurn => {}
+                | PendingStep::FinishEndTurn
+                | PendingStep::ExecuteCopiedAttack { .. } => {}
             }
             return mask;
         }
@@ -1164,6 +1178,26 @@ impl GameState {
             }
             (PendingStep::ChooseAttackLock { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::ChooseRevealedAttack { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                self.return_revealed_to_deck();
+                Ok(())
+            }
+            (PendingStep::ChooseRevealedAttack { player }, Action::SelectNumber(n)) => {
+                let pos = (n / 4) as usize;
+                let atk_idx = (n % 4) as usize;
+                let Some(card) = self.step_ctx.top_deck_selected.get(pos) else {
+                    return Ok(());
+                };
+                let source = self.cards[card as usize].def_id;
+                if atk_idx >= card_def(source).attacks.len() {
+                    return Ok(());
+                }
+                self.return_revealed_to_deck();
+                self.pending.pop();
+                self.execute_copied_attack(player, source, atk_idx);
                 Ok(())
             }
             (PendingStep::LookAtOpponentPrize { player }, Action::SelectNumber(n)) => {
@@ -2399,6 +2433,21 @@ impl GameState {
         self.resolve_attack_data(attacker, def_id, atk, attack_idx);
     }
 
+    fn return_revealed_to_deck(&mut self) {
+        let mut cards = [0u8; 16];
+        let n = self.step_ctx.top_deck_selected.as_slice().len();
+        cards[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+        self.step_ctx.top_deck_selected.clear();
+        if n == 0 {
+            return;
+        }
+        let owner = self.cards[cards[0] as usize].owner;
+        for &c in &cards[..n] {
+            self.players[owner as usize].deck.push(c);
+        }
+        self.shuffle_player_deck(owner);
+    }
+
     fn execute_copied_attack(
         &mut self,
         attacker: PlayerId,
@@ -2772,6 +2821,13 @@ impl GameState {
                         per_count.saturating_mul(self.step_ctx.last_count as u16),
                     );
                     self.deal_active_damage(attacker, total);
+                }
+                PendingStep::ExecuteCopiedAttack {
+                    attacker,
+                    source_def,
+                    attack_idx,
+                } => {
+                    self.execute_copied_attack(attacker, source_def, attack_idx as usize);
                 }
                 PendingStep::RunCheckState => {
                     self.run_check_state();

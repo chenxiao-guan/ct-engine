@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:58:50.178Z",
+  "generated_at": "2026-12-01T07:05:35.776Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3204,
-    "missing": 6,
+    "implemented": 3207,
+    "missing": 3,
     "by_kind": {
       "Trainer": 2,
-      "Pokemon": 4
+      "Pokemon": 1
     },
     "by_set": {
       "OBF": {
@@ -24,32 +24,14 @@
         "copies": 0,
         "days_before_snapshot": 1208
       },
-      "PAF": {
-        "set": "PAF",
-        "name": "Paldean Fates",
-        "release": "2024-01-26",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 1040
-      },
       "TEF": {
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 2,
+        "cards": 1,
         "seen": 1,
         "copies": 3,
         "days_before_snapshot": 984
-      },
-      "DRI": {
-        "set": "DRI",
-        "name": "Destined Rivals",
-        "release": "2025-05-30",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 550
       },
       "PBL": {
         "set": "PBL",
@@ -61,14 +43,14 @@
         "days_before_snapshot": 137
       }
     },
-    "matched_set_number": 6,
+    "matched_set_number": 3,
     "matched_name": 0,
     "twinleaf_missing": 0,
     "text_missing": 0,
     "portable": 0,
-    "needs_core_primitive": 6,
+    "needs_core_primitive": 3,
     "seen_in_limitless": 2,
-    "sets": 5
+    "sets": 3
   },
   "primitives": [
     {
@@ -312,12 +294,9 @@
       "title": "Attack copying",
       "core": "core/src/engine.rs execute_attack + new PendingStep",
       "desc": "Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.",
-      "card_count": 4,
+      "card_count": 1,
       "cards": [
-        969,
-        1059,
-        1080,
-        2075
+        1080
       ]
     },
     {
@@ -338,16 +317,6 @@
       "card_count": 1,
       "cards": [
         765
-      ]
-    },
-    {
-      "id": "deck-order",
-      "title": "Look at / reorder N cards of a deck",
-      "core": "core/src/pending.rs new PendingStep",
-      "desc": "Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck.",
-      "card_count": 1,
-      "cards": [
-        2075
       ]
     }
   ],
@@ -392,92 +361,6 @@
       }
     },
     {
-      "id": 969,
-      "name": "Mime Jr.",
-      "kind": "Pokemon",
-      "set": "PAF",
-      "set_name": "Paldean Fates",
-      "set_release_date": "2024-01-26",
-      "days_before_snapshot": 1040,
-      "number": "31",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent chooses an attack from 1 of their Pokémon in play. Use the chosen attack as this attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paldean-fates/mime-jr.ts",
-        "class": "MimeJr",
-        "set": "PAF",
-        "number": "31",
-        "name": "Mime Jr.",
-        "regulation_mark": "G",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COPY_ATTACK_FROM_POKEMON_LIST",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1059,
-      "name": "Mr. Mime",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "63",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent reveals their hand. You may use the effect of a Supporter card you find there as the effect of this attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/mr-mime.ts",
-        "class": "MrMime",
-        "set": "TEF",
-        "number": "63",
-        "name": "Mr. Mime",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AddSpecialConditionsEffect",
-          "TrainerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt"
-        ],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1080,
       "name": "Relicanth",
       "kind": "Pokemon",
@@ -516,55 +399,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 2075,
-      "name": "Team Rocket's Persian ex",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "150",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Reveal the top 10 cards of your opponent's deck. You may choose an attack from a Pokémon you find there and use it as this attack. Shuffle the revealed cards into your opponent's deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy",
-        "deck-order"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/team-rockets-persian-ex.ts",
-        "class": "TeamRocketsPersianex",
-        "set": "DRI",
-        "number": "150",
-        "name": "Team Rocket's Persian ex",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [
-          "ShowCardsPrompt"
-        ],
-        "prefabs": [
-          "ADD_CONFUSION_TO_PLAYER_ACTIVE",
-          "AFTER_ATTACK",
-          "COPY_ATTACK_FROM_POKEMON_LIST",
-          "MOVE_CARDS",
-          "SHUFFLE_DECK",
-          "WAS_ATTACK_USED"
         ]
       }
     },

@@ -183,6 +183,9 @@ const CARD_MILOTIC: CardDefId = 1206;
 const CARD_SCOVILLAIN_EX: CardDefId = 1562;
 const CARD_CHARMELEON_EFFECT: CardDefId = 955;
 const CARD_EEVEE: CardDefId = 1373;
+const CARD_PERSIAN_EX: CardDefId = 2075;
+const CARD_MIME_JR: CardDefId = 969;
+const CARD_MR_MIME: CardDefId = 1059;
 const CARD_DIPPLIN: CardDefId = 1174;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
@@ -2217,4 +2220,54 @@ fn charmeleon_effect_shield_and_eevee_distinct_energy() {
         .map(|&c| g.cards[c as usize].def_id)
         .collect();
     assert!(hand_defs.contains(&0) && hand_defs.contains(&1) && hand_defs.contains(&2));
+}
+
+
+#[test]
+fn persian_mime_jr_and_mr_mime() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Persian ex: reveal top 10 and copy an attack, then shuffle them back.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PERSIAN_EX);
+    let top = g.players[1].deck.pop().unwrap();
+    g.cards[top as usize].def_id = CARD_PIDGEY_OBF;
+    g.players[1].deck.push(top);
+    let deck_before = g.players[1].deck.len();
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PERSIAN_EX, 0));
+    assert!(matches!(g.pending.top(), Some(PendingStep::ChooseRevealedAttack { .. })));
+    assert!(!g.step_ctx.top_deck_selected.is_empty());
+    let pos = g
+        .step_ctx
+        .top_deck_selected
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_PIDGEY_OBF)
+        .unwrap();
+    g.step(Action::SelectNumber((pos * 4) as u8)).unwrap();
+    assert!(g.step_ctx.top_deck_selected.is_empty());
+    assert_eq!(g.players[1].deck.len(), deck_before);
+
+    // Mime Jr.: the opponent's Active attack is scheduled for execution.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MIME_JR);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_MIME_JR, 0));
+    match g.pending.top() {
+        Some(PendingStep::ExecuteCopiedAttack { source_def, .. }) => {
+            assert_eq!(source_def, CARD_PIDGEY_OBF)
+        }
+        other => panic!("expected ExecuteCopiedAttack, got {other:?}"),
+    }
+
+    // Mr. Mime: reveal hand and use a Supporter effect found there.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MR_MIME);
+    let supp = g.players[1].hand.get(0).unwrap();
+    g.cards[supp as usize].def_id = CARD_TYME;
+    let mon = g.players[1].hand.get(1).unwrap();
+    g.cards[mon as usize].def_id = CARD_PIDGEY_OBF;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_MR_MIME, 0));
+    assert_eq!(g.players[0].revealed_opp_hand_turn, g.turn);
 }

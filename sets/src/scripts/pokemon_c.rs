@@ -918,9 +918,12 @@ const PIDOVE_BLK: CardDefId = 2177;
 const YANMA_PRSV: CardDefId = 2347;
 const ROCKETS_BLIPBUG_DRI: CardDefId = 1941;
 const EEVEE_SFA: CardDefId = 1373;
+const ROCKETS_PERSIAN_EX_DRI: CardDefId = 2075;
+const MIME_JR_TWM: CardDefId = 969;
+const MR_MIME_TWM: CardDefId = 1059;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 438] = [
+const SCRIPTS: [(CardDefId, CardFlags); 441] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1361,6 +1364,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 438] = [
     (YANMA_PRSV, CardFlags::NONE),
     (ROCKETS_BLIPBUG_DRI, CardFlags::NONE),
     (EEVEE_SFA, CardFlags::NONE),
+    (ROCKETS_PERSIAN_EX_DRI, CardFlags::NONE),
+    (MIME_JR_TWM, CardFlags::NONE),
+    (MR_MIME_TWM, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3877,6 +3883,61 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Team Rocket's Persian ex (DRI 116) Haughty Order: reveal the top 10 of
+        // the opponent's deck, choose a Pokémon's attack there and use it, then
+        // shuffle those cards back.
+        (ROCKETS_PERSIAN_EX_DRI, 0) => {
+            let opp = opponent(attacker);
+            state.step_ctx.top_deck_selected.clear();
+            let n = state.players[opp as usize].deck.len().min(10);
+            for _ in 0..n {
+                let c = state.players[opp as usize].deck.pop().unwrap();
+                state.step_ctx.top_deck_selected.push(c);
+            }
+            state.pending.push(PendingStep::ChooseRevealedAttack {
+                player: attacker,
+            });
+            true
+        }
+        // Mime Jr. (TWM 30) Mimed Games: the opponent chooses an attack from one
+        // of their Pokémon in play; auto-pick the Active's attack.
+        (MIME_JR_TWM, 0) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                let n = card_def(source).attacks.len();
+                if n > 0 {
+                    let idx = state.rng.gen_range(n);
+                    state.pending.push(PendingStep::ExecuteCopiedAttack {
+                        attacker,
+                        source_def: source,
+                        attack_idx: idx as u8,
+                    });
+                }
+            }
+            true
+        }
+        // Mr. Mime (TWM 64) Look-Alike Show: reveal the opponent's hand and use
+        // the effect of a Supporter found there.
+        (MR_MIME_TWM, 0) => {
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            let opp = opponent(attacker);
+            let supp = state.players[opp as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .find(|&&c| {
+                    card_def(state.cards[c as usize].def_id).trainer_kind
+                        == Some(ct_core::types::TrainerKind::Supporter)
+                })
+                .copied();
+            if let Some(c) = supp {
+                let sid = state.cards[c as usize].def_id;
+                if let Some(h) = ct_core::cards::script_hooks() {
+                    (h.play_trainer)(state, attacker, sid);
+                }
+            }
+            true
+        }
         // Eevee (SFA 50): search up to 3 Basic Energy of different types.
         (EEVEE_SFA, 0) => {
             if !state.players[attacker as usize].deck.is_empty() {
