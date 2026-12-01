@@ -406,6 +406,16 @@ async function main() {
   let skippedInteractive = 0;
   let skippedUnplayable = 0;
   const mismatches: DiffRecord[] = [];
+  // "ct-engine resolved what twinleaf asked about" — invisible to state comparison.
+  let interactionShape = 0;
+  const interactionCases: {
+    ctId: number;
+    card: string;
+    set: string;
+    num: string;
+    detail: string;
+    direction: string;
+  }[] = [];
 
   const buildTlBoard = (opts: {
     p0Active: Card;
@@ -557,9 +567,25 @@ async function main() {
         skippedUnplayable++;
         continue;
       }
-      if (handler.sawInteractivePrompt || ctAfter.drained_steps > 0) {
-        // Interactive prompts (SearchDeck / ChoosePokemon / DiscardHand) can pick different indices,
-        // so only compare non-interactive cards strictly here, OR check basic invariants
+      // Twinleaf asked and ct-engine resolved silently (or the reverse) is a rules
+      // divergence: a state comparison cannot see a prompt that never happened.
+      if (handler.sawInteractivePrompt !== (ctAfter.pending !== null) && ctAfter.drained_steps === 0) {
+        interactionShape++;
+        interactionCases.push({
+          ctId: info.id!,
+          card: tl.name,
+          set: tl.set,
+          num: tl.setNumber,
+          detail: 'trainer',
+          direction: handler.sawInteractivePrompt
+            ? 'twinleaf-prompted/ct-silent'
+            : 'ct-prompted/twinleaf-silent',
+        });
+        continue;
+      }
+      if (handler.sawInteractivePrompt || ctAfter.pending !== null || ctAfter.drained_steps > 0) {
+        // Both engines prompt: the picked indices may differ, so the post-state is
+        // not directly comparable here.
         skippedInteractive++;
         continue;
       }
@@ -669,7 +695,21 @@ async function main() {
           skippedUnplayable++;
           continue;
         }
-        if (handler.sawInteractivePrompt || ctAfter.drained_steps > 0) {
+        if (handler.sawInteractivePrompt !== (ctAfter.pending !== null) && ctAfter.drained_steps === 0) {
+          interactionShape++;
+          interactionCases.push({
+            ctId: info.id!,
+            card: tl.name,
+            set: tl.set,
+            num: tl.setNumber,
+            detail: `atk[${atkIdx}]`,
+            direction: handler.sawInteractivePrompt
+              ? 'twinleaf-prompted/ct-silent'
+              : 'ct-prompted/twinleaf-silent',
+          });
+          continue;
+        }
+        if (handler.sawInteractivePrompt || ctAfter.pending !== null || ctAfter.drained_steps > 0) {
           skippedInteractive++;
           continue;
         }
@@ -718,6 +758,7 @@ async function main() {
   console.log(`Total cases probed : ${tested}`);
   console.log(`Comparable (determ): ${comparable}  (PASS=${passed} [${pct}%], MISMATCH=${mismatches.length})`);
   console.log(`Skipped            : coin_flip=${skippedCoin}, interactive=${skippedInteractive}, unplayable=${skippedUnplayable}`);
+  console.log(`Interaction shape  : ${interactionShape} (engines disagree on whether the card asks)`);
 
   const reportPath = path.resolve(__dirname, 'oracle_report.json');
   fs.writeFileSync(
@@ -731,6 +772,8 @@ async function main() {
         skippedCoin,
         skippedInteractive,
         skippedUnplayable,
+        interactionShape,
+        interactionCases,
         mismatches,
       },
       null,
