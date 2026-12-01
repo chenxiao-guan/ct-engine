@@ -8,48 +8,116 @@
 
 # ct-engine
 
-基于 Rust 编写的高性能、确定性、无头（Headless）Pokémon TCG 规则与 AI 研究引擎，提供零拷贝 Python（`PyO3`）绑定，面向强化学习、树搜索与不完全信息博弈研究。
+基于 Rust 编写的确定性、无头（Headless）Pokémon TCG **标准赛制**规则引擎，提供零拷贝 Python（`PyO3`）绑定，面向强化学习、树搜索与不完全信息博弈研究。
 
-## 当前状态与性能实测
+引擎只负责规则本身，不打包卡图美术、前端客户端，也不包含任何游戏服务器自动化脚本。
+
+---
+
+## 当前支持范围
+
+### 卡池
+
+| 分类 | 标准卡数量 | 已实现行为 |
+| :--- | ---: | ---: |
+| 宝可梦（基础 / 1 阶 / 2 阶） | 2,856 | 2,856 |
+| 训练家 — 物品 | 107 | 107 |
+| 训练家 — 支援者 | 121 | 121 |
+| 训练家 — 竞技场 | 44 | 44 |
+| 训练家 — 宝可梦道具 | 60 | 60 |
+| 特殊能量 | 22 | 22 |
+| **功能卡合计** | **3,210** | **3,210（100%）** |
+
+卡库共 3,229 个 `CardDefId`：3,210 张功能卡，外加 19 个内置探针卡 / 基础能量 ID。
+
+卡牌数据由 [`tcgdex/cards-database`](https://github.com/tcgdex/cards-database) 生成，并用 `NEEDS_SCRIPT` / `IS_ROTATED` 标记缺口与轮替状态。全部 ID 中：
+
+- **2,158 张有手写脚本**，其余为纯数据招式与可完全降级的普通宝可梦；
+- **481 张带特性**，共注册 **4,320 个招式定义**；
+- 覆盖 336 张 `ex`、45 张三奖 Mega ex、5 张太晶、29 张 ACE SPEC、8 张 TM 道具、11 张化石、22 张古代、24 张未来、2 张特性封锁卡。
+
+### 赛事覆盖
+
+标准卡池已全部实现：**3,210 / 3,210 张功能卡**，`meta_report` 以 `unimplemented == 0` 作为硬门禁。
+
+仓库同时保留可复现的 LimitlessTCG 快照（7 场近期标准赛事、1,591 套卡表、20 个代表流派）作为回归基线：
+
+- 赛事卡位覆盖率 **100%**，即 **1,200 / 1,200** 个卡位具备完整行为；
+- 赛事中出现的 **701 / 701** 张不同卡牌已实现；
+- 未实现队列为空；后续出现缺口会直接反映在 `cargo run --release --example meta_report`。
+
+内置可直接使用的卡组包括 `Charizard/Pidgeot`、`Dragapult`、`Gardevoir`、`Raging Bolt/Ogerpon`，以及 20 个 LimitlessTCG 代表流派（Dragapult、N's Zoroark、Mega Rayquaza、Basic Box、Slowking、Mega Excadrill、Mega Lucario、Greninja 等）。任意 60 张卡组均可通过 PTCGL 卡表文本导入。
+
+### 规则与机制
+
+| 维度 | 已支持内容 |
+| :--- | :--- |
+| 赛制 | 双人标准赛制、60 张卡组、6 张奖赏卡 |
+| 开局 | 掷硬币、调牌（Mulligan）与补抽、放置战斗/备战宝可梦、布置奖赏卡 |
+| 回合流程 | 抽牌 → 主阶段 → 攻击 → 结束；先手第一回合不抽牌；牌库抽空判负；回合间 Pokémon Checkup |
+| 卡牌类型 | 基础 / 1 阶 / 2 阶宝可梦，`ex` / Mega ex / 太晶 / 古代 / 未来 / 化石，物品、支援者、竞技场、宝可梦道具（含 ACE SPEC、TM），基础能量与特殊能量 |
+| 主阶段动作 | 放基础宝可梦到备战区、进化（含神奇糖果）、贴基础能量、贴道具、使用物品 / 支援者 / 竞技场、发动特性、支付撤退代价换人、攻击、每回合一次竞技场效果 |
+| 伤害管道 | 三层严格隔离：招式伤害 → 弱点后 / 狙击备战伤害 → 伤害指示物；弱点 ×2、抵抗 −30；太晶备战免伤；入场减伤与完全防伤；反伤 |
+| 特殊状态 | 中毒、灼伤、睡眠、麻痹、混乱，含回合间结算顺序与撤退 / 进化时自动清除 |
+| 奖赏与胜负 | `ex` 2 奖、Mega ex 3 奖、奖赏数量修正、突然死亡、对手无场上宝可梦与牌库抽空判胜 |
+| 效果原语 | 牌库 / 弃牌堆检索、看顶 N 张、磨牌、洗回并抽牌、拉人 / 换人、能量加速、放置与移动伤害指示物、弃牌回收、神奇糖果、物品锁、特性锁、备战区上限变化、TM 招式 |
+| 修饰器 | 明确的过期标签：`EndOfTurn`、`WhileActive`、`UntilLeaveActiveOrEvolve`、`WhileInPlay` |
+| 轮替 | `current` = G+H+I+J、`standard-2026` = H+I+J、`standard-2027` = I+J；轮替只翻转标志位，卡牌 ID 永不移动 |
+| 卡组合法性 | 60 张总数、同名 4 张上限、ACE SPEC 每副 1 张、轮替卡拒绝、PTCGL 卡表解析 |
+
+### AI 与研究接口
+
+- **双视角观测**：`observe_view` 严格迷雾隔离；`omniscient_view` 提供上帝视角，供非对称 Critic / 信念网络使用。
+- **定长张量**：`encode_obs`（326 个 `f32`）、`encode_obs_ids`（107 个 `i32`，可直接接 `nn.Embedding`）、`encode_omniscient`（390 个 `f32`）。
+- **内置合法记牌器**：`PlayerKnowledge` 跟踪已知奖赏池与已知牌库顶 / 底，不泄露具体槽位；任何洗牌都会清空记忆。
+- **分权限事件流**：64 条定长环缓冲，按视角脱敏。
+- **隐藏信息重采样**：`determinize(viewer, prior, seed)` 仅依据观察者已知事实重建合法世界。
+- **快速前瞻**：`probe_actions` 借助亚微秒级状态克隆批量试探全部合法动作。
+- **无 GIL 向量化训练**：`BatchEnv(n_games=512, threads=16)` 通过 Rayon 并行推进，观测、掩码、奖励与终局标志直接写入预分配的 NumPy Buffer。
+- **Gymnasium 封装**：`PTCGEnv`（单席位 / 自博弈 / 策略回调）与 `PTCGVectorEnv`。
+- **对齐 `cabt` 的元数据**：`all_card_data()`、`all_attacks()`、`search_begin()`。
+
+### 确定性回放与评测
+
+- `ct-replay/1` — 完整对局回放，逐步状态摘要、RNG 与隐藏牌序全部锁定并可逐步验证。
+- `ct-scenario/1` — 任意残局快照，加载时校验 `rule_hash`。
+- `ct-bench/1` — 残局快照 + 目标（`Win` / `PrizeDifferential` / `MaxDamage` / `Survive`）+ 动作预算 + 可选黄金动作线；评分器不依赖任何模型。
+- `ct-ui/1` — 只读 UI 协议：`UiSnapshot`、语义化 `UiAction` 描述、增量事件游标、`PendingStep` 描述。FastAPI/Socket.IO server 与 Web UI 位于独立仓库 **ct-arena**。
+
+### 性能门禁
 
 | 指标 | 门禁要求 | 实测结果 |
 | :--- | :--- | :--- |
-| `sizeof(GameState)` | 常驻 L1 缓存、热路径零堆分配 | **7,072 bytes** |
-| 单核 `GameState::clone()` 延迟 | `< 1.0 µs` | **0.156 µs** (`155.6 ns`) |
-| 单核完整对局吞吐 | `>= 5,000 games/s` | **~10,900 games/s**（`~2.21M steps/s`） |
-| Python `BatchEnv(n_games=512, threads=16)` | `>= 500,000 steps/s` | **~3,320,000 steps/s**（无 GIL、零拷贝 NumPy） |
+| `sizeof(GameState)` | 常驻 L1 缓存、热路径零堆分配 | **7,408 bytes** |
+| 单核 `GameState::clone()` 延迟 | `< 1.0 µs` | **0.166 µs**（`166.2 ns`） |
+| 单核完整对局吞吐 | `>= 5,000 games/s` | **~12,700 games/s**（`~2.57M steps/s`） |
+| Python `BatchEnv(n_games=512, threads=16)` | `>= 500,000 steps/s` | **~2,930,000 steps/s**（无 GIL、零拷贝 NumPy） |
 
-**M4 核心交付：**
-
-- **3,229 个卡牌 ID**（3,210 张功能卡 + 19 个内置/基础能量 ID），显式标记 `NEEDS_SCRIPT` 与 `IS_ROTATED`；**3,044 / 3,210** 张具备完整行为（脚本 + 纯数据招式 + 钩子型反应卡）。
-- **LimitlessTCG 赛事管线**：可复现抓取 7 场近期标准赛事 / 1,591 套卡表，沉淀 20 个代表流派；赛事卡位覆盖率 **96.75%**，并自动生成“未实现高频单卡队列”。
-- **ID 稳定的轮替 + Overlay**：`tools/gen_carddb/rotation.json` 提供 current（G+H+I+J）与 standard-2026（H+I+J）配置，切换只改变标志位；`rotation_drill.mjs` 证明旧卡 ID 永不漂移、新系列只追加。
-- **`CT-Bench`**：`ct-scenario/1` 残局快照、`ct-replay/1` 动作回放（逐步状态摘要）、无模型依赖的评分器与 CLI（Rust + Python）。
-- **工程化**：Maturin Wheel、GitHub Actions（Rust 测试、10 万局全卡池 Fuzz、轮替演练、Python Wheel）、中英文档。
-
-**里程碑进度：**
-- **M1（已完成）**：确定性 `ct-core` 核心规则状态机、三层伤害管道、纯数据待办指令栈（`PendingStep`）、不变量自检器与 10 万局随机模糊测试。
-- **M2（已完成）**：`ct-sets` 标准环境卡库（`tcgdex` 数据管线）、可复用效果原语库、主流标准 Meta 卡组以及 `twinleafgg` 双引擎差分对拍。
-- **M3（已完成）**：面向 AI 与研究的引擎能力层——严格迷雾隔离视角 `observe_view` 与上帝视角 `omniscient_view`、内置合法记牌器（`PlayerKnowledge` / Prize Tracker）、分权限事件流 `EventLog`、合法隐藏信息重采样 `determinize`、极速动作前瞻 `probe_actions`、对齐官方 `cabt` 的元数据与搜索接口，以及无 GIL PyO3 `BatchEnv` 与 Gymnasium 封装。
-- **M4（已完成，#5）**：完整标准环境卡池覆盖（LimitlessTCG 赛事卡位覆盖率 **96.75%**）、ID 稳定的轮替/Overlay 管线、确定性 `ct-replay/1` + `ct-bench/1` 评测协议与 `pip install` Wheel 打包。
-- **M5（引擎侧已完成，#6）**：`ct-ui/1` 只读 UI 协议——`UiSnapshot`、语义化 `UiAction` 描述、增量 `EventLog` 与 `PendingStep` 提示描述。FastAPI/Socket.IO server、Twinleaf 适配与 Web UI 拆分到独立仓库 **ct-arena**。
+---
 
 ## 仓库目录结构
 
-- [`core/`](core/)（`ct-core`）：纯 Rust 确定性规则状态机、Effect 总线、待办指令栈、合法记牌器与事件流（`knowledge.rs`）、双视角观测与静态元数据（`obs.rs`）、`determinize` 与 `probe_actions`（`search.rs`）、不变量自检器、Fuzzer、基准测试与终端试玩 CLI。
-- [`sets/`](sets/)（`ct-sets`）：标准环境卡牌数据库、静态脚本钩子、效果原语库、PTCGL 卡表解析器、主流 Meta 卡组（`Charizard/Pidgeot`、`Dragapult`、`Gardevoir`、`RagingBolt/Ogerpon`）以及 20 个 LimitlessTCG 代表流派、轮替合法性、确定性回放与 `CT-Bench` 评分器。
-- [`py/`](py/)（`ct_engine`）：PyO3 原生扩展、无 GIL 多线程零拷贝 `BatchEnv`、单局 `Game` 与对齐 `cabt` 的接口（`all_card_data`、`all_attacks`、`search_begin`），以及 Gymnasium 封装（`PTCGEnv`、`PTCGVectorEnv`）。
-- [`tools/`](tools/)：`tcgdex` 卡库生成器 + 轮替/Overlay 管线、LimitlessTCG 快照构建器，以及 `twinleafgg` 双引擎差分对拍。
-- [`bench/`](bench/)：随仓库托管的 `CT-Bench` 残局用例、黄金分数与可验证回放。
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：架构设计、内存布局、迷雾隔离契约与各阶段验收标准。
-- [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md)：`ct-ui/1` UI 协议、Python API、与 `ct-arena` 的任务边界及 gap 清单。
-- [`docs/CT_BENCH.md`](docs/CT_BENCH.md)：回放/快照/评分协议与外部 AI 接入方式。
-- [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md)：轮替配置、Overlay、Limitless 快照与贡献门禁。
+- [`core/`](core/)（`ct-core`）：纯 Rust 确定性状态机——Effect 总线、待办指令栈、合法记牌器与事件流（`knowledge.rs`）、双视角观测与元数据（`obs.rs`）、`determinize` / `probe_actions`（`search.rs`）、不变量自检、Fuzzer、基准测试、终端试玩 CLI，以及 `ct-ui/1` 编码器（`ui.rs`）。
+- [`sets/`](sets/)（`ct-sets`）：标准环境卡牌数据库、静态脚本钩子、效果原语库、PTCGL 卡表解析器、内置 Meta 卡组、轮替合法性、确定性回放与 CT-Bench 评分器。
+- [`py/`](py/)（`ct_engine`）：PyO3 原生扩展、无 GIL `BatchEnv`、单局 `Game` 与对齐 `cabt` 的接口，以及 Gymnasium 封装。
+- [`tools/`](tools/)：`tcgdex` 卡库生成器 + 轮替 / Overlay 管线、LimitlessTCG 快照构建器、`twinleafgg` 双引擎差分对拍，以及发布工具。
+- [`bench/`](bench/)：随仓库托管的 CT-Bench 残局用例、黄金分数与可验证回放。
 - [`contracts/ct-ui/1/`](contracts/ct-ui/1/)：供 `ct-arena` CI 消费的跨仓 golden JSON。
+
+文档：
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：状态模型、内存布局、迷雾隔离契约、不变量规则与验收标准。
+- [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md)：`ct-ui/1` 协议、Python API 与 `ct-arena` 的任务边界。
+- [`docs/CT_BENCH.md`](docs/CT_BENCH.md)：回放 / 快照 / 评分协议与外部 AI 接入方式。
+- [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md)：卡库生成、轮替配置、Overlay、赛事快照与贡献门禁。
+- [`docs/RELEASE.md`](docs/RELEASE.md)：构建、版本来源、契约 fixture 与 tag 发布流程。
+
+---
 
 ## 快速验证
 
 ### Rust 核心与卡组测试
+
 ```bash
 cargo test --release
 cargo run --release --example fuzz -- 100000
@@ -57,7 +125,8 @@ cargo run --release --example bench
 cargo run --release --example cli_play
 ```
 
-### M4 门禁
+### 全卡池门禁
+
 ```bash
 # 全卡池 10 万局随机 Fuzz + legal_mask 双向契约
 cargo run --release --example fuzz_all_pool -- 100000
@@ -73,7 +142,8 @@ cargo run --release --example ctbench -- run bench/cases
 cargo run --release --example ctbench -- score bench/cases/dragapult-midgame.json
 ```
 
-### Python 绑定与 `BatchEnv` 吞吐测试（M3）
+### Python 绑定与 `BatchEnv` 吞吐测试
+
 ```bash
 uv venv .venv && uv pip install --python .venv/bin/python maturin numpy gymnasium pytest
 VIRTUAL_ENV=$PWD/.venv .venv/bin/maturin develop --release -m py/Cargo.toml
@@ -81,6 +151,7 @@ VIRTUAL_ENV=$PWD/.venv .venv/bin/maturin develop --release -m py/Cargo.toml
 ```
 
 ### Python 端 `CT-Bench`
+
 ```python
 import json
 import ct_engine
@@ -96,6 +167,7 @@ print(ct_engine.bench_score(case, actions))
 ```
 
 ### Python 最小使用示例
+
 ```python
 import numpy as np
 import ct_engine
@@ -119,6 +191,8 @@ actions = np.empty((512,), dtype=np.int64)
 vec.sample_legal_actions(seed=1, out=actions)
 obs, rewards, dones, info = vec.step(actions)
 ```
+
+---
 
 ## 致谢
 

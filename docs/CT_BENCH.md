@@ -1,6 +1,6 @@
 # CT-Bench：确定性回放与引擎级评测协议
 
-`CT-Bench` 是 `ct-engine` 在 M4 引入的**无模型依赖**评测层。它解决三个问题：
+`CT-Bench` 是 `ct-engine` 的**无模型依赖**评测层。它解决三个问题：
 
 1. **可复现**：任何残局/对局都能以纯 JSON 保存并在另一台机器、另一进程精确重放；
 2. **可验证**：规则集版本、初始状态、每一步动作、状态摘要全部锁定，篡改会被拒绝；
@@ -26,7 +26,7 @@
 {
   "format": "ct-replay/1",
   "rule_hash": "2028fe36b4fd5b0e",
-  "engine_version": "0.2.0",
+  "engine_version": "0.2.1",
   "seed": 42,
   "deck0": [1284, 1285, "..."],
   "deck1": [1868, 1869, "..."],
@@ -44,7 +44,7 @@
 ```
 
 - `initial_state` 是完整 `GameState`，包含 RNG 内部状态、隐藏牌序、奖赏布局，因此不依赖任何外部随机源；
-- `steps[i].action` 是 `Action::encode()` 的平铺索引（动作空间 `N_ACTIONS = 801`）；
+- `steps[i].action` 是 `Action::encode()` 的平铺索引（动作空间 `N_ACTIONS = 802`）；
 - `state_digest` 是对执行该动作后的 `GameState` JSON 做 FNV-1a 的 16 位十六进制摘要；
 - `result` 记录终局快照，验证时会与重放结果比对。
 

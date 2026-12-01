@@ -8,48 +8,116 @@
 
 # ct-engine
 
-High-performance, deterministic, headless Pokémon TCG rules & AI research engine written in Rust, with zero-copy Python (`PyO3`) bindings for reinforcement learning, tree search, and game-theoretic research.
+A deterministic, headless Pokémon TCG **Standard** rules engine written in Rust, with zero-copy Python (`PyO3`) bindings for reinforcement learning, tree search, and imperfect-information research.
 
-## Status & Performance
+The engine owns the rules; it does not ship card artwork, a client, or any game-server automation.
+
+---
+
+## What it supports today
+
+### Card pool
+
+| Category | Standard cards | Behaviour implemented |
+| :--- | ---: | ---: |
+| Pokémon (Basic / Stage 1 / Stage 2) | 2,856 | 2,856 |
+| Trainer — Item | 107 | 107 |
+| Trainer — Supporter | 121 | 121 |
+| Trainer — Stadium | 44 | 44 |
+| Trainer — Tool | 60 | 60 |
+| Special Energy | 22 | 22 |
+| **Total functional cards** | **3,210** | **3,210 (100%)** |
+
+3,229 `CardDefId`s in total: 3,210 functional Standard cards plus 19 built-in probe / basic-energy IDs.
+
+Card data is generated from [`tcgdex/cards-database`](https://github.com/tcgdex/cards-database) and flagged with `NEEDS_SCRIPT` / `IS_ROTATED`. Across the full ID set:
+
+- **2,158 cards have hand-written scripts**; the rest are pure-data attacks and vanilla Pokémon lowered into `AttackExtra` variants.
+- **481 cards have abilities**, **4,320 attacks** are registered.
+- Notable card classes present: 336 `ex`, 45 three-prize Mega ex, 5 Tera, 29 ACE SPEC, 8 TM Tools, 11 Fossil cards, 22 Ancient, 24 Future, 2 ability lockers.
+
+### Tournament coverage
+
+The full Standard pool is implemented: **3,210 / 3,210 functional cards**, with `meta_report` enforcing `unimplemented == 0`.
+
+A reproducible LimitlessTCG snapshot (7 recent Standard events, 1,591 decklists, 20 representative archetypes) is kept as a regression baseline:
+
+- **100%** of tournament card slots resolve to implemented behaviour — **1,200 / 1,200**.
+- **701 / 701** unique cards seen in those events are implemented.
+- The unimplemented-card queue is empty; any new gap shows up in `cargo run --release --example meta_report`.
+
+Built-in playable decks include `Charizard/Pidgeot`, `Dragapult`, `Gardevoir`, `Raging Bolt/Ogerpon`, plus the 20 LimitlessTCG archetypes (Dragapult, N's Zoroark, Mega Rayquaza, Basic Box, Slowking, Mega Excadrill, Mega Lucario, Greninja, and more). Arbitrary 60-card decks can be imported from PTCGL decklist text.
+
+### Rules and mechanics
+
+| Area | Supported |
+| :--- | :--- |
+| Format | Two-player Standard, 60-card decks, 6 prizes |
+| Setup | Coin flip, mulligans + bonus draws, active/bench placement, prize layout |
+| Turn flow | Draw → main → attack → end; no draw on turn 1; deck-out loss; Pokémon Checkup |
+| Card types | Basic / Stage 1 / Stage 2 Pokémon, `ex` / Mega ex / Tera / Ancient / Future / Fossil, Item, Supporter, Stadium, Tool (incl. ACE SPEC, TM), Basic and Special Energy |
+| Main-phase actions | Bench Basics, evolve (incl. Rare Candy), attach Basic Energy, attach Tools, play Items / Supporters / Stadiums, use abilities, retreat with energy discard, attack, use Stadium once per turn |
+| Damage pipeline | Three isolated layers: attack damage → post-weakness / bench snipe damage → damage counters; weakness ×2, resistance −30; Tera bench shield; incoming damage shields and prevention; recoil |
+| Special conditions | Poison, burn, sleep, paralysis, confusion, with checkup order and automatic clearing on retreat / evolve |
+| Prizes and win | ex 2 prizes, Mega ex 3 prizes, prize-count modifiers, sudden death, no-Pokémon and deck-out wins |
+| Effect toolkit | Deck / discard search, top-N look, mill, shuffle-and-draw, gust / switch, energy acceleration, damage-counter placement and movement, discard recovery, Rare Candy, item lock, ability lock, bench-limit changes, TM attacks |
+| Modifiers | Explicit lifetime tags: `EndOfTurn`, `WhileActive`, `UntilLeaveActiveOrEvolve`, `WhileInPlay` |
+| Rotation | Profiles `current` = G+H+I+J, `standard-2026` = H+I+J, `standard-2027` = I+J; rotation only flips flags, IDs never move |
+| Legality | 60-card count, 4-copy rule, ACE SPEC one-per-deck, rotated-card rejection, PTCGL decklist parsing |
+
+### AI and research interfaces
+
+- **Dual-perspective observation** — `observe_view` is strictly fog-of-war; `omniscient_view` is a ground-truth oracle for critics and belief models.
+- **Fixed-shape tensors** — `encode_obs` (326 `f32`), `encode_obs_ids` (107 `i32`, ready for `nn.Embedding`), `encode_omniscient` (390 `f32`).
+- **Built-in card counter** — `PlayerKnowledge` tracks the known prize pool and known deck top / bottom without leaking slot order; any shuffle clears it.
+- **Visibility-filtered event log** — 64-event fixed ring buffer with per-viewer redaction.
+- **Hidden-information resampling** — `determinize(viewer, prior, seed)` rebuilds a legal world from what the viewer knows.
+- **Fast lookahead** — `probe_actions` clones sub-microsecond states and summarises every legal action.
+- **GIL-free vectorised training** — `BatchEnv(n_games=512, threads=16)` writes observations, masks, rewards and done flags straight into pre-allocated NumPy buffers via Rayon.
+- **Gymnasium wrappers** — `PTCGEnv` (single seat / self-play / callback policies) and `PTCGVectorEnv`.
+- **`cabt`-aligned metadata** — `all_card_data()`, `all_attacks()`, `search_begin()`.
+
+### Deterministic replay and evaluation
+
+- `ct-replay/1` — full game replay with per-step state digests, RNG and hidden ordering, verified step by step.
+- `ct-scenario/1` — arbitrary endgame snapshot locked to a `rule_hash`.
+- `ct-bench/1` — snapshot + objective (`Win`, `PrizeDifferential`, `MaxDamage`, `Survive`) + action budget + optional golden line; scorer is model-independent.
+- `ct-ui/1` — read-only UI protocol: `UiSnapshot`, semantic `UiAction` descriptors, incremental event cursor, `PendingStep` descriptions. The FastAPI/Socket.IO server and Web UI live in the separate **ct-arena** repository.
+
+### Performance gates
 
 | Metric | Gate | Measured |
 | :--- | :--- | :--- |
-| `sizeof(GameState)` | L1-resident, zero heap alloc | **7,072 bytes** |
-| Single-core `GameState::clone()` | `< 1.0 µs` | **0.156 µs** (`155.6 ns`) |
-| Single-core full-game throughput | `>= 5,000 games/s` | **~10,900 games/s** (`~2.21M steps/s`) |
-| Python `BatchEnv(n_games=512, threads=16)` | `>= 500,000 steps/s` | **~3,320,000 steps/s** (GIL-free, zero-copy NumPy) |
+| `sizeof(GameState)` | L1-resident, zero heap allocation | **7,408 bytes** |
+| Single-core `GameState::clone()` | `< 1.0 µs` | **0.166 µs** (`166.2 ns`) |
+| Single-core full-game throughput | `>= 5,000 games/s` | **~12,700 games/s** (`~2.57M steps/s`) |
+| Python `BatchEnv(n_games=512, threads=16)` | `>= 500,000 steps/s` | **~2,930,000 steps/s** (GIL-free, zero-copy NumPy) |
 
-**Milestones:**
-- **M1 (Done)**: Deterministic `ct-core` rules state machine, 3-layer damage pipeline, pending-step stack, invariant checker & fuzzer.
-- **M2 (Done)**: `ct-sets` Standard card database (`tcgdex` pipeline), reusable effect primitives, mainstream Standard meta decks, and `twinleafgg` differential testing harness.
-- **M3 (Done)**: AI & research capability layer — strict fog-of-war `observe_view` + oracle `omniscient_view`, built-in legal card-counter (`PlayerKnowledge` / Prize Tracker), visibility-filtered `EventLog`, `determinize` hidden-info resampling, `probe_actions` lookahead, `cabt`-aligned metadata/search APIs, and GIL-free PyO3 `BatchEnv` + Gymnasium wrappers.
-- **M4 (Done, #5)**: Full Standard card pool coverage (96.75% of LimitlessTCG tournament card slots), ID-stable rotation/overlay pipeline, deterministic `ct-replay/1` + `ct-bench/1` protocol, and `pip install` wheel packaging.
-- **M5 (Engine side done, #6)**: `ct-ui/1` read-only UI protocol — `UiSnapshot`, semantic `UiAction` descriptors, incremental `EventLog`, and `PendingStep` descriptions. The FastAPI/Socket.IO server, Twinleaf adapter, and Web UI live in the separate **ct-arena** repository.
+---
 
-**M4 highlights**
+## Workspace layout
 
-- **3,229 card IDs** (`3,210` functional Standard cards + 19 builtin/base-energy IDs) with explicit `NEEDS_SCRIPT` / `IS_ROTATED` flags. `3,044` of `3,210` functional cards are behaviourally implemented (scripts + pure-data attacks + hook-only reactive cards).
-- **LimitlessTCG meta pipeline**: a reproducible snapshot of 7 recent Standard events / 1,591 decklists; 20 representative archetypes; **96.75%** of tournament card slots implemented; a ranked *unimplemented-card queue* is generated automatically.
-- **ID-stable rotation + overlays**: `tools/gen_carddb/rotation.json` profiles (current `G+H+I+J`, `standard-2026` `H+I+J`) only flip flags; `tools/gen_carddb/rotation_drill.mjs` proves existing IDs never move and a new series appends cleanly.
-- **`CT-Bench`**: rule-hash-locked `ct-scenario/1` endgame snapshots, `ct-replay/1` action replays with per-step state digests, and a model-independent scorer/CLI (Rust + Python).
-- **Packaging**: Maturin wheel, GitHub Actions matrix (Rust, 100k full-pool fuzz, rotation drill, Python wheel), bilingual docs.
+- [`core/`](core/) (`ct-core`) — pure-Rust deterministic state machine: effect bus, pending-step stack, card counter and event log (`knowledge.rs`), dual-perspective observations and metadata (`obs.rs`), `determinize` / `probe_actions` (`search.rs`), invariants, fuzzer, benchmark, interactive CLI, and the `ct-ui/1` encoder (`ui.rs`).
+- [`sets/`](sets/) (`ct-sets`) — Standard card database, static script hooks, reusable effect primitives, PTCGL parser, built-in meta decks, rotation legality, deterministic replay, and CT-Bench scoring.
+- [`py/`](py/) (`ct_engine`) — PyO3 extension, GIL-free `BatchEnv`, single-game `Game` and `cabt`-aligned APIs, Gymnasium wrappers.
+- [`tools/`](tools/) — `tcgdex` card generator with rotation / overlay pipeline, LimitlessTCG snapshot builder, `twinleafgg` differential harness, and release tooling.
+- [`bench/`](bench/) — checked-in CT-Bench endgame cases with golden scores and verifiable replays.
+- [`contracts/ct-ui/1/`](contracts/ct-ui/1/) — cross-repository golden JSON fixtures for `ct-arena` CI.
 
-## Workspace Layout
+Documentation:
 
-- [`core/`](core/) (`ct-core`): Pure-Rust deterministic game state machine, effect bus, explicit pending-step stack, legal card-counter & event log (`knowledge.rs`), dual-perspective observations & metadata (`obs.rs`), `determinize` & `probe_actions` (`search.rs`), invariant checker, fuzzer, benchmark, and interactive CLI.
-- [`sets/`](sets/) (`ct-sets`): Standard card database, static script hooks, reusable effect primitives, PTCGL decklist parser, mainstream meta decks (`Charizard/Pidgeot`, `Dragapult`, `Gardevoir`, `RagingBolt/Ogerpon`) plus 20 LimitlessTCG meta archetypes, rotation legality, deterministic replay, and `CT-Bench` scoring.
-- [`py/`](py/) (`ct_engine`): PyO3 native extension, GIL-free multi-threaded zero-copy `BatchEnv`, single-game `Game` & `cabt`-aligned APIs (`all_card_data`, `all_attacks`, `search_begin`), and Gymnasium wrappers (`PTCGEnv`, `PTCGVectorEnv`).
-- [`tools/`](tools/): `tcgdex` card database generator + rotation/overlay pipeline, LimitlessTCG snapshot builder, and the `twinleafgg` differential-testing harness.
-- [`bench/`](bench/): Checked-in `CT-Bench` endgame cases with golden scores and verifiable replays.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): Architecture, memory layout, fog-of-war contract, and milestone DoD.
-- [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md): `ct-ui/1` UI protocol, Python API, ownership boundary with `ct-arena`, and gap list.
-- [`docs/CT_BENCH.md`](docs/CT_BENCH.md): Replay/scenario/scoring protocol and external-agent integration.
-- [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md): Rotation profiles, overlays, Limitless meta snapshots, and contribution gates.
-- [`contracts/ct-ui/1/`](contracts/ct-ui/1/): Cross-repository golden JSON fixtures for `ct-arena` CI.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — state model, memory layout, fog-of-war contract, invariant rules, and acceptance criteria.
+- [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md) — `ct-ui/1` protocol, Python API, and the ownership boundary with `ct-arena`.
+- [`docs/CT_BENCH.md`](docs/CT_BENCH.md) — replay / scenario / scoring protocol and external-agent integration.
+- [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md) — card generation, rotation profiles, overlays, tournament snapshots, and contribution gates.
+- [`docs/RELEASE.md`](docs/RELEASE.md) — build, version source, fixtures, and tag release flow.
 
-## Quick Verification
+---
 
-### Rust Core & Sets
+## Quick verification
+
+### Rust core and sets
+
 ```bash
 cargo test --release
 cargo run --release --example fuzz -- 100000
@@ -57,7 +125,8 @@ cargo run --release --example bench
 cargo run --release --example cli_play
 ```
 
-### M4 Gates
+### Pool-wide gates
+
 ```bash
 # Full-pool random fuzz (100k games) + legal_mask totality
 cargo run --release --example fuzz_all_pool -- 100000
@@ -73,14 +142,16 @@ cargo run --release --example ctbench -- run bench/cases
 cargo run --release --example ctbench -- score bench/cases/dragapult-midgame.json
 ```
 
-### Python Bindings & `BatchEnv` (M3)
+### Python bindings and `BatchEnv`
+
 ```bash
 uv venv .venv && uv pip install --python .venv/bin/python maturin numpy gymnasium pytest
 VIRTUAL_ENV=$PWD/.venv .venv/bin/maturin develop --release -m py/Cargo.toml
 .venv/bin/pytest -s py/tests/test_ct_engine.py
 ```
 
-### `CT-Bench` in Python
+### CT-Bench from Python
+
 ```python
 import json
 import ct_engine
@@ -97,7 +168,8 @@ actions = json.loads(case)["reference_actions"]
 print(ct_engine.bench_score(case, actions))
 ```
 
-### Minimal Python Usage
+### Minimal Python usage
+
 ```python
 import numpy as np
 import ct_engine
@@ -107,14 +179,14 @@ decks = builtin_decks()
 
 # 1. Single-game interactive / tree-search / cabt-style API
 g = Game(decks["Charizard/Pidgeot"], decks["Dragapult"], seed=42)
-view = g.observe_view(viewer=0)          # strictly fog-of-war isolated + prize tracker
-oracle = g.omniscient_view(perspective=0) # ground-truth oracle view for Asymmetric Critic
-det = g.determinize(viewer=0, new_seed=999)  # legal hidden-info resampling (fresh RNG)
+view = g.observe_view(viewer=0)              # strictly fog-of-war + prize tracker
+oracle = g.omniscient_view(perspective=0)    # ground-truth oracle view for an asymmetric critic
+det = g.determinize(viewer=0, new_seed=999)  # legal hidden-information resampling (fresh RNG)
 probes = g.probe_actions(probe_seed=123)     # fast single-step lookahead summaries
 ui = g.ui_snapshot(viewer=0)                 # ct-ui/1 snapshot: view + actions + event cursor
 acts = g.action_descriptors(0)               # semantic legal actions (no rules duplication)
 
-# 2. High-throughput GIL-free vectorized RL environment (zero-copy NumPy buffers)
+# 2. High-throughput GIL-free vectorised RL environment (zero-copy NumPy buffers)
 vec = PTCGVectorEnv(n_games=512, threads=16, include_oracle=True)
 obs = vec.reset()
 actions = np.empty((512,), dtype=np.int64)
@@ -122,12 +194,14 @@ vec.sample_legal_actions(seed=1, out=actions)
 obs, rewards, dones, info = vec.step(actions)
 ```
 
+---
+
 ## Acknowledgements
 
 `ct-engine` draws architectural inspiration and rules reference from two outstanding open-source projects:
 
-- **[MCG-NJU/AutoTavern](https://github.com/MCG-NJU/AutoTavern)** (`TavernGym`): inspired our deterministic Rust arena design, zero-allocation state snapshots, exact legal-action masking, and invariant-driven fuzzing gates.
-- **[twinleafgg/twinleafgg](https://github.com/twinleafgg/twinleafgg)** (and the upstream **[keeshii/ryuu-play](https://github.com/keeshii/ryuu-play)** project): serves as our community rules-behavior reference and differential-testing oracle for modern Standard Pokémon TCG mechanics.
+- **[MCG-NJU/AutoTavern](https://github.com/MCG-NJU/AutoTavern)** (`TavernGym`) — inspired our deterministic Rust arena design, zero-allocation state snapshots, exact legal-action masking, and invariant-driven fuzzing gates.
+- **[twinleafgg/twinleafgg](https://github.com/twinleafgg/twinleafgg)** (and the upstream **[keeshii/ryuu-play](https://github.com/keeshii/ryuu-play)** project) — serves as our community rules-behaviour reference and differential-testing oracle for modern Standard Pokémon TCG mechanics.
 
 ## Disclaimer
 
