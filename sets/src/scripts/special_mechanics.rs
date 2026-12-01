@@ -100,6 +100,8 @@ pub const CARD_MILTANK_PRE: CardDefId = 1754;
 pub const CARD_TM_CORE_MEMORY: CardDefId = 2785;
 pub const CARD_TM_MEGA_RAYQUAZA_CAP: CardDefId = 3062;
 pub const CARD_MEGA_ZYGARDE_EX: CardDefId = 2762;
+pub const CARD_IRON_VALIANT_EX: CardDefId = 859;
+pub const CARD_MAGCARGO_TEF: CardDefId = 1025;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -184,7 +186,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 75] = [
+    let hook_only: [CardDefId; 77] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -246,6 +248,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_GARGANACL_EX,
         CARD_HOOTHOOT_PRE,
         CARD_TOGEKISS_SSP,
+        CARD_IRON_VALIANT_EX,
+        CARD_MAGCARGO_TEF,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1657,4 +1661,35 @@ pub fn on_bench_placed(state: &mut GameState, player: PlayerId, slot: SlotRef, d
     let s = get_slot_mut(state, player, slot);
     s.damage = s.damage.saturating_add(20);
     state.pending.push(PendingStep::RunCheckState);
+}
+
+
+/// Active <-> Bench switch reactions (Iron Valiant ex, Magcargo).
+pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: SlotRef) {
+    // Iron Valiant ex: moving to the Active Spot puts 2 counters on the opponent.
+    if to == SlotRef::Active {
+        let moved_in = get_slot(state, player, SlotRef::Active)
+            .top_card()
+            .map(|c| {
+                state.cards[c as usize].def_id == CARD_IRON_VALIANT_EX
+                    && !query_ability_locked(state, player, SlotRef::Active)
+            })
+            .unwrap_or(false);
+        if moved_in {
+            let opp = opponent(player);
+            get_slot_mut(state, opp, SlotRef::Active).damage = get_slot(state, opp, SlotRef::Active)
+                .damage
+                .saturating_add(20);
+        }
+    }
+    // Magcargo: the opponent's new Active is Burned when their old Active leaves.
+    if from == SlotRef::Active {
+        for p in 0..2u8 {
+            if p != player && has_unlocked_def_in_play(state, p, CARD_MAGCARGO_TEF) {
+                get_slot_mut(state, player, SlotRef::Active)
+                    .conditions
+                    .apply(SC::BURNED);
+            }
+        }
+    }
 }

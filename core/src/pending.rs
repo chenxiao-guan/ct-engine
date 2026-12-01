@@ -26,6 +26,8 @@ pub enum CardFilter {
     NameId(u16),
     /// Any Energy card (Basic or Special).
     Energy,
+    /// Supporter or Stadium card.
+    SupporterOrStadium,
 }
 
 /// Where a card chosen from the opponent's hand goes.

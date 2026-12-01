@@ -51,6 +51,8 @@ pub const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
 pub const CARD_LEGENDARY_SUMMIT: CardDefId = 3060;
 pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 const CARD_TASTY_RICE_BALL: CardDefId = 3063;
+pub const CARD_AARUNE: CardDefId = 3055;
+pub const CARD_ADVENTURE_LANTERN: CardDefId = 3056;
 
 // ---------------------------------------------------------------------------
 // PFL — Phantasmal Flames
@@ -234,13 +236,15 @@ const SCRIPTED: [CardDefId; 66] = [
     CARD_CELEBRATORY_FANFARE,
 ];
 
-const DLR_SCRIPTED: [CardDefId; 6] = [
+const DLR_SCRIPTED: [CardDefId; 8] = [
     CARD_CUSTOM_VEST,
     CARD_GRISHAM,
     CARD_LEGENDARY_PYRODUCT,
     CARD_LEGENDARY_SUMMIT,
     CARD_LEGENDARY_TRENCH,
     CARD_TASTY_RICE_BALL,
+    CARD_AARUNE,
+    CARD_ADVENTURE_LANTERN,
 ];
 
 const DLR_PASSIVE_STADIUMS: [CardDefId; 3] = [
@@ -913,6 +917,8 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
         ),
 
         // ---------------- DLR ----------------
+        CARD_AARUNE => Some(!pl.deck.is_empty()),
+        CARD_ADVENTURE_LANTERN => Some(!pl.deck.is_empty()),
         CARD_GRISHAM => Some(true),
         CARD_TASTY_RICE_BALL => Some(pl.active.damage > 0),
 
@@ -1477,6 +1483,34 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         }
 
         // ---------------- DLR ----------------
+        CARD_AARUNE => {
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::SupporterOrStadium,
+                3,
+                true,
+            );
+            true
+        }
+        CARD_ADVENTURE_LANTERN => {
+            // Search one Basic {R} and one Basic {L} Energy (two sequential searches).
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                1,
+                true,
+            );
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                1,
+                true,
+            );
+            true
+        }
         CARD_GRISHAM => {
             // Heal 50 from all Pokémon in play (both sides).
             for p in 0..2u8 {

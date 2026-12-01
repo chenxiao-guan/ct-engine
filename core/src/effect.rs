@@ -58,6 +58,11 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
         CardFilter::Trainer => def.kind == CardKind::Trainer,
         CardFilter::NameId(id) => def.name_id == id,
         CardFilter::Energy => def.kind == CardKind::Energy,
+        CardFilter::SupporterOrStadium => {
+            def.kind == CardKind::Trainer
+                && (def.trainer_kind == Some(TrainerKind::Supporter)
+                    || def.trainer_kind == Some(TrainerKind::Stadium))
+        }
     }
 }
 

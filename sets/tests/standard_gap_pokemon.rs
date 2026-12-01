@@ -119,6 +119,11 @@ const CARD_MEGA_ZYGARDE_EX: CardDefId = 2762;
 const CARD_FERALIGATR: CardDefId = 1037;
 const CARD_WEEZING: CardDefId = 1863;
 const CARD_MILTANK_PRE: CardDefId = 1754;
+const CARD_AARUNE: CardDefId = 3055;
+const CARD_ADVENTURE_LANTERN: CardDefId = 3056;
+const CARD_IRON_VALIANT: CardDefId = 859;
+const CARD_MAGCARGO: CardDefId = 1025;
+const CARD_DIALGA: CardDefId = 1660;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1356,4 +1361,61 @@ fn tm_attacks_and_attack_history_cards() {
     g.players[0].active.last_attack = 0;
     g.players[0].active.last_attack_turn = 0;
     assert!((hooks.query_can_use_attack)(&g, 0, SlotRef::Active, CARD_MILTANK_PRE, 1));
+}
+
+
+#[test]
+fn switch_triggers_and_filtered_searches() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Iron Valiant ex: moving to the Active Spot puts 2 counters on the opponent.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_IRON_VALIANT);
+    (hooks.on_switch)(&mut g, 0, SlotRef::Bench(0), SlotRef::Active);
+    assert_eq!(g.players[1].active.damage, 20);
+
+    // Magcargo: the opponent's new Active is Burned.
+    let mut g = setup_turn2_p0();
+    give_to_bench(&mut g, 0, 0, CARD_MAGCARGO);
+    (hooks.on_switch)(&mut g, 1, SlotRef::Active, SlotRef::Bench(0));
+    assert!(g.players[1].active.conditions.has(SC::BURNED));
+
+    // Aarune: search any combination of Supporter and Stadium.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_AARUNE);
+    g.step(Action::SelectHand(idx)).unwrap();
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::SupporterOrStadium);
+            assert_eq!(remaining, 3);
+        }
+        other => panic!("expected SupporterOrStadium search, got {other:?}"),
+    }
+
+    // Adventure Lantern: one Basic Fire then one Basic Lightning.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_ADVENTURE_LANTERN);
+    g.step(Action::SelectHand(idx)).unwrap();
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck { filter, .. }) => {
+            assert_eq!(filter, CardFilter::BasicEnergyOfType(ct_core::types::EnergyType::Fire));
+        }
+        other => panic!("expected Fire search, got {other:?}"),
+    }
+
+    // Dialga: search 2 cards and put them on top.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_DIALGA);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_DIALGA, 0));
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            dest: SearchDest::TopDeck,
+            remaining,
+            ..
+        }) => assert_eq!(remaining, 2),
+        other => panic!("expected TopDeck search, got {other:?}"),
+    }
 }

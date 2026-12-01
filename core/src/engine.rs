@@ -1389,6 +1389,14 @@ impl GameState {
                 let new_active = pl.bench[b_idx as usize];
                 pl.active = new_active;
                 pl.bench[b_idx as usize] = old_active;
+                if let Some(hooks) = script_hooks() {
+                    (hooks.on_switch)(
+                        self,
+                        target_player,
+                        SlotRef::Bench(b_idx as u8),
+                        SlotRef::Active,
+                    );
+                }
                 self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
@@ -1882,6 +1890,14 @@ impl GameState {
         let new_active = pl.bench[bench_idx as usize];
         pl.active = new_active;
         pl.bench[bench_idx as usize] = old_active;
+        if let Some(hooks) = script_hooks() {
+            (hooks.on_switch)(
+                self,
+                player,
+                SlotRef::Active,
+                SlotRef::Bench(bench_idx),
+            );
+        }
         self.pending.push(PendingStep::RunCheckState);
     }
 

@@ -131,6 +131,8 @@ pub struct ScriptHooks {
     pub query_condition_immune: fn(&GameState, PlayerId, SlotRef, u8) -> bool,
     /// Global bench-placement trigger (any player, any source).
     pub on_bench_placed: fn(&mut GameState, PlayerId, SlotRef, CardDefId),
+    /// Active <-> Bench switch trigger.
+    pub on_switch: fn(&mut GameState, PlayerId, SlotRef, SlotRef),
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

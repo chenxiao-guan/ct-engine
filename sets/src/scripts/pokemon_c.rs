@@ -889,9 +889,10 @@ const TEAM_ROCKETS_GRIMER_DRI: CardDefId = 2048;
 const FERALIGATR_TEF: CardDefId = 1037;
 const WEEZING_JTG: CardDefId = 1863;
 const MILTANK_PRE: CardDefId = 1754;
+const DIALGA_SSP: CardDefId = 1660;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 409] = [
+const SCRIPTS: [(CardDefId, CardFlags); 410] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1303,6 +1304,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 409] = [
     (FERALIGATR_TEF, CardFlags::HAS_ACTIVE_ABILITY),
     (WEEZING_JTG, CardFlags::NONE),
     (MILTANK_PRE, CardFlags::NONE),
+    (DIALGA_SSP, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3803,6 +3805,21 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Dialga (SSP 135) Time Manipulation: search 2 cards and put them on
+        // top of the deck in any order.
+        (DIALGA_SSP, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 2,
+                    dest: SearchDest::TopDeck,
+                    allow_fail_to_find: true,
+                    shuffle_after: false,
+                });
+            }
+            true
+        }
         // Weezing (JTG 92) Crazy Blast: +120 if Pervasive Gas was used last turn.
         (WEEZING_JTG, 1) => {
             let s = get_slot(state, attacker, SlotRef::Active);
