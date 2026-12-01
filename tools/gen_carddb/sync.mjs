@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * One-command "new set" sync:
- *   1. refresh the pinned tcgdex sparse checkout (optional --pull),
- *   2. regenerate sets/src/generated_cards.rs + manifest,
+ *   1. optionally fetch the latest tcgdex commit and bump tcgdex.lock.json,
+ *   2. regenerate sets/src/generated_cards.rs + manifest at the pinned revision,
  *   3. print the diff surface for review,
  *   4. run the ID-stability / rotation drill.
  *
@@ -18,9 +18,32 @@ const ri = args.indexOf('--rotation');
 const rotation = ri >= 0 ? args[ri + 1] : null;
 
 const cache = '.cache/tcgdex';
-if (pull && fs.existsSync(cache)) {
-  console.log('Refreshing tcgdex checkout...');
-  execFileSync('git', ['-C', cache, 'pull', '--ff-only'], { stdio: 'inherit' });
+const lockPath = 'tools/gen_carddb/tcgdex.lock.json';
+const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+
+if (pull) {
+  if (!fs.existsSync(`${cache}/.git`)) {
+    console.log('No tcgdex checkout yet; the generator will clone the pinned revision.');
+  } else {
+    console.log('Fetching latest tcgdex master...');
+    execFileSync('git', ['-C', cache, 'fetch', '--depth', '1', 'origin', 'master'], {
+      stdio: 'inherit',
+    });
+    const rev = execFileSync('git', ['-C', cache, 'rev-parse', 'FETCH_HEAD'], {
+      encoding: 'utf8',
+    }).trim();
+    if (rev !== lock.rev) {
+      const next = {
+        ...lock,
+        rev,
+        updated_at: new Date().toISOString(),
+      };
+      fs.writeFileSync(lockPath, JSON.stringify(next, null, 2) + '\n');
+      console.log(`Updated ${lockPath}: ${lock.rev} -> ${rev}`);
+    } else {
+      console.log(`Pinned tcgdex revision already current: ${rev}`);
+    }
+  }
 }
 
 const genArgs = ['tools/gen_carddb/gen_carddb.mjs'];

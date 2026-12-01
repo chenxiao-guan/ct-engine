@@ -47,7 +47,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/tcgdex
-          key: tcgdex-${{ runner.os }}-v1
+          key: tcgdex-${{ runner.os }}-${{ hashFiles('tools/gen_carddb/tcgdex.lock.json') }}
       - name: Rotation + new-set drill
         run: node tools/gen_carddb/rotation_drill.mjs
       - name: Meta deck module is in sync with snapshot

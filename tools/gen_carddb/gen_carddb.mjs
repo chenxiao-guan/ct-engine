@@ -26,19 +26,71 @@ const manifestPath = getArg('--manifest', 'tools/gen_carddb/manifest.json');
 const rotationPath = getArg('--rotation-config', 'tools/gen_carddb/rotation.json');
 const overlayDir = getArg('--overlay', 'tools/gen_carddb/overlays');
 const rotationProfile = getArg('--rotation', '');
+const tcgdexLockPath = getArg('--tcgdex-lock', 'tools/gen_carddb/tcgdex.lock.json');
 
-// Ensure tcgdex/cards-database sparse checkout exists if missing
-if (!fs.existsSync(path.join(tcgdexDir, 'data', 'Scarlet & Violet'))) {
-  console.log(`Cloning tcgdex/cards-database (Scarlet & Violet) into ${tcgdexDir}...`);
-  fs.mkdirSync(path.dirname(tcgdexDir), { recursive: true });
+// Pinned tcgdex revision. The generator output must be byte-reproducible in CI,
+// so both the commit and the sparse series list are part of the pipeline
+// contract. Bump the lock file intentionally when syncing upstream data.
+let tcgdexLock = {
+  repository: 'https://github.com/tcgdex/cards-database.git',
+  rev: '',
+};
+if (fs.existsSync(tcgdexLockPath)) {
+  tcgdexLock = { ...tcgdexLock, ...JSON.parse(fs.readFileSync(tcgdexLockPath, 'utf8')) };
+}
+const tcgdexRepo = process.env.CT_TCGDEX_REPO || tcgdexLock.repository;
+const tcgdexRev = getArg('--tcgdex-rev', tcgdexLock.rev || '');
+const tcgdexSeries = [
+  'data/Scarlet & Violet',
+  // Mega Evolution is a separate top-level series folder. Omitting it here is
+  // what made a clean CI checkout generate only 2,371 cards instead of 3,229.
+  'data/Mega Evolution',
+];
+
+function tcgdexMissingSeries() {
+  return tcgdexSeries.filter((d) => !fs.existsSync(path.join(tcgdexDir, d)));
+}
+
+function ensureTcgdex() {
+  const gitDir = path.join(tcgdexDir, '.git');
+  if (!fs.existsSync(gitDir)) {
+    const missing = tcgdexMissingSeries();
+    if (missing.length === 0) return; // externally supplied read-only fixture
+    console.log(`Cloning tcgdex/cards-database into ${tcgdexDir}...`);
+    fs.mkdirSync(path.dirname(tcgdexDir), { recursive: true });
+    execSync(
+      `git clone --depth 1 --filter=blob:none --sparse "${tcgdexRepo}" "${tcgdexDir}"`,
+      { stdio: 'inherit' }
+    );
+  }
+
+  if (tcgdexRev) {
+    const current = execSync(`git -C "${tcgdexDir}" rev-parse HEAD`, {
+      encoding: 'utf8',
+    }).trim();
+    if (current !== tcgdexRev) {
+      console.log(`Checking out pinned tcgdex ${tcgdexRev}...`);
+      execSync(`git -C "${tcgdexDir}" fetch --depth 1 origin "${tcgdexRev}"`, {
+        stdio: 'inherit',
+      });
+      execSync(`git -C "${tcgdexDir}" checkout --detach "${tcgdexRev}"`, {
+        stdio: 'inherit',
+      });
+    }
+  }
+
+  // Idempotent: also repairs caches created by older generator versions that
+  // only sparse-checked out Scarlet & Violet.
+  console.log(`Sparse-checkout tcgdex series: ${tcgdexSeries.join(', ')}`);
   execSync(
-    `git clone --depth 1 --filter=blob:none --sparse https://github.com/tcgdex/cards-database.git "${tcgdexDir}"`,
+    `git -C "${tcgdexDir}" sparse-checkout set ${tcgdexSeries
+      .map((d) => `"${d}"`)
+      .join(' ')}`,
     { stdio: 'inherit' }
   );
-  execSync(`git -C "${tcgdexDir}" sparse-checkout set "data/Scarlet & Violet"`, {
-    stdio: 'inherit',
-  });
 }
+
+ensureTcgdex();
 
 // Official PTCGL / LimitlessTCG set codes for Scarlet & Violet series
 const SET_FOLDER_TO_CODE = {

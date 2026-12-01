@@ -20,7 +20,8 @@ sets/src/generated_cards.rs  ──  CardFlags::NEEDS_SCRIPT / IS_ROTATED
 ## 1. 生成卡库
 
 ```bash
-# 首次会自动 sparse clone tcgdex 到 .cache/tcgdex
+# 首次会按 tools/gen_carddb/tcgdex.lock.json 固定 revision
+# sparse clone Scarlet & Violet + Mega Evolution 两个 series 到 .cache/tcgdex
 node tools/gen_carddb/gen_carddb.mjs
 
 # 指定轮替 profile（只影响 IS_ROTATED 标志）
@@ -41,7 +42,9 @@ node tools/gen_carddb/gen_carddb.mjs --out /tmp/cards.rs --manifest /tmp/manifes
 
 - 已发布卡牌的签名与印刷顺序不变 → ID 不变；
 - 新系列通过 Overlay 追加到 `rawPrints` 末尾 → 只追加新 ID；
-- 轮替只改 `IS_ROTATED` → ID 完全不变。
+- 轮替只改 `IS_ROTATED` → ID 完全不变；
+- `tcgdex.lock.json` 固定上游 revision 与两个 series 目录，CI 新克隆必须逐字节复现
+  `generated_cards.rs`；升级数据请用 `node tools/gen_carddb/sync.mjs --pull` 并 review diff。
 
 `tools/gen_carddb/rotation_drill.mjs` 在 CI 中强制检查以上三条。
 
