@@ -249,6 +249,11 @@ pub enum PendingStep {
         player: PlayerId,
         owner: PlayerId,
     },
+    /// Chooser may shuffle `owner`'s deck (Inkay).
+    ShuffleOwnerDeck {
+        player: PlayerId,
+        owner: PlayerId,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -297,6 +302,7 @@ impl PendingStep {
             | PendingStep::ChooseOpponentHandCard { player, .. }
             | PendingStep::ReorderTopDeck { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
+            | PendingStep::ShuffleOwnerDeck { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

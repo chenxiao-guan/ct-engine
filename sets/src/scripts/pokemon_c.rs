@@ -898,9 +898,10 @@ const SEAKING_PRE: CardDefId = 1727;
 const ORANGURU_SSP: CardDefId = 1681;
 const ZAMAZENTA_DRI: CardDefId = 2071;
 const ALCREMIE_SCR: CardDefId = 1448;
+const INKAY_PAR: CardDefId = 1356;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 418] = [
+const SCRIPTS: [(CardDefId, CardFlags); 419] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1321,6 +1322,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 418] = [
     (ORANGURU_SSP, CardFlags::NONE),
     (ZAMAZENTA_DRI, CardFlags::NONE),
     (ALCREMIE_SCR, CardFlags::NONE),
+    (INKAY_PAR, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3821,6 +3823,15 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Inkay (PAR 73): look at the top of the opponent's deck, then they may
+        // shuffle it.
+        (INKAY_PAR, 0) => {
+            state.pending.push(PendingStep::ShuffleOwnerDeck {
+                player: attacker,
+                owner: opponent(attacker),
+            });
+            true
+        }
         // Alcremie (SCR 65) Colorful Confection: search up to 5 Pokémon sharing
         // a type with a Basic Energy attached to this Pokémon.
         (ALCREMIE_SCR, 0) => {

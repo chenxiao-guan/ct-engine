@@ -587,6 +587,10 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     mask[Action::SelectNumber(1).encode()] = true;
                 }
+                PendingStep::ShuffleOwnerDeck { .. } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    mask[Action::SelectNumber(1).encode()] = true;
+                }
                 PendingStep::PromoteActive { player } => {
                     let pl = &self.players[player as usize];
                     for b in 0..MAX_BENCH {
@@ -1054,6 +1058,15 @@ impl GameState {
             }
             (PendingStep::TopCardToBottom { player, .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::ShuffleOwnerDeck { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::ShuffleOwnerDeck { owner, .. }, Action::SelectNumber(1)) => {
+                self.pending.pop();
+                self.shuffle_player_deck(owner);
                 Ok(())
             }
             (PendingStep::TopCardToBottom { owner, .. }, Action::SelectNumber(1)) => {

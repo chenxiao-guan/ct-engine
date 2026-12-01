@@ -141,6 +141,9 @@ const CARD_ALCREMIE: CardDefId = 1448;
 const CARD_ACE_SPEC_DRUM: CardDefId = 1136;
 const CARD_POWERGLASS: CardDefId = 1386;
 const CARD_HANDHELD_FAN: CardDefId = 1306;
+const CARD_GASTRODON: CardDefId = 1632;
+const CARD_INKAY: CardDefId = 1356;
+const CARD_CHARIZARD_EX: CardDefId = 24;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1665,4 +1668,29 @@ fn powerglass_and_handheld_fan() {
     (hooks.on_after_damage)(&mut g, 1, 0, SlotRef::Active, 50);
     assert!(g.players[1].active.energies.is_empty());
     assert_eq!(g.players[1].bench[0].energies.len(), 1);
+}
+
+
+#[test]
+fn gastrodon_locks_benched_stage2_and_inkay_shuffles() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Gastrodon on either Bench locks Benched Stage 2 Abilities.
+    let mut g = setup_turn2_p0();
+    give_to_bench(&mut g, 0, 0, CARD_CHARIZARD_EX);
+    assert!(!ct_core::effect::query_ability_locked(&g, 0, SlotRef::Bench(0)));
+    give_to_bench(&mut g, 1, 0, CARD_GASTRODON);
+    assert!(ct_core::effect::query_ability_locked(&g, 0, SlotRef::Bench(0)));
+
+    // Inkay: optional shuffle of the opponent's deck.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_INKAY);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_INKAY, 0));
+    match g.pending.top() {
+        Some(PendingStep::ShuffleOwnerDeck { owner: 1, .. }) => {}
+        other => panic!("expected ShuffleOwnerDeck, got {other:?}"),
+    }
+    g.step(Action::SelectNumber(1)).unwrap();
+    assert!(g.pending.is_empty());
 }

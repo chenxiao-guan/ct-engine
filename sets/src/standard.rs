@@ -5,7 +5,7 @@ use ct_core::effect::{get_slot, get_slot_mut, matches_card_filter, matches_slot_
 use ct_core::pending::{CardFilter, SlotFilter};
 use ct_core::state::GameState;
 use ct_core::types::{
-    CardDefId, CardFlags, EnergyType, EventMask, MAX_SLOTS, PlayerId, SlotRef, Stage, ZoneMask,
+    CardDefId, CardFlags, EnergyType, EventMask, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage, ZoneMask,
     opponent,
 };
 
@@ -850,6 +850,23 @@ fn hook_query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) 
             && target_def.stage != Stage::Basic
         {
             return true;
+        }
+    }
+
+    // Gastrodon: while it is on either player's Bench, Benched Stage 2
+    // Pokémon (both sides) have no Abilities.
+    if matches!(slot, SlotRef::Bench(_)) && target_def.stage == Stage::Stage2 {
+        for p in 0..2u8 {
+            for b in 0..MAX_BENCH {
+                let sref = SlotRef::Bench(b as u8);
+                if get_slot(state, p, sref)
+                    .top_card()
+                    .map(|c| state.cards[c as usize].def_id == 1632)
+                    .unwrap_or(false)
+                {
+                    return true;
+                }
+            }
         }
     }
 
