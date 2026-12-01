@@ -1,0 +1,14 @@
+{
+  "description": "Standard rotation profiles. Generated card IDs never move: rotated cards stay in the database and are flagged with CardFlags::IS_ROTATED.",
+  "default_profile": "current",
+  "profiles": {
+    "current": ["G", "H", "I", "J"],
+    "standard-2026": ["H", "I", "J"],
+    "standard-2027": ["I", "J"]
+  },
+  "notes": {
+    "current": "G+H+I+J pool used by the M2/M3 card database and existing regression tests.",
+    "standard-2026": "Rotation drill profile: G cards are flagged as rotated, IDs are unchanged.",
+    "standard-2027": "Forward-looking drill profile."
+  }
+}

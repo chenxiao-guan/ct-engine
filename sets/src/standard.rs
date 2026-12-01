@@ -837,6 +837,16 @@ fn hook_query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) 
     };
     let target_def = card_def(state.cards[target_top as usize].def_id);
 
+    // Team Rocket's Watchtower: Colorless Pokémon in play have no Abilities.
+    if let Some((_, stad_inst)) = state.stadium {
+        if state.cards[stad_inst as usize].def_id
+            == crate::scripts::tools_stadiums::CARD_ROCKETS_WATCHTOWER
+            && target_def.energy_type == EnergyType::Colorless
+        {
+            return true;
+        }
+    }
+
     for p in 0..2u8 {
         if let Some(act_top) = state.players[p as usize].active.top_card() {
             let act_def = card_def(state.cards[act_top as usize].def_id);

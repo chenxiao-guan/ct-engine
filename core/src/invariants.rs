@@ -99,8 +99,15 @@ pub fn check_invariants(state: &GameState) -> Result<(), String> {
         let owner = state.cards[c as usize].owner;
         mark(c, owner, "step_ctx.in_flight")?;
     }
-    if state.pending.is_empty() && state.step_ctx.in_flight.is_some() {
-        return Err("step_ctx.in_flight is Some while pending stack is empty".into());
+    for &c in state.step_ctx.top_deck_selected.as_slice() {
+        let owner = state.cards[c as usize].owner;
+        mark(c, owner, "step_ctx.top_deck_selected")?;
+    }
+    if state.pending.is_empty()
+        && (state.step_ctx.in_flight.is_some()
+            || !state.step_ctx.top_deck_selected.is_empty())
+    {
+        return Err("step_ctx transit cards present while pending stack is empty".into());
     }
 
     for i in 0..TOTAL_CARDS {

@@ -25,3 +25,6 @@ __pycache__/
 node_modules/
 tools/diff_twinleaf/node_modules/
 tools/diff_twinleaf/oracle_report.json
+
+# Build artifacts
+dist/

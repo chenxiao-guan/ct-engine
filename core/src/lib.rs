@@ -7,6 +7,7 @@ pub mod knowledge;
 pub mod obs;
 pub mod pending;
 pub mod rng;
+pub mod rules;
 pub mod search;
 pub mod state;
 pub mod types;

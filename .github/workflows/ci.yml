@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust tests + CT-Bench
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release
+      - name: CT-Bench golden suite
+        run: cargo run --release --example ctbench -- run bench/cases
+      - name: Meta coverage gate (>= 95%)
+        run: cargo run --release --example meta_report
+
+  fuzz:
+    name: Full-pool 100k fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run --release --example fuzz_all_pool -- 100000
+
+  card-pipeline:
+    name: Card DB reproducibility + rotation drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cache tcgdex sparse checkout
+        uses: actions/cache@v4
+        with:
+          path: .cache/tcgdex
+          key: tcgdex-${{ runner.os }}-v1
+      - name: Rotation + new-set drill
+        run: node tools/gen_carddb/rotation_drill.mjs
+      - name: Meta deck module is in sync with snapshot
+        run: |
+          node tools/meta/gen_meta_decks.mjs
+          git diff --exit-code -- sets/src/meta_generated.rs
+
+  python-wheel:
+    name: Python wheel + pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install maturin numpy gymnasium pytest
+      - run: maturin build --release -m py/Cargo.toml --out dist
+      - run: pip install dist/*.whl
+      - run: python -m pytest -q py/tests/test_ct_engine.py
+      - run: python py/examples/quickstart.py

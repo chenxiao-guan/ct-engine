@@ -84,6 +84,16 @@ impl CardFlags {
     pub const HAS_ON_BENCH_ABILITY: Self = Self(1 << 11);
     pub const IS_ABILITY_LOCKER: Self = Self(1 << 12);
     pub const IS_TM_TOOL: Self = Self(1 << 13);
+    /// Card text contains at least one attack/Ability/Trainer effect that the
+    /// pure-data `AttackExtra` compiler could not lower. Set by
+    /// `tools/gen_carddb`; the card only counts as *behaviourally implemented*
+    /// once a `ct-sets` script claims it (`CardDef::script != 0`).
+    pub const NEEDS_SCRIPT: Self = Self(1 << 14);
+    /// The card's regulation mark is outside the active Standard rotation
+    /// profile used to generate this database. Kept in the pool so Functional
+    /// Card IDs stay stable across rotations, but rejected by Standard deck
+    /// legality checks.
+    pub const IS_ROTATED: Self = Self(1 << 15);
 
     #[inline]
     pub const fn contains(self, other: Self) -> bool {

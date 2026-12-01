@@ -286,7 +286,7 @@ impl GameState {
                 } => {
                     let pl = &self.players[player as usize];
                     let can_dest = match dest {
-                        SearchDest::Hand => true,
+                        SearchDest::Hand | SearchDest::TopDeck => true,
                         SearchDest::Bench => pl.first_empty_bench().is_some(),
                         SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
                             matches_slot_filter(
@@ -365,7 +365,7 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     let pl = &self.players[player as usize];
                     let can_dest = match dest {
-                        SearchDest::Hand => true,
+                        SearchDest::Hand | SearchDest::TopDeck => true,
                         SearchDest::Bench => pl.first_empty_bench().is_some(),
                         SearchDest::AttachToOwnPokemon { slot_filter } => (0..MAX_SLOTS).any(|s| {
                             matches_slot_filter(
@@ -909,11 +909,23 @@ impl GameState {
                 PendingStep::SearchDeck {
                     player,
                     shuffle_after,
+                    dest,
                     ..
                 },
                 Action::EndOrDone,
             ) => {
                 self.pending.pop();
+                if matches!(dest, SearchDest::TopDeck) {
+                    // Fail-to-find after selecting some top-deck targets: put
+                    // every already-selected card back before shuffling.
+                    let mut picked = [0u8; 16];
+                    let n = self.step_ctx.top_deck_selected.as_slice().len();
+                    picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                    for &c in &picked[..n] {
+                        self.players[player as usize].deck.push(c);
+                    }
+                    self.step_ctx.top_deck_selected.clear();
+                }
                 if shuffle_after {
                     self.shuffle_player_deck(player);
                 }
@@ -952,6 +964,9 @@ impl GameState {
                             done = true;
                         }
                     }
+                    SearchDest::TopDeck => {
+                        self.step_ctx.top_deck_selected.push(card);
+                    }
                     SearchDest::AttachToOwnPokemon { slot_filter } => {
                         if done {
                             self.pending.pop();
@@ -976,7 +991,18 @@ impl GameState {
                 }
                 if done {
                     self.pending.pop();
-                    if shuffle_after {
+                    if matches!(dest, SearchDest::TopDeck) {
+                        // Search -> shuffle -> put the chosen cards on top in
+                        // selection order (last selected ends up on top).
+                        self.shuffle_player_deck(player);
+                        let mut picked = [0u8; 16];
+                        let n = self.step_ctx.top_deck_selected.as_slice().len();
+                        picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                        for &c in &picked[..n] {
+                            self.players[player as usize].deck.push(c);
+                        }
+                        self.step_ctx.top_deck_selected.clear();
+                    } else if shuffle_after {
                         self.shuffle_player_deck(player);
                     }
                 } else if let Some(PendingStep::SearchDeck { remaining: r, .. }) =
@@ -1093,11 +1119,21 @@ impl GameState {
                     player,
                     look_count,
                     shuffle_remainder,
+                    dest,
                     ..
                 },
                 Action::EndOrDone,
             ) => {
                 self.pending.pop();
+                if matches!(dest, SearchDest::TopDeck) {
+                    let mut picked = [0u8; 16];
+                    let n = self.step_ctx.top_deck_selected.as_slice().len();
+                    picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                    for &c in &picked[..n] {
+                        self.players[player as usize].deck.push(c);
+                    }
+                    self.step_ctx.top_deck_selected.clear();
+                }
                 if shuffle_remainder {
                     self.shuffle_player_deck(player);
                 } else if look_count > 0 {
@@ -1145,6 +1181,9 @@ impl GameState {
                             done = true;
                         }
                     }
+                    SearchDest::TopDeck => {
+                        self.step_ctx.top_deck_selected.push(card);
+                    }
                     SearchDest::AttachToOwnPokemon { slot_filter } => {
                         if done {
                             self.pending.pop();
@@ -1173,7 +1212,16 @@ impl GameState {
                 }
                 if done {
                     self.pending.pop();
-                    if shuffle_remainder {
+                    if matches!(dest, SearchDest::TopDeck) {
+                        self.shuffle_player_deck(player);
+                        let mut picked = [0u8; 16];
+                        let n = self.step_ctx.top_deck_selected.as_slice().len();
+                        picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                        for &c in &picked[..n] {
+                            self.players[player as usize].deck.push(c);
+                        }
+                        self.step_ctx.top_deck_selected.clear();
+                    } else if shuffle_remainder {
                         self.shuffle_player_deck(player);
                     } else if next_look > 0 {
                         let mut bottom_cards = [0u8; 10];

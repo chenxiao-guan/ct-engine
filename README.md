@@ -23,16 +23,27 @@ High-performance, deterministic, headless Pokémon TCG rules & AI research engin
 - **M1 (Done)**: Deterministic `ct-core` rules state machine, 3-layer damage pipeline, pending-step stack, invariant checker & fuzzer.
 - **M2 (Done)**: `ct-sets` Standard card database (`tcgdex` pipeline), reusable effect primitives, mainstream Standard meta decks, and `twinleafgg` differential testing harness.
 - **M3 (Done)**: AI & research capability layer — strict fog-of-war `observe_view` + oracle `omniscient_view`, built-in legal card-counter (`PlayerKnowledge` / Prize Tracker), visibility-filtered `EventLog`, `determinize` hidden-info resampling, `probe_actions` lookahead, `cabt`-aligned metadata/search APIs, and GIL-free PyO3 `BatchEnv` + Gymnasium wrappers.
-- **M4 (Planned, #5)**: Full Standard card pool coverage, rotation update pipeline, and engine-level benchmark protocol.
+- **M4 (Done, #5)**: Full Standard card pool coverage (96.75% of LimitlessTCG tournament card slots), ID-stable rotation/overlay pipeline, deterministic `ct-replay/1` + `ct-bench/1` protocol, and `pip install` wheel packaging.
 - **M5 (Planned, #6)**: UI-friendly JSON protocol & HTTP/WebSocket server (`FastAPI` + `ct_engine`) for interactive human-vs-AI browser matches and replay analysis.
+
+**M4 highlights**
+
+- **3,229 card IDs** (`3,210` functional Standard cards + 19 builtin/base-energy IDs) with explicit `NEEDS_SCRIPT` / `IS_ROTATED` flags. `3,044` of `3,210` functional cards are behaviourally implemented (scripts + pure-data attacks + hook-only reactive cards).
+- **LimitlessTCG meta pipeline**: a reproducible snapshot of 7 recent Standard events / 1,591 decklists; 20 representative archetypes; **96.75%** of tournament card slots implemented; a ranked *unimplemented-card queue* is generated automatically.
+- **ID-stable rotation + overlays**: `tools/gen_carddb/rotation.json` profiles (current `G+H+I+J`, `standard-2026` `H+I+J`) only flip flags; `tools/gen_carddb/rotation_drill.mjs` proves existing IDs never move and a new series appends cleanly.
+- **`CT-Bench`**: rule-hash-locked `ct-scenario/1` endgame snapshots, `ct-replay/1` action replays with per-step state digests, and a model-independent scorer/CLI (Rust + Python).
+- **Packaging**: Maturin wheel, GitHub Actions matrix (Rust, 100k full-pool fuzz, rotation drill, Python wheel), bilingual docs.
 
 ## Workspace Layout
 
 - [`core/`](core/) (`ct-core`): Pure-Rust deterministic game state machine, effect bus, explicit pending-step stack, legal card-counter & event log (`knowledge.rs`), dual-perspective observations & metadata (`obs.rs`), `determinize` & `probe_actions` (`search.rs`), invariant checker, fuzzer, benchmark, and interactive CLI.
-- [`sets/`](sets/) (`ct-sets`): Standard card database, static script hooks, reusable effect primitives, PTCGL decklist parser, and mainstream meta decks (`Charizard/Pidgeot`, `Dragapult`, `Gardevoir`, `RagingBolt/Ogerpon`).
+- [`sets/`](sets/) (`ct-sets`): Standard card database, static script hooks, reusable effect primitives, PTCGL decklist parser, mainstream meta decks (`Charizard/Pidgeot`, `Dragapult`, `Gardevoir`, `RagingBolt/Ogerpon`) plus 20 LimitlessTCG meta archetypes, rotation legality, deterministic replay, and `CT-Bench` scoring.
 - [`py/`](py/) (`ct_engine`): PyO3 native extension, GIL-free multi-threaded zero-copy `BatchEnv`, single-game `Game` & `cabt`-aligned APIs (`all_card_data`, `all_attacks`, `search_begin`), and Gymnasium wrappers (`PTCGEnv`, `PTCGVectorEnv`).
-- [`tools/`](tools/): Differential-testing & data generation utilities.
+- [`tools/`](tools/): `tcgdex` card database generator + rotation/overlay pipeline, LimitlessTCG snapshot builder, and the `twinleafgg` differential-testing harness.
+- [`bench/`](bench/): Checked-in `CT-Bench` endgame cases with golden scores and verifiable replays.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): Architecture, memory layout, fog-of-war contract, and milestone DoD.
+- [`docs/CT_BENCH.md`](docs/CT_BENCH.md): Replay/scenario/scoring protocol and external-agent integration.
+- [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md): Rotation profiles, overlays, Limitless meta snapshots, and contribution gates.
 
 ## Quick Verification
 
@@ -44,11 +55,44 @@ cargo run --release --example bench
 cargo run --release --example cli_play
 ```
 
+### M4 Gates
+```bash
+# Full-pool random fuzz (100k games) + legal_mask totality
+cargo run --release --example fuzz_all_pool -- 100000
+
+# LimitlessTCG behavioural coverage (>= 95% gate) + unimplemented queue
+cargo run --release --example meta_report
+
+# Deterministic rotation + append-only new-set drill
+node tools/gen_carddb/rotation_drill.mjs
+
+# CT-Bench golden endgame suite / replay verification
+cargo run --release --example ctbench -- run bench/cases
+cargo run --release --example ctbench -- score bench/cases/dragapult-midgame.json
+```
+
 ### Python Bindings & `BatchEnv` (M3)
 ```bash
 uv venv .venv && uv pip install --python .venv/bin/python maturin numpy gymnasium pytest
 VIRTUAL_ENV=$PWD/.venv .venv/bin/maturin develop --release -m py/Cargo.toml
 .venv/bin/pytest -s py/tests/test_ct_engine.py
+```
+
+### `CT-Bench` in Python
+```python
+import json
+import ct_engine
+
+# Rule-hash lock, deterministic replay and scenario snapshots.
+print("rule_hash:", ct_engine.rule_hash())
+game = ct_engine.Game(seed=42)
+snap = game.to_snapshot_json("example", "midgame")
+restored = ct_engine.Game.from_snapshot_json(snap)
+
+# Score an external agent's action sequence against a checked-in case.
+case = open("bench/cases/dragapult-midgame.json").read()
+actions = json.loads(case)["reference_actions"]
+print(ct_engine.bench_score(case, actions))
 ```
 
 ### Minimal Python Usage

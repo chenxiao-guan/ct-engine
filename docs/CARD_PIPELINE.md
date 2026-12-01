@@ -1,0 +1,177 @@
+# 卡库生成、轮替与追新管线
+
+M4 的卡库管线目标：**新弹发售时低成本同步，退环境时只翻标志位、不破坏既有 ID**。
+
+```
+tcgdex/cards-database (sparse checkout)
+        │  node tools/gen_carddb/gen_carddb.mjs
+        │  + tools/gen_carddb/rotation.json
+        │  + tools/gen_carddb/overlays/*.json
+        ▼
+sets/src/generated_cards.rs  ──  CardFlags::NEEDS_SCRIPT / IS_ROTATED
+        │
+        ├── sets/src/scripts/*.rs（手写单卡行为，script = id）
+        ├── sets/src/standard.rs（钩子路由）
+        └── sets/src/legality.rs（FormatProfile::RotatedFiltered 拒绝轮替卡）
+```
+
+---
+
+## 1. 生成卡库
+
+```bash
+# 首次会自动 sparse clone tcgdex 到 .cache/tcgdex
+node tools/gen_carddb/gen_carddb.mjs
+
+# 指定轮替 profile（只影响 IS_ROTATED 标志）
+node tools/gen_carddb/gen_carddb.mjs --rotation standard-2026
+
+# 指定输出/清单（CI/演练用）
+node tools/gen_carddb/gen_carddb.mjs --out /tmp/cards.rs --manifest /tmp/manifest.json
+```
+
+产物：
+
+- `sets/src/generated_cards.rs`：`NUM_STANDARD_CARDS`、全部 `CardDef`、`PRINT_INDEX`、关键卡常量、轮替元信息；
+- `tools/gen_carddb/manifest.json`：所有仍需脚本的卡（含缺口文本），是“未实现队列”的底层来源。
+
+### 1.1 ID 稳定性契约
+
+`CardDefId` 由卡牌的功能签名（名称、阶段、HP、属性、弱点、抵抗、撤退、特性名、招式名/费用/伤害）按**固定顺序**分配：
+
+- 已发布卡牌的签名与印刷顺序不变 → ID 不变；
+- 新系列通过 Overlay 追加到 `rawPrints` 末尾 → 只追加新 ID；
+- 轮替只改 `IS_ROTATED` → ID 完全不变。
+
+`tools/gen_carddb/rotation_drill.mjs` 在 CI 中强制检查以上三条。
+
+### 1.2 轮替配置
+
+`tools/gen_carddb/rotation.json`：
+
+```json
+{
+  "default_profile": "current",
+  "profiles": {
+    "current": ["G", "H", "I", "J"],
+    "standard-2026": ["H", "I", "J"],
+    "standard-2027": ["I", "J"]
+  }
+}
+```
+
+- 解析阶段仍读取 G–J 全部印刷版本（保证 ID 稳定）；
+- 某功能卡的所有印刷版本都不在当前 profile → `IS_ROTATED`；
+- 卡表合法性使用 `FormatProfile::RotatedFiltered` 才会拒绝轮替卡；
+- 回放/评测的 `rule_hash` 会随 `IS_ROTATED` 改变，因为它是卡库状态的一部分。
+
+---
+
+## 2. Overlay：新卡 / 勘误 / 缺失字段
+
+在 `tools/gen_carddb/overlays/` 放 `*.json`（按文件名排序应用）：
+
+```json
+{
+  "version": 1,
+  "prints": [
+    {
+      "set": "SVI",
+      "num": "196",
+      "card": {
+        "name": { "en": "Ultra Ball" },
+        "category": "Trainer",
+        "trainerType": "Item",
+        "effect": { "en": "You may discard 2 cards ..." },
+        "regulationMark": "G"
+      }
+    },
+    {
+      "set": "TST",
+      "num": "001",
+      "card": {
+        "name": { "en": "New Set Card" },
+        "category": "Pokemon",
+        "stage": "Basic",
+        "hp": 120,
+        "types": ["Colorless"],
+        "retreat": 1,
+        "regulationMark": "J",
+        "attacks": [
+          { "cost": ["Colorless"], "name": { "en": "Tackle" }, "damage": "20", "effect": { "en": "" } }
+        ]
+      }
+    }
+  ]
+}
+```
+
+规则：
+
+- 同 `(set, num)` → 替换该印刷版本（勘误、tcgdex 缺字段）；
+- 新 `(set, num)` → 追加；若功能签名全新则追加 `CardDefId`；
+- **生产 Overlay 禁止修改既有卡的签名**（会重排 ID）；
+- 新系列演练使用 `tools/gen_carddb/fixtures/overlays/drill_new_series.json`。
+
+---
+
+## 3. LimitlessTCG 赛事快照与覆盖率
+
+```bash
+# 抓取最近 50 场标准赛事（>=100 人、含卡表），缓存到 .cache/limitless
+node tools/meta/build_snapshot.mjs --refresh
+
+# 从快照生成 sets/src/meta_generated.rs
+node tools/meta/gen_meta_decks.mjs
+
+# 覆盖率 + 未实现高频队列
+cargo run --release --example meta_report
+cargo run --release --example meta_report -- --json
+```
+
+快照只保存：
+
+- 赛事元信息（id/date/players）；
+- 每张卡的总使用量（`card_usage`）；
+- 20 个代表流派的最优名次 60 张卡表（`archetypes[].sample_deck`）。
+
+**覆盖率定义**：代表卡表的所有卡位中，`card_is_implemented(id)` 为真的比例：
+
+```
+script != 0  ||  !CardFlags::NEEDS_SCRIPT
+```
+
+即：有手写脚本，或所有文本都已降为纯数据招式且无特性。钩子型反应卡（Rocky Helmet、Misty Energy、Lillie's Pearl 等）在 `special_mechanics` 中标记为脚本。
+
+当前门禁：`>= 95%`（实测 `96.75%`，7 场 / 1,591 套卡表 / 20 流派）。
+
+未实现队列按赛事使用量降序，直接对应 Issue #5 的“未实现高频单卡队列”。
+
+---
+
+## 4. 新卡实现标准流程
+
+1. **生成/定位**：`node tools/gen_carddb/gen_carddb.mjs`，在 `manifest.json` 找到目标 `id` 与缺口文本；
+2. **实现**：在 `sets/src/scripts/` 对应分片添加 `id` 与钩子逻辑，`patch()` 中设置 `cards[id].script = id`；
+3. **注册**：如为持续效果，在 `standard.rs` / `scripts/mod.rs` 的查询总线接入；
+4. **边界单测**：`sets/tests/` 增加至少一个机制边界测试；
+5. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）；
+6. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
+7. **覆盖率**：`cargo run --release --example meta_report`（不得低于 95%）；
+8. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
+9. **提交**：`cargo test --release` 全绿后提交 PR。
+
+CI 会跑：Rust 全量测试 + CT-Bench 黄金用例 + 10 万局全卡池 Fuzz + 轮替演练 + Python Wheel。
+
+---
+
+## 5. Twinleaf 差分对拍
+
+```bash
+cd tools/diff_twinleaf
+npm install
+npx tsx diff_test.ts          # 单卡/机制对拍
+node run_parallel.mjs         # 并行批量
+```
+
+对拍结果只作为行为参考；`ct-engine` 以自身规则不变量与 120 张牌守恒为最终门禁。

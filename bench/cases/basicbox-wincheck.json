@@ -1,0 +1,1182 @@
+{
+  "format": "ct-bench/1",
+  "id": "basicbox-wincheck",
+  "name": "Basic Box vs Dragapult (win check)",
+  "description": "Snapshot for evaluating a fresh external agent with a 96-step budget.",
+  "hero_seat": 0,
+  "objective": "Win",
+  "scenario": {
+    "format": "ct-scenario/1",
+    "rule_hash": "2028fe36b4fd5b0e",
+    "name": "Basic Box vs Dragapult (win check)",
+    "description": "Snapshot for evaluating a fresh external agent with a 96-step budget.",
+    "source": "ct-engine",
+    "state": {
+      "cards": [
+        {
+          "def_id": 2474,
+          "owner": 0
+        },
+        {
+          "def_id": 2474,
+          "owner": 0
+        },
+        {
+          "def_id": 2474,
+          "owner": 0
+        },
+        {
+          "def_id": 2474,
+          "owner": 0
+        },
+        {
+          "def_id": 2777,
+          "owner": 0
+        },
+        {
+          "def_id": 2777,
+          "owner": 0
+        },
+        {
+          "def_id": 2777,
+          "owner": 0
+        },
+        {
+          "def_id": 1827,
+          "owner": 0
+        },
+        {
+          "def_id": 1827,
+          "owner": 0
+        },
+        {
+          "def_id": 1181,
+          "owner": 0
+        },
+        {
+          "def_id": 1181,
+          "owner": 0
+        },
+        {
+          "def_id": 1601,
+          "owner": 0
+        },
+        {
+          "def_id": 1601,
+          "owner": 0
+        },
+        {
+          "def_id": 1361,
+          "owner": 0
+        },
+        {
+          "def_id": 1021,
+          "owner": 0
+        },
+        {
+          "def_id": 1220,
+          "owner": 0
+        },
+        {
+          "def_id": 1119,
+          "owner": 0
+        },
+        {
+          "def_id": 2667,
+          "owner": 0
+        },
+        {
+          "def_id": 3054,
+          "owner": 0
+        },
+        {
+          "def_id": 1581,
+          "owner": 0
+        },
+        {
+          "def_id": 1543,
+          "owner": 0
+        },
+        {
+          "def_id": 1516,
+          "owner": 0
+        },
+        {
+          "def_id": 1516,
+          "owner": 0
+        },
+        {
+          "def_id": 1516,
+          "owner": 0
+        },
+        {
+          "def_id": 1516,
+          "owner": 0
+        },
+        {
+          "def_id": 1695,
+          "owner": 0
+        },
+        {
+          "def_id": 1695,
+          "owner": 0
+        },
+        {
+          "def_id": 552,
+          "owner": 0
+        },
+        {
+          "def_id": 552,
+          "owner": 0
+        },
+        {
+          "def_id": 1140,
+          "owner": 0
+        },
+        {
+          "def_id": 378,
+          "owner": 0
+        },
+        {
+          "def_id": 378,
+          "owner": 0
+        },
+        {
+          "def_id": 378,
+          "owner": 0
+        },
+        {
+          "def_id": 378,
+          "owner": 0
+        },
+        {
+          "def_id": 357,
+          "owner": 0
+        },
+        {
+          "def_id": 357,
+          "owner": 0
+        },
+        {
+          "def_id": 357,
+          "owner": 0
+        },
+        {
+          "def_id": 1384,
+          "owner": 0
+        },
+        {
+          "def_id": 1384,
+          "owner": 0
+        },
+        {
+          "def_id": 1518,
+          "owner": 0
+        },
+        {
+          "def_id": 1321,
+          "owner": 0
+        },
+        {
+          "def_id": 2878,
+          "owner": 0
+        },
+        {
+          "def_id": 1919,
+          "owner": 0
+        },
+        {
+          "def_id": 1514,
+          "owner": 0
+        },
+        {
+          "def_id": 1514,
+          "owner": 0
+        },
+        {
+          "def_id": 1514,
+          "owner": 0
+        },
+        {
+          "def_id": 2,
+          "owner": 0
+        },
+        {
+          "def_id": 2,
+          "owner": 0
+        },
+        {
+          "def_id": 2,
+          "owner": 0
+        },
+        {
+          "def_id": 2,
+          "owner": 0
+        },
+        {
+          "def_id": 2,
+          "owner": 0
+        },
+        {
+          "def_id": 2,
+          "owner": 0
+        },
+        {
+          "def_id": 3,
+          "owner": 0
+        },
+        {
+          "def_id": 3,
+          "owner": 0
+        },
+        {
+          "def_id": 3,
+          "owner": 0
+        },
+        {
+          "def_id": 16,
+          "owner": 0
+        },
+        {
+          "def_id": 16,
+          "owner": 0
+        },
+        {
+          "def_id": 15,
+          "owner": 0
+        },
+        {
+          "def_id": 1,
+          "owner": 0
+        },
+        {
+          "def_id": 0,
+          "owner": 0
+        },
+        {
+          "def_id": 1284,
+          "owner": 1
+        },
+        {
+          "def_id": 1284,
+          "owner": 1
+        },
+        {
+          "def_id": 1284,
+          "owner": 1
+        },
+        {
+          "def_id": 1284,
+          "owner": 1
+        },
+        {
+          "def_id": 1285,
+          "owner": 1
+        },
+        {
+          "def_id": 1285,
+          "owner": 1
+        },
+        {
+          "def_id": 1285,
+          "owner": 1
+        },
+        {
+          "def_id": 1285,
+          "owner": 1
+        },
+        {
+          "def_id": 1286,
+          "owner": 1
+        },
+        {
+          "def_id": 1286,
+          "owner": 1
+        },
+        {
+          "def_id": 1286,
+          "owner": 1
+        },
+        {
+          "def_id": 1251,
+          "owner": 1
+        },
+        {
+          "def_id": 1251,
+          "owner": 1
+        },
+        {
+          "def_id": 1720,
+          "owner": 1
+        },
+        {
+          "def_id": 1720,
+          "owner": 1
+        },
+        {
+          "def_id": 1124,
+          "owner": 1
+        },
+        {
+          "def_id": 1125,
+          "owner": 1
+        },
+        {
+          "def_id": 1892,
+          "owner": 1
+        },
+        {
+          "def_id": 1361,
+          "owner": 1
+        },
+        {
+          "def_id": 2777,
+          "owner": 1
+        },
+        {
+          "def_id": 2487,
+          "owner": 1
+        },
+        {
+          "def_id": 2487,
+          "owner": 1
+        },
+        {
+          "def_id": 2487,
+          "owner": 1
+        },
+        {
+          "def_id": 2487,
+          "owner": 1
+        },
+        {
+          "def_id": 552,
+          "owner": 1
+        },
+        {
+          "def_id": 552,
+          "owner": 1
+        },
+        {
+          "def_id": 552,
+          "owner": 1
+        },
+        {
+          "def_id": 1516,
+          "owner": 1
+        },
+        {
+          "def_id": 1516,
+          "owner": 1
+        },
+        {
+          "def_id": 2792,
+          "owner": 1
+        },
+        {
+          "def_id": 360,
+          "owner": 1
+        },
+        {
+          "def_id": 352,
+          "owner": 1
+        },
+        {
+          "def_id": 352,
+          "owner": 1
+        },
+        {
+          "def_id": 352,
+          "owner": 1
+        },
+        {
+          "def_id": 352,
+          "owner": 1
+        },
+        {
+          "def_id": 1139,
+          "owner": 1
+        },
+        {
+          "def_id": 1139,
+          "owner": 1
+        },
+        {
+          "def_id": 1139,
+          "owner": 1
+        },
+        {
+          "def_id": 1139,
+          "owner": 1
+        },
+        {
+          "def_id": 2711,
+          "owner": 1
+        },
+        {
+          "def_id": 2711,
+          "owner": 1
+        },
+        {
+          "def_id": 2711,
+          "owner": 1
+        },
+        {
+          "def_id": 2711,
+          "owner": 1
+        },
+        {
+          "def_id": 378,
+          "owner": 1
+        },
+        {
+          "def_id": 378,
+          "owner": 1
+        },
+        {
+          "def_id": 378,
+          "owner": 1
+        },
+        {
+          "def_id": 1384,
+          "owner": 1
+        },
+        {
+          "def_id": 1384,
+          "owner": 1
+        },
+        {
+          "def_id": 1321,
+          "owner": 1
+        },
+        {
+          "def_id": 2494,
+          "owner": 1
+        },
+        {
+          "def_id": 2494,
+          "owner": 1
+        },
+        {
+          "def_id": 3,
+          "owner": 1
+        },
+        {
+          "def_id": 3,
+          "owner": 1
+        },
+        {
+          "def_id": 3,
+          "owner": 1
+        },
+        {
+          "def_id": 0,
+          "owner": 1
+        },
+        {
+          "def_id": 0,
+          "owner": 1
+        },
+        {
+          "def_id": 0,
+          "owner": 1
+        },
+        {
+          "def_id": 17,
+          "owner": 1
+        },
+        {
+          "def_id": 17,
+          "owner": 1
+        },
+        {
+          "def_id": 17,
+          "owner": 1
+        }
+      ],
+      "players": [
+        {
+          "deck": [
+            38,
+            34,
+            35,
+            48,
+            21,
+            28,
+            57,
+            31,
+            8,
+            4,
+            19,
+            37,
+            58,
+            45,
+            40,
+            42,
+            39,
+            5,
+            13,
+            59,
+            49,
+            10,
+            7,
+            3,
+            47,
+            24,
+            54,
+            15,
+            26,
+            20,
+            9,
+            53,
+            30,
+            41,
+            16,
+            0,
+            18,
+            6,
+            36,
+            12,
+            32,
+            44,
+            55,
+            2,
+            25,
+            27
+          ],
+          "hand": [
+            14,
+            22,
+            50,
+            23,
+            33,
+            52,
+            11
+          ],
+          "discard": [],
+          "lost_zone": [],
+          "prizes": [
+            {
+              "card": 29,
+              "face_up": false
+            },
+            {
+              "card": 51,
+              "face_up": false
+            },
+            {
+              "card": 17,
+              "face_up": false
+            },
+            {
+              "card": 46,
+              "face_up": false
+            },
+            {
+              "card": 43,
+              "face_up": false
+            },
+            {
+              "card": 56,
+              "face_up": false
+            }
+          ],
+          "active": {
+            "pokemon_stack": [
+              1
+            ],
+            "energies": [],
+            "tools": [],
+            "damage": 0,
+            "conditions": 0,
+            "poison_damage": 10,
+            "burn_damage": 20,
+            "played_turn": 0,
+            "ability_used_turn": 0,
+            "modifiers": []
+          },
+          "bench": [
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            }
+          ],
+          "bench_limit": 5,
+          "playing_trainer": null,
+          "energy_attached_turn": 0,
+          "supporter_played_turn": 0,
+          "retreated_turn": 0,
+          "stadium_played_turn": 0,
+          "stadium_used_turn": 0,
+          "last_ko_turn": 0,
+          "once_per_turn_flags": 0,
+          "mulligans": 0,
+          "modifiers": [],
+          "knowledge": {
+            "has_searched_deck": false,
+            "known_prize_pool": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "known_prize_pool_len": 0,
+            "known_deck_top": [],
+            "known_deck_bottom": [],
+            "known_bottom_unordered": false
+          }
+        },
+        {
+          "deck": [
+            100,
+            106,
+            99,
+            101,
+            92,
+            75,
+            77,
+            85,
+            78,
+            112,
+            119,
+            107,
+            83,
+            91,
+            61,
+            95,
+            109,
+            72,
+            103,
+            66,
+            67,
+            74,
+            80,
+            93,
+            63,
+            84,
+            65,
+            110,
+            115,
+            87,
+            98,
+            105,
+            89,
+            97,
+            62,
+            88,
+            113,
+            86,
+            94,
+            117,
+            64,
+            90,
+            68,
+            82,
+            81,
+            71
+          ],
+          "hand": [
+            69
+          ],
+          "discard": [
+            116,
+            104,
+            108,
+            76
+          ],
+          "lost_zone": [],
+          "prizes": [
+            {
+              "card": 102,
+              "face_up": false
+            },
+            {
+              "card": 114,
+              "face_up": false
+            },
+            {
+              "card": 96,
+              "face_up": false
+            },
+            {
+              "card": 70,
+              "face_up": false
+            },
+            {
+              "card": 118,
+              "face_up": false
+            },
+            {
+              "card": 111,
+              "face_up": false
+            }
+          ],
+          "active": {
+            "pokemon_stack": [
+              73
+            ],
+            "energies": [],
+            "tools": [],
+            "damage": 0,
+            "conditions": 0,
+            "poison_damage": 10,
+            "burn_damage": 20,
+            "played_turn": 0,
+            "ability_used_turn": 0,
+            "modifiers": []
+          },
+          "bench": [
+            {
+              "pokemon_stack": [
+                60
+              ],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [
+                79
+              ],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            },
+            {
+              "pokemon_stack": [],
+              "energies": [],
+              "tools": [],
+              "damage": 0,
+              "conditions": 0,
+              "poison_damage": 10,
+              "burn_damage": 20,
+              "played_turn": 0,
+              "ability_used_turn": 0,
+              "modifiers": []
+            }
+          ],
+          "bench_limit": 5,
+          "playing_trainer": null,
+          "energy_attached_turn": 1,
+          "supporter_played_turn": 0,
+          "retreated_turn": 1,
+          "stadium_played_turn": 0,
+          "stadium_used_turn": 0,
+          "last_ko_turn": 0,
+          "once_per_turn_flags": 0,
+          "mulligans": 0,
+          "modifiers": [],
+          "knowledge": {
+            "has_searched_deck": true,
+            "known_prize_pool": [
+              0,
+              3,
+              17,
+              1139,
+              1286,
+              2711
+            ],
+            "known_prize_pool_len": 6,
+            "known_deck_top": [],
+            "known_deck_bottom": [],
+            "known_bottom_unordered": false
+          }
+        }
+      ],
+      "stadium": null,
+      "phase": "PlayerTurn",
+      "turn": 2,
+      "active_player": 0,
+      "first_player": 1,
+      "winner": null,
+      "rng": {
+        "s": [
+          15311183135982808192,
+          17474649592758025966,
+          10809413766409404879,
+          10768076980597564088
+        ]
+      },
+      "pending": [],
+      "step_ctx": {
+        "source_card": 378,
+        "selected": [
+          108,
+          76
+        ],
+        "last_count": 0,
+        "aux_slot": null,
+        "in_flight": null
+      },
+      "ability_lock_counter": 0,
+      "event_log": [
+        15,
+        [
+          {
+            "seq": 0,
+            "turn": 0,
+            "actor": 0,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 68,
+            "slot": 255,
+            "visibility": {
+              "PlayerOnly": 0
+            }
+          },
+          {
+            "seq": 1,
+            "turn": 0,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 63,
+            "slot": 255,
+            "visibility": {
+              "PlayerOnly": 1
+            }
+          },
+          {
+            "seq": 2,
+            "turn": 0,
+            "actor": 0,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 0,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 3,
+            "turn": 0,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 63,
+            "slot": 255,
+            "visibility": {
+              "PlayerOnly": 1
+            }
+          },
+          {
+            "seq": 4,
+            "turn": 0,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 64,
+            "slot": 255,
+            "visibility": {
+              "PlayerOnly": 1
+            }
+          },
+          {
+            "seq": 5,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 132,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 6,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 5,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 7,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 27,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 8,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 64,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 9,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 64,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 10,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 63,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 11,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 715,
+            "slot": 255,
+            "visibility": {
+              "PlayerOnly": 1
+            }
+          },
+          {
+            "seq": 12,
+            "turn": 1,
+            "actor": 1,
+            "kind": "DeckShuffled",
+            "card_def": 0,
+            "value": 46,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 13,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 0,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 14,
+            "turn": 2,
+            "actor": 0,
+            "kind": "TurnStarted",
+            "card_def": 0,
+            "value": 2,
+            "slot": 255,
+            "visibility": "Public"
+          }
+        ]
+      ]
+    },
+    "max_steps": 512
+  },
+  "max_steps": 96,
+  "reference_actions": [
+    168,
+    663,
+    0,
+    64,
+    6,
+    0,
+    68,
+    5,
+    67,
+    64,
+    64,
+    711,
+    65,
+    13,
+    66,
+    66,
+    0,
+    0,
+    64,
+    6,
+    65,
+    143,
+    63,
+    0,
+    0,
+    63,
+    7,
+    0,
+    0,
+    8,
+    63,
+    163
+  ],
+  "reference_score": 0
+}
