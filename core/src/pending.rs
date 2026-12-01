@@ -32,6 +32,10 @@ pub enum CardFilter {
     PokemonOfType(EnergyType),
     /// A card that evolves from the card with this `name_id`.
     EvolvesFrom(u16),
+    /// Any Pokémon with the `ex` rule box (`CardFlags::IS_EX`).
+    PokemonEx,
+    /// A Stage 1 Pokémon.
+    Stage1Pokemon,
 }
 
 /// Where a card chosen from the opponent's hand goes.

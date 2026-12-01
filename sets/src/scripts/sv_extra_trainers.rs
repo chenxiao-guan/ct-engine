@@ -406,7 +406,6 @@ enum Sel {
     Evolution,
     Stage1,
     NonRuleBoxPokemon,
-    PokemonEx,
     TeraPokemon,
     FuturePokemon,
     BasicTrPokemon,
@@ -437,7 +436,6 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
         Sel::NonRuleBoxPokemon => {
             def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX)
         }
-        Sel::PokemonEx => def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_EX),
         Sel::TeraPokemon => def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_TERA),
         Sel::FuturePokemon => def.kind == CardKind::Pokemon && is_future_pokemon(def),
         Sel::BasicTrPokemon => {
@@ -2139,8 +2137,9 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_CYRANO => {
-            deck_take_hand(state, player, Sel::PokemonEx, 3);
-            shuffle_deck(state, player);
+            // "Search your deck for up to 3 Pokemon ex, reveal them, and put them into your
+            // hand. Then, shuffle your deck." Interactive: the player picks 0..3 ex cards.
+            primitives::search_deck_to_hand(state, player, CardFilter::PokemonEx, 3, true);
             true
         }
         CARD_DRAYTON => {

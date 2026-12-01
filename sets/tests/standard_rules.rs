@@ -1,10 +1,10 @@
 use ct_core::action::Action;
-use ct_core::cards::CARD_FIRE_ENERGY;
+use ct_core::cards::{CARD_FIRE_ENERGY, card_def};
 use ct_core::effect::{query_ability_locked, query_bench_limit, query_max_hp};
 use ct_core::invariants::{check_invariants, check_mask_totality};
-use ct_core::pending::PendingStep;
+use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
-use ct_core::types::SlotRef;
+use ct_core::types::{CardDefId, CardFlags, CardKind, SlotRef};
 use ct_sets::decks::{
     DECK_CHARIZARD_PIDGEOT, DECK_DRAGAPULT, DECK_GARDEVOIR, DECK_RAGING_BOLT, all_meta_decks,
     lookup_print, parse_ptcgl_decklist,
@@ -584,4 +584,163 @@ fn test_ciphermaniac_top_deck_order_and_fail_to_find_conservation() {
         assert_eq!(g.players[0].deck.get(len - 2), Some(first), "first selected is below it");
         check_invariants(&g).unwrap();
     }
+}
+
+/// Cyrano (SSP 170) must search interactively, not grab ex cards from the top of the deck.
+#[test]
+fn test_cyrano_searches_deck_for_ex_interactively() {
+    init_standard();
+    const CARD_CYRANO: CardDefId = 1695;
+    let mut d0 = [CARD_FIRE_ENERGY; 60];
+    let mut d1 = [CARD_FIRE_ENERGY; 60];
+    d0[0] = CARD_CHARMANDER_OBF; // opening active
+    d0[1] = CARD_CYRANO; // opening hand
+    // Indices 0..7 are the opening hand, 7..13 the prizes; keep the targets below both.
+    d0[20] = CARD_PIDGEOT_EX_OBF;
+    d0[21] = CARD_CHARIZARD_EX_OBF;
+    d1[0] = CARD_DREEPY_TWM;
+    d1[1] = CARD_HAWLUCHA_SVI;
+
+    let mut g = GameState::new_with_fixed_order(d0, d1, 1, 77);
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::EndOrDone).unwrap();
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::EndOrDone).unwrap();
+    assert_eq!(g.active_player, 0);
+    assert_eq!(g.turn, 2);
+
+    let hand_before = g.players[0].hand.as_slice().len();
+    let deck_before = g.players[0].deck.as_slice().len();
+    let cyrano_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_CYRANO)
+        .expect("Cyrano in opening hand") as u8;
+
+    g.step(Action::SelectHand(cyrano_idx)).unwrap();
+
+    // The card must ask, not resolve: pending SearchDeck for Pokemon ex, up to 3.
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter,
+            remaining,
+            dest,
+            allow_fail_to_find,
+            ..
+        }) => {
+            assert_eq!(filter, CardFilter::PokemonEx);
+            assert_eq!(remaining, 3);
+            assert_eq!(dest, SearchDest::Hand);
+            assert!(allow_fail_to_find);
+        }
+        other => panic!("expected SearchDeck, got {other:?}"),
+    }
+    assert_eq!(g.players[0].hand.as_slice().len(), hand_before - 1, "only Cyrano left the hand");
+    assert_eq!(g.players[0].deck.as_slice().len(), deck_before, "nothing drawn yet");
+
+    // Only the ex cards in the deck are offered, plain energy is not.
+    let is_ex = |g: &GameState| -> Vec<usize> {
+        g.players[0]
+            .deck
+            .as_slice()
+            .iter()
+            .enumerate()
+            .filter(|(_, &c)| {
+                let def = card_def(g.cards[c as usize].def_id);
+                def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_EX)
+            })
+            .map(|(i, _)| i)
+            .collect()
+    };
+    let mask = g.legal_mask();
+    let ex_indices = is_ex(&g);
+    assert_eq!(ex_indices.len(), 2, "two ex cards are in the deck");
+    for &i in &ex_indices {
+        assert!(mask[Action::SelectDeck(i as u8).encode()]);
+    }
+    let energy_idx = g.players[0]
+        .deck
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_FIRE_ENERGY)
+        .unwrap();
+    assert!(!mask[Action::SelectDeck(energy_idx as u8).encode()]);
+
+    // Pick both ex cards, then finish: 2 cards to hand, deck shuffled afterwards.
+    for _ in 0..2 {
+        let idx = is_ex(&g)[0];
+        g.step(Action::SelectDeck(idx as u8)).unwrap();
+    }
+    assert_eq!(g.players[0].hand.as_slice().len(), hand_before + 1);
+    assert!(g.pending.top().is_some(), "remaining target still open");
+    g.step(Action::EndOrDone).unwrap();
+    assert!(g.pending.top().is_none());
+    check_invariants(&g).unwrap();
+}
+
+/// Dawn (PFL 87) must ask for Basic / Stage 1 / Stage 2 separately instead of
+/// silently grabbing the Stage 1 from the top of the deck.
+#[test]
+fn test_dawn_prompts_basic_stage1_stage2() {
+    init_standard();
+    const CARD_DAWN: CardDefId = 2584;
+    let charmeleon = lookup_print("PAF", "8").expect("Charmeleon PAF 8");
+    let mut d0 = [CARD_FIRE_ENERGY; 60];
+    let mut d1 = [CARD_FIRE_ENERGY; 60];
+    d0[0] = CARD_CHARMANDER_OBF;
+    d0[1] = CARD_DAWN;
+    // Indices 0..7 are the opening hand, 7..13 the prizes; keep the targets below both.
+    d0[20] = CARD_PIDGEY_OBF; // Basic
+    d0[21] = charmeleon; // Stage 1
+    d0[22] = CARD_CHARIZARD_EX_OBF; // Stage 2
+    d1[0] = CARD_DREEPY_TWM;
+    d1[1] = CARD_HAWLUCHA_SVI;
+
+    let mut g = GameState::new_with_fixed_order(d0, d1, 1, 77);
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::EndOrDone).unwrap();
+    g.step(Action::SelectHand(0)).unwrap();
+    g.step(Action::EndOrDone).unwrap();
+
+    let hand_before = g.players[0].hand.as_slice().len();
+    let deck_before = g.players[0].deck.as_slice().len();
+    let dawn_idx = g.players[0]
+        .hand
+        .as_slice()
+        .iter()
+        .position(|&c| g.cards[c as usize].def_id == CARD_DAWN)
+        .expect("Dawn in opening hand") as u8;
+    g.step(Action::SelectHand(dawn_idx)).unwrap();
+
+    assert_eq!(g.players[0].hand.as_slice().len(), hand_before - 1);
+    assert_eq!(g.players[0].deck.as_slice().len(), deck_before, "no auto-pick before asking");
+
+    let mut prompts = Vec::new();
+    for _ in 0..3 {
+        match g.pending.top() {
+            Some(PendingStep::SearchDeck {
+                filter, remaining, dest, ..
+            }) => {
+                assert_eq!(remaining, 1);
+                assert_eq!(dest, SearchDest::Hand);
+                prompts.push(filter);
+            }
+            other => panic!("expected SearchDeck, got {other:?}"),
+        }
+        g.step(Action::EndOrDone).unwrap();
+    }
+    assert_eq!(
+        prompts,
+        vec![
+            CardFilter::BasicPokemon,
+            CardFilter::Stage1Pokemon,
+            CardFilter::Stage2Pokemon,
+        ]
+    );
+    assert!(g.pending.top().is_none());
+    assert_eq!(g.players[0].hand.as_slice().len(), hand_before - 1, "declining all takes nothing");
+    check_invariants(&g).unwrap();
 }
