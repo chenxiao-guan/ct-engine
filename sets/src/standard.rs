@@ -218,7 +218,7 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_max_hp: hook_query_max_hp,
     query_bench_limit: hook_query_bench_limit,
     query_retreat_cost: hook_query_retreat_cost,
-    query_attack_cost_discount: hook_query_attack_cost_discount,
+    query_attack_cost: crate::scripts::query_attack_cost,
     query_outgoing_damage_bonus: hook_query_outgoing_damage_bonus,
     query_incoming_damage: crate::scripts::query_incoming_damage,
     on_after_damage: crate::scripts::on_after_damage,
@@ -786,18 +786,6 @@ fn hook_query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: 
         }
     }
     crate::scripts::query_max_hp(state, owner, slot, hp)
-}
-
-fn hook_query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
-    if let Some(top_id) = state.players[player as usize].active.top_card() {
-        let def = card_def(state.cards[top_id as usize].def_id);
-        if def.flags.contains(CardFlags::IS_TERA)
-            && slot_has_tool(state, player, SlotRef::Active, CARD_SPARKLING_CRYSTAL)
-        {
-            return 1;
-        }
-    }
-    0
 }
 
 fn hook_query_bench_limit(state: &GameState, player: PlayerId, mut limit: u8) -> u8 {

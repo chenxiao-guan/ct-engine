@@ -1,10 +1,10 @@
 use crate::action::{Action, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
 use crate::cards::{AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
-    apply_weakness_resistance, can_pay_energy_cost_with_discount, can_play_trainer,
+    apply_weakness_resistance, can_pay_attack_cost, can_play_trainer,
     first_occupied_bench, get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
     is_slot_cannot_retreat, matches_card_filter, matches_slot_filter, query_ability_locked,
-    query_attack_cost_discount, query_bench_limit, query_max_hp, query_provided_energy_ext,
+    query_bench_limit, query_max_hp, query_provided_energy_ext,
     query_retreat_cost, resolve_put_damage_hooks,
 };
 use crate::knowledge::{EventKind, EventLog, EventVisibility, GameEvent};
@@ -662,9 +662,11 @@ impl GameState {
             if let Some(top_id) = pl.active.top_card() {
                 let def = card_def(self.cards[top_id as usize].def_id);
                 let (provided, any_e) = query_provided_energy_ext(self, &pl.active);
-                let discount = query_attack_cost_discount(self, p).saturating_add(any_e);
                 for (a_idx, atk) in def.attacks.iter().enumerate().take(3) {
-                    if can_pay_energy_cost_with_discount(&provided, atk.cost, discount) {
+                    let modifier = script_hooks()
+                        .map(|hooks| (hooks.query_attack_cost)(self, p, def.id, a_idx))
+                        .unwrap_or(crate::cards::AttackCostModifier::None);
+                    if can_pay_attack_cost(&provided, atk.cost, modifier, any_e) {
                         mask[Action::Attack(a_idx as u8).encode()] = true;
                     }
                 }
@@ -672,7 +674,12 @@ impl GameState {
                 if !pl.active.tools.is_empty() {
                     if let Some(hooks) = script_hooks() {
                         if let Some(tm_cost) = (hooks.query_tm_attack_cost)(self, p) {
-                            if can_pay_energy_cost_with_discount(&provided, tm_cost, discount) {
+                            if can_pay_attack_cost(
+                                &provided,
+                                tm_cost,
+                                crate::cards::AttackCostModifier::None,
+                                any_e,
+                            ) {
                                 mask[Action::Attack(3).encode()] = true;
                             }
                         }

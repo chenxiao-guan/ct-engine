@@ -1,6 +1,6 @@
 use crate::cards::{
-    CARD_PROBE_BENCH8_STADIUM, CARD_PROBE_DISCARD_DRAW, CARD_PROBE_HP_STADIUM,
-    CARD_PROBE_TERA_SHIELD, card_def, script_hooks,
+    AttackCostModifier, CARD_PROBE_BENCH8_STADIUM, CARD_PROBE_DISCARD_DRAW,
+    CARD_PROBE_HP_STADIUM, CARD_PROBE_TERA_SHIELD, card_def, script_hooks,
 };
 use crate::pending::{CardFilter, SlotFilter};
 use crate::state::{GameState, ModifierKind, PokemonSlot};
@@ -203,12 +203,57 @@ pub fn query_provided_energy(state: &GameState, slot: &PokemonSlot) -> [u8; Ener
     query_provided_energy_ext(state, slot).0
 }
 
-/// Query dynamic any-type attack energy discount for Active Pokémon (e.g. Sparkling Crystal).
-pub fn query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
-    if let Some(hooks) = script_hooks() {
-        return (hooks.query_attack_cost_discount)(state, player);
+/// Apply an `AttackCostModifier` to a printed cost and check payment.
+///
+/// `any_count` is the number of any-type Energy provided by Special Energy;
+/// it behaves like `DiscountAny` because those Energy can pay any requirement.
+pub fn can_pay_attack_cost(
+    provided: &[u8; EnergyType::COUNT],
+    base: &[EnergyType],
+    modifier: AttackCostModifier,
+    any_count: u8,
+) -> bool {
+    let mut buf = [EnergyType::Colorless; 8];
+    let mut n = 0usize;
+    let source = match modifier {
+        AttackCostModifier::Override(cost) => cost,
+        _ => base,
+    };
+    for &c in source.iter().take(8) {
+        buf[n] = c;
+        n += 1;
     }
-    0
+    let mut discount_any = any_count;
+    match modifier {
+        AttackCostModifier::None => {}
+        AttackCostModifier::DiscountAny(x) => {
+            discount_any = discount_any.saturating_add(x);
+        }
+        AttackCostModifier::DiscountColorless(x) => {
+            let mut left = x;
+            let mut w = 0usize;
+            for r in 0..n {
+                if left > 0 && buf[r] == EnergyType::Colorless {
+                    left -= 1;
+                } else {
+                    buf[w] = buf[r];
+                    w += 1;
+                }
+            }
+            n = w;
+        }
+        AttackCostModifier::SurchargeColorless(x) => {
+            for _ in 0..x {
+                if n >= 8 {
+                    break;
+                }
+                buf[n] = EnergyType::Colorless;
+                n += 1;
+            }
+        }
+        AttackCostModifier::Override(_) => {}
+    }
+    can_pay_energy_cost_with_discount(provided, &buf[..n], discount_any)
 }
 
 /// Check whether `provided` energy counts satisfy `cost` with `discount` any-type reductions.

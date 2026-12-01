@@ -2,7 +2,7 @@
 //! Noctowl (SCR) and Amulet of Hope (SSP).
 
 use ct_core::action::Action;
-use ct_core::cards::{CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
+use ct_core::cards::{AttackCostModifier, CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
@@ -37,6 +37,14 @@ const CARD_MAGMORTAR: CardDefId = 1792;
 const CARD_LUXURIOUS_CAPE: CardDefId = 936;
 const CARD_DELUXE_BOMB: CardDefId = 1517;
 const CARD_AMARYS: CardDefId = 1764;
+const CARD_LEAGUE_HQ: CardDefId = 766;
+const CARD_NIGHTTIME_MINE: CardDefId = 2710;
+const CARD_COUNTER_GAIN: CardDefId = 1694;
+const CARD_ESPATHRA_EX: CardDefId = 954;
+const CARD_INCINEROAR_EX: CardDefId = 1030;
+const CARD_BLOODMOON: CardDefId = 1297;
+const CARD_AZUMARILL: CardDefId = 1599;
+const CARD_NOIVERN: CardDefId = 1899;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -481,4 +489,111 @@ fn amarys_discards_a_large_hand_at_end_of_turn() {
     let hooks = script_hooks().expect("standard hooks");
     (hooks.on_end_turn)(&mut g, 0);
     assert_eq!(g.players[0].hand.len(), 0, "Amarys empties a 5+ hand");
+}
+
+
+#[test]
+fn attack_cost_queries() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // League HQ taxes Basic attackers.
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_LEAGUE_HQ);
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_CHARMANDER_OBF, 0),
+        AttackCostModifier::SurchargeColorless(1)
+    );
+
+    // Nighttime Mine taxes Tera attackers.
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_NIGHTTIME_MINE);
+    set_active(&mut g, 0, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_TEAL_MASK_OGERPON_EX_TWM, 0),
+        AttackCostModifier::SurchargeColorless(1)
+    );
+
+    // Espathra ex taxes the opposing Active.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 1, CARD_ESPATHRA_EX);
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_CHARMANDER_OBF, 0),
+        AttackCostModifier::SurchargeColorless(1)
+    );
+
+    // Incineroar ex discounts one Colorless per opponent's Benched Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_INCINEROAR_EX);
+    give_to_bench(&mut g, 1, 0, CARD_PIDGEY_OBF);
+    give_to_bench(&mut g, 1, 1, CARD_PIDGEY_OBF);
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_INCINEROAR_EX, 0),
+        AttackCostModifier::DiscountColorless(2)
+    );
+
+    // Bloodmoon Ursaluna ex: 1 Colorless less per Prize the opponent took.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_BLOODMOON);
+    g.players[1].prizes[0].card = None;
+    g.players[1].prizes[1].card = None;
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_BLOODMOON, 0),
+        AttackCostModifier::DiscountColorless(2)
+    );
+
+    // Azumarill: Double-Edge costs {P} with a Tera Pokémon in play.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_AZUMARILL);
+    give_to_bench(&mut g, 0, 0, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_AZUMARILL, 0),
+        AttackCostModifier::Override(&[ct_core::types::EnergyType::Psychic])
+    );
+
+    // Noivern: Frightening Howl is free when both hands have the same size.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_NOIVERN);
+    while g.players[0].hand.len() > g.players[1].hand.len() {
+        let c = g.players[0].hand.pop().unwrap();
+        g.players[0].discard.push(c);
+    }
+    assert_eq!(g.players[0].hand.len(), g.players[1].hand.len());
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_NOIVERN, 0),
+        AttackCostModifier::Override(&[])
+    );
+
+    // Counter Gain: discounted while behind on Prizes.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_COUNTER_GAIN);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.players[1].prizes[0].card = None;
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 0, CARD_CHARMANDER_OBF, 0),
+        AttackCostModifier::DiscountColorless(1)
+    );
+}
+
+
+#[test]
+fn bloodmoon_cost_discount_changes_legal_mask() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_BLOODMOON);
+    for _ in 0..3 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_FIRE_ENERGY;
+        g.players[0].active.energies.push(c);
+    }
+    // With all 6 Prizes remaining the 5-Colorless cost is not payable.
+    assert!(!g.legal_mask()[Action::Attack(0).encode()]);
+    // Two Prizes taken -> 2 Colorless discount -> 3 Energy are enough.
+    g.players[1].prizes[0].card = None;
+    g.players[1].prizes[1].card = None;
+    assert!(g.legal_mask()[Action::Attack(0).encode()]);
 }
