@@ -97,28 +97,32 @@ cargo test --release -p ct-core --test ui_contract
    - 上传到对应 tag 的 **GitHub Release**（自动 release notes）；
    - **自动上传 wheel 到 PyPI**（`publish_pypi` job）。
 
-### PyPI / TestPyPI Trusted Publishing
+### PyPI / TestPyPI 凭据
 
-发布 job 使用 **OIDC trusted publishing**（不需要长期 token）。GitHub 侧已创建
-`pypi` / `testpypi` environment，job 仅在发布步骤申请 `id-token: write`。
-
-PyPI 侧需要一次性配置 **pending publisher**（首次发布前项目还不存在）：
-
-| 字段 | 正式 PyPI | TestPyPI |
+| 索引 | 方式 | 配置 |
 | --- | --- | --- |
-| 配置页 | https://pypi.org/manage/account/publishing/ | https://test.pypi.org/manage/account/publishing/ |
-| PyPI Project Name | `ct-engine` | `ct-engine` |
-| Owner | `chenxiao-guan` | `chenxiao-guan` |
-| Repository name | `ct-engine` | `ct-engine` |
-| Workflow name | `release.yml` | `release.yml` |
-| Environment name | `pypi` | `testpypi` |
+| 正式 PyPI | API token | GitHub secret `PYPI_API_TOKEN`（已配置） |
+| TestPyPI | OIDC trusted publishing（可选） | TestPyPI pending publisher + `testpypi` environment |
 
-保存后不需要在 GitHub 添加 `PYPI_API_TOKEN`；tag 发布或手动
-`workflow_dispatch` 会直接通过 OIDC 换取出短期发布凭据。
+正式 PyPI 使用 `pypi` environment + `PYPI_API_TOKEN`。首次发布新项目时 token 需要
+是 **Entire account** 范围（项目还不存在，无法使用 project-scoped token）；首次上传
+成功后建议改成只允许 `ct-engine` 项目的 token。
 
-> 如果以后改回 token 方式，把发布步骤加上
-> `password: ${{ secrets.PYPI_API_TOKEN }}` 即可；但注意 PyPA 明确说明：显式传
-> `password` 会关闭 trusted publishing。
+```bash
+# 重新设置/轮换 token（从标准输入读取，不进入 shell history）
+gh secret set PYPI_API_TOKEN --repo chenxiao-guan/ct-engine < /path/to/pypi-token
+```
+
+TestPyPI 是可选通道，使用 **OIDC trusted publishing**。首次使用前在
+https://test.pypi.org/manage/account/publishing/ 添加 pending publisher：
+
+| 字段 | 值 |
+| --- | --- |
+| PyPI Project Name | `ct-engine` |
+| Owner | `chenxiao-guan` |
+| Repository name | `ct-engine` |
+| Workflow name | `release.yml` |
+| Environment name | `testpypi` |
 
 ### 可选：TestPyPI 手动发布
 
@@ -148,7 +152,8 @@ gh workflow run release.yml --repo chenxiao-guan/ct-engine --ref main \
 - [ ] Wheel 在干净虚拟环境 `pip install` 成功
 - [ ] `pytest py/tests` 全绿
 - [ ] `contracts/ct-ui/1/` 与 `ui_snapshot()` 输出一致
-- [ ] PyPI / TestPyPI pending publisher 已配置（首次发布前）
+- [ ] `PYPI_API_TOKEN` 已配置且对当前版本有效
+- [ ] 若使用 TestPyPI：pending publisher 已配置
 - [ ] PyPI / TestPyPI 发布后 `pip install ct-engine==<version>` 可安装（首次发布后）
 - [ ] 若脚本语义变化：`SCRIPT_REVISION` 已 bump
 - [ ] 若核心规则变化：`RULESET_VERSION` 已 bump
