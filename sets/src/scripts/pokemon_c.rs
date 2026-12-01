@@ -886,9 +886,12 @@ const PINSIR_TWM: CardDefId = 1159;
 const GLACEON_TWM: CardDefId = 1210;
 const GLACEON_PRSV: CardDefId = 2335;
 const TEAM_ROCKETS_GRIMER_DRI: CardDefId = 2048;
+const FERALIGATR_TEF: CardDefId = 1037;
+const WEEZING_JTG: CardDefId = 1863;
+const MILTANK_PRE: CardDefId = 1754;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 406] = [
+const SCRIPTS: [(CardDefId, CardFlags); 409] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1297,6 +1300,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 406] = [
     (GLACEON_TWM, CardFlags::NONE),
     (GLACEON_PRSV, CardFlags::NONE),
     (TEAM_ROCKETS_GRIMER_DRI, CardFlags::NONE),
+    (FERALIGATR_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (WEEZING_JTG, CardFlags::NONE),
+    (MILTANK_PRE, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3141,6 +3147,12 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        FERALIGATR_TEF => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && core_max_hp(state, player, slot)
+                    .saturating_sub(get_slot(state, player, slot).damage)
+                    > 50
+        }
         MANDIBUZZ_WHT => {
             let opp = opponent(player);
             get_slot(state, player, slot).ability_used_turn != state.turn
@@ -3332,6 +3344,21 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        FERALIGATR_TEF => {
+            let turn = state.turn;
+            let s = get_slot_mut(state, player, slot);
+            s.damage = s.damage.saturating_add(50);
+            s.ability_used_turn = turn;
+            s.modifiers.push(TimedModifier {
+                kind: ModifierKind::AttackDamageBonus(120),
+                expiry: Expiry::EndOfTurn {
+                    player,
+                    turns_remaining: 1,
+                },
+                source_card: def_id,
+            });
+            true
+        }
         MANDIBUZZ_WHT => {
             get_slot_mut(state, player, slot).ability_used_turn = state.turn;
             state.pending.push(PendingStep::ChooseOpponentHandCard {
@@ -3776,6 +3803,13 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Weezing (JTG 92) Crazy Blast: +120 if Pervasive Gas was used last turn.
+        (WEEZING_JTG, 1) => {
+            let s = get_slot(state, attacker, SlotRef::Active);
+            let boosted = s.last_attack == 0 && s.last_attack_turn < state.turn;
+            hit(state, attacker, if boosted { 170 } else { 50 });
+            true
+        }
         // Grapploct (PAF 52) Slow-Acting Syncope: KO at the end of the
         // opponent's next turn.
         (GRAPPLOCT_PAF, 0) => {

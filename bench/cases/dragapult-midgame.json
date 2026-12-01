@@ -7,7 +7,7 @@
   "objective": "PrizeDifferential",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "49d1aa0ee05b1668",
+    "rule_hash": "ff566998c5490c22",
     "name": "Dragapult vs N's Zoroark (midgame)",
     "description": "Turn-2+ decision point from the current LimitlessTCG #1 archetype.",
     "source": "ct-engine",
@@ -594,6 +594,8 @@
             "played_turn": 0,
             "ability_used_turn": 0,
             "healed_turn": 0,
+            "last_attack": 255,
+            "last_attack_turn": 0,
             "modifiers": []
           },
           "bench": [
@@ -608,6 +610,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -621,6 +625,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -634,6 +640,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -647,6 +655,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -660,6 +670,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -673,6 +685,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -686,6 +700,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -699,6 +715,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             }
           ],
@@ -828,6 +846,8 @@
             "played_turn": 0,
             "ability_used_turn": 0,
             "healed_turn": 0,
+            "last_attack": 255,
+            "last_attack_turn": 0,
             "modifiers": []
           },
           "bench": [
@@ -842,6 +862,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -855,6 +877,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -868,6 +892,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -881,6 +907,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -894,6 +922,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -907,6 +937,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -920,6 +952,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -933,6 +967,8 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             }
           ],

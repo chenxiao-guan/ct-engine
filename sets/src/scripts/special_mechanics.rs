@@ -96,6 +96,10 @@ pub const CARD_HOOTHOOT_PRE: CardDefId = 1753;
 pub const CARD_RIBOMBEE_TEF: CardDefId = 1072;
 pub const CARD_TOGEKISS_SSP: CardDefId = 1597;
 pub const CARD_RISKY_RUINS: CardDefId = 2494;
+pub const CARD_MILTANK_PRE: CardDefId = 1754;
+pub const CARD_TM_CORE_MEMORY: CardDefId = 2785;
+pub const CARD_TM_MEGA_RAYQUAZA_CAP: CardDefId = 3062;
+pub const CARD_MEGA_ZYGARDE_EX: CardDefId = 2762;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -133,6 +137,12 @@ pub const CARD_SHAYMIN_FLOWER_CURTAIN: CardDefId = 1936;
 pub const FOSSIL_DOLLS: [CardDefId; 7] = [170, 171, 172, 945, 1512, 1513, 2268];
 
 static COST_C: [EnergyType; 1] = [EnergyType::Colorless];
+static COST_FFFF: [EnergyType; 4] = [
+    EnergyType::Fighting,
+    EnergyType::Fighting,
+    EnergyType::Fighting,
+    EnergyType::Fighting,
+];
 static COST_CCC: [EnergyType; 3] = [
     EnergyType::Colorless,
     EnergyType::Colorless,
@@ -160,6 +170,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_TM_DEVOLUTION,
         CARD_TM_TURBO_ENERGIZE,
         CARD_TM_CRISIS_PUNCH,
+        CARD_TM_CORE_MEMORY,
+        CARD_TM_MEGA_RAYQUAZA_CAP,
     ];
     let mut t = 0;
     while t < tms.len() {
@@ -1190,8 +1202,21 @@ pub fn query_tm_attack_cost(state: &GameState, player: PlayerId) -> Option<&'sta
     }
     for &t in state.players[player as usize].active.tools.as_slice() {
         match state.cards[t as usize].def_id {
-            CARD_TM_TURBO_ENERGIZE | CARD_TM_DEVOLUTION => return Some(&COST_C),
+            CARD_TM_TURBO_ENERGIZE | CARD_TM_DEVOLUTION | CARD_TM_MEGA_RAYQUAZA_CAP => {
+                return Some(&COST_C)
+            }
             CARD_TM_CRISIS_PUNCH | CARD_TM_BLINDSIDE => return Some(&COST_CCC),
+            CARD_TM_CORE_MEMORY => {
+                // Only a Mega Zygarde ex may use Geobuster.
+                if state.players[player as usize]
+                    .active
+                    .top_card()
+                    .map(|c| state.cards[c as usize].def_id == CARD_MEGA_ZYGARDE_EX)
+                    .unwrap_or(false)
+                {
+                    return Some(&COST_FFFF);
+                }
+            }
             _ => {}
         }
     }
@@ -1212,13 +1237,58 @@ pub fn execute_tm_attack(state: &mut GameState, attacker: PlayerId) {
         .find(|&id| {
             matches!(
                 id,
-                CARD_TM_TURBO_ENERGIZE | CARD_TM_DEVOLUTION | CARD_TM_CRISIS_PUNCH | CARD_TM_BLINDSIDE
+                CARD_TM_TURBO_ENERGIZE
+                    | CARD_TM_DEVOLUTION
+                    | CARD_TM_CRISIS_PUNCH
+                    | CARD_TM_BLINDSIDE
+                    | CARD_TM_CORE_MEMORY
+                    | CARD_TM_MEGA_RAYQUAZA_CAP
             )
         });
     let Some(tm_id) = tm_def else { return };
     let defender = opponent(attacker);
 
     match tm_id {
+        CARD_TM_CORE_MEMORY => {
+            state.deal_active_damage(attacker, 350);
+            let n = state.players[attacker as usize].active.energies.len();
+            for _ in 0..n {
+                let e = state.players[attacker as usize].active.energies.pop().unwrap();
+                state.players[attacker as usize].discard.push(e);
+            }
+        }
+        CARD_TM_MEGA_RAYQUAZA_CAP => {
+            // Attach a Basic Energy to each of your Pokémon with this Tool.
+            for i in 0..MAX_SLOTS {
+                let Some(sref) = SlotRef::from_index(i) else {
+                    continue;
+                };
+                let has_cap = get_slot(state, attacker, sref)
+                    .tools
+                    .as_slice()
+                    .iter()
+                    .any(|&t| state.cards[t as usize].def_id == CARD_TM_MEGA_RAYQUAZA_CAP);
+                if !has_cap {
+                    continue;
+                }
+                let pos = state.players[attacker as usize]
+                    .deck
+                    .as_slice()
+                    .iter()
+                    .position(|&c| {
+                        card_def(state.cards[c as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_BASIC_ENERGY)
+                    });
+                if let Some(p) = pos {
+                    let energy = state.players[attacker as usize].deck.remove_at(p).unwrap();
+                    get_slot_mut(state, attacker, sref).energies.push(energy);
+                }
+            }
+            state
+                .rng
+                .shuffle(state.players[attacker as usize].deck.as_mut_slice());
+        }
         CARD_TM_TURBO_ENERGIZE => {
             if !state.players[attacker as usize].deck.is_empty()
                 && state.players[attacker as usize].bench_count() > 0
@@ -1373,6 +1443,12 @@ pub fn query_can_use_attack(
                 }
             }
             _ => {}
+        }
+    }
+    if def_id == CARD_MILTANK_PRE && _attack_idx == 1 {
+        let s = get_slot(state, player, slot);
+        if !(s.last_attack == 0 && s.last_attack_turn < state.turn) {
+            return false;
         }
     }
     if def_id == CARD_SLAKING_EX {

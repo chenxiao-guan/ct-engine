@@ -196,6 +196,12 @@ pub struct PokemonSlot {
     /// Turn on which this Pokémon was last healed (Miltank / Maractus conditions).
     #[serde(default)]
     pub healed_turn: u16,
+    /// Last attack index used by this Pokémon (`0xFF` = none).
+    #[serde(default)]
+    pub last_attack: u8,
+    /// Turn of that last attack.
+    #[serde(default)]
+    pub last_attack_turn: u16,
     pub modifiers: ModList<12>,
 }
 
@@ -218,6 +224,8 @@ impl PokemonSlot {
             played_turn: 0,
             ability_used_turn: 0,
             healed_turn: 0,
+            last_attack: 0xFF,
+            last_attack_turn: 0,
             modifiers: ModList::new(),
         }
     }

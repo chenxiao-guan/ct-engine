@@ -1912,6 +1912,17 @@ impl GameState {
     }
 
     fn execute_attack(&mut self, attacker: PlayerId, attack_idx: usize) {
+        self.execute_attack_inner(attacker, attack_idx);
+        // Record the attack for "used X during your last turn" cards.
+        if get_slot(self, attacker, SlotRef::Active).top_card().is_some() {
+            let turn = self.turn;
+            let s = get_slot_mut(self, attacker, SlotRef::Active);
+            s.last_attack = attack_idx as u8;
+            s.last_attack_turn = turn;
+        }
+    }
+
+    fn execute_attack_inner(&mut self, attacker: PlayerId, attack_idx: usize) {
         self.phase = GamePhase::Attack;
         self.last_attacker = Some(attacker);
         let defender = opponent(attacker);

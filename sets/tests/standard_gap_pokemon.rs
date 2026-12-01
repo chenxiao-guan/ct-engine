@@ -113,6 +113,12 @@ const CARD_PINSIR: CardDefId = 1159;
 const CARD_GLACEON_TWM: CardDefId = 1210;
 const CARD_GLACEON_PRSV: CardDefId = 2335;
 const CARD_ROCKETS_GRIMER: CardDefId = 2048;
+const CARD_TM_CORE_MEMORY: CardDefId = 2785;
+const CARD_TM_MEGA_CAP: CardDefId = 3062;
+const CARD_MEGA_ZYGARDE_EX: CardDefId = 2762;
+const CARD_FERALIGATR: CardDefId = 1037;
+const CARD_WEEZING: CardDefId = 1863;
+const CARD_MILTANK_PRE: CardDefId = 1754;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1289,4 +1295,65 @@ fn delayed_end_of_turn_effects() {
     assert!(g.players[0].active.energies.is_empty());
     g.resolve_delayed_end_of_turn(1);
     assert_eq!(g.players[1].active.damage, card_def(CARD_PIDGEY_OBF).hp);
+}
+
+
+#[test]
+fn tm_attacks_and_attack_history_cards() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Core Memory: only Mega Zygarde ex, 350 damage + discard all Energy.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MEGA_ZYGARDE_EX);
+    set_active(&mut g, 1, CARD_CHARMANDER_OBF);
+    let idx = give_to_hand(&mut g, 0, CARD_TM_CORE_MEMORY);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert_eq!(
+        (hooks.query_tm_attack_cost)(&g, 0),
+        Some(&[ct_core::types::EnergyType::Fighting; 4][..])
+    );
+    (hooks.execute_tm_attack)(&mut g, 0);
+    assert_eq!(g.players[1].active.damage, 350);
+
+    // Mega Rayquaza Cap: attach a Basic Energy to each holder.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_TM_MEGA_CAP);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].deck.push(e);
+    (hooks.execute_tm_attack)(&mut g, 0);
+    assert_eq!(g.players[0].active.energies.len(), 1);
+
+    // Feraligatr: pay 5 counters for +120 this turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_FERALIGATR);
+    (hooks.use_ability)(&mut g, 0, SlotRef::Active, CARD_FERALIGATR);
+    assert_eq!(g.players[0].active.damage, 50);
+    assert_eq!(ct_core::effect::has_outgoing_attack_bonus(&g, 0), 120);
+
+    // Weezing: Crazy Blast is 170 only after Pervasive Gas last turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_WEEZING);
+    g.players[0].active.last_attack = 0;
+    g.players[0].active.last_attack_turn = 0;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_WEEZING, 1));
+    assert_eq!(g.players[1].active.damage, 170);
+
+    // Miltank: Moomoo Rolling requires Rollout during the previous turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MILTANK_PRE);
+    assert!(!(hooks.query_can_use_attack)(&g, 0, SlotRef::Active, CARD_MILTANK_PRE, 1));
+    g.players[0].active.last_attack = 0;
+    g.players[0].active.last_attack_turn = 0;
+    assert!((hooks.query_can_use_attack)(&g, 0, SlotRef::Active, CARD_MILTANK_PRE, 1));
 }

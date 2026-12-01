@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:08:12.023Z",
+  "generated_at": "2026-12-01T05:11:17.318Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3141,
-    "missing": 69,
+    "implemented": 3146,
+    "missing": 64,
     "by_kind": {
-      "Trainer": 18,
-      "Pokemon": 51
+      "Trainer": 16,
+      "Pokemon": 48
     },
     "by_set": {
       "MEW": {
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 6,
+        "cards": 5,
         "seen": 1,
         "copies": 3,
         "days_before_snapshot": 984
@@ -100,7 +100,7 @@
         "set": "PRE",
         "name": "Prismatic Evolutions",
         "release": "2025-01-17",
-        "cards": 3,
+        "cards": 2,
         "seen": 2,
         "copies": 76,
         "days_before_snapshot": 683
@@ -109,7 +109,7 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 3,
+        "cards": 2,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 613
@@ -159,15 +159,6 @@
         "copies": 466,
         "days_before_snapshot": 382
       },
-      "POR": {
-        "set": "POR",
-        "name": "Perfect Order",
-        "release": "2026-03-27",
-        "cards": 1,
-        "seen": 1,
-        "copies": 4,
-        "days_before_snapshot": 249
-      },
       "CHR": {
         "set": "CHR",
         "name": "Chaos Rising",
@@ -190,20 +181,20 @@
         "set": "DLR",
         "name": "Delta Reign",
         "release": "2026-11-06",
-        "cards": 5,
-        "seen": 4,
-        "copies": 230,
+        "cards": 4,
+        "seen": 3,
+        "copies": 229,
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 49,
-    "matched_name": 15,
+    "matched_set_number": 46,
+    "matched_name": 13,
     "twinleaf_missing": 5,
     "text_missing": 0,
-    "portable": 7,
-    "needs_core_primitive": 57,
-    "seen_in_limitless": 26,
-    "sets": 20
+    "portable": 5,
+    "needs_core_primitive": 54,
+    "seen_in_limitless": 24,
+    "sets": 19
   },
   "primitives": [
     {
@@ -585,17 +576,6 @@
       ]
     },
     {
-      "id": "damage-bonus-query",
-      "title": "Per-attack damage bonus query",
-      "core": "core/src/cards.rs query_outgoing_damage_bonus",
-      "desc": "The current hook is player-wide; \"healed this turn\", \"used X last turn\", \"Hop's Pokémon\" need attack/source context.",
-      "card_count": 2,
-      "cards": [
-        1037,
-        1863
-      ]
-    },
-    {
       "id": "end-of-turn-hook",
       "title": "End-of-turn / Checkup trigger",
       "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
@@ -693,16 +673,6 @@
       "card_count": 1,
       "cards": [
         765
-      ]
-    },
-    {
-      "id": "attack-history",
-      "title": "Per-attack usage history",
-      "core": "core/src/state.rs (last attack per slot) + engine attack resolution",
-      "desc": "Miltank / Weezing check \"if this Pokémon used X during your last turn\".",
-      "card_count": 1,
-      "cards": [
-        1754
       ]
     },
     {
@@ -1113,55 +1083,6 @@
         "prefabs": [
           "MOVE_CARDS",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1037,
-      "name": "Feraligatr",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "41",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Once during your turn, you may put 5 damage counters on this Pokémon. If you do, during this turn, attacks used by this Pokémon do 120 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/feraligatr.ts",
-        "class": "Feraligatr",
-        "set": "TEF",
-        "number": "41",
-        "name": "Feraligatr",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect",
-          "PlaceDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "ABILITY_USED",
-          "ADD_MARKER",
-          "BLOCK_EFFECT_IF_MARKER",
-          "HAS_MARKER",
-          "REMOVE_MARKER_AT_END_OF_TURN",
-          "THIS_POKEMON_CANNOT_USE_THIS_ATTACK_NEXT_TURN",
-          "WAS_ATTACK_USED",
-          "WAS_POWER_USED"
         ]
       }
     },
@@ -2437,48 +2358,6 @@
       }
     },
     {
-      "id": 1754,
-      "name": "Miltank",
-      "kind": "Pokemon",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "81",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "You can use this attack only if this Pokémon used Rollout during your last turn.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-history"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-astral-radiance/miltank.ts",
-        "class": "Miltank",
-        "set": "ASR",
-        "number": "126",
-        "name": "Miltank",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "PowerEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1838,
       "name": "Lillie's Ribombee",
       "kind": "Pokemon",
@@ -2520,51 +2399,6 @@
         ],
         "prefabs": [
           "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 1863,
-      "name": "Weezing",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "92",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon used Pervasive Gas during your last turn, this attack does 120 more damage.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-pokemon-151/weezing.ts",
-        "class": "Weezing",
-        "set": "MEW",
-        "number": "110",
-        "name": "Weezing",
-        "regulation_mark": "G",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "KnockOutEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "CAN_APPLY_ABILITY_TO_TARGET",
-          "COIN_FLIP_PROMPT",
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
         ]
       }
     },
@@ -3270,47 +3104,6 @@
       "twinleaf": null
     },
     {
-      "id": 2785,
-      "name": "Core Memory",
-      "kind": "Trainer",
-      "set": "POR",
-      "set_name": "Perfect Order",
-      "set_release_date": "2026-03-27",
-      "days_before_snapshot": 249,
-      "number": "70",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 4,
-      "our_text": "The Mega Zygarde ex this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
-      "card_text": "The Mega Zygarde ex this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: TM Tool attack hooks already exist.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-perfect-order/core-memory.ts",
-        "class": "CoreMemory",
-        "set": "POR",
-        "number": "70",
-        "name": "Core Memory",
-        "regulation_mark": "J",
-        "text": "The Mega Zygarde ex this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect",
-          "CheckAttackCostEffect",
-          "CheckPokemonAttacksEffect",
-          "CheckProvidedEnergyEffect",
-          "DiscardCardsEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
-    {
       "id": 2879,
       "name": "Transformation Tome",
       "kind": "Trainer",
@@ -3483,48 +3276,6 @@
         "prefabs": [
           "MOVE_CARDS"
         ]
-      }
-    },
-    {
-      "id": 3062,
-      "name": "Mega Rayquaza Cap",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "100",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 1,
-      "our_text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
-      "card_text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: TM Tool attack hooks already exist.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/mega-rayquaza-cap.ts",
-        "class": "MegaRayquazaCap",
-        "set": "DLR",
-        "number": "100",
-        "name": "Mega Rayquaza Cap",
-        "regulation_mark": "J",
-        "text": "The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.)",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect",
-          "CheckAttackCostEffect",
-          "CheckPokemonAttacksEffect"
-        ],
-        "prompts": [
-          "AttachEnergyPrompt",
-          "ShuffleDeckPrompt"
-        ],
-        "prefabs": []
       }
     },
     {
