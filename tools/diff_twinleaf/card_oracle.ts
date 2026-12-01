@@ -320,11 +320,25 @@ async function main() {
   let limit = Infinity;
   let filter: 'all' | 'trainers' | 'attacks' = 'all';
   let verbose = false;
+  let checkMode = false;
+  let updateBaseline = false;
   for (const a of args) {
     if (a.startsWith('--limit=')) limit = parseInt(a.slice(8), 10);
     else if (a.startsWith('--filter=')) filter = a.slice(9) as any;
     else if (a === '--verbose') verbose = true;
+    else if (a === '--check') checkMode = true;
+    else if (a === '--update-baseline') updateBaseline = true;
   }
+  const engineVersion = fs.readFileSync(path.resolve(__dirname, '../../VERSION'), 'utf8').trim();
+
+  // Deterministic Math.random: a few twinleaf card implementations call it
+  // directly instead of going through the arbiter, which made the baseline
+  // flap run to run. Seeding it keeps `--check` reproducible.
+  let lcg = 0x9e3779b9;
+  Math.random = () => {
+    lcg = (Math.imul(lcg, 1664525) + 1013904223) >>> 0;
+    return lcg / 0x100000000;
+  };
 
   const binPath = path.resolve(__dirname, '../../target/release/examples/diff_driver');
   const ct = new CtDriver(binPath);
@@ -361,6 +375,21 @@ async function main() {
   const defenderCt = (await ct.send({ cmd: 'lookup', set: defenderTl.set, num: defenderTl.setNumber })).id;
   const switchTl = findTl('SVI', '194')!;
   const switchCt = (await ct.send({ cmd: 'lookup', set: 'SVI', num: '194' })).id;
+
+  // Extra board targets so deck searches have a Stage 1 / Stage 2 / ex / Tool /
+  // Special Energy to look for (Cyrano & friends were invisible without them).
+  const extraTargets: { tl: Card; ctId: number }[] = [];
+  for (const [set, num] of [
+    ['PAF', '8'], // Charmeleon (Stage 1)
+    ['OBF', '125'], // Charizard ex (Stage 2 ex)
+    ['OBF', '164'], // Pidgeot ex (Stage 2 ex)
+    ['SVI', '169'], // Defiance Band (Tool)
+    ['PAL', '190'], // Jet Energy (Special Energy)
+  ] as [string, string][]) {
+    const tl = findTl(set, num);
+    const res = tl ? await ct.send({ cmd: 'lookup', set, num }) : { id: null };
+    if (tl && res.id != null) extraTargets.push({ tl, ctId: res.id });
+  }
 
   console.log(
     `Defender dummy: ${defenderTl.name} (${defenderTl.set} ${defenderTl.setNumber}, ctId=${defenderCt})`
@@ -503,8 +532,28 @@ async function main() {
       const p0HandCt = [info.id!, fireE.ctId, waterE.ctId, charmanderCt, switchCt];
       const p0DiscardTl = [fireE.card, charmanderTl];
       const p0DiscardCt = [fireE.ctId, charmanderCt];
-      const p0DeckTl = [charmanderTl, fireE.card, waterE.card, psychicE.card, grassE.card, switchTl, fireE.card, fireE.card];
-      const p0DeckCt = [charmanderCt, fireE.ctId, waterE.ctId, psychicE.ctId, grassE.ctId, switchCt, fireE.ctId, fireE.ctId];
+      const p0DeckTl = [
+        charmanderTl,
+        fireE.card,
+        waterE.card,
+        psychicE.card,
+        grassE.card,
+        switchTl,
+        fireE.card,
+        fireE.card,
+        ...extraTargets.map((t) => t.tl),
+      ];
+      const p0DeckCt = [
+        charmanderCt,
+        fireE.ctId,
+        waterE.ctId,
+        psychicE.ctId,
+        grassE.ctId,
+        switchCt,
+        fireE.ctId,
+        fireE.ctId,
+        ...extraTargets.map((t) => t.ctId),
+      ];
 
       const { store, state, handler } = buildTlBoard({
         p0Active: charmanderTl,
@@ -781,6 +830,57 @@ async function main() {
     )
   );
   console.log(`Full report written to ${reportPath}`);
+
+  // ── Baseline gate ────────────────────────────────────────────────────────
+  // The oracle needs a twinleafgg checkout, so it runs nightly in CI (see
+  // .github/workflows/oracle.yml). Regressions are detected against a committed
+  // baseline: a new mismatch id or a new interaction-shape id fails the run.
+  const baselinePath = path.resolve(__dirname, 'baseline.json');
+  const idOf = (r: { category: string; ctId: number }) => `${r.category}:${r.ctId}`;
+  const current = {
+    engine: engineVersion,
+    tested,
+    mismatchCount: mismatches.length,
+    interactionShape,
+    mismatchIds: [...new Set(mismatches.map(idOf))].sort(),
+    interactionIds: [
+      ...new Set(
+        interactionCases.map((c) => {
+          const m = /^atk\[/.test(c.detail) ? 'attack' : 'trainer';
+          return `${m}:${c.ctId}`;
+        })
+      ),
+    ].sort(),
+  };
+
+  if (updateBaseline) {
+    fs.writeFileSync(baselinePath, JSON.stringify(current, null, 2) + '\n');
+    console.log(`Baseline written to ${baselinePath}`);
+  } else if (checkMode) {
+    if (!fs.existsSync(baselinePath)) {
+      console.error(`No baseline at ${baselinePath}; run with --update-baseline once.`);
+      process.exit(1);
+    }
+    const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+    const known = new Set([...(baseline.mismatchIds || []), ...(baseline.interactionIds || [])]);
+    const now = [...current.mismatchIds, ...current.interactionIds];
+    const added = now.filter((id) => !known.has(id));
+    if (added.length > 0) {
+      console.error(
+        `Oracle regressions (+${added.length} vs baseline ${baseline.engine}): ${added.join(', ')}`
+      );
+      process.exit(1);
+    }
+    const fixed = [...known].filter((id) => !now.includes(id));
+    if (fixed.length > 0) {
+      console.log(
+        `Note: ${fixed.length} baseline entries no longer reproduce (${fixed.join(', ')}); run --update-baseline to shrink it.`
+      );
+    }
+    console.log(
+      `Oracle check OK: mismatches=${current.mismatchCount}/${baseline.mismatchCount}, interaction-shape=${current.interactionShape}/${baseline.interactionShape}`
+    );
+  }
 
   const show = verbose ? mismatches : mismatches.slice(0, 30);
   if (show.length > 0) {

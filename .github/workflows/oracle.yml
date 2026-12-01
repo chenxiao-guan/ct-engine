@@ -1,0 +1,52 @@
+name: oracle
+
+# Per-card differential check against the twinleafgg reference engine.
+#
+# The harness needs a checkout of the reference engine plus its npm deps, so it
+# runs nightly (and on demand) instead of on every PR. Regressions are detected
+# against `tools/diff_twinleaf/baseline.json`: a new mismatch id, or a new
+# "engines disagree about whether the card asks" id, fails the run.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  twinleaf-oracle:
+    name: Twinleaf oracle vs baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Clone the reference engine (pinned commit)
+        run: |
+          git init .cache/twinleafgg/ptcg-server
+          cd .cache/twinleafgg/ptcg-server
+          git remote add origin https://github.com/twinleafgg/twinleafgg.git
+          git fetch --depth 1 origin e953069fbdfc1f6c9fabf69146e0d5f12fcae6db
+          git checkout FETCH_HEAD
+
+      - name: Install reference-engine deps
+        working-directory: .cache/twinleafgg/ptcg-server
+        run: npm install --no-audit --no-fund
+
+      - name: Install harness deps
+        working-directory: tools/diff_twinleaf
+        run: npm install --no-audit --no-fund
+
+      - name: Build the differential driver
+        run: cargo build --release --example diff_driver
+
+      - name: Check against the committed baseline
+        working-directory: tools/diff_twinleaf
+        run: npx tsx card_oracle.ts --check

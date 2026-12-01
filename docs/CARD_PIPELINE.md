@@ -166,13 +166,17 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
    `sets/tests/prompt_contract.rs` 会自动审计它（名单由
    `node tools/gen_carddb/gen_prompt_contract.mjs` 从卡库生成，CI 校验是否同步）。
    还没有做成交互的卡必须登记进 `KNOWN_AUTO` 债务表，改一张删一条；
-6. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）；
+6. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）。
+   `npx tsx card_oracle.ts --check` 会与 `baseline.json` 比较：新增 mismatch、
+   或新增「一边弹提示一边静默」的交互形状差异都会失败；确认是修好之后用
+   `--update-baseline` 收缩基线。nightly `oracle` workflow 自动跑这一步；
 7. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
 8. **覆盖率**：`cargo run --release --example meta_report`（必须 `unimplemented == 0`）；
 9. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
 9. **提交**：`cargo test --release` 全绿后提交 PR。
 
-CI 会跑：Rust 全量测试 + CT-Bench 黄金用例 + 10 万局全卡池 Fuzz + 轮替演练 + Python Wheel。
+CI 会跑：Rust 全量测试 + CT-Bench 黄金用例 + 10 万局全卡池 Fuzz + 轮替演练 + Python Wheel；
+nightly `oracle` workflow 另外跑 twinleaf 逐卡对拍（带 baseline 阈值）。
 
 ---
 
