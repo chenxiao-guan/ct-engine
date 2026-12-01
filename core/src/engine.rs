@@ -2331,6 +2331,12 @@ impl GameState {
         if self.phase != GamePhase::BetweenTurns {
             self.phase = GamePhase::BetweenTurns;
 
+            // "At the end of your turn" effects (Leftovers etc.) run before the
+            // end-of-turn cleanup and the Supporter is discarded.
+            if let Some(hooks) = script_hooks() {
+                (hooks.on_end_turn)(self, ending_player);
+            }
+
             self.players[ending_player as usize]
                 .active
                 .conditions
@@ -2405,6 +2411,10 @@ impl GameState {
                             .remove(SC::ASLEEP);
                     }
                 }
+            }
+
+            if let Some(hooks) = script_hooks() {
+                (hooks.on_checkup)(self);
             }
 
             self.pending.push(PendingStep::FinishEndTurn);
