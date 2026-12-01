@@ -1192,10 +1192,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
 
         // ---------------- PFL ----------------
         CARD_DAWN => {
-            // LIFO order: Basic first, then Stage 2; Stage 1 has no `CardFilter` variant and is
-            // fetched directly (auto-pick) before the interactive searches.
-            search_deck_to_hand_manual(state, player, is_stage1_pokemon, 1);
+            // "Search your deck for a Basic Pokemon, a Stage 1 Pokemon, and a Stage 2 Pokemon,
+            // reveal them, and put them into your hand. Then, shuffle your deck."
+            // All three searches are interactive; the stack pops Basic -> Stage 1 -> Stage 2.
             primitives::search_deck_to_hand(state, player, CardFilter::Stage2Pokemon, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::Stage1Pokemon, 1, true);
             primitives::search_deck_to_hand(state, player, CardFilter::BasicPokemon, 1, true);
             true
         }

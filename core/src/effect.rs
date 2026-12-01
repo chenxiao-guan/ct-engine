@@ -64,6 +64,10 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
                     || def.trainer_kind == Some(TrainerKind::Stadium))
         }
         CardFilter::PokemonOfType(et) => def.kind == CardKind::Pokemon && def.energy_type == et,
+        CardFilter::PokemonEx => {
+            def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_EX)
+        }
+        CardFilter::Stage1Pokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Stage1,
         CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
     }
 }
