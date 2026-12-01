@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3058** 张，未实现 **152** 张（宝可梦 121、训练家 31）。
-- twinleaf 映射：**145 / 152**（set+number 101，名称回退 44）；twinleaf 也没有 **7** 张。
+- 功能标准卡 **3210** 张，已实现 **3064** 张，未实现 **146** 张（宝可梦 115、训练家 31）。
+- twinleaf 映射：**139 / 146**（set+number 97，名称回退 42）；twinleaf 也没有 **7** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**12** 张；需要新核心原语 **133** 张，聚合为 **38** 组。
-- 这 152 张里有 **48** 张在 LimitlessTCG 快照中真实出现（共 22 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**12** 张；需要新核心原语 **127** 张，聚合为 **38** 组。
+- 这 146 张里有 **46** 张在 LimitlessTCG 快照中真实出现（共 22 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -18,11 +18,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 系列 | 名称 | 发售日 | 距快照 | 缺口卡 | 快照中出现 | 总使用量 |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | ASC | Ascended Heroes | 2026-01-30 | 305 天 | 2 | 1 | 36 |
-| BLK | Black Bolt | 2025-07-17 | 502 天 | 6 | 0 | 0 |
+| BLK | Black Bolt | 2025-07-17 | 502 天 | 5 | 0 | 0 |
 | CHR | Chaos Rising | 2026-05-22 | 193 天 | 1 | 1 | 12 |
 | DLR | Delta Reign | 2026-11-06 | 25 天 | 5 | 4 | 230 |
 | DRI | Destined Rivals | 2025-05-30 | 550 天 | 16 | 7 | 183 |
-| JTG | Journey Together | 2025-03-28 | 613 天 | 10 | 2 | 19 |
+| JTG | Journey Together | 2025-03-28 | 613 天 | 9 | 2 | 19 |
 | MEG | Mega Evolution | 2025-09-26 | 431 天 | 2 | 2 | 890 |
 | MEW | 151 | 2023-09-22 | 1166 天 | 2 | 0 | 0 |
 | OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 2 | 0 | 0 |
@@ -32,13 +32,13 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | PFL | Phantasmal Flames | 2025-11-14 | 382 天 | 2 | 1 | 466 |
 | POR | Perfect Order | 2026-03-27 | 249 天 | 1 | 1 | 4 |
 | PR-SV | SVP Black Star Promos | 2023-03-31 | 1341 天 | 7 | 0 | 0 |
-| PRE | Prismatic Evolutions | 2025-01-17 | 683 天 | 8 | 4 | 78 |
+| PRE | Prismatic Evolutions | 2025-01-17 | 683 天 | 7 | 3 | 77 |
 | SCR | Stellar Crown | 2024-09-13 | 809 天 | 8 | 4 | 354 |
 | SFA | Shrouded Fable | 2024-08-02 | 851 天 | 6 | 3 | 92 |
-| SSP | Surging Sparks | 2024-11-08 | 753 天 | 20 | 5 | 32 |
-| TEF | Temporal Forces | 2024-03-22 | 984 天 | 17 | 3 | 12 |
+| SSP | Surging Sparks | 2024-11-08 | 753 天 | 19 | 4 | 30 |
+| TEF | Temporal Forces | 2024-03-22 | 984 天 | 16 | 3 | 12 |
 | TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 16 | 8 | 482 |
-| WHT | White Flare | 2025-07-17 | 502 天 | 7 | 1 | 1 |
+| WHT | White Flare | 2025-07-17 | 502 天 | 6 | 1 | 1 |
 
 结论：
 
@@ -56,19 +56,19 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 
 | # | 原语 | 卡数 | core 落点 | 说明 |
 | ---: | --- | ---: | --- | --- |
-| 1 | `query-damage-prevention` Full damage + effect prevention query | 11 | core/src/effect.rs / core/src/engine.rs attack resolution | Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex). |
-| 2 | `on-damaged-trigger` On-damaged reactive hook | 11 | core/src/cards.rs on_after_damage / on_before_ko + engine call sites | Needs bench defenders, "even if Knocked Out", attacker energy/type and opponent-attack source context. |
-| 3 | `evolve-in-play` Evolve in play / same-turn evolution permission | 11 | core/src/engine.rs evolve action + query hook | Search-and-evolve (Eevee, Exeggcute, Vivillon, Pidove), Rainbow DNA, Forest of Vitality, Karrablast/Shelmet. |
-| 4 | `query-attack-cost` Per-attack dynamic cost query | 10 | core/src/cards.rs ScriptHooks (replace query_attack_cost_discount) + core/src/engine.rs legal_mask | Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill). |
-| 5 | `attack-copy` Attack copying | 9 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
-| 6 | `query-damage-reduction` Per-slot damage reduction query | 8 | core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage | The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context. |
-| 7 | `on-ko-trigger` On-KO reactive hook | 7 | core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path | Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes. |
-| 8 | `damage-bonus-query` Per-attack damage bonus query | 7 | core/src/cards.rs query_outgoing_damage_bonus | The current hook is player-wide; "healed this turn", "used X last turn", "Hop's Pokémon" need attack/source context. |
-| 9 | `end-of-turn-hook` End-of-turn / Checkup trigger | 6 | core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance | Scripts cannot observe "at the end of your turn" or Pokémon Checkup; only fixed poison/burn damage runs. |
-| 10 | `opponent-hand-choice` Choose cards from the opponent's hand | 6 | core/src/pending.rs new PendingStep + legal-action/obs wiring | Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung). |
-| 11 | `prize-delta-context` Context-aware Prize delta | 6 | core/src/cards.rs query_ko_prize_delta | The hook lacks attacker/attack/source context; needed by Hydreigon, Togekiss, Ribombee, Munkidori, Briar, Anthea & Concordia. |
-| 12 | `deck-order` Look at / reorder N cards of a deck | 6 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
-| 13 | `delayed-next-turn-effect` Delayed end-of-opponent-turn effect | 5 | core/src/pending.rs new PendingStep + engine handler | Effects that resolve at the end of the opponent's next turn (delayed KO, delayed counters). |
+| 1 | `on-damaged-trigger` On-damaged reactive hook | 11 | core/src/cards.rs on_after_damage / on_before_ko + engine call sites | Needs bench defenders, "even if Knocked Out", attacker energy/type and opponent-attack source context. |
+| 2 | `evolve-in-play` Evolve in play / same-turn evolution permission | 11 | core/src/engine.rs evolve action + query hook | Search-and-evolve (Eevee, Exeggcute, Vivillon, Pidove), Rainbow DNA, Forest of Vitality, Karrablast/Shelmet. |
+| 3 | `query-attack-cost` Per-attack dynamic cost query | 10 | core/src/cards.rs ScriptHooks (replace query_attack_cost_discount) + core/src/engine.rs legal_mask | Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill). |
+| 4 | `attack-copy` Attack copying | 9 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
+| 5 | `query-damage-reduction` Per-slot damage reduction query | 8 | core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage | The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context. |
+| 6 | `on-ko-trigger` On-KO reactive hook | 7 | core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path | Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes. |
+| 7 | `damage-bonus-query` Per-attack damage bonus query | 7 | core/src/cards.rs query_outgoing_damage_bonus | The current hook is player-wide; "healed this turn", "used X last turn", "Hop's Pokémon" need attack/source context. |
+| 8 | `end-of-turn-hook` End-of-turn / Checkup trigger | 6 | core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance | Scripts cannot observe "at the end of your turn" or Pokémon Checkup; only fixed poison/burn damage runs. |
+| 9 | `opponent-hand-choice` Choose cards from the opponent's hand | 6 | core/src/pending.rs new PendingStep + legal-action/obs wiring | Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung). |
+| 10 | `prize-delta-context` Context-aware Prize delta | 6 | core/src/cards.rs query_ko_prize_delta | The hook lacks attacker/attack/source context; needed by Hydreigon, Togekiss, Ribombee, Munkidori, Briar, Anthea & Concordia. |
+| 11 | `deck-order` Look at / reorder N cards of a deck | 6 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
+| 12 | `delayed-next-turn-effect` Delayed end-of-opponent-turn effect | 5 | core/src/pending.rs new PendingStep + engine handler | Effects that resolve at the end of the opponent's next turn (delayed KO, delayed counters). |
+| 13 | `query-damage-prevention` Full damage + effect prevention query | 5 | core/src/effect.rs / core/src/engine.rs attack resolution | Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex). |
 | 14 | `move-energy` Move / attach Energy between slots | 5 | core/src/pending.rs new PendingStep + engine handler | Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass). |
 | 15 | `attack-restriction` Per-attack / conditional attack lock | 5 | core/src/state.rs ModifierKind + core/src/engine.rs legal_mask | CannotAttack exists, but not per-attack, per-energy-count or "their turn ends" (Electivire, Walrein, Slaking, Pangoro, Hypno). |
 | 16 | `search-filter-extension` Richer search filters | 4 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
@@ -94,12 +94,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 36 | `search-deck-to-discard` Search deck into discard pile | 1 | core/src/pending.rs SearchDest | Drilbur searches Basic Fighting Energy and discards it. |
 | 37 | `opponent-bench-bounce` Shuffle opponent's Benched Pokémon into deck | 1 | core/src/pending.rs new PendingStep | Illumise shuffles a Benched Pokémon and all attached cards into the opponent's deck. |
 | 38 | `swap-card-in-play` Swap a card in play without evolving | 1 | core/src/pending.rs new PendingStep + engine | Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state. |
-
-### `query-damage-prevention` — Full damage + effect prevention query（11 张）
-
-- **core**：core/src/effect.rs / core/src/engine.rs attack resolution
-- **要解决的问题**：Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).
-- **影响卡**：Charmeleon (PAF 8)、Farigiraf ex (TEF 108)、Poltchageist (TWM 20)、Fezandipiti (TWM 96)、Milotic ex (SSP 42)、Miraidon (SSP 69)、Sylveon (PRE 40)、Metapod (JTG 2)、Misty's Magikarp (DRI 48)、Carracosta (BLK 23)、Roggenrola (WHT 46)
 
 ### `on-damaged-trigger` — On-damaged reactive hook（11 张）
 
@@ -172,6 +166,12 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **core**：core/src/pending.rs new PendingStep + engine handler
 - **要解决的问题**：Effects that resolve at the end of the opponent's next turn (delayed KO, delayed counters).
 - **影响卡**：Grapploct (PAF 52)、Pinsir (TWM 3)、Glaceon (TWM 54)、Team Rocket's Grimer (DRI 123)、Glaceon (PR-SV 171)
+
+### `query-damage-prevention` — Full damage + effect prevention query（5 张）
+
+- **core**：core/src/effect.rs / core/src/engine.rs attack resolution
+- **要解决的问题**：Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).
+- **影响卡**：Charmeleon (PAF 8)、Poltchageist (TWM 20)、Fezandipiti (TWM 96)、Miraidon (SSP 69)、Misty's Magikarp (DRI 48)
 
 ### `move-energy` — Move / attach Energy between slots（5 张）
 
@@ -332,7 +332,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 12 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 133 张按上面的原语组推进。
+> 说明：B2 的 12 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 127 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -386,7 +386,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1080 | Relicanth | Pokemon | TEF 84 | H | 3 | relicanth.ts | needs_core_primitive | `attack-copy` |
 | 1081 | Drilbur | Pokemon | TEF 85 | H | 5 | drilbur.ts | needs_core_primitive | `bench-placement-trigger`, `search-deck-to-discard` |
 | 1103 | Sableye | Pokemon | TEF 107 | H |  | sableye.ts | needs_core_primitive | `move-damage-counters` |
-| 1104 | Farigiraf ex | Pokemon | TEF 108 | H |  | farigiraf-ex.ts | needs_core_primitive | `query-damage-prevention` |
 | 1120 | Lickitung | Pokemon | TEF 124 | H |  | lickitung.ts | needs_core_primitive | `opponent-hand-choice` |
 | 1127 | Delcatty | Pokemon | TEF 131 | H |  | delcatty.ts | needs_core_primitive | `move-energy` |
 | 1129 | Pidove | Pokemon | TEF 133 | H |  | pidove.ts | needs_core_primitive | `evolve-in-play` |
@@ -425,7 +424,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1526 | Exeggcute | Pokemon | SSP 1 | H |  | exeggcute.ts | needs_core_primitive | `evolve-in-play` |
 | 1532 | Vivillon | Pokemon | SSP 7 | H |  | vivillion.ts | needs_core_primitive | `evolve-in-play` |
 | 1562 | Scovillain ex | Pokemon | SSP 37 | H |  | scovillain-ex.ts | needs_core_primitive | `query-weakness-type` |
-| 1567 | Milotic ex | Pokemon | SSP 42 | H | 2 | milotic-ex.ts | needs_core_primitive | `query-damage-prevention` |
 | 1570 | Walrein | Pokemon | SSP 45 | H |  | walrein.ts | needs_core_primitive | `attack-restriction` |
 | 1574 | Bruxish | Pokemon | SSP 49 | H |  | bruxish.ts | needs_core_primitive | `on-damaged-trigger` |
 | 1579 | Cetitan | Pokemon | SSP 54 | H |  | cetitan.ts | needs_core_primitive | `query-damage-reduction` |
@@ -443,14 +441,12 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1713 | Technical Machine: Fluorite | Trainer | SSP 188 | H |  | **无** | twinleaf_missing | — |
 | 1715 | Tyme | Trainer | SSP 190 | H |  | tyme.ts | needs_core_primitive | `opponent-guess` |
 | 1727 | Seaking | Pokemon | PRE 21 | H | 65 | seaking.ts | needs_core_primitive | `extra-attack` |
-| 1736 | Sylveon | Pokemon | PRE 40 | H | 1 | sylveon.ts | needs_core_primitive | `query-damage-prevention` |
 | 1749 | Bronzong | Pokemon | PRE 67 | H |  | bronzong.ts | needs_core_primitive | `query-damage-reduction` |
 | 1751 | Eevee ex | Pokemon | PRE 75 | H | 11 | eevee-ex.ts | needs_core_primitive | `evolve-in-play` |
 | 1753 | Hoothoot | Pokemon | PRE 77 | H | 1 | hoothoot.ts | needs_core_primitive | `ability-suppression` |
 | 1754 | Miltank | Pokemon | PRE 81 | H |  | miltank.ts | needs_core_primitive | `attack-history` |
 | 1760 | Furfrou | Pokemon | PRE 88 | H |  | furfrou.ts | needs_core_primitive | `query-damage-reduction` |
 | 1764 | Amarys | Trainer | PRE 93 | H |  | amarys.ts | needs_core_primitive | `end-of-turn-hook` |
-| 1773 | Metapod | Pokemon | JTG 2 | I |  | metapod.ts | needs_core_primitive | `query-damage-prevention` |
 | 1779 | Maractus | Pokemon | JTG 8 | I | 8 | maractus.ts | needs_core_primitive | `on-damaged-trigger`, `on-ko-trigger` |
 | 1792 | Magmortar | Pokemon | JTG 21 | I |  | magmortar.ts | needs_core_primitive | `end-of-turn-hook` |
 | 1838 | Lillie's Ribombee | Pokemon | JTG 67 | I |  | lillies-ribombee.ts | needs_core_primitive | `opponent-hand-choice` |
@@ -478,13 +474,11 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 2084 | Arven's Greedent | Pokemon | DRI 159 | I |  | arvens-greedent.ts | portable | — |
 | 2114 | Maractus | Pokemon | BLK 8 | I |  | maractus.ts | needs_core_primitive | `damage-bonus-query` |
 | 2115 | Karrablast | Pokemon | BLK 9 | I |  | karrablast.ts | needs_core_primitive | `evolve-in-play` |
-| 2129 | Carracosta | Pokemon | BLK 23 | I |  | carracosta.ts | needs_core_primitive | `query-damage-prevention` |
 | 2158 | Crustle | Pokemon | BLK 52 | I |  | crustle.ts | needs_core_primitive | `survive-at-full-hp` |
 | 2169 | Klinklang | Pokemon | BLK 63 | I |  | klinklang.ts | needs_core_primitive | `query-damage-reduction` |
 | 2177 | Pidove | Pokemon | BLK 71 | I |  | pidove.ts | portable | — |
 | 2197 | Shelmet | Pokemon | WHT 8 | I |  | shelmet.ts | needs_core_primitive | `evolve-in-play` |
 | 2231 | Gothorita | Pokemon | WHT 42 | I |  | gothorita.ts | needs_core_primitive | `deck-order` |
-| 2235 | Roggenrola | Pokemon | WHT 46 | I |  | roggenrola.ts | needs_core_primitive | `query-damage-prevention` |
 | 2251 | Zoroark | Pokemon | WHT 62 | I | 1 | zoroark.ts | needs_core_primitive | `attack-copy` |
 | 2253 | Mandibuzz | Pokemon | WHT 64 | I |  | mandibuzz.ts | needs_core_primitive | `opponent-hand-choice` |
 | 2256 | Hydreigon ex | Pokemon | WHT 67 | I |  | hydreigon-ex.ts | needs_core_primitive | `on-ko-trigger`, `prize-delta-context` |

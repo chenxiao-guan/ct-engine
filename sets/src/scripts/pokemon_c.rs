@@ -855,8 +855,10 @@ const GENGAR_PAF: CardDefId = 984;
 const SAWSBUCK_TEF: CardDefId = 1013;
 const NOCTOWL_SCR: CardDefId = 1498;
 const WHIMSICOTT_TEF: CardDefId = 1011;
+const METAPOD_JTG: CardDefId = 1773;
+const ROGGENROLA_WHT: CardDefId = 2235;
 
-const SCRIPTS: [(CardDefId, CardFlags); 376] = [
+const SCRIPTS: [(CardDefId, CardFlags); 378] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1235,6 +1237,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 376] = [
     (SAWSBUCK_TEF, CardFlags::HAS_ACTIVE_ABILITY),
     (NOCTOWL_SCR, CardFlags::HAS_ON_EVOLVE_ABILITY),
     (WHIMSICOTT_TEF, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (METAPOD_JTG, CardFlags::NONE),
+    (ROGGENROLA_WHT, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3563,6 +3567,7 @@ pub fn on_bench(
         _ => false,
     }
 }
+
 pub fn execute_attack(
     state: &mut GameState,
     attacker: PlayerId,
@@ -3571,6 +3576,22 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Harden: during the opponent's next turn, prevent attack damage at
+        // or below the threshold.
+        (METAPOD_JTG, 0) | (ROGGENROLA_WHT, 0) => {
+            let max = if def_id == METAPOD_JTG { 60 } else { 40 };
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::PreventAttackDamageAtMostNextTurn(max),
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
 (SMOOCHUM_SSP, 0) => {
             primitives::search_deck_and_attach(state, attacker, CardFilter::BasicEnergyOfType(EnergyType::Psychic), SlotFilter::BenchOnly, 2, true);
             true

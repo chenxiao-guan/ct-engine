@@ -32,6 +32,8 @@ pub enum Expiry {
 pub enum ModifierKind {
     DamageReductionNextTurn(u16),
     PreventAttackDamageNextTurn,
+    /// During the opponent's next turn, prevent attack damage at or below this amount.
+    PreventAttackDamageAtMostNextTurn(u16),
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

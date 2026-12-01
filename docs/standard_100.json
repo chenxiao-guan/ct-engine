@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:15:37.913Z",
+  "generated_at": "2026-12-01T04:19:07.566Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3058,
-    "missing": 152,
+    "implemented": 3064,
+    "missing": 146,
     "by_kind": {
       "Trainer": 31,
-      "Pokemon": 121
+      "Pokemon": 115
     },
     "by_set": {
       "MEW": {
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 17,
+        "cards": 16,
         "seen": 3,
         "copies": 12,
         "days_before_snapshot": 984
@@ -91,25 +91,25 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 20,
-        "seen": 5,
-        "copies": 32,
+        "cards": 19,
+        "seen": 4,
+        "copies": 30,
         "days_before_snapshot": 753
       },
       "PRE": {
         "set": "PRE",
         "name": "Prismatic Evolutions",
         "release": "2025-01-17",
-        "cards": 8,
-        "seen": 4,
-        "copies": 78,
+        "cards": 7,
+        "seen": 3,
+        "copies": 77,
         "days_before_snapshot": 683
       },
       "JTG": {
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 10,
+        "cards": 9,
         "seen": 2,
         "copies": 19,
         "days_before_snapshot": 613
@@ -127,7 +127,7 @@
         "set": "BLK",
         "name": "Black Bolt",
         "release": "2025-07-17",
-        "cards": 6,
+        "cards": 5,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 502
@@ -136,7 +136,7 @@
         "set": "WHT",
         "name": "White Flare",
         "release": "2025-07-17",
-        "cards": 7,
+        "cards": 6,
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 502
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 101,
-    "matched_name": 44,
+    "matched_set_number": 97,
+    "matched_name": 42,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 12,
-    "needs_core_primitive": 133,
-    "seen_in_limitless": 48,
+    "needs_core_primitive": 127,
+    "seen_in_limitless": 46,
     "sets": 22
   },
   "primitives": [
@@ -461,26 +461,6 @@
   ],
   "primitive_groups": [
     {
-      "id": "query-damage-prevention",
-      "title": "Full damage + effect prevention query",
-      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
-      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
-      "card_count": 11,
-      "cards": [
-        955,
-        1104,
-        1176,
-        1252,
-        1567,
-        1594,
-        1736,
-        1773,
-        1973,
-        2129,
-        2235
-      ]
-    },
-    {
       "id": "on-damaged-trigger",
       "title": "On-damaged reactive hook",
       "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
@@ -678,6 +658,20 @@
         1210,
         2048,
         2335
+      ]
+    },
+    {
+      "id": "query-damage-prevention",
+      "title": "Full damage + effect prevention query",
+      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
+      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
+      "card_count": 5,
+      "cards": [
+        955,
+        1176,
+        1252,
+        1594,
+        1973
       ]
     },
     {
@@ -2127,50 +2121,6 @@
         ],
         "prefabs": [
           "MOVE_DAMAGE_COUNTERS",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1104,
-      "name": "Farigiraf ex",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "108",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Prevent all damage done to this Pokémon by attacks from your opponent's Basic Pokémon ex.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/farigiraf-ex.ts",
-        "class": "Farigirafex",
-        "set": "TEF",
-        "number": "108",
-        "name": "Farigiraf ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PowerEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [
-          "ChoosePokemonPrompt"
-        ],
-        "prefabs": [
           "WAS_ATTACK_USED"
         ]
       }
@@ -3762,51 +3712,6 @@
       }
     },
     {
-      "id": 1567,
-      "name": "Milotic ex",
-      "kind": "Pokemon",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "42",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 2,
-      "our_text": "",
-      "card_text": "Prevent all damage from and effects of attacks from your opponent's Tera Pokémon done to this Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/milotic-ex.ts",
-        "class": "Miloticex",
-        "set": "SSP",
-        "number": "42",
-        "name": "Milotic ex",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AbstractAttackEffect",
-          "AddSpecialConditionsEffect",
-          "BetweenTurnsEffect",
-          "PowerEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1570,
       "name": "Walrein",
       "kind": "Pokemon",
@@ -4502,47 +4407,6 @@
       }
     },
     {
-      "id": 1736,
-      "name": "Sylveon",
-      "kind": "Pokemon",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "40",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 1,
-      "our_text": "",
-      "card_text": "Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-prismatic-evolution/sylveon.ts",
-        "class": "Sylveon",
-        "set": "PRE",
-        "number": "40",
-        "name": "Sylveon",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1749,
       "name": "Bronzong",
       "kind": "Pokemon",
@@ -4789,47 +4653,6 @@
           "HAS_MARKER",
           "MOVE_CARDS",
           "REMOVE_MARKER_AT_END_OF_TURN"
-        ]
-      }
-    },
-    {
-      "id": 1773,
-      "name": "Metapod",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "2",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks if that damage is 60 or less.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-fusion-strike/metapod.ts",
-        "class": "Metapod",
-        "set": "FST",
-        "number": "2",
-        "name": "Metapod",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "DealDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
         ]
       }
     },
@@ -5937,49 +5760,6 @@
       }
     },
     {
-      "id": 2129,
-      "name": "Carracosta",
-      "kind": "Pokemon",
-      "set": "BLK",
-      "set_name": "Black Bolt",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "23",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Prevent all damage from and effects of attacks done to this Pokémon by your opponent's Pokémon that have any Special Energy attached.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-black-bolt-white-flare/carracosta.ts",
-        "class": "Carracosta",
-        "set": "BLK",
-        "number": "23",
-        "name": "Carracosta",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AbstractAttackEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "BLOCK_RETREAT",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 2158,
       "name": "Crustle",
       "kind": "Pokemon",
@@ -6183,43 +5963,6 @@
           "AFTER_ATTACK",
           "MOVE_CARDS"
         ]
-      }
-    },
-    {
-      "id": 2235,
-      "name": "Roggenrola",
-      "kind": "Pokemon",
-      "set": "WHT",
-      "set_name": "White Flare",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "46",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks if that damage is 40 or less.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-evolving-skies/roggenrola.ts",
-        "class": "Roggenrola",
-        "set": "EVS",
-        "number": "86",
-        "name": "Roggenrola",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": false,
-        "effects": [],
-        "prompts": [],
-        "prefabs": []
       }
     },
     {
