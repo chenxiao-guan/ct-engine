@@ -86,6 +86,8 @@ pub const CARD_KARRABLAST_BLK: CardDefId = 2115;
 pub const CARD_SHELMET_WHT: CardDefId = 2197;
 pub const CARD_FOREST_OF_VITALITY: CardDefId = 2485;
 pub const CARD_SLAKING_EX: CardDefId = 1672;
+pub const CARD_GOURGEIST_PAR: CardDefId = 848;
+pub const CARD_CURSED_DUSTER: CardDefId = 931;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -162,7 +164,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 68] = [
+    let hook_only: [CardDefId; 70] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -217,6 +219,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_EEVEE_PRSV,
         CARD_KARRABLAST_BLK,
         CARD_SHELMET_WHT,
+        CARD_GOURGEIST_PAR,
+        CARD_CURSED_DUSTER,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -986,6 +990,19 @@ fn is_ns_name_id(name_id: u16) -> bool {
     )
 }
 
+/// Discard up to `n` random cards from `owner`'s hand.
+fn discard_random_hand(state: &mut GameState, owner: PlayerId, n: u8) {
+    for _ in 0..n {
+        let len = state.players[owner as usize].hand.len();
+        if len == 0 {
+            break;
+        }
+        let i = state.rng.gen_range(len);
+        let c = state.players[owner as usize].hand.remove_at(i).unwrap();
+        state.players[owner as usize].discard.push(c);
+    }
+}
+
 /// Hook 4b: Before-KO energy transfer (Exp. Share, Heavy Baton).
 pub fn on_before_ko(state: &mut GameState, ko_owner: PlayerId, ko_slot: SlotRef) {
     // Huntail: Basic {W} Energy on the KO'd {W} Pokémon goes to hand instead of
@@ -1016,6 +1033,19 @@ pub fn on_before_ko(state: &mut GameState, ko_owner: PlayerId, ko_slot: SlotRef)
                 }
             }
         }
+    }
+
+    // Gourgeist: when KO'd, discard 2 random cards from the opponent's hand.
+    if get_slot(state, ko_owner, ko_slot)
+        .top_card()
+        .map(|c| state.cards[c as usize].def_id == CARD_GOURGEIST_PAR)
+        .unwrap_or(false)
+    {
+        discard_random_hand(state, opponent(ko_owner), 2);
+    }
+    // Cursed Duster: when the holder is KO'd, discard 1 random card.
+    if !tools_blocked(state) && slot_has_tool(state, ko_owner, ko_slot, CARD_CURSED_DUSTER) {
+        discard_random_hand(state, opponent(ko_owner), 1);
     }
 
     // Amulet of Hope: when the holder is KO'd, search the deck for up to 3 cards.

@@ -4,7 +4,7 @@
 use ct_core::action::Action;
 use ct_core::cards::{AttackCostModifier, CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::effect::can_play_trainer;
-use ct_core::pending::{CardFilter, PendingStep, SearchDest};
+use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
 use ct_sets::generated_cards::{
@@ -93,6 +93,12 @@ const CARD_ELECTIVIRE: CardDefId = 1431;
 const CARD_WALREIN: CardDefId = 1570;
 const CARD_RILLABOOM: CardDefId = 1172;
 const CARD_SLAKING_EX: CardDefId = 1672;
+const CARD_THIEVUL: CardDefId = 890;
+const CARD_LICKITUNG: CardDefId = 1120;
+const CARD_MANDIBUZZ: CardDefId = 2253;
+const CARD_LILLIES_RIBOMBEE: CardDefId = 2345;
+const CARD_GOURGEIST: CardDefId = 848;
+const CARD_CURSED_DUSTER: CardDefId = 931;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1012,4 +1018,112 @@ fn attack_restriction_cards() {
         ct_core::effect::query_retreat_cost(&g, 1),
         card_def(CARD_PIDGEY_OBF).retreat_cost + 1
     );
+}
+
+
+#[test]
+fn opponent_hand_choice_cards() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Thievul: choose 2 Energy from the opponent's hand, shuffle into deck.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_THIEVUL);
+    g.players[1].hand.clear();
+    for _ in 0..2 {
+        let c = g.players[1].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_FIRE_ENERGY;
+        g.players[1].hand.push(c);
+    }
+    let deck_before = g.players[1].deck.len();
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_THIEVUL);
+    match g.pending.top() {
+        Some(PendingStep::ChooseOpponentHandCard {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::Energy);
+            assert_eq!(remaining, 2);
+        }
+        other => panic!("expected ChooseOpponentHandCard, got {other:?}"),
+    }
+    while g.players[1].hand.len() > 0 {
+        g.step(Action::SelectHand(0)).unwrap();
+    }
+    assert_eq!(g.players[1].deck.len(), deck_before + 2, "two Energy shuffled back");
+
+    // Mandibuzz: put a Basic with <=70 HP from the opponent's hand onto their Bench.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MANDIBUZZ);
+    g.players[1].hand.clear();
+    let c = g.players[1].deck.pop().unwrap();
+    g.cards[c as usize].def_id = CARD_PIDGEY_OBF;
+    g.players[1].hand.push(c);
+    assert!((hooks.can_use_ability)(&g, 0, SlotRef::Active, CARD_MANDIBUZZ));
+    (hooks.use_ability)(&mut g, 0, SlotRef::Active, CARD_MANDIBUZZ);
+    g.step(Action::SelectHand(0)).unwrap();
+    assert!(!g.players[1].bench[0].is_empty());
+
+    // Lickitung: attack puts up to 2 Basic Pokémon from the opponent's hand on their Bench.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_LICKITUNG);
+    g.players[1].hand.clear();
+    for _ in 0..2 {
+        let c = g.players[1].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_PIDGEY_OBF;
+        g.players[1].hand.push(c);
+    }
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_LICKITUNG, 0));
+    match g.pending.top() {
+        Some(PendingStep::ChooseOpponentHandCard {
+            dest: OpponentHandDest::Bench,
+            remaining,
+            ..
+        }) => assert_eq!(remaining, 2),
+        other => panic!("expected bench hand choice, got {other:?}"),
+    }
+
+    // Lillie's Ribombee: any number of Basic Pokémon from the opponent's hand.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_LILLIES_RIBOMBEE);
+    (hooks.on_evolve)(&mut g, 0, SlotRef::Active, CARD_LILLIES_RIBOMBEE);
+    match g.pending.top() {
+        Some(PendingStep::ChooseOpponentHandCard {
+            dest: OpponentHandDest::Bench,
+            ..
+        }) => {}
+        other => panic!("expected bench hand choice, got {other:?}"),
+    }
+}
+
+#[test]
+fn on_ko_random_hand_discard() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Gourgeist: 2 random cards.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_GOURGEIST);
+    g.players[1].hand.clear();
+    for _ in 0..3 {
+        let c = g.players[1].deck.pop().unwrap();
+        g.players[1].hand.push(c);
+    }
+    (hooks.on_before_ko)(&mut g, 0, SlotRef::Active);
+    assert_eq!(g.players[1].hand.len(), 1);
+
+    // Cursed Duster: 1 random card while attached.
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_CURSED_DUSTER);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.players[1].hand.clear();
+    for _ in 0..2 {
+        let c = g.players[1].deck.pop().unwrap();
+        g.players[1].hand.push(c);
+    }
+    (hooks.on_before_ko)(&mut g, 0, SlotRef::Active);
+    assert_eq!(g.players[1].hand.len(), 1);
 }

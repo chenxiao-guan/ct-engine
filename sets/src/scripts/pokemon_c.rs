@@ -18,7 +18,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
@@ -874,9 +874,13 @@ const ELECTIVIRE_SCR: CardDefId = 1431;
 const WALREIN_SSP: CardDefId = 1570;
 const RILLABOOM_TWM: CardDefId = 1172;
 const SLAKING_EX_PRE: CardDefId = 1672;
+const THIEVUL_PAR: CardDefId = 890;
+const LICKITUNG_TEF: CardDefId = 1120;
+const MANDIBUZZ_WHT: CardDefId = 2253;
+const LILLIES_RIBOMBEE_PRSV: CardDefId = 2345;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 394] = [
+const SCRIPTS: [(CardDefId, CardFlags); 398] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1273,6 +1277,10 @@ const SCRIPTS: [(CardDefId, CardFlags); 394] = [
     (WALREIN_SSP, CardFlags::NONE),
     (RILLABOOM_TWM, CardFlags::NONE),
     (SLAKING_EX_PRE, CardFlags::NONE),
+    (THIEVUL_PAR, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (LICKITUNG_TEF, CardFlags::NONE),
+    (MANDIBUZZ_WHT, CardFlags::HAS_ACTIVE_ABILITY),
+    (LILLIES_RIBOMBEE_PRSV, CardFlags::HAS_ON_EVOLVE_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3117,6 +3125,21 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        MANDIBUZZ_WHT => {
+            let opp = opponent(player);
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && state.players[opp as usize].first_empty_bench().is_some()
+                && state.players[opp as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| {
+                        matches_card_filter(
+                            state.cards[c as usize].def_id,
+                            CardFilter::BasicPokemonMaxHp(70),
+                        )
+                    })
+        }
         PIDOVE_TEF => {
             get_slot(state, player, slot).ability_used_turn != state.turn
                 && slot == SlotRef::Active
@@ -3293,6 +3316,17 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        MANDIBUZZ_WHT => {
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::BasicPokemonMaxHp(70),
+                remaining: 1,
+                dest: OpponentHandDest::Bench,
+                allow_done: true,
+            });
+            true
+        }
         PIDOVE_TEF => {
             let target = state.players[player as usize]
                 .deck
@@ -3563,6 +3597,26 @@ pub fn on_evolve(
 ) -> bool {
     let _ = slot;
     match def_id {
+        THIEVUL_PAR => {
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::Energy,
+                remaining: 2,
+                dest: OpponentHandDest::ShuffleIntoDeck,
+                allow_done: true,
+            });
+            true
+        }
+        LILLIES_RIBOMBEE_PRSV => {
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::BasicPokemon,
+                remaining: 8,
+                dest: OpponentHandDest::Bench,
+                allow_done: true,
+            });
+            true
+        }
         LYCANROC_JTG => {
             // Spike-Clad: attach up to 2 Spiky Energy from the discard to this Pokémon.
             let mut attached = 0u8;
@@ -3687,6 +3741,18 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Lickitung (TEF 124) Tongue Pull: put up to 2 Basic Pokémon from the
+        // opponent's hand onto their Bench.
+        (LICKITUNG_TEF, 0) => {
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player: attacker,
+                filter: CardFilter::BasicPokemon,
+                remaining: 2,
+                dest: OpponentHandDest::Bench,
+                allow_done: true,
+            });
+            true
+        }
         // Electivire (SCR 47) Unleash Lightning: your Pokémon can't attack next turn.
         (ELECTIVIRE_SCR, 1) => {
             hit(state, attacker, 220);

@@ -8,7 +8,7 @@ use crate::effect::{
     query_retreat_cost, resolve_put_damage_hooks,
 };
 use crate::knowledge::{EventKind, EventLog, EventVisibility, GameEvent};
-use crate::pending::{
+use crate::pending::{OpponentHandDest, 
     DiscardDest, PendingStack, PendingStep, SearchDest, SlotFilter, SlotPurpose, StepCtx,
 };
 use crate::rng::Rng;
@@ -534,6 +534,34 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::ChooseOpponentHandCard {
+                    player,
+                    filter,
+                    dest,
+                    allow_done,
+                    ..
+                } => {
+                    let opp = opponent(player);
+                    let can_dest = match dest {
+                        OpponentHandDest::Bench => {
+                            self.players[opp as usize].first_empty_bench().is_some()
+                        }
+                        _ => true,
+                    };
+                    let mut any = false;
+                    if can_dest {
+                        for (i, &c) in self.players[opp as usize].hand.as_slice().iter().enumerate()
+                        {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::PromoteActive { player } => {
                     let pl = &self.players[player as usize];
                     for b in 0..MAX_BENCH {
@@ -923,6 +951,50 @@ impl GameState {
                 Ok(())
             }
             (PendingStep::DiscardHand { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentHandCard {
+                    player,
+                    remaining,
+                    dest,
+                    ..
+                },
+                Action::SelectHand(h),
+            ) => {
+                let opp = opponent(player);
+                let card = self.players[opp as usize]
+                    .hand
+                    .remove_at(h as usize)
+                    .ok_or("bad hand idx")?;
+                match dest {
+                    OpponentHandDest::Discard => {
+                        self.players[opp as usize].discard.push(card);
+                    }
+                    OpponentHandDest::ShuffleIntoDeck => {
+                        self.players[opp as usize].deck.push(card);
+                        self.shuffle_player_deck(opp);
+                    }
+                    OpponentHandDest::Bench => {
+                        let b = self.players[opp as usize]
+                            .first_empty_bench()
+                            .ok_or("bench full")?;
+                        let slot = &mut self.players[opp as usize].bench[b];
+                        slot.pokemon_stack.push(card);
+                        slot.played_turn = self.turn;
+                    }
+                }
+                if remaining <= 1 {
+                    self.pending.pop();
+                } else if let Some(PendingStep::ChooseOpponentHandCard { remaining: r, .. }) =
+                    self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (PendingStep::ChooseOpponentHandCard { .. }, Action::EndOrDone) => {
                 self.pending.pop();
                 Ok(())
             }

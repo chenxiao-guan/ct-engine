@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:53:13.042Z",
+  "generated_at": "2026-12-01T04:56:20.422Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3121,
-    "missing": 89,
+    "implemented": 3127,
+    "missing": 83,
     "by_kind": {
-      "Trainer": 20,
-      "Pokemon": 69
+      "Trainer": 19,
+      "Pokemon": 64
     },
     "by_set": {
       "MEW": {
@@ -37,7 +37,7 @@
         "set": "PAR",
         "name": "Paradox Rift",
         "release": "2023-11-03",
-        "cards": 5,
+        "cards": 2,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1124
@@ -55,7 +55,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 9,
+        "cards": 8,
         "seen": 2,
         "copies": 8,
         "days_before_snapshot": 984
@@ -136,7 +136,7 @@
         "set": "WHT",
         "name": "White Flare",
         "release": "2025-07-17",
-        "cards": 4,
+        "cards": 3,
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 502
@@ -145,7 +145,7 @@
         "set": "PR-SV",
         "name": "SVP Black Star Promos",
         "release": "2023-03-31",
-        "cards": 4,
+        "cards": 3,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1341
@@ -206,11 +206,11 @@
       }
     },
     "matched_set_number": 55,
-    "matched_name": 27,
-    "twinleaf_missing": 7,
+    "matched_name": 22,
+    "twinleaf_missing": 6,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 75,
+    "needs_core_primitive": 70,
     "seen_in_limitless": 31,
     "sets": 21
   },
@@ -470,21 +470,6 @@
       ]
     },
     {
-      "id": "opponent-hand-choice",
-      "title": "Choose cards from the opponent's hand",
-      "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
-      "desc": "Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung).",
-      "card_count": 6,
-      "cards": [
-        848,
-        890,
-        1120,
-        1838,
-        2253,
-        2345
-      ]
-    },
-    {
       "id": "deck-order",
       "title": "Look at / reorder N cards of a deck",
       "core": "core/src/pending.rs new PendingStep",
@@ -563,18 +548,6 @@
         182,
         1562,
         1681
-      ]
-    },
-    {
-      "id": "on-ko-trigger",
-      "title": "On-KO reactive hook",
-      "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
-      "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes.",
-      "card_count": 3,
-      "cards": [
-        848,
-        931,
-        1597
       ]
     },
     {
@@ -702,6 +675,16 @@
       ]
     },
     {
+      "id": "on-ko-trigger",
+      "title": "On-KO reactive hook",
+      "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
+      "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes.",
+      "card_count": 1,
+      "cards": [
+        1597
+      ]
+    },
+    {
       "id": "move-damage-counters",
       "title": "Move arbitrary damage counters",
       "core": "core/src/pending.rs MoveDamageTarget extension",
@@ -709,6 +692,16 @@
       "card_count": 1,
       "cards": [
         1103
+      ]
+    },
+    {
+      "id": "opponent-hand-choice",
+      "title": "Choose cards from the opponent's hand",
+      "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
+      "desc": "Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung).",
+      "card_count": 1,
+      "cards": [
+        1838
       ]
     },
     {
@@ -944,49 +937,6 @@
       }
     },
     {
-      "id": 848,
-      "name": "Gourgeist",
-      "kind": "Pokemon",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "78",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, discard 2 random cards from your opponent's hand.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-ko-trigger",
-        "opponent-hand-choice"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-evolving-skies/gourgeist.ts",
-        "class": "Gourgeist",
-        "set": "EVS",
-        "number": "77",
-        "name": "Gourgeist",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "MOVE_CARDS",
-          "SHOW_CARDS_TO_PLAYER",
-          "SHUFFLE_DECK",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 859,
       "name": "Iron Valiant ex",
       "kind": "Pokemon",
@@ -1035,72 +985,6 @@
           "WAS_ATTACK_USED"
         ]
       }
-    },
-    {
-      "id": 890,
-      "name": "Thievul",
-      "kind": "Pokemon",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "120",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may have your opponent reveal their hand, and then you choose 2 Energy cards you find there and shuffle them into your opponent's deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-hand-choice"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-pitch-black/thievul.ts",
-        "class": "Thievul",
-        "set": "PBL",
-        "number": "54",
-        "name": "Thievul",
-        "regulation_mark": "J",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COPY_OPPONENT_ACTIVE_AND_BENCH_ATTACK",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 931,
-      "name": "Cursed Duster",
-      "kind": "Trainer",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "161",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, discard a random card from your opponent's hand.",
-      "card_text": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, discard a random card from your opponent's hand.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [
-        "on-ko-trigger"
-      ],
-      "note": null,
-      "twinleaf": null
     },
     {
       "id": 948,
@@ -1615,43 +1499,6 @@
           "MOVE_DAMAGE_COUNTERS",
           "WAS_ATTACK_USED"
         ]
-      }
-    },
-    {
-      "id": 1120,
-      "name": "Lickitung",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "124",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Your opponent reveals their hand. Put up to 2 Basic Pokémon you find there onto your opponent's Bench.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-hand-choice"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-lost-origin/lickitung.ts",
-        "class": "Lickitung",
-        "set": "LOR",
-        "number": "138",
-        "name": "Lickitung",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": false,
-        "effects": [],
-        "prompts": [],
-        "prefabs": []
       }
     },
     {
@@ -3806,48 +3653,6 @@
       }
     },
     {
-      "id": 2253,
-      "name": "Mandibuzz",
-      "kind": "Pokemon",
-      "set": "WHT",
-      "set_name": "White Flare",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "64",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Once during your turn, you may use this Ability. Your opponent reveals their hand, and you put a Basic Pokémon with 70 HP or less that you find there onto your opponent's Bench.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-hand-choice"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-pitch-black/mandibuzz.ts",
-        "class": "Mandibuzz",
-        "set": "PBL",
-        "number": "50",
-        "name": "Mandibuzz",
-        "regulation_mark": "J",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "ChoosePokemonPrompt"
-        ],
-        "prefabs": [
-          "DAMAGE_OPPONENT_POKEMON",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 2262,
       "name": "Watchog",
       "kind": "Pokemon",
@@ -3970,51 +3775,6 @@
           "DRAW_CARDS",
           "THIS_POKEMON_DOES_DAMAGE_TO_ITSELF",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2345,
-      "name": "Lillie's Ribombee",
-      "kind": "Pokemon",
-      "set": "PR-SV",
-      "set_name": "SVP Black Star Promos",
-      "set_release_date": "2023-03-31",
-      "days_before_snapshot": 1341,
-      "number": "183",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may have your opponent reveal their hand and you put any number of Basic Pokémon you find there onto their Bench.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-hand-choice"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/lillies-ribombee.ts",
-        "class": "LilliesRibombee",
-        "set": "JTG",
-        "number": "67",
-        "name": "Lillie's Ribombee",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlayPokemonEffect",
-          "PowerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ConfirmPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS"
         ]
       }
     },
