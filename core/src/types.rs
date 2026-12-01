@@ -94,6 +94,13 @@ impl CardFlags {
     /// Card IDs stay stable across rotations, but rejected by Standard deck
     /// legality checks.
     pub const IS_ROTATED: Self = Self(1 << 15);
+    /// Card belongs to the "Team Rocket's" group (name prefix), used by deck searches.
+    pub const IS_TEAM_ROCKET_POKEMON: Self = Self(1 << 16);
+    pub const IS_TEAM_ROCKET_SUPPORTER: Self = Self(1 << 17);
+    /// "Hop's" Pokémon group.
+    pub const IS_HOP_POKEMON: Self = Self(1 << 18);
+    /// "Ethan's" Pokémon group.
+    pub const IS_ETHAN_POKEMON: Self = Self(1 << 19);
 
     #[inline]
     pub const fn contains(self, other: Self) -> bool {

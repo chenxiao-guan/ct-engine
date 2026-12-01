@@ -9,8 +9,8 @@ use crate::effect::{
 };
 use crate::knowledge::{EventKind, EventLog, EventVisibility, GameEvent};
 use crate::pending::{
-    CardFilter, DiscardDest, OpponentHandDest, PendingStack, PendingStep, SearchDest, SlotFilter,
-    SlotPurpose, StepCtx,
+    CardFilter, DiscardDest, OpponentHandDest, OptionPurpose, PendingStack, PendingStep, SearchDest,
+    SlotFilter, SlotPurpose, StepCtx,
 };
 use crate::rng::Rng;
 use crate::state::{
@@ -598,6 +598,34 @@ impl GameState {
                         mask[Action::SelectDeck(i as u8).encode()] = true;
                     }
                 }
+                PendingStep::ChooseOption { count, .. } => {
+                    for n in 0..count {
+                        mask[Action::SelectNumber(n).encode()] = true;
+                    }
+                }
+                PendingStep::HandToDeck {
+                    player, remaining, ..
+                } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    if remaining > 0 {
+                        let pl = &self.players[player as usize];
+                        for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                            if card_def(self.cards[c as usize].def_id).kind == CardKind::Pokemon {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                            }
+                        }
+                    }
+                }
+                PendingStep::DiscardFromTop {
+                    player, look_count, ..
+                } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let len = self.players[player as usize].deck.len();
+                    let start = len.saturating_sub(look_count as usize);
+                    for i in start..len {
+                        mask[Action::SelectDeck(i as u8).encode()] = true;
+                    }
+                }
                 PendingStep::TopCardToBottom { .. } => {
                     mask[Action::EndOrDone.encode()] = true;
                     mask[Action::SelectNumber(1).encode()] = true;
@@ -1037,6 +1065,23 @@ impl GameState {
         );
     }
 
+    /// Finish Perrin's "put Pokemon from hand into the deck, then search that many".
+    fn finish_hand_to_deck(&mut self, player: PlayerId, max: u8, remaining: u8) {
+        let picked = max.saturating_sub(remaining);
+        self.pending.pop();
+        self.shuffle_player_deck(player);
+        if picked > 0 {
+            self.pending.push(PendingStep::SearchDeck {
+                player,
+                filter: CardFilter::AnyPokemon,
+                remaining: picked,
+                dest: SearchDest::Hand,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
+        }
+    }
+
     /// Pop the top card of `player`'s deck while updating `PlayerKnowledge`.
     #[inline]
     pub(crate) fn pop_deck_card(&mut self, player: PlayerId) -> Option<CardInstId> {
@@ -1178,6 +1223,121 @@ impl GameState {
                         self.players[owner as usize].deck.push(picked[k]);
                     }
                     self.step_ctx.top_deck_selected.clear();
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOption { player, purpose, .. },
+                Action::SelectNumber(n),
+            ) => {
+                self.pending.pop();
+                match purpose {
+                    OptionPurpose::BrockScouting => {
+                        let (filter, remaining) = if n == 0 {
+                            (CardFilter::BasicPokemon, 2)
+                        } else {
+                            (CardFilter::EvolutionPokemon, 1)
+                        };
+                        self.pending.push(PendingStep::SearchDeck {
+                            player,
+                            filter,
+                            remaining,
+                            dest: SearchDest::Hand,
+                            allow_fail_to_find: true,
+                            shuffle_after: true,
+                        });
+                    }
+                    OptionPurpose::DeductionKit => {
+                        let len = self.players[player as usize].deck.len();
+                        let n_cards = len.min(3);
+                        if n == 0 {
+                            if n_cards > 0 {
+                                self.pending.push(PendingStep::ReorderTopDeck {
+                                    player,
+                                    owner: player,
+                                    count: n_cards as u8,
+                                });
+                            }
+                        } else {
+                            let mut buf = [0u8; 3];
+                            for slot in buf.iter_mut().take(n_cards) {
+                                if let Some(c) = self.players[player as usize].deck.pop() {
+                                    *slot = c;
+                                }
+                            }
+                            self.rng.shuffle(&mut buf[..n_cards]);
+                            self.push_to_deck_bottom(player, &buf[..n_cards]);
+                        }
+                    }
+                }
+                Ok(())
+            }
+            (
+                PendingStep::HandToDeck {
+                    player,
+                    max,
+                    remaining,
+                },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.remove_at(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                // The revealed card goes into the deck right away; the deck is
+                // shuffled when the selection finishes.
+                self.players[player as usize].deck.push(card);
+                let left = remaining.saturating_sub(1);
+                if left == 0 {
+                    self.finish_hand_to_deck(player, max, left);
+                } else if let Some(PendingStep::HandToDeck { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = left;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::HandToDeck {
+                    player,
+                    max,
+                    remaining,
+                },
+                Action::EndOrDone,
+            ) => {
+                self.finish_hand_to_deck(player, max, remaining);
+                Ok(())
+            }
+            (
+                PendingStep::DiscardFromTop {
+                    player,
+                    look_count,
+                },
+                Action::SelectDeck(d),
+            ) => {
+                let card = self.players[player as usize]
+                    .deck
+                    .remove_at(d as usize)
+                    .ok_or("bad deck idx")?;
+                self.players[player as usize].discard.push(card);
+                let left = look_count.saturating_sub(1);
+                if left == 0 {
+                    self.pending.pop();
+                } else if let Some(PendingStep::DiscardFromTop { look_count, .. }) =
+                    self.pending.top_mut()
+                {
+                    *look_count = left;
+                }
+                Ok(())
+            }
+            (PendingStep::DiscardFromTop { player, look_count }, Action::EndOrDone) => {
+                self.pending.pop();
+                let count = look_count.min(self.players[player as usize].deck.len() as u8);
+                if count > 0 {
+                    self.pending.push(PendingStep::ReorderTopDeck {
+                        player,
+                        owner: player,
+                        count,
+                    });
                 }
                 Ok(())
             }
@@ -1454,7 +1614,7 @@ impl GameState {
                     }
                     SearchDest::HandDistinctEnergy => {
                         self.step_ctx.top_deck_selected.push(card);
-                        if done || self.step_ctx.top_deck_selected.len() >= 3 {
+                        if done || self.step_ctx.top_deck_selected.len() >= EnergyType::COUNT {
                             self.pending.pop();
                             let n = self.step_ctx.top_deck_selected.as_slice().len();
                             let mut picked = [0u8; 16];
@@ -1646,6 +1806,8 @@ impl GameState {
                     player,
                     look_count,
                     shuffle_remainder,
+                    discard_remainder,
+                    then_filter,
                     dest,
                     ..
                 },
@@ -1670,8 +1832,26 @@ impl GameState {
                     }
                     self.step_ctx.top_deck_selected.clear();
                 }
-                if shuffle_remainder {
+                if let Some(next_filter) = then_filter {
+                    // Keep looking at the same window with a different filter.
+                    self.pending.push(PendingStep::SearchTopDeck {
+                        player,
+                        look_count,
+                        filter: next_filter,
+                        remaining: 1,
+                        dest: SearchDest::Hand,
+                        shuffle_remainder: true,
+                        discard_remainder: false,
+                        then_filter: None,
+                    });
+                } else if shuffle_remainder {
                     self.shuffle_player_deck(player);
+                } else if discard_remainder {
+                    for _ in 0..(look_count as usize).min(10) {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            self.players[player as usize].discard.push(c);
+                        }
+                    }
                 } else if look_count > 0 {
                     let mut bottom_cards = [0u8; 10];
                     let mut k = 0usize;
@@ -1692,6 +1872,8 @@ impl GameState {
                     remaining,
                     dest,
                     shuffle_remainder,
+                    discard_remainder,
+                    then_filter,
                     ..
                 },
                 Action::SelectDeck(d_idx),
@@ -1723,7 +1905,7 @@ impl GameState {
                     }
                     SearchDest::HandDistinctEnergy => {
                         self.step_ctx.top_deck_selected.push(card);
-                        if done || self.step_ctx.top_deck_selected.len() >= 3 {
+                        if done || self.step_ctx.top_deck_selected.len() >= EnergyType::COUNT {
                             self.pending.pop();
                             let n = self.step_ctx.top_deck_selected.as_slice().len();
                             let mut picked = [0u8; 16];
@@ -1776,8 +1958,26 @@ impl GameState {
                             self.players[player as usize].deck.push(c);
                         }
                         self.step_ctx.top_deck_selected.clear();
+                    } else if let Some(next_filter) = then_filter {
+                        // Keep looking at the same window with a different filter.
+                        self.pending.push(PendingStep::SearchTopDeck {
+                            player,
+                            look_count: next_look,
+                            filter: next_filter,
+                            remaining: 1,
+                            dest: SearchDest::Hand,
+                            shuffle_remainder: true,
+                            discard_remainder: false,
+                            then_filter: None,
+                        });
                     } else if shuffle_remainder {
                         self.shuffle_player_deck(player);
+                    } else if discard_remainder {
+                        for _ in 0..(next_look as usize).min(10) {
+                            if let Some(c) = self.players[player as usize].deck.pop() {
+                                self.players[player as usize].discard.push(c);
+                            }
+                        }
                     } else if next_look > 0 {
                         let mut bottom_cards = [0u8; 10];
                         let mut k = 0usize;

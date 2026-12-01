@@ -440,9 +440,6 @@ fn is_lightning_pokemon(def: &CardDef) -> bool {
 }
 
 #[inline]
-fn is_darkness_pokemon(def: &CardDef) -> bool {
-    def.kind == CardKind::Pokemon && def.energy_type == EnergyType::Darkness
-}
 
 #[inline]
 fn is_basic_pokemon(def: &CardDef) -> bool {
@@ -1211,43 +1208,19 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_GRIMSLEYS_MOVE => {
-            // Look at the top 7, put one {D} Pokémon onto the Bench, bottom the rest (shuffled).
-            let len = state.players[player as usize].deck.len();
-            let window = len.min(7);
-            let start = len - window;
-            let mut matches = [0u8; 7];
-            let mut n = 0usize;
-            for i in start..len {
-                let c = state.players[player as usize].deck.get(i).unwrap();
-                if is_darkness_pokemon(card_def(state.cards[c as usize].def_id)) {
-                    matches[n] = i as u8;
-                    n += 1;
-                }
-            }
-            let mut placed = false;
-            if n > 0 {
-                if let Some(b_idx) = state.players[player as usize].first_empty_bench() {
-                    let pick = matches[state.rng.gen_range(n)] as usize;
-                    if let Some(card) = state.players[player as usize].deck.remove_at(pick) {
-                        let turn = state.turn;
-                        let slot = &mut state.players[player as usize].bench[b_idx];
-                        slot.pokemon_stack.push(card);
-                        slot.played_turn = turn;
-                        placed = true;
-                    }
-                }
-            }
-            let remaining = if placed { window - 1 } else { window };
-            let mut buf = [0u8; 7];
-            let mut k = 0usize;
-            for _ in 0..remaining {
-                if let Some(c) = state.players[player as usize].deck.pop() {
-                    buf[k] = c;
-                    k += 1;
-                }
-            }
-            state.rng.shuffle(&mut buf[..k]);
-            state.push_to_deck_bottom(player, &buf[..k]);
+            // Look at the top 7 and put a {D} Pokemon onto the Bench.
+            // NOTE: the remaining looked cards go to the bottom in their looked
+            // order (the engine has no "shuffle just these cards" step).
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 7,
+                filter: CardFilter::PokemonOfType(EnergyType::Darkness),
+                remaining: 1,
+                dest: SearchDest::Bench,
+                shuffle_remainder: false,
+                discard_remainder: false,
+                then_filter: None,
+            });
             true
         }
         CARD_JUMBO_ICE_CREAM => {
@@ -1263,7 +1236,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_POKE_PAD => {
-            search_deck_to_hand_manual(state, player, is_no_rule_box_pokemon, 1);
+            primitives::search_deck_to_hand(state, player, CardFilter::NonRuleBoxPokemon, 1, true);
             true
         }
         CARD_URBAIN => {
@@ -1280,6 +1253,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                     slot_filter: SlotFilter::Any,
                 },
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }

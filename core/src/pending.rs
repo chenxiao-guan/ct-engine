@@ -36,6 +36,28 @@ pub enum CardFilter {
     PokemonEx,
     /// A Stage 1 Pokémon.
     Stage1Pokemon,
+    /// Any Evolution Pokémon (Stage 1 or Stage 2).
+    EvolutionPokemon,
+    /// Any Pokémon without a Rule Box.
+    NonRuleBoxPokemon,
+    /// Any Tera Pokémon (`CardFlags::IS_TERA`).
+    TeraPokemon,
+    /// Any Future Pokémon (`CardFlags::IS_FUTURE`).
+    FuturePokemon,
+    /// Any "Team Rocket's" Pokémon.
+    TeamRocketsPokemon,
+    /// A Basic "Team Rocket's" Pokémon.
+    BasicTeamRocketsPokemon,
+    /// An Evolution "Team Rocket's" Pokémon.
+    EvolutionTeamRocketsPokemon,
+    /// A Supporter card in the "Team Rocket's" group.
+    TeamRocketsSupporter,
+    /// A Basic "Hop's" Pokémon.
+    BasicHopsPokemon,
+    /// An "Ethan's" Pokémon or a Basic Fire Energy.
+    EthanPokemonOrBasicFireEnergy,
+    /// A Pokémon Tool whose name starts with "Technical Machine".
+    TmTool,
 }
 
 /// Where a card chosen from the opponent's hand goes.
@@ -92,6 +114,15 @@ pub enum SlotPurpose {
     AttachFromStepCtx { damage_counters_after: u8 },
     RareCandySelectBasic,
     MoveDamageSource,
+}
+
+/// Which modal choice a `ChooseOption` step asks about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OptionPurpose {
+    /// Brock's Scouting: 2 Basic Pokemon, or 1 Evolution Pokemon.
+    BrockScouting,
+    /// Deduction Kit: keep the top cards in order, or shuffle them to the bottom.
+    DeductionKit,
 }
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
@@ -167,7 +198,8 @@ pub enum PendingStep {
     },
     /// Interactive top-N deck search (Electric Generator, Pokégear 3.0, Great Ball, Bug Catching Set).
     /// Inspects `deck[len-look_count..len]`, picks up to `remaining` cards matching `filter` to `dest`,
-    /// then either shuffles the deck (`shuffle_remainder = true`) or puts remaining looked cards on bottom.
+    /// then either shuffles the deck (`shuffle_remainder = true`), discards the looked cards that
+    /// were not picked (`discard_remainder = true`), or puts them on the bottom.
     SearchTopDeck {
         player: PlayerId,
         look_count: u8,
@@ -175,6 +207,12 @@ pub enum PendingStep {
         remaining: u8,
         dest: SearchDest,
         shuffle_remainder: bool,
+        #[serde(default)]
+        discard_remainder: bool,
+        /// When set, completion pops this step and pushes a second look at the
+        /// same window with this filter (Drayton: one Pokemon, then one Trainer).
+        #[serde(default)]
+        then_filter: Option<CardFilter>,
     },
     /// Interactive Gust / Switch: `chooser` picks a benched Pokémon of `target_player` to swap to Active.
     GustSwitch {
@@ -251,6 +289,25 @@ pub enum PendingStep {
         player: PlayerId,
         owner: PlayerId,
         count: u8,
+    },
+    /// Modal choice: `SelectNumber(0..count)` picks one option.
+    ChooseOption {
+        player: PlayerId,
+        purpose: OptionPurpose,
+        count: u8,
+    },
+    /// Reveal up to `max` Pokemon from hand, put them into the deck, then search
+    /// for up to that many Pokemon (Perrin).
+    HandToDeck {
+        player: PlayerId,
+        max: u8,
+        remaining: u8,
+    },
+    /// Look at the top `look_count` cards and discard any number of them; the rest
+    /// stay on top (Raifort).
+    DiscardFromTop {
+        player: PlayerId,
+        look_count: u8,
     },
     /// Chooser may put the top card of `owner`'s deck on the bottom.
     TopCardToBottom {
@@ -353,6 +410,9 @@ impl PendingStep {
             | PendingStep::ChoosePrizes { player, .. }
             | PendingStep::ChooseOpponentHandCard { player, .. }
             | PendingStep::ReorderTopDeck { player, .. }
+            | PendingStep::ChooseOption { player, .. }
+            | PendingStep::HandToDeck { player, .. }
+            | PendingStep::DiscardFromTop { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
             | PendingStep::ChooseAttack { player, .. }

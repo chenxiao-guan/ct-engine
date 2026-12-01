@@ -68,6 +68,50 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
             def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_EX)
         }
         CardFilter::Stage1Pokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Stage1,
+        CardFilter::EvolutionPokemon => {
+            def.kind == CardKind::Pokemon && def.stage != Stage::Basic
+        }
+        CardFilter::NonRuleBoxPokemon => {
+            def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX)
+        }
+        CardFilter::TeraPokemon => {
+            def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_TERA)
+        }
+        CardFilter::FuturePokemon => {
+            def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_FUTURE)
+        }
+        CardFilter::TeamRocketsPokemon => {
+            def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_TEAM_ROCKET_POKEMON)
+        }
+        CardFilter::BasicTeamRocketsPokemon => {
+            def.kind == CardKind::Pokemon
+                && def.stage == Stage::Basic
+                && def.flags.contains(CardFlags::IS_TEAM_ROCKET_POKEMON)
+        }
+        CardFilter::EvolutionTeamRocketsPokemon => {
+            def.kind == CardKind::Pokemon
+                && def.stage != Stage::Basic
+                && def.flags.contains(CardFlags::IS_TEAM_ROCKET_POKEMON)
+        }
+        CardFilter::TeamRocketsSupporter => {
+            def.kind == CardKind::Trainer
+                && def.trainer_kind == Some(TrainerKind::Supporter)
+                && def.flags.contains(CardFlags::IS_TEAM_ROCKET_SUPPORTER)
+        }
+        CardFilter::BasicHopsPokemon => {
+            def.kind == CardKind::Pokemon
+                && def.stage == Stage::Basic
+                && def.flags.contains(CardFlags::IS_HOP_POKEMON)
+        }
+        CardFilter::EthanPokemonOrBasicFireEnergy => {
+            (def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_ETHAN_POKEMON))
+                || (def.kind == CardKind::Energy
+                    && def.flags.contains(CardFlags::IS_BASIC_ENERGY)
+                    && def.energy_type == EnergyType::Fire)
+        }
+        CardFilter::TmTool => {
+            def.kind == CardKind::Trainer && def.flags.contains(CardFlags::IS_TM_TOOL)
+        }
         CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
     }
 }

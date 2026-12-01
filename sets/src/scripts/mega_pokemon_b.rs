@@ -2908,6 +2908,8 @@ pub fn use_ability(
                     slot_filter: SlotFilter::IsType(EnergyType::Dragon),
                 },
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -2923,6 +2925,8 @@ pub fn use_ability(
                 remaining: 1,
                 dest: SearchDest::Hand,
                 shuffle_remainder: false,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -3368,6 +3372,8 @@ pub fn execute_attack(
                 remaining: 6,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -3398,6 +3404,8 @@ pub fn execute_attack(
                 remaining: 5,
                 dest: SearchDest::Bench,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }

@@ -17,7 +17,7 @@ use crate::types::{CardKind, EnergyType, PlayerId, Stage, TrainerKind};
 
 /// Semantic version of the core ruleset. Bump whenever a rules behaviour change
 /// invalidates previously recorded replays even though card data is unchanged.
-pub const RULESET_VERSION: u32 = 4;
+pub const RULESET_VERSION: u32 = 5;
 
 /// On-disk replay format identifier.
 pub const REPLAY_FORMAT: &str = "ct-replay/1";

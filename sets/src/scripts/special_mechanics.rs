@@ -403,6 +403,8 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                     slot_filter: SlotFilter::IsType(EnergyType::Lightning),
                 },
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -414,6 +416,8 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 remaining: 1,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -425,6 +429,8 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 remaining: 1,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -436,6 +442,8 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 remaining: 2,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }

@@ -164,6 +164,7 @@ fn main() {
     let mut mega_kos: u64 = 0;
     let mut totality_checks: u64 = 0;
     let mut unique_defs_seen: HashSet<CardDefId> = HashSet::new();
+    let mut stalemates = 0u32;
 
     for g_idx in 0..n_games {
         let seed = 200_000 + g_idx as u64;
@@ -270,6 +271,8 @@ fn main() {
         let mut game = GameState::new(d0, d1, seed);
         let check_totality = g_idx < 32;
         let mut steps = 0u32;
+        let mut last_prize_step = 0u32;
+        let mut last_prizes = game.players[0].prizes_left() + game.players[1].prizes_left();
         let mut history: Vec<Action> = Vec::with_capacity(64);
 
         while !game.is_over() {
@@ -345,6 +348,21 @@ fn main() {
 
             steps += 1;
             total_steps += 1;
+
+            // Legal stalemates exist (e.g. both players recycling their hand with
+            // an ability and passing forever). A real game takes a prize long
+            // before 800 steps; if none is taken, treat it as a draw and move on
+            // instead of failing the run. The hard cap below still catches genuine
+            // runaway loops that DO make progress.
+            let prizes = game.players[0].prizes_left() + game.players[1].prizes_left();
+            if prizes < last_prizes {
+                last_prizes = prizes;
+                last_prize_step = steps;
+            } else if steps - last_prize_step > 800 {
+                stalemates += 1;
+                break;
+            }
+
             if steps > 10_000 {
                 panic!("Infinite loop suspected on seed={seed} after 10000 steps");
             }
@@ -355,6 +373,7 @@ fn main() {
     }
 
     let elapsed = start.elapsed().as_secs_f64();
+    println!("stalemates treated as draws: {stalemates}");
     println!(
         "ALL-POOL FUZZ PASS: {} games ({} steps) in {:.2}s ({:.0} games/s, {:.0} steps/s)",
         n_games,

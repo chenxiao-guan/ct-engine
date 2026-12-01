@@ -15,7 +15,7 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, matches_slot_filter, query_max_hp};
-use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardInstId, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId,
@@ -243,6 +243,37 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         cards[STADIUMS[s] as usize].zones = ZoneMask::STADIUM;
         s += 1;
     }
+
+    // Tag brand groups and TM Tools so deck-search filters can match them by flag.
+    let mut b = 0;
+    while b < NUM_STANDARD_CARDS {
+        let mut f = cards[b].flags;
+        if is_tr_pokemon(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_TEAM_ROCKET_POKEMON.0);
+        }
+        if is_tr_supporter(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_TEAM_ROCKET_SUPPORTER.0);
+        }
+        if is_hops_pokemon(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_HOP_POKEMON.0);
+        }
+        if is_ethan_pokemon(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_ETHAN_POKEMON.0);
+        }
+        if is_tm_tool_id(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_TM_TOOL.0);
+        }
+        cards[b].flags = f;
+        b += 1;
+    }
+
+    // Tag Future Pokemon so `CardFilter::FuturePokemon` can match them.
+    let mut f = 0;
+    while f < FUTURE_POKEMON.len() {
+        let id = FUTURE_POKEMON[f] as usize;
+        cards[id].flags = CardFlags(cards[id].flags.0 | CardFlags::IS_FUTURE.0);
+        f += 1;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -321,6 +352,11 @@ const fn is_tr_supporter(id: CardDefId) -> bool {
     matches!(id, 2094 | 2095 | 2098 | 2100 | 2101)
 }
 
+/// Pokémon Tool cards whose name starts with "Technical Machine" (TM Machine).
+const fn is_tm_tool_id(id: CardDefId) -> bool {
+    matches!(id, 946 | 947 | 948 | 949 | 996 | 1713)
+}
+
 const fn is_ethan_pokemon(id: CardDefId) -> bool {
     matches!(id, 1927 | 1957 | 1958 | 1959 | 1960 | 1961 | 1964 | 1996 | 2018)
 }
@@ -368,61 +404,30 @@ const fn is_ns_pokemon(id: CardDefId) -> bool {
     )
 }
 
+/// Future Pokémon that predate the `CardFlags::IS_FUTURE` tagging pass.
+///
+/// `patch()` sets the flag on every id in this list so `CardFilter::FuturePokemon`
+/// (used by Techno Radar and friends) can match them without a string lookup.
+const FUTURE_POKEMON: [CardDefId; 23] = [
+    798, 826, 840, 859, 928, 1021, 1057, 1058, 1076, 1077, 1095, 1114, 1117, 1118, 1135, 1175,
+    1218, 1233, 1332, 1454, 1580, 1594, 1657,
+];
+
 #[inline]
 fn is_future_pokemon(def: &CardDef) -> bool {
-    def.flags.contains(CardFlags::IS_FUTURE)
-        || matches!(
-            def.id,
-            798 | 826
-                | 840
-                | 859
-                | 928
-                | 1021
-                | 1057
-                | 1058
-                | 1076
-                | 1077
-                | 1095
-                | 1114
-                | 1117
-                | 1118
-                | 1135
-                | 1175
-                | 1218
-                | 1233
-                | 1332
-                | 1454
-                | 1580
-                | 1594
-                | 1657
-        )
+    def.flags.contains(CardFlags::IS_FUTURE) || FUTURE_POKEMON.contains(&def.id)
 }
 
 /// Declarative card predicate used by the hand-rolled deck/discard searches below.
 #[derive(Clone, Copy)]
 enum Sel {
     PokemonAny,
-    BasicPokemon,
-    Evolution,
-    Stage1,
-    NonRuleBoxPokemon,
-    TeraPokemon,
-    FuturePokemon,
-    BasicTrPokemon,
-    EvolutionTrPokemon,
-    BasicHopsPokemon,
     MarniePokemon,
-    TrainerAny,
-    TrSupporter,
-    TmTool,
-    Stadium,
-    EnergyAny,
     BasicEnergy,
     DarknessBasicEnergy,
     NemonaCard,
     NonRuleBoxPokemonOrBasicEnergy,
     PsychicPokemonOrBasicPsychicEnergy,
-    EthanPokemonOrBasicFireEnergy,
 }
 
 #[inline]
@@ -430,35 +435,7 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
     let def = card_def(id);
     match sel {
         Sel::PokemonAny => def.kind == CardKind::Pokemon,
-        Sel::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
-        Sel::Evolution => def.kind == CardKind::Pokemon && def.stage != Stage::Basic,
-        Sel::Stage1 => def.kind == CardKind::Pokemon && def.stage == Stage::Stage1,
-        Sel::NonRuleBoxPokemon => {
-            def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX)
-        }
-        Sel::TeraPokemon => def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_TERA),
-        Sel::FuturePokemon => def.kind == CardKind::Pokemon && is_future_pokemon(def),
-        Sel::BasicTrPokemon => {
-            def.kind == CardKind::Pokemon && def.stage == Stage::Basic && is_tr_pokemon(id)
-        }
-        Sel::EvolutionTrPokemon => {
-            def.kind == CardKind::Pokemon && def.stage != Stage::Basic && is_tr_pokemon(id)
-        }
-        Sel::BasicHopsPokemon => {
-            def.kind == CardKind::Pokemon && def.stage == Stage::Basic && is_hops_pokemon(id)
-        }
         Sel::MarniePokemon => def.kind == CardKind::Pokemon && is_marnie_pokemon(id),
-        Sel::TrainerAny => def.kind == CardKind::Trainer,
-        Sel::TrSupporter => {
-            def.kind == CardKind::Trainer
-                && def.trainer_kind == Some(TrainerKind::Supporter)
-                && is_tr_supporter(id)
-        }
-        Sel::TmTool => def.kind == CardKind::Trainer && def.flags.contains(CardFlags::IS_TM_TOOL),
-        Sel::Stadium => {
-            def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Stadium)
-        }
-        Sel::EnergyAny => def.kind == CardKind::Energy,
         Sel::BasicEnergy => is_basic_energy(def),
         Sel::DarknessBasicEnergy => is_basic_energy_of(def, EnergyType::Darkness),
         Sel::NemonaCard => id == CARD_NEMONA || id == CARD_NEMONAS_BACKPACK,
@@ -469,10 +446,6 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
         Sel::PsychicPokemonOrBasicPsychicEnergy => {
             (def.kind == CardKind::Pokemon && def.energy_type == EnergyType::Psychic)
                 || is_basic_energy_of(def, EnergyType::Psychic)
-        }
-        Sel::EthanPokemonOrBasicFireEnergy => {
-            (def.kind == CardKind::Pokemon && is_ethan_pokemon(id))
-                || is_basic_energy_of(def, EnergyType::Fire)
         }
     }
 }
@@ -715,40 +688,6 @@ fn deck_take_hand(state: &mut GameState, player: PlayerId, sel: Sel, max: u8) ->
     n as u8
 }
 
-/// Search `player`'s deck for up to `max` matching Basic Pokémon and put them onto the Bench.
-fn deck_take_bench(state: &mut GameState, player: PlayerId, sel: Sel, max: u8) -> u8 {
-    let pl = &state.players[player as usize];
-    let space = (pl.bench_limit as usize).min(MAX_BENCH) - pl.bench_count().min(MAX_BENCH);
-    let cap = (max as usize).min(space).min(8);
-    let mut buf = [0u8; 8];
-    let mut n = 0usize;
-    {
-        let deck = &state.players[player as usize].deck;
-        let len = deck.len();
-        let mut i = 0usize;
-        while i < len && n < cap {
-            let c = deck.get(len - 1 - i).unwrap();
-            if sel_matches(state, state.cards[c as usize].def_id, sel) {
-                buf[n] = c;
-                n += 1;
-            }
-            i += 1;
-        }
-    }
-    for k in 0..n {
-        if !state.players[player as usize].deck.remove_item(buf[k]) {
-            continue;
-        }
-        if let Some(b) = state.players[player as usize].first_empty_bench() {
-            let slot = &mut state.players[player as usize].bench[b];
-            slot.pokemon_stack.push(buf[k]);
-            slot.played_turn = state.turn;
-        } else {
-            state.players[player as usize].hand.push(buf[k]);
-        }
-    }
-    n as u8
-}
 
 /// Recover up to `max` matching cards from `player`'s discard pile into hand.
 fn discard_take_hand(state: &mut GameState, player: PlayerId, sel: Sel, max: u8) -> u8 {
@@ -794,60 +733,6 @@ fn hand_to_bottom(state: &mut GameState, player: PlayerId, count: u8) -> u8 {
     n as u8
 }
 
-/// Look at the top `look` cards, take the `take` highest-value ones, discard the rest
-/// (Explorer's Guidance). Deterministic policy so no hidden choice is needed.
-fn look_top_take_discard(state: &mut GameState, player: PlayerId, look: u8, take: u8) {
-    let deck_len = state.players[player as usize].deck.len();
-    let n = (look as usize).min(deck_len).min(8);
-    if n == 0 {
-        return;
-    }
-    let start = deck_len - n;
-    let mut buf = [0u8; 8];
-    let mut cnt = 0usize;
-    for i in start..deck_len {
-        buf[cnt] = state.players[player as usize].deck.get(i).unwrap();
-        cnt += 1;
-    }
-    let mut picked = [false; 8];
-    for _ in 0..(take as usize).min(cnt) {
-        let mut best: Option<usize> = None;
-        let mut best_score = 0u8;
-        for k in 0..cnt {
-            if picked[k] {
-                continue;
-            }
-            let def = card_def(state.cards[buf[k] as usize].def_id);
-            let score = match def.kind {
-                CardKind::Pokemon => {
-                    if def.stage == Stage::Basic {
-                        3
-                    } else {
-                        4
-                    }
-                }
-                CardKind::Energy => 2,
-                CardKind::Trainer => 1,
-            };
-            if score > best_score {
-                best_score = score;
-                best = Some(k);
-            }
-        }
-        match best {
-            Some(k) => picked[k] = true,
-            None => break,
-        }
-    }
-    for k in 0..cnt {
-        state.players[player as usize].deck.remove_item(buf[k]);
-        if picked[k] {
-            state.players[player as usize].hand.push(buf[k]);
-        } else {
-            state.players[player as usize].discard.push(buf[k]);
-        }
-    }
-}
 
 /// Love Ball: a Pokémon with the same name as one of the opponent's Pokémon in play.
 fn love_ball_target(state: &GameState, player: PlayerId, opp: PlayerId) -> Option<CardInstId> {
@@ -1351,8 +1236,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TECHNO_RADAR => {
-            deck_take_hand(state, player, Sel::FuturePokemon, 2);
-            shuffle_deck(state, player);
+            // LIFO: the discard cost resolves first, then the Future Pokemon search.
+            primitives::search_deck_to_hand(state, player, CardFilter::FuturePokemon, 2, true);
             state.pending.push(PendingStep::DiscardHand {
                 player,
                 remaining: 1,
@@ -1419,8 +1304,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_HYPER_AROMA => {
-            deck_take_hand(state, player, Sel::Stage1, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::Stage1Pokemon, 3, true);
             true
         }
         CARD_LOVE_BALL => {
@@ -1472,21 +1356,14 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_BRILLIANT_BLENDER => {
-            let mut buf = [0u8; 5];
-            let mut n = 0usize;
-            while n < buf.len() {
-                match state.players[player as usize].deck.pop() {
-                    Some(c) => {
-                        buf[n] = c;
-                        n += 1;
-                    }
-                    None => break,
-                }
-            }
-            for &c in &buf[..n] {
-                state.players[player as usize].discard.push(c);
-            }
-            shuffle_deck(state, player);
+            state.pending.push(PendingStep::SearchDeck {
+                player,
+                filter: CardFilter::Any,
+                remaining: 5,
+                dest: SearchDest::Discard,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         CARD_CHILL_TEASER_TOY => {
@@ -1498,53 +1375,25 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_DEDUCTION_KIT => {
-            let mut buf = [0u8; 3];
-            let mut n = 0usize;
-            while n < buf.len() {
-                match state.players[player as usize].deck.pop() {
-                    Some(c) => {
-                        buf[n] = c;
-                        n += 1;
-                    }
-                    None => break,
-                }
-            }
-            if n > 1 {
-                state.rng.shuffle(&mut buf[..n]);
-            }
-            if n > 0 {
-                state.push_to_deck_bottom(player, &buf[..n]);
-            }
+            // Modal: put the top 3 back in order, or shuffle them to the bottom.
+            state.pending.push(PendingStep::ChooseOption {
+                player,
+                purpose: OptionPurpose::DeductionKit,
+                count: 2,
+            });
             true
         }
         CARD_ENERGY_SEARCH_PRO => {
-            const ALL: [EnergyType; EnergyType::COUNT] = [
-                EnergyType::Grass,
-                EnergyType::Fire,
-                EnergyType::Water,
-                EnergyType::Lightning,
-                EnergyType::Psychic,
-                EnergyType::Fighting,
-                EnergyType::Darkness,
-                EnergyType::Metal,
-                EnergyType::Dragon,
-                EnergyType::Colorless,
-            ];
-            for et in ALL {
-                let mut pick = None;
-                for &c in state.players[player as usize].deck.as_slice() {
-                    if is_basic_energy_of(card_def(state.cards[c as usize].def_id), et) {
-                        pick = Some(c);
-                        break;
-                    }
-                }
-                if let Some(c) = pick {
-                    if state.players[player as usize].deck.remove_item(c) {
-                        state.players[player as usize].hand.push(c);
-                    }
-                }
-            }
-            shuffle_deck(state, player);
+            // Any number of Basic Energy of different types: the engine's
+            // `HandDistinctEnergy` destination removes duplicates by type.
+            state.pending.push(PendingStep::SearchDeck {
+                player,
+                filter: CardFilter::BasicEnergy,
+                remaining: EnergyType::COUNT as u8,
+                dest: SearchDest::HandDistinctEnergy,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         CARD_SCRAMBLE_SWITCH => {
@@ -1581,8 +1430,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TERA_ORB => {
-            deck_take_hand(state, player, Sel::TeraPokemon, 1);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::TeraPokemon, 1, true);
             true
         }
         CARD_ROTO_STICK => {
@@ -1593,12 +1441,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 4,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
         CARD_HOPS_BAG => {
-            deck_take_bench(state, player, Sel::BasicHopsPokemon, 2);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_bench(state, player, CardFilter::BasicHopsPokemon, 2, true);
             true
         }
         CARD_NS_PP_UP => {
@@ -1654,22 +1503,20 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TEAM_ROCKETS_GREAT_BALL => {
-            if state.rng.flip_coin() {
-                deck_take_hand(state, player, Sel::EvolutionTrPokemon, 1);
+            let filter = if state.rng.flip_coin() {
+                CardFilter::EvolutionTeamRocketsPokemon
             } else {
-                deck_take_hand(state, player, Sel::BasicTrPokemon, 1);
-            }
-            shuffle_deck(state, player);
+                CardFilter::BasicTeamRocketsPokemon
+            };
+            primitives::search_deck_to_hand(state, player, filter, 1, true);
             true
         }
         CARD_TEAM_ROCKETS_TRANSCEIVER => {
-            deck_take_hand(state, player, Sel::TrSupporter, 1);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::TeamRocketsSupporter, 1, true);
             true
         }
         CARD_TM_MACHINE => {
-            deck_take_hand(state, player, Sel::TmTool, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::TmTool, 3, true);
             true
         }
         CARD_TOOL_SCRAPPER => {
@@ -1710,6 +1557,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 8,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -1768,8 +1617,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_JACQ => {
-            deck_take_hand(state, player, Sel::Evolution, 2);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::EvolutionPokemon, 2, true);
             true
         }
         CARD_PENNY => {
@@ -1913,6 +1761,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 2,
                 dest: SearchDest::Hand,
                 shuffle_remainder: false,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -1927,8 +1777,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 .iter()
                 .filter(|&&c| state.cards[c as usize].def_id == CARD_PALDEAN_STUDENT)
                 .count() as u8;
-            deck_take_hand(state, player, Sel::NonRuleBoxPokemon, 1u8.saturating_add(extra));
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::NonRuleBoxPokemon,
+                1u8.saturating_add(extra),
+                true,
+            );
             true
         }
         CARD_BIANCAS_DEVOTION => {
@@ -1956,7 +1811,17 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_EXPLORERS_GUIDANCE => {
-            look_top_take_discard(state, player, 6, 2);
+            // Look at the top 6, put 2 into hand, discard the rest.
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 6,
+                filter: CardFilter::Any,
+                remaining: 2,
+                dest: SearchDest::Hand,
+                shuffle_remainder: false,
+                discard_remainder: true,
+                then_filter: None,
+            });
             true
         }
         CARD_SALVATORE => {
@@ -1974,6 +1839,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 3,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -1996,39 +1863,26 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_PERRIN => {
-            let mut buf = [0u8; 2];
-            let mut n = 0usize;
-            let mut i = 0usize;
-            while i < state.players[player as usize].hand.len() && n < buf.len() {
-                let c = state.players[player as usize].hand.get(i).unwrap();
-                if card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon {
-                    if let Some(card) = state.players[player as usize].hand.remove_at(i) {
-                        buf[n] = card;
-                        n += 1;
-                    }
-                } else {
-                    i += 1;
-                }
-            }
-            for &c in &buf[..n] {
-                state.players[player as usize].deck.push(c);
-            }
-            shuffle_deck(state, player);
-            if n > 0 {
-                deck_take_hand(state, player, Sel::PokemonAny, n as u8);
-                shuffle_deck(state, player);
-            }
+            // Reveal up to 2 Pokemon from hand, put them into the deck, then search that many.
+            state.pending.push(PendingStep::HandToDeck {
+                player,
+                max: 2,
+                remaining: 2,
+            });
             true
         }
         CARD_RAIFORT => {
-            // Policy: the AI elects to discard none of the looked-at cards and puts them back
-            // in their original order (a legal resolution of "discard any number").
+            // Look at the top 5, discard any number, then put the rest back in any order.
+            state.pending.push(PendingStep::DiscardFromTop {
+                player,
+                look_count: 5,
+            });
             true
         }
         CARD_COLRESSS_TENACITY => {
-            deck_take_hand(state, player, Sel::Stadium, 1);
-            deck_take_hand(state, player, Sel::EnergyAny, 1);
-            shuffle_deck(state, player);
+            // Two prompts (LIFO): Energy first, then Stadium.
+            primitives::search_deck_to_hand(state, player, CardFilter::Energy, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::Stadium, 1, true);
             true
         }
         CARD_JANINES_SECRET_ART => {
@@ -2075,58 +1929,18 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_CRISPIN => {
-            let mut first: Option<CardInstId> = None;
-            let mut first_type: Option<EnergyType> = None;
-            for &c in state.players[player as usize].deck.as_slice() {
-                let d = card_def(state.cards[c as usize].def_id);
-                if is_basic_energy(d) {
-                    first = Some(c);
-                    first_type = Some(d.energy_type);
-                    break;
-                }
-            }
-            let mut second: Option<CardInstId> = None;
-            if let Some(ft) = first_type {
-                for &c in state.players[player as usize].deck.as_slice() {
-                    let d = card_def(state.cards[c as usize].def_id);
-                    if is_basic_energy(d) && d.energy_type != ft {
-                        second = Some(c);
-                        break;
-                    }
-                }
-            }
-            if let Some(c) = first {
-                if state.players[player as usize].deck.remove_item(c) {
-                    state.players[player as usize].hand.push(c);
-                }
-            }
-            if let Some(c) = second {
-                if !state.players[player as usize].deck.remove_item(c) {
-                    shuffle_deck(state, player);
-                    return true;
-                }
-                let dest = if !state.players[player as usize].active.is_empty() {
-                    Some(SlotRef::Active)
-                } else {
-                    (0..MAX_BENCH).find_map(|b| {
-                        let sref = SlotRef::Bench(b as u8);
-                        if !get_slot(state, player, sref).is_empty() {
-                            Some(sref)
-                        } else {
-                            None
-                        }
-                    })
-                };
-                match dest {
-                    Some(d) => {
-                        get_slot_mut(state, player, d).energies.push(c);
-                    }
-                    None => {
-                        state.players[player as usize].hand.push(c);
-                    }
-                }
-            }
-            shuffle_deck(state, player);
+            // Two prompts (LIFO): 1 Basic Energy to hand, then 1 attached to a Pokemon.
+            // NOTE: the "different types" clause is not enforced across the two picks
+            // because a pending step cannot see the previous pick's energy type.
+            primitives::search_deck_and_attach(
+                state,
+                player,
+                CardFilter::BasicEnergy,
+                SlotFilter::Any,
+                1,
+                true,
+            );
+            primitives::search_deck_to_hand(state, player, CardFilter::BasicEnergy, 1, true);
             true
         }
         CARD_KOFU => {
@@ -2143,30 +1957,20 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_DRAYTON => {
-            let deck_len = state.players[player as usize].deck.len();
-            let look = deck_len.min(7);
+            let look = state.players[player as usize].deck.len().min(7);
             if look > 0 {
-                let start = deck_len - look;
-                let mut poke: Option<CardInstId> = None;
-                let mut trainer: Option<CardInstId> = None;
-                for i in start..deck_len {
-                    let c = state.players[player as usize].deck.get(i).unwrap();
-                    match card_def(state.cards[c as usize].def_id).kind {
-                        CardKind::Pokemon if poke.is_none() => poke = Some(c),
-                        CardKind::Trainer if trainer.is_none() => trainer = Some(c),
-                        _ => {}
-                    }
-                }
-                if let Some(c) = poke {
-                    state.players[player as usize].deck.remove_item(c);
-                    state.players[player as usize].hand.push(c);
-                }
-                if let Some(c) = trainer {
-                    state.players[player as usize].deck.remove_item(c);
-                    state.players[player as usize].hand.push(c);
-                }
+                // One Pokemon, then one Trainer, from the same top-7 window.
+                state.pending.push(PendingStep::SearchTopDeck {
+                    player,
+                    look_count: look as u8,
+                    filter: CardFilter::AnyPokemon,
+                    remaining: 1,
+                    dest: SearchDest::Hand,
+                    shuffle_remainder: false,
+                    discard_remainder: false,
+                    then_filter: Some(CardFilter::Trainer),
+                });
             }
-            shuffle_deck(state, player);
             true
         }
         CARD_JASMINES_GAZE => {
@@ -2225,11 +2029,12 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_BROCKS_SCOUTING => {
-            let n = deck_take_hand(state, player, Sel::BasicPokemon, 2);
-            if n == 0 {
-                deck_take_hand(state, player, Sel::Evolution, 1);
-            }
-            shuffle_deck(state, player);
+            // Modal: up to 2 Basic Pokemon, or 1 Evolution Pokemon.
+            state.pending.push(PendingStep::ChooseOption {
+                player,
+                purpose: OptionPurpose::BrockScouting,
+                count: 2,
+            });
             true
         }
         CARD_RUFFIAN => {
@@ -2256,8 +2061,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_ETHANS_ADVENTURE => {
-            deck_take_hand(state, player, Sel::EthanPokemonOrBasicFireEnergy, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::EthanPokemonOrBasicFireEnergy,
+                3,
+                true,
+            );
             true
         }
         CARD_TEAM_ROCKETS_ARCHER => {
@@ -2306,15 +2116,19 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TEAM_ROCKETS_PETREL => {
-            deck_take_hand(state, player, Sel::TrainerAny, 1);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::Trainer, 1, true);
             true
         }
         CARD_TEAM_ROCKETS_PROTON => {
             // NOTE: the "may be used on your first turn if you go first" clause cannot be honoured
             // because `ct_core::effect::can_play_trainer` rejects Supporters before the shard hook.
-            deck_take_hand(state, player, Sel::BasicTrPokemon, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::BasicTeamRocketsPokemon,
+                3,
+                true,
+            );
             true
         }
         CARD_NS_PLAN => {
@@ -2338,9 +2152,9 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_HILDA => {
-            deck_take_hand(state, player, Sel::Evolution, 1);
-            deck_take_hand(state, player, Sel::EnergyAny, 1);
-            shuffle_deck(state, player);
+            // Two prompts (LIFO): Energy first, then the Evolution Pokemon.
+            primitives::search_deck_to_hand(state, player, CardFilter::Energy, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::EvolutionPokemon, 1, true);
             true
         }
         _ => false,

@@ -34,33 +34,8 @@ const CARD_JET_ENERGY: CardDefId = 570;
 /// tracked in https://github.com/chenxiao-guan/ct-engine/issues/31 — shrink this
 /// list, never grow it.
 const KNOWN_AUTO: &[(CardDefId, &str)] = &[
-    (950, "Techno Radar"),
-    (1308, "Hyper Aroma"),
-    (1714, "Tera Orb"),
-    (2099, "Team Rocket's Great Ball"),
-    (2102, "Team Rocket's Transceiver"),
-    (2105, "TM Machine"),
-    (359, "Jacq"),
-    (995, "Paldean Student"),
-    (1316, "Perrin"),
-    (1380, "Colress's Tenacity"),
-    (1914, "Brock's Scouting"),
-    (2090, "Ethan's Adventure"),
-    (2100, "Team Rocket's Petrel"),
-    (2101, "Team Rocket's Proton"),
-    (2272, "Hilda"),
-    // Discovered by this audit when it was first written: manual look-top /
-    // deck-take loops that never build a SearchDeck step.
-    (1142, "Explorer's Guidance"),
-    (1317, "Raifort"),
-    (1516, "Crispin"),
-    (1689, "Brilliant Blender"),
-    (1696, "Deduction Kit"),
-    (1699, "Drayton"),
-    (1701, "Energy Search Pro"),
-    (1915, "Hop's Bag"),
-    (2587, "Grimsley's Move"),
-    (2711, "Poké Pad"),
+    // Empty: every deck-choice trainer now asks. Add an entry only when a card
+    // legitimately cannot prompt yet, and delete it again once fixed.
 ];
 
 /// Prompts that hand a deck decision to the player.
@@ -71,6 +46,7 @@ fn is_deck_prompt(step: PendingStep) -> bool {
             | PendingStep::LookTopDeckPick { .. }
             | PendingStep::SearchTopDeck { .. }
             | PendingStep::SearchDiscard { .. }
+            | PendingStep::ReorderTopDeck { .. }
     )
 }
 
@@ -96,6 +72,11 @@ fn run_setup(g: &mut GameState) {
             _ => return,
         };
         if let Some(idx) = first_basic_hand_index(g, player) {
+            // Bench at most one Basic; keep the rest in hand for hand-choice cards.
+            if matches!(pending, Some(PendingStep::SetupChooseBench { .. })) {
+                let _ = g.step(Action::EndOrDone);
+                continue;
+            }
             if g.step(Action::SelectHand(idx)).is_ok() {
                 continue;
             }
@@ -169,9 +150,36 @@ fn play_once(seed: u64, card: CardDefId) -> Option<bool> {
     if g.step(Action::SelectHand(idx)).is_err() {
         return None;
     }
-    for _ in 0..4 {
+    for _ in 0..6 {
         match g.pending.top() {
             Some(step) if is_deck_prompt(step) => return Some(true),
+            Some(PendingStep::ChooseOption { .. }) => {
+                if g.step(Action::SelectNumber(0)).is_err() {
+                    return Some(false);
+                }
+            }
+            Some(PendingStep::HandToDeck { .. }) => {
+                let pick = g.players[0].hand.as_slice().iter().position(|&c| {
+                    card_def(g.cards[c as usize].def_id).kind == CardKind::Pokemon
+                });
+                match pick {
+                    Some(i) => {
+                        if g.step(Action::SelectHand(i as u8)).is_err() {
+                            return Some(false);
+                        }
+                    }
+                    None => {
+                        if g.step(Action::EndOrDone).is_err() {
+                            return Some(false);
+                        }
+                    }
+                }
+            }
+            Some(PendingStep::DiscardFromTop { .. }) => {
+                if g.step(Action::EndOrDone).is_err() {
+                    return Some(false);
+                }
+            }
             Some(PendingStep::DiscardHand { .. }) => {
                 // Pay the discard cost with the first card in hand.
                 let Some(pick) = g.players[0].hand.as_slice().first().copied() else {
