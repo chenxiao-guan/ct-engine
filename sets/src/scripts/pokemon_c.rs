@@ -864,9 +864,11 @@ const ETHANS_QUILAVA_DRI: CardDefId = 1958;
 const ARVENS_GREEDENT_DRI: CardDefId = 2084;
 const SPIKY_ENERGY: CardDefId = 1926;
 const ETHANS_ADVENTURE_NAME_ID: u16 = 2090;
+const MILTANK_PAR: CardDefId = 917;
+const ETHANS_TYPHLOSION_DRI: CardDefId = 1959;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 383] = [
+const SCRIPTS: [(CardDefId, CardFlags); 387] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1252,6 +1254,10 @@ const SCRIPTS: [(CardDefId, CardFlags); 383] = [
     (LYCANROC_JTG, CardFlags::HAS_ON_EVOLVE_ABILITY),
     (ETHANS_QUILAVA_DRI, CardFlags::HAS_ACTIVE_ABILITY),
     (ARVENS_GREEDENT_DRI, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (MILTANK_PAR, CardFlags::NONE),
+    (ETHANS_TYPHLOSION_DRI, CardFlags::NONE),
+    (1888, CardFlags::NONE),
+    (2346, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -5874,6 +5880,24 @@ pub fn query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, bonus:
             }
         }
         bonus = bonus.saturating_add(cnt * 30);
+    }
+    // Miltank (PAR 147) Lively Tackle: +90 if this Pokémon was healed this turn.
+    if atk_id == MILTANK_PAR
+        && get_slot(state, attacker, SlotRef::Active).healed_turn == state.turn
+    {
+        bonus = bonus.saturating_add(90);
+    }
+    // Ethan's Typhlosion (DRI 34): +60 per Ethan's Adventure in the discard pile.
+    if atk_id == ETHANS_TYPHLOSION_DRI {
+        let n = state.players[attacker as usize]
+            .discard
+            .as_slice()
+            .iter()
+            .filter(|&&c| {
+                card_def(state.cards[c as usize].def_id).name_id == ETHANS_ADVENTURE_NAME_ID
+            })
+            .count() as i16;
+        bonus = bonus.saturating_add(n.saturating_mul(60));
     }
     // Hop's Snorlax (JTG 117 / SVP 184) Extra Helpings: +30 (non-stacking) for Hop's Pokémon.
     if is_hops_pokemon(atk_id)

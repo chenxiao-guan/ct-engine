@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:41:07.118Z",
+  "generated_at": "2026-12-01T04:43:18.864Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3105,
-    "missing": 105,
+    "implemented": 3109,
+    "missing": 101,
     "by_kind": {
       "Trainer": 21,
-      "Pokemon": 84
+      "Pokemon": 80
     },
     "by_set": {
       "MEW": {
@@ -37,7 +37,7 @@
         "set": "PAR",
         "name": "Paradox Rift",
         "release": "2023-11-03",
-        "cards": 6,
+        "cards": 5,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1124
@@ -109,18 +109,18 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 4,
-        "seen": 1,
-        "copies": 11,
+        "cards": 3,
+        "seen": 0,
+        "copies": 0,
         "days_before_snapshot": 613
       },
       "DRI": {
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 11,
-        "seen": 6,
-        "copies": 107,
+        "cards": 10,
+        "seen": 5,
+        "copies": 48,
         "days_before_snapshot": 550
       },
       "BLK": {
@@ -145,7 +145,7 @@
         "set": "PR-SV",
         "name": "SVP Black Star Promos",
         "release": "2023-03-31",
-        "cards": 6,
+        "cards": 5,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1341
@@ -205,13 +205,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 66,
-    "matched_name": 32,
+    "matched_set_number": 64,
+    "matched_name": 30,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 7,
-    "needs_core_primitive": 91,
-    "seen_in_limitless": 36,
+    "needs_core_primitive": 87,
+    "seen_in_limitless": 34,
     "sets": 21
   },
   "primitives": [
@@ -505,21 +505,6 @@
       ]
     },
     {
-      "id": "damage-bonus-query",
-      "title": "Per-attack damage bonus query",
-      "core": "core/src/cards.rs query_outgoing_damage_bonus",
-      "desc": "The current hook is player-wide; \"healed this turn\", \"used X last turn\", \"Hop's Pokémon\" need attack/source context.",
-      "card_count": 6,
-      "cards": [
-        917,
-        1037,
-        1863,
-        1888,
-        1959,
-        2346
-      ]
-    },
-    {
       "id": "deck-order",
       "title": "Look at / reorder N cards of a deck",
       "core": "core/src/pending.rs new PendingStep",
@@ -704,6 +689,17 @@
       "cards": [
         1081,
         2494
+      ]
+    },
+    {
+      "id": "damage-bonus-query",
+      "title": "Per-attack damage bonus query",
+      "core": "core/src/cards.rs query_outgoing_damage_bonus",
+      "desc": "The current hook is player-wide; \"healed this turn\", \"used X last turn\", \"Hop's Pokémon\" need attack/source context.",
+      "card_count": 2,
+      "cards": [
+        1037,
+        1863
       ]
     },
     {
@@ -1099,48 +1095,6 @@
         "prompts": [],
         "prefabs": [
           "COPY_OPPONENT_ACTIVE_AND_BENCH_ATTACK",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 917,
-      "name": "Miltank",
-      "kind": "Pokemon",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "147",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon was healed during this turn, this attack does 90 more damage.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-astral-radiance/miltank.ts",
-        "class": "Miltank",
-        "set": "ASR",
-        "number": "126",
-        "name": "Miltank",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "PowerEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
           "WAS_ATTACK_USED"
         ]
       }
@@ -3671,48 +3625,6 @@
       }
     },
     {
-      "id": 1888,
-      "name": "Hop's Snorlax",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "117",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 11,
-      "our_text": "",
-      "card_text": "Attacks used by your Hop's Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). The effect of Extra Helpings doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/hops-snorlax.ts",
-        "class": "HopsSnorlax",
-        "set": "JTG",
-        "number": "117",
-        "name": "Hop's Snorlax",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "DealDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1941,
       "name": "Team Rocket's Blipbug",
       "kind": "Pokemon",
@@ -3735,45 +3647,6 @@
       ],
       "note": null,
       "twinleaf": null
-    },
-    {
-      "id": 1959,
-      "name": "Ethan's Typhlosion",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "34",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "I",
-      "limitless_copies": 59,
-      "our_text": "",
-      "card_text": "This attack does 60 more damage for each Ethan's Adventure card in your discard pile.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/ethans-typhlosion.ts",
-        "class": "EthansTyphlosion",
-        "set": "DRI",
-        "number": "34",
-        "name": "Ethan's Typhlosion",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
     },
     {
       "id": 1973,
@@ -4623,48 +4496,6 @@
         ],
         "prefabs": [
           "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 2346,
-      "name": "Hop's Snorlax",
-      "kind": "Pokemon",
-      "set": "PR-SV",
-      "set_name": "SVP Black Star Promos",
-      "set_release_date": "2023-03-31",
-      "days_before_snapshot": 1341,
-      "number": "184",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Attacks used by your Hop's Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). The effect of Extra Helpings doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "damage-bonus-query"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/hops-snorlax.ts",
-        "class": "HopsSnorlax",
-        "set": "JTG",
-        "number": "117",
-        "name": "Hop's Snorlax",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "DealDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
         ]
       }
     },

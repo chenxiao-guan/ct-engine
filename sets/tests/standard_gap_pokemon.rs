@@ -81,6 +81,9 @@ const CARD_HUNTAIL: CardDefId = 1980;
 const CARD_PECHARUNT_EX: CardDefId = 1362;
 const CARD_NS_ZOROARK_EX: CardDefId = 1869;
 const CARD_WATER_ENERGY: CardDefId = 1;
+const CARD_MILTANK_PAR: CardDefId = 917;
+const CARD_ETHANS_TYPHLOSION: CardDefId = 1959;
+const CARD_HOPS_SNORLAX_JTG: CardDefId = 1888;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -868,4 +871,33 @@ fn huntail_moves_water_energy_to_hand_on_ko() {
     (hooks.on_before_ko)(&mut g, 0, SlotRef::Active);
     assert_eq!(g.players[0].hand.len(), hand_before + 2);
     assert_eq!(g.players[0].active.energies.len(), 1, "Fire stays attached");
+}
+
+
+#[test]
+fn outgoing_damage_bonus_cards() {
+    init_standard();
+    let bonus = script_hooks().expect("standard hooks").query_outgoing_damage_bonus;
+
+    // Miltank: +90 only when healed this turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MILTANK_PAR);
+    assert_eq!(bonus(&g, 0, 0), 0);
+    g.players[0].active.healed_turn = g.turn;
+    assert_eq!(bonus(&g, 0, 0), 90);
+
+    // Ethan's Typhlosion: +60 per Ethan's Adventure in the discard pile.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ETHANS_TYPHLOSION);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_ETHANS_ADVENTURE;
+        g.players[0].discard.push(c);
+    }
+    assert_eq!(bonus(&g, 0, 0), 120);
+
+    // Hop's Snorlax: +30 (non-stacking) for Hop's Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_HOPS_SNORLAX_JTG);
+    assert_eq!(bonus(&g, 0, 0), 30);
 }
