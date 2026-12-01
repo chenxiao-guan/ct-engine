@@ -21,7 +21,7 @@ jobs:
       - run: cargo test --release
       - name: CT-Bench golden suite
         run: cargo run --release --example ctbench -- run bench/cases
-      - name: Meta coverage gate (>= 95%)
+      - name: Standard coverage gate (unimplemented == 0)
         run: cargo run --release --example meta_report
 
   fuzz:

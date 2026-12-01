@@ -1,0 +1,262 @@
+{
+  "generated_at": "2026-12-01T07:30:09.927Z",
+  "snapshot_date": "2026-12-01T03:28:07.909Z",
+  "inputs": {
+    "gap": "../../../../../../tmp/gap.json",
+    "twinleaf": ".cache/twinleafgg/ptcg-server/src/sets",
+    "tcgdex": ".cache/tcgdex/data"
+  },
+  "summary": {
+    "total_cards": 3210,
+    "implemented": 3210,
+    "missing": 0,
+    "by_kind": {},
+    "by_set": {},
+    "matched_set_number": 0,
+    "matched_name": 0,
+    "twinleaf_missing": 0,
+    "text_missing": 0,
+    "portable": 0,
+    "needs_core_primitive": 0,
+    "seen_in_limitless": 0,
+    "sets": 0
+  },
+  "primitives": [
+    {
+      "id": "end-of-turn-hook",
+      "title": "End-of-turn / Checkup trigger",
+      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
+      "desc": "Scripts cannot observe \"at the end of your turn\" or Pokémon Checkup; only fixed poison/burn damage runs."
+    },
+    {
+      "id": "delayed-next-turn-effect",
+      "title": "Delayed end-of-opponent-turn effect",
+      "core": "core/src/pending.rs new PendingStep + engine handler",
+      "desc": "Effects that resolve at the end of the opponent's next turn (delayed KO, delayed counters)."
+    },
+    {
+      "id": "query-damage-reduction",
+      "title": "Per-slot damage reduction query",
+      "core": "core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage",
+      "desc": "The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context."
+    },
+    {
+      "id": "query-weakness-type",
+      "title": "Weakness / type-change query",
+      "core": "core/src/effect.rs apply_weakness_resistance + new ScriptHooks query",
+      "desc": "No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru)."
+    },
+    {
+      "id": "query-damage-prevention",
+      "title": "Full damage + effect prevention query",
+      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
+      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex)."
+    },
+    {
+      "id": "survive-at-full-hp",
+      "title": "KO replacement at full HP",
+      "core": "core/src/engine.rs KO resolution",
+      "desc": "Pikachu ex / Crustle survive at 10 HP instead of being Knocked Out."
+    },
+    {
+      "id": "on-ko-trigger",
+      "title": "On-KO reactive hook",
+      "core": "core/src/cards.rs on_before_ko / query_ko_prize_delta + engine KO path",
+      "desc": "Triggers when a Pokémon is Knocked Out by attack damage (ally or opponent): discard, search, energy to hand, extra Prizes."
+    },
+    {
+      "id": "on-damaged-trigger",
+      "title": "On-damaged reactive hook",
+      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
+      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context."
+    },
+    {
+      "id": "attack-copy",
+      "title": "Attack copying",
+      "core": "core/src/engine.rs execute_attack + new PendingStep",
+      "desc": "Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks."
+    },
+    {
+      "id": "extra-attack",
+      "title": "Attack twice / attack again",
+      "core": "core/src/engine.rs turn action loop",
+      "desc": "Festival Lead (Dipplin / Seaking) allows a second attack after a KO."
+    },
+    {
+      "id": "evolve-in-play",
+      "title": "Evolve in play / same-turn evolution permission",
+      "core": "core/src/engine.rs evolve action + query hook",
+      "desc": "Search-and-evolve (Eevee, Exeggcute, Vivillon, Pidove), Rainbow DNA, Forest of Vitality, Karrablast/Shelmet."
+    },
+    {
+      "id": "move-energy",
+      "title": "Move / attach Energy between slots",
+      "core": "core/src/pending.rs new PendingStep + engine handler",
+      "desc": "Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass)."
+    },
+    {
+      "id": "move-damage-counters",
+      "title": "Move arbitrary damage counters",
+      "core": "core/src/pending.rs MoveDamageTarget extension",
+      "desc": "Sableye moves any number of counters from the opponent's Bench to their Active."
+    },
+    {
+      "id": "opponent-hand-choice",
+      "title": "Choose cards from the opponent's hand",
+      "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
+      "desc": "Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung)."
+    },
+    {
+      "id": "query-attack-cost",
+      "title": "Per-attack dynamic cost query",
+      "core": "core/src/cards.rs ScriptHooks (replace query_attack_cost_discount) + core/src/engine.rs legal_mask",
+      "desc": "Cost +/- with conditions, ignore all Energy, alternate attack cost (Espathra, Incineroar, Bloodmoon, League HQ, Nighttime Mine, Counter Gain, Noivern, Azumarill)."
+    },
+    {
+      "id": "attack-restriction",
+      "title": "Per-attack / conditional attack lock",
+      "core": "core/src/state.rs ModifierKind + core/src/engine.rs legal_mask",
+      "desc": "CannotAttack exists, but not per-attack, per-energy-count or \"their turn ends\" (Electivire, Walrein, Slaking, Pangoro, Hypno)."
+    },
+    {
+      "id": "prize-delta-context",
+      "title": "Context-aware Prize delta",
+      "core": "core/src/cards.rs query_ko_prize_delta",
+      "desc": "The hook lacks attacker/attack/source context; needed by Hydreigon, Togekiss, Ribombee, Munkidori, Briar, Anthea & Concordia."
+    },
+    {
+      "id": "bench-placement-trigger",
+      "title": "Bench-placement event for any player",
+      "core": "core/src/engine.rs place-on-bench + core/src/cards.rs on_bench",
+      "desc": "Risky Ruins / Drilbur need a global \"a Basic Pokémon was placed on the Bench\" event, not a self-ability hook."
+    },
+    {
+      "id": "counter-placement-prevention",
+      "title": "PutCounters interception",
+      "core": "core/src/engine.rs PutCounters layer",
+      "desc": "Battle Cage prevents counters on benched Pokémon."
+    },
+    {
+      "id": "coin-flip-control",
+      "title": "Coin-flip result control",
+      "core": "core/src/rng.rs + attack resolution",
+      "desc": "Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API."
+    },
+    {
+      "id": "ability-suppression",
+      "title": "Ability suppression / condition immunity",
+      "core": "core/src/cards.rs query_ability_locked + engine",
+      "desc": "Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep)."
+    },
+    {
+      "id": "look-at-prizes",
+      "title": "Look at face-down Prize cards",
+      "core": "core/src/pending.rs new PendingStep + obs",
+      "desc": "Team Rocket's Blipbug."
+    },
+    {
+      "id": "ace-spec-lock",
+      "title": "ACE SPEC play lock",
+      "core": "core/src/state.rs ModifierKind",
+      "desc": "Genesect locks ACE SPEC while a Tool is attached."
+    },
+    {
+      "id": "opponent-trigger",
+      "title": "Opponent-action triggers",
+      "core": "core/src/engine.rs + ScriptHooks",
+      "desc": "Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO)."
+    },
+    {
+      "id": "damage-bonus-query",
+      "title": "Per-attack damage bonus query",
+      "core": "core/src/cards.rs query_outgoing_damage_bonus",
+      "desc": "The current hook is player-wide; \"healed this turn\", \"used X last turn\", \"Hop's Pokémon\" need attack/source context."
+    },
+    {
+      "id": "deck-discard-prevention",
+      "title": "Deck-discard / mill prevention",
+      "core": "core/src/engine.rs discard-from-deck paths",
+      "desc": "Patrol Cap."
+    },
+    {
+      "id": "attack-history",
+      "title": "Per-attack usage history",
+      "core": "core/src/state.rs (last attack per slot) + engine attack resolution",
+      "desc": "Miltank / Weezing check \"if this Pokémon used X during your last turn\"."
+    },
+    {
+      "id": "search-filter-extension",
+      "title": "Richer search filters",
+      "core": "core/src/pending.rs CardFilter",
+      "desc": "Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search)."
+    },
+    {
+      "id": "heal-target",
+      "title": "Heal chosen target / all Pokémon",
+      "core": "core/src/pending.rs new PendingStep + engine handler",
+      "desc": "Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench)."
+    },
+    {
+      "id": "energy-attach-trigger",
+      "title": "Energy-attach trigger (any player, basic + special)",
+      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs attach path",
+      "desc": "on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti)."
+    },
+    {
+      "id": "switch-trigger",
+      "title": "Bench ↔ Active movement trigger",
+      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs switch/retreat paths",
+      "desc": "Iron Valiant, Palafin, Magcargo and Hero's Spirit need \"moved from Bench to Active / Active to Bench\" events."
+    },
+    {
+      "id": "opponent-guess",
+      "title": "Opponent guesses a card from hand",
+      "core": "core/src/pending.rs new PendingStep + hidden-info policy",
+      "desc": "Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step."
+    },
+    {
+      "id": "play-two-at-once",
+      "title": "Play N copies at once",
+      "core": "core/src/engine.rs play-from-hand action",
+      "desc": "Transformation Tome must be played as a pair."
+    },
+    {
+      "id": "card-return-lock",
+      "title": "Cards cannot be returned to hand",
+      "core": "core/src/engine.rs return-to-hand paths",
+      "desc": "Milotic: opponent's Pokémon and attached cards cannot be put into hand."
+    },
+    {
+      "id": "attack-damage-override",
+      "title": "Next-turn attack base-damage override",
+      "core": "core/src/state.rs ModifierKind / attack resolution",
+      "desc": "Watchog Focus Energy sets Hyper Fang's base damage to 240 next turn."
+    },
+    {
+      "id": "search-deck-to-discard",
+      "title": "Search deck into discard pile",
+      "core": "core/src/pending.rs SearchDest",
+      "desc": "Drilbur searches Basic Fighting Energy and discards it."
+    },
+    {
+      "id": "opponent-bench-bounce",
+      "title": "Shuffle opponent's Benched Pokémon into deck",
+      "core": "core/src/pending.rs new PendingStep",
+      "desc": "Illumise shuffles a Benched Pokémon and all attached cards into the opponent's deck."
+    },
+    {
+      "id": "swap-card-in-play",
+      "title": "Swap a card in play without evolving",
+      "core": "core/src/pending.rs new PendingStep + engine",
+      "desc": "Palafin Zero to Hero puts Palafin ex onto the same slot keeping all attached state."
+    },
+    {
+      "id": "deck-order",
+      "title": "Look at / reorder N cards of a deck",
+      "core": "core/src/pending.rs new PendingStep",
+      "desc": "Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck."
+    }
+  ],
+  "primitive_groups": [],
+  "cards": []
+}

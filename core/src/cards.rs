@@ -87,6 +87,20 @@ pub struct CardDef {
     pub script: u16,
 }
 
+/// Pure-data attack-cost adjustment produced by `ScriptHooks::query_attack_cost`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttackCostModifier {
+    None,
+    /// Waive up to `n` Energy requirements of any type.
+    DiscountAny(u8),
+    /// Remove up to `n` Colorless requirements.
+    DiscountColorless(u8),
+    /// Add `n` Colorless requirements.
+    SurchargeColorless(u8),
+    /// Replace the printed cost entirely.
+    Override(&'static [EnergyType]),
+}
+
 /// Static function-pointer hooks registered by card-set crates (e.g. `ct-sets`).
 /// Never stored in `GameState`: zero heap allocation, zero closures in state.
 #[derive(Clone, Copy)]
@@ -104,8 +118,41 @@ pub struct ScriptHooks {
     pub query_max_hp: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
     pub query_bench_limit: fn(&GameState, PlayerId, u8) -> u8,
     pub query_retreat_cost: fn(&GameState, PlayerId, u8) -> u8,
-    /// Number of Energy of any type discounted from Active's attack cost (e.g. Sparkling Crystal on Tera).
-    pub query_attack_cost_discount: fn(&GameState, PlayerId) -> u8,
+    /// Adjust the cost of a specific attack (def id + attack index) for `player`.
+    pub query_attack_cost: fn(&GameState, PlayerId, CardDefId, usize) -> AttackCostModifier,
+    /// Global "can't play Item cards" lock (e.g. Tyranitar in the opponent's Active).
+    pub query_cannot_play_items: fn(&GameState, PlayerId) -> bool,
+    /// Extra evolution permission (same-turn / first-turn / stadium rules).
+    pub query_can_evolve: fn(&GameState, PlayerId, SlotRef, CardDefId) -> bool,
+    /// Per-attack legality (attack locks, energy thresholds).
+    pub query_can_use_attack:
+        fn(&GameState, PlayerId, SlotRef, CardDefId, usize) -> bool,
+    /// Special-condition immunity by Ability.
+    pub query_condition_immune: fn(&GameState, PlayerId, SlotRef, u8) -> bool,
+    /// Global bench-placement trigger (any player, any source).
+    pub on_bench_placed: fn(&mut GameState, PlayerId, SlotRef, CardDefId),
+    /// Active <-> Bench switch trigger.
+    pub on_switch: fn(&mut GameState, PlayerId, SlotRef, SlotRef),
+    /// Effective Weakness for a slot (`None` = no Weakness).
+    pub query_weakness:
+        fn(&GameState, PlayerId, SlotRef, Option<EnergyType>) -> Option<EnergyType>,
+    /// Prevent damage counters from being placed on a slot (Battle Cage etc.).
+    pub query_prevent_counter_placement: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// ACE SPEC cards cannot be played (Genesect).
+    pub query_cannot_play_ace_spec: fn(&GameState, PlayerId) -> bool,
+    /// Final incoming-damage adjustment that may use the RNG (coin-flip shields).
+    pub on_incoming_damage_final: fn(&mut GameState, PlayerId, PlayerId, SlotRef, u16) -> u16,
+    /// Second type for dual-type attackers (Scovillain ex).
+    pub query_attack_extra_type:
+        fn(&GameState, PlayerId, SlotRef) -> Option<EnergyType>,
+    /// Pokémon cannot be returned to hand (Milotic).
+    pub query_cannot_return_pokemon_to_hand: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// Attack effects are prevented on this Pokémon (Charmeleon).
+    pub query_prevent_attack_effects: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// This Pokémon may use its previous evolutions' attacks (Relicanth).
+    pub query_use_previous_attacks: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// Deck discards are prevented for this player (Patrol Cap).
+    pub query_prevent_deck_discard: fn(&GameState, PlayerId) -> bool,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,
@@ -126,6 +173,12 @@ pub struct ScriptHooks {
     pub query_ability_locked: fn(&GameState, PlayerId, SlotRef) -> bool,
     /// Returns `true` if `stage2_def` can evolve from `basic_def` via Rare Candy.
     pub can_rare_candy_evolve: fn(&GameState, CardDefId, CardDefId) -> bool,
+    /// Modifies a heal amount before it is applied (e.g. Legendary Trench doubles it).
+    pub query_heal_amount: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
+    /// "At the end of your turn" triggers (state mutations only).
+    pub on_end_turn: fn(&mut GameState, PlayerId),
+    /// "During Pokémon Checkup" triggers (state mutations only, before SBA).
+    pub on_checkup: fn(&mut GameState),
 }
 
 static REGISTERED_DB: OnceLock<&'static [CardDef]> = OnceLock::new();

@@ -146,7 +146,7 @@ gh workflow run release.yml --repo chenxiao-guan/ct-engine --ref main \
 - [ ] `cargo test --release` 全绿（含 `core/tests/ui_contract.rs`）
 - [ ] 全卡池 10 万局 Fuzz 通过
 - [ ] `ctbench run bench/cases` 黄金分一致；版本变化时已重新生成 cases
-- [ ] `meta_report` 覆盖率 >= 95%
+- [ ] `meta_report` 覆盖率 `unimplemented == 0`
 - [ ] `rotation_drill.mjs` 通过
 - [ ] `node tools/release/version.mjs --check` 通过
 - [ ] Wheel 在干净虚拟环境 `pip install` 成功

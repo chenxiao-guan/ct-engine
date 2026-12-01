@@ -46,7 +46,7 @@ ct-engine/
 │   │   ├── lib.rs             # init_standard(), all_meta_decks(), parse_ptcgl_decklist()
 │   │   ├── generated_cards.rs # tcgdex 管线生成的标准环境静态卡牌定义表（含 NEEDS_SCRIPT / IS_ROTATED）
 │   │   ├── meta_generated.rs  # [M4] LimitlessTCG 20 个代表流派卡表 + 赛事单卡使用量
-│   │   ├── meta.rs            # [M4] 行为覆盖率、未实现高频队列、>=95% 门禁
+│   │   ├── meta.rs            # 行为覆盖率、未实现高频队列、unimplemented == 0 门禁
 │   │   ├── legality.rs        # [M4] 轮替/4 张/ACE SPEC 卡表合法性
 │   │   ├── replay.rs          # [M4] ct-replay/1 回放、ct-scenario/1 残局快照
 │   │   ├── bench.rs           # [M4] CT-Bench 评分器（规则校验 + 目标化评分）
@@ -225,7 +225,7 @@ ct-engine/
 3. **高并发与低延迟门禁**：Python 侧 `BatchEnv(n_games=512, threads=16)` 吞吐 `>= 500,000 steps/s`（实测 `~3.32M steps/s`），单核 `clone()` 维持 `< 1 µs`（实测 `0.156 µs`）。
 
 ### M4（已完成，#5）
-1. LimitlessTCG 赛事卡位覆盖率 `>= 95%`（实测 `96.75%`），20 个代表流派卡表全部通过 60 张、4 张上限与 ACE SPEC 合法性检查。
+1. Standard 卡库 `unimplemented == 0`（全量 3210 张）；20 个代表流派卡表全部通过 60 张、4 张上限与 ACE SPEC 合法性检查。
 2. `rotation_drill.mjs` 完成一次“新系列 Overlay 追加 + standard-2026 轮替”演练，所有既有 `CardDefId` 保持不变。
 3. 全卡池 10 万局 Fuzz 通过；`ct-replay/1` 可逐步验证并拒绝摘要/规则哈希/非法动作篡改；`ct-bench/1` 黄金用例可复现。
 4. `maturin build` + `pip install` 通过，10 行 Python 示例可驱动标准 60 张对局、残局快照与 CT-Bench 评分。

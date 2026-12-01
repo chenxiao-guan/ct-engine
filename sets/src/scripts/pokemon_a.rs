@@ -636,9 +636,8 @@ fn add_damage(state: &mut GameState, owner: PlayerId, slot: SlotRef, dmg: u16) {
 }
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amount);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amount)
 }
 
 /// Heal `amount` from the most-damaged Pokémon in play (Active first on ties).
@@ -846,6 +845,12 @@ fn shuffle_slot_into_deck(state: &mut GameState, owner: PlayerId, slot: SlotRef)
 }
 
 fn discard_top_of_deck(state: &mut GameState, player: PlayerId, n: u8) -> u8 {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_prevent_deck_discard)(state, player))
+        .unwrap_or(false)
+    {
+        return 0;
+    }
     let mut i = 0u8;
     while i < n {
         if let Some(c) = state.players[player as usize].deck.pop() {

@@ -14,9 +14,10 @@ pub use crate::meta_generated::{
 };
 use ct_core::types::CardFlags;
 
-/// Minimum share of tournament card slots that must resolve to implemented
-/// behaviour for the M4 release gate.
-pub const META_COVERAGE_GATE: f64 = 0.95;
+/// The Standard release gate is absolute: every card in the Standard pool must
+/// resolve to a real implementation (`unimplemented == 0`). The historical
+/// 95% tournament-slot tolerance has been removed.
+pub const META_COVERAGE_GATE: f64 = 1.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ArchetypeCoverage {
@@ -133,6 +134,19 @@ pub fn meta_coverage() -> MetaCoverage {
     }
 }
 
+/// Every Standard card whose behaviour is not implemented yet, in `CardDefId`
+/// order. `usage` is `0` here because this is the full gap, not the
+/// tournament-usage-ranked subset ([`unimplemented_queue`]).
+pub fn unimplemented_cards() -> Vec<UnimplementedCard> {
+    (19..crate::generated_cards::NUM_STANDARD_CARDS)
+        .filter(|&id| !card_is_implemented(id as CardDefId))
+        .map(|id| UnimplementedCard {
+            id: id as CardDefId,
+            usage: 0,
+        })
+        .collect()
+}
+
 /// Sorted "unimplemented high-frequency card queue" from real tournament usage.
 pub fn unimplemented_queue() -> Vec<UnimplementedCard> {
     // Reprints share one Functional Card ID; aggregate them before sorting.
@@ -151,14 +165,20 @@ pub fn unimplemented_queue() -> Vec<UnimplementedCard> {
     merged
 }
 
-/// M4 release gate: >= 95% of tournament card slots must be implemented.
+/// Standard release gate: `unimplemented == 0`, with no tolerance.
 pub fn assert_meta_coverage() -> Result<MetaCoverage, String> {
     let cov = meta_coverage();
+    let missing = unimplemented_cards();
+    if !missing.is_empty() {
+        return Err(format!(
+            "{} Standard cards are still unimplemented (gate requires unimplemented == 0)",
+            missing.len()
+        ));
+    }
     if cov.ratio() + f64::EPSILON < META_COVERAGE_GATE {
         return Err(format!(
-            "meta coverage {:.2}% is below the {:.0}% gate ({} / {} slots)",
+            "meta coverage {:.2}% is below the 100% gate ({} / {} slots)",
             cov.ratio() * 100.0,
-            META_COVERAGE_GATE * 100.0,
             cov.implemented_slots,
             cov.total_slots
         ));

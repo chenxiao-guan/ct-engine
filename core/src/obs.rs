@@ -173,6 +173,10 @@ impl SlotView {
     }
 }
 
+fn prizes_unrevealed(p: &[Option<CardDefId>; PRIZE_COUNT]) -> bool {
+    p.iter().all(|slot| slot.is_none())
+}
+
 /// Strictly fog-of-war isolated observation from `viewer`'s legal perspective.
 /// Modifying opponent's hidden hand, opponent's face-down prizes, or any unrevealed deck order
 /// is guaranteed to leave `ObserverView` byte-for-byte identical.
@@ -216,6 +220,12 @@ pub struct ObserverView {
 
     // Opponent's strictly public zones
     pub opp_hand_count: u8,
+    /// Opponent's hand contents when legally revealed this turn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub opp_revealed_hand: Vec<CardDefId>,
+    /// Opponent Prize cards revealed to this player this turn.
+    #[serde(default, skip_serializing_if = "prizes_unrevealed")]
+    pub opp_revealed_prizes: [Option<CardDefId>; PRIZE_COUNT],
     pub opp_deck_count: u8,
     pub opp_discard: Vec<CardDefId>,
     pub opp_lost_zone: Vec<CardDefId>,
@@ -276,6 +286,19 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::DiscardBenchToLimit { .. }) => 24,
         Some(PendingStep::ChoosePrizes { .. }) => 25,
         Some(PendingStep::PromoteActive { .. }) => 26,
+        Some(PendingStep::ChooseOpponentHandCard { .. }) => 29,
+        Some(PendingStep::ReorderTopDeck { .. }) => 30,
+        Some(PendingStep::TopCardToBottom { .. }) => 31,
+        Some(PendingStep::ShuffleOwnerDeck { .. }) => 32,
+        Some(PendingStep::ChooseAttack { .. }) => 33,
+        Some(PendingStep::MoveCountersToActive { .. }) => 34,
+        Some(PendingStep::ChooseAttackLock { .. }) => 35,
+        Some(PendingStep::EvolveFromDeckChoose { .. }) => 36,
+        Some(PendingStep::MoveEnergyAny { .. }) => 37,
+        Some(PendingStep::LookAtOpponentPrize { .. }) => 38,
+        Some(PendingStep::ChooseRevealedAttack { .. }) => 39,
+        Some(PendingStep::ChooseRevealedAttackIndex { .. }) => 41,
+        Some(PendingStep::ExecuteCopiedAttack { .. }) => 40,
         Some(PendingStep::RunCheckState) => 27,
         Some(PendingStep::FinishEndTurn) => 28,
     }
@@ -426,6 +449,27 @@ impl GameState {
             my_known_bottom_unordered: me.knowledge.known_bottom_unordered,
             my_search_visible_deck,
             opp_hand_count: op.hand.len() as u8,
+            opp_revealed_prizes: {
+                let mut out = [None; PRIZE_COUNT];
+                if me.revealed_opp_prize_turn == self.turn {
+                    let idx = me.revealed_opp_prize as usize;
+                    if idx < PRIZE_COUNT {
+                        out[idx] = op.prizes[idx]
+                            .card
+                            .map(|c| self.cards[c as usize].def_id);
+                    }
+                }
+                out
+            },
+            opp_revealed_hand: if me.revealed_opp_hand_turn == self.turn {
+                op.hand
+                    .as_slice()
+                    .iter()
+                    .map(|&c| self.cards[c as usize].def_id)
+                    .collect()
+            } else {
+                Vec::new()
+            },
             opp_deck_count: op.deck.len() as u8,
             opp_discard: op
                 .discard

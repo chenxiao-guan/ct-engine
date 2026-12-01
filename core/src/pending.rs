@@ -20,6 +20,26 @@ pub enum CardFilter {
     /// Bitmask over `1u16 << (energy_type as u8)`.
     BasicEnergyMask(u16),
     PokemonOrBasicEnergy,
+    /// Any Trainer card (Item / Supporter / Stadium / Tool).
+    Trainer,
+    /// Any card whose `CardDef::name_id` equals this value (reprints share it).
+    NameId(u16),
+    /// Any Energy card (Basic or Special).
+    Energy,
+    /// Supporter or Stadium card.
+    SupporterOrStadium,
+    /// Pokémon of a given energy type.
+    PokemonOfType(EnergyType),
+    /// A card that evolves from the card with this `name_id`.
+    EvolvesFrom(u16),
+}
+
+/// Where a card chosen from the opponent's hand goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OpponentHandDest {
+    Discard,
+    ShuffleIntoDeck,
+    Bench,
 }
 
 /// Pure-data destination for cards selected via `SearchDeck`.
@@ -31,6 +51,12 @@ pub enum SearchDest {
     /// selected cards on top in selection order (bottom-most first).
     TopDeck,
     AttachToOwnPokemon { slot_filter: SlotFilter },
+    /// Put the selected card onto the target slot to evolve it.
+    EvolveOnto { slot: SlotRef },
+    /// Discard the selected card.
+    Discard,
+    /// Put the selected Basic Energy into hand, one per distinct type.
+    HandDistinctEnergy,
 }
 
 /// Pure-data destination for cards selected via `SearchDiscard`.
@@ -208,6 +234,73 @@ pub enum PendingStep {
         player: PlayerId,
         remaining: u8,
     },
+    /// Player chooses up to `remaining` cards from the opponent's revealed hand.
+    ChooseOpponentHandCard {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        dest: OpponentHandDest,
+        allow_done: bool,
+    },
+    /// Chooser reorders the top `count` cards of `owner`'s deck (one pick per step).
+    ReorderTopDeck {
+        player: PlayerId,
+        owner: PlayerId,
+        count: u8,
+    },
+    /// Chooser may put the top card of `owner`'s deck on the bottom.
+    TopCardToBottom {
+        player: PlayerId,
+        owner: PlayerId,
+    },
+    /// Chooser may shuffle `owner`'s deck (Inkay).
+    ShuffleOwnerDeck {
+        player: PlayerId,
+        owner: PlayerId,
+    },
+    /// Chooser picks one of `source_def`'s attacks to use as this attack.
+    ChooseAttack {
+        player: PlayerId,
+        source_def: CardDefId,
+    },
+    /// Move damage counters from the opponent's Bench to their Active.
+    MoveCountersToActive {
+        player: PlayerId,
+    },
+    /// Chooser picks one of `source_def`'s attacks; that attack is locked next turn.
+    ChooseAttackLock {
+        player: PlayerId,
+        source_def: CardDefId,
+    },
+    /// TM Evolution: choose up to `remaining` Benched Pokémon to evolve from deck.
+    EvolveFromDeckChoose {
+        player: PlayerId,
+        remaining: u8,
+    },
+    /// Delcatty: move any amount of Energy between your Pokémon.
+    MoveEnergyAny {
+        player: PlayerId,
+        source: Option<SlotRef>,
+    },
+    /// Look at one of the opponent's face-down Prize cards.
+    LookAtOpponentPrize {
+        player: PlayerId,
+    },
+    /// Choose a Pokémon revealed in `top_deck_selected`.
+    ChooseRevealedAttack {
+        player: PlayerId,
+    },
+    /// Choose which attack of the revealed Pokémon to copy.
+    ChooseRevealedAttackIndex {
+        player: PlayerId,
+        source_def: CardDefId,
+    },
+    /// Automatically execute a copied attack.
+    ExecuteCopiedAttack {
+        attacker: PlayerId,
+        source_def: CardDefId,
+        attack_idx: u8,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -232,6 +325,7 @@ impl PendingStep {
                 | PendingStep::DealAccumulatedDamage { .. }
                 | PendingStep::RunCheckState
                 | PendingStep::FinishEndTurn
+                | PendingStep::ExecuteCopiedAttack { .. }
         )
     }
 
@@ -253,6 +347,18 @@ impl PendingStep {
             | PendingStep::DiscardRetreatEnergy { player, .. }
             | PendingStep::DiscardBenchToLimit { player, .. }
             | PendingStep::ChoosePrizes { player, .. }
+            | PendingStep::ChooseOpponentHandCard { player, .. }
+            | PendingStep::ReorderTopDeck { player, .. }
+            | PendingStep::TopCardToBottom { player, .. }
+            | PendingStep::ShuffleOwnerDeck { player, .. }
+            | PendingStep::ChooseAttack { player, .. }
+            | PendingStep::MoveCountersToActive { player }
+            | PendingStep::ChooseAttackLock { player, .. }
+            | PendingStep::EvolveFromDeckChoose { player, .. }
+            | PendingStep::MoveEnergyAny { player, .. }
+            | PendingStep::LookAtOpponentPrize { player }
+            | PendingStep::ChooseRevealedAttack { player }
+            | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),
@@ -265,7 +371,8 @@ impl PendingStep {
             | PendingStep::DiscardHandAndDraw { .. }
             | PendingStep::DealAccumulatedDamage { .. }
             | PendingStep::RunCheckState
-            | PendingStep::FinishEndTurn => None,
+            | PendingStep::FinishEndTurn
+            | PendingStep::ExecuteCopiedAttack { .. } => None,
         }
     }
 }

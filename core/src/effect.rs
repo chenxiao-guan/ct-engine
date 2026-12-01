@@ -1,6 +1,6 @@
 use crate::cards::{
-    CARD_PROBE_BENCH8_STADIUM, CARD_PROBE_DISCARD_DRAW, CARD_PROBE_HP_STADIUM,
-    CARD_PROBE_TERA_SHIELD, card_def, script_hooks,
+    AttackCostModifier, CARD_PROBE_BENCH8_STADIUM, CARD_PROBE_DISCARD_DRAW,
+    CARD_PROBE_HP_STADIUM, CARD_PROBE_TERA_SHIELD, card_def, script_hooks,
 };
 use crate::pending::{CardFilter, SlotFilter};
 use crate::state::{GameState, ModifierKind, PokemonSlot};
@@ -55,6 +55,16 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
             def.kind == CardKind::Pokemon
                 || (def.kind == CardKind::Energy && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
         }
+        CardFilter::Trainer => def.kind == CardKind::Trainer,
+        CardFilter::NameId(id) => def.name_id == id,
+        CardFilter::Energy => def.kind == CardKind::Energy,
+        CardFilter::SupporterOrStadium => {
+            def.kind == CardKind::Trainer
+                && (def.trainer_kind == Some(TrainerKind::Supporter)
+                    || def.trainer_kind == Some(TrainerKind::Stadium))
+        }
+        CardFilter::PokemonOfType(et) => def.kind == CardKind::Pokemon && def.energy_type == et,
+        CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
     }
 }
 
@@ -202,12 +212,57 @@ pub fn query_provided_energy(state: &GameState, slot: &PokemonSlot) -> [u8; Ener
     query_provided_energy_ext(state, slot).0
 }
 
-/// Query dynamic any-type attack energy discount for Active Pokémon (e.g. Sparkling Crystal).
-pub fn query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
-    if let Some(hooks) = script_hooks() {
-        return (hooks.query_attack_cost_discount)(state, player);
+/// Apply an `AttackCostModifier` to a printed cost and check payment.
+///
+/// `any_count` is the number of any-type Energy provided by Special Energy;
+/// it behaves like `DiscountAny` because those Energy can pay any requirement.
+pub fn can_pay_attack_cost(
+    provided: &[u8; EnergyType::COUNT],
+    base: &[EnergyType],
+    modifier: AttackCostModifier,
+    any_count: u8,
+) -> bool {
+    let mut buf = [EnergyType::Colorless; 8];
+    let mut n = 0usize;
+    let source = match modifier {
+        AttackCostModifier::Override(cost) => cost,
+        _ => base,
+    };
+    for &c in source.iter().take(8) {
+        buf[n] = c;
+        n += 1;
     }
-    0
+    let mut discount_any = any_count;
+    match modifier {
+        AttackCostModifier::None => {}
+        AttackCostModifier::DiscountAny(x) => {
+            discount_any = discount_any.saturating_add(x);
+        }
+        AttackCostModifier::DiscountColorless(x) => {
+            let mut left = x;
+            let mut w = 0usize;
+            for r in 0..n {
+                if left > 0 && buf[r] == EnergyType::Colorless {
+                    left -= 1;
+                } else {
+                    buf[w] = buf[r];
+                    w += 1;
+                }
+            }
+            n = w;
+        }
+        AttackCostModifier::SurchargeColorless(x) => {
+            for _ in 0..x {
+                if n >= 8 {
+                    break;
+                }
+                buf[n] = EnergyType::Colorless;
+                n += 1;
+            }
+        }
+        AttackCostModifier::Override(_) => {}
+    }
+    can_pay_energy_cost_with_discount(provided, &buf[..n], discount_any)
 }
 
 /// Check whether `provided` energy counts satisfy `cost` with `discount` any-type reductions.
@@ -266,6 +321,13 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
     if def.kind != CardKind::Trainer {
         return false;
     }
+    if def.flags.contains(CardFlags::IS_ACE_SPEC) {
+        if let Some(hooks) = script_hooks() {
+            if (hooks.query_cannot_play_ace_spec)(state, player) {
+                return false;
+            }
+        }
+    }
 
     match def.trainer_kind {
         Some(TrainerKind::Item) => {
@@ -276,6 +338,11 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
                 .any(|m| m.kind == ModifierKind::CannotPlayItems)
             {
                 return false;
+            }
+            if let Some(hooks) = script_hooks() {
+                if (hooks.query_cannot_play_items)(state, player) {
+                    return false;
+                }
             }
             if def_id == CARD_PROBE_DISCARD_DRAW {
                 return pl.hand.len() >= 3;
@@ -354,6 +421,11 @@ pub fn resolve_put_damage_hooks(
         for m in slot.modifiers.as_slice() {
             match m.kind {
                 ModifierKind::PreventAttackDamageNextTurn => return None,
+                ModifierKind::PreventAttackDamageAtMostNextTurn(max) => {
+                    if damage <= max {
+                        return None;
+                    }
+                }
                 ModifierKind::DamageReductionNextTurn(red) => {
                     damage = damage.saturating_sub(red);
                 }
@@ -389,7 +461,15 @@ pub fn apply_weakness_resistance(
     let atk_type = card_def(state.cards[atk_top as usize].def_id).energy_type;
     let target_def = card_def(state.cards[def_top as usize].def_id);
 
-    if target_def.weakness == Some(atk_type) {
+    let weakness = if let Some(hooks) = script_hooks() {
+        (hooks.query_weakness)(state, target_owner, SlotRef::Active, target_def.weakness)
+    } else {
+        target_def.weakness
+    };
+    let extra_type = script_hooks().and_then(|h| {
+        (h.query_attack_extra_type)(state, attacker_owner, SlotRef::Active)
+    });
+    if weakness.is_some() && (weakness == Some(atk_type) || weakness == extra_type) {
         damage = damage.saturating_mul(2);
     }
     if let Some((res_type, res_val)) = target_def.resistance {
@@ -398,6 +478,29 @@ pub fn apply_weakness_resistance(
         }
     }
     damage
+}
+
+/// Heal up to `amount` damage from a slot, clamped at the current damage.
+///
+/// Runs the `query_heal_amount` script hook first (Legendary Trench doubles the
+/// amount) and records `healed_turn` so "healed this turn" conditions can be
+/// queried. Returns the amount actually healed.
+pub fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    if amount == 0 {
+        return 0;
+    }
+    let mut amt = amount;
+    if let Some(hooks) = script_hooks() {
+        amt = (hooks.query_heal_amount)(state, owner, slot, amt);
+    }
+    let turn = state.turn;
+    let s = get_slot_mut(state, owner, slot);
+    let healed = amt.min(s.damage);
+    s.damage -= healed;
+    if healed > 0 {
+        s.healed_turn = turn;
+    }
+    healed
 }
 
 #[inline]

@@ -7,7 +7,7 @@
   "objective": "PrizeDifferential",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "2028fe36b4fd5b0e",
+    "rule_hash": "1cb5995d4e51dd60",
     "name": "Dragapult vs N's Zoroark (midgame)",
     "description": "Turn-2+ decision point from the current LimitlessTCG #1 archetype.",
     "source": "ct-engine",
@@ -593,6 +593,9 @@
             "burn_damage": 20,
             "played_turn": 0,
             "ability_used_turn": 0,
+            "healed_turn": 0,
+            "last_attack": 255,
+            "last_attack_turn": 0,
             "modifiers": []
           },
           "bench": [
@@ -606,6 +609,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -618,6 +624,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -630,6 +639,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -642,6 +654,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -654,6 +669,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -666,6 +684,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -678,6 +699,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -690,6 +714,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             }
           ],
@@ -718,7 +745,10 @@
             "known_deck_top": [],
             "known_deck_bottom": [],
             "known_bottom_unordered": false
-          }
+          },
+          "revealed_opp_hand_turn": 65535,
+          "revealed_opp_prize": 255,
+          "revealed_opp_prize_turn": 65535
         },
         {
           "deck": [
@@ -818,6 +848,9 @@
             "burn_damage": 20,
             "played_turn": 0,
             "ability_used_turn": 0,
+            "healed_turn": 0,
+            "last_attack": 255,
+            "last_attack_turn": 0,
             "modifiers": []
           },
           "bench": [
@@ -831,6 +864,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -843,6 +879,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -855,6 +894,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -867,6 +909,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -879,6 +924,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -891,6 +939,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -903,6 +954,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             },
             {
@@ -915,6 +969,9 @@
               "burn_damage": 20,
               "played_turn": 0,
               "ability_used_turn": 0,
+              "healed_turn": 0,
+              "last_attack": 255,
+              "last_attack_turn": 0,
               "modifiers": []
             }
           ],
@@ -943,7 +1000,10 @@
             "known_deck_top": [],
             "known_deck_bottom": [],
             "known_bottom_unordered": false
-          }
+          },
+          "revealed_opp_hand_turn": 65535,
+          "revealed_opp_prize": 255,
+          "revealed_opp_prize_turn": 65535
         }
       ],
       "stadium": null,
@@ -964,6 +1024,7 @@
       "step_ctx": {
         "source_card": null,
         "selected": [],
+        "top_deck_selected": [],
         "last_count": 0,
         "aux_slot": null,
         "in_flight": null
@@ -1037,7 +1098,10 @@
             "visibility": "Public"
           }
         ]
-      ]
+      ],
+      "last_attacker": null,
+      "pending_prize_bonus": 0,
+      "extra_attack_pending": false
     },
     "max_steps": 512
   },

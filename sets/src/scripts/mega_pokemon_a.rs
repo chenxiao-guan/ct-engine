@@ -994,9 +994,8 @@ fn damage_first_bench(state: &mut GameState, attacker: PlayerId, dmg: u16) {
 // ---------------------------------------------------------------------------
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amt);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amt)
 }
 
 fn heal_all_own(state: &mut GameState, p: PlayerId, amt: u16) {
@@ -1582,6 +1581,12 @@ fn discard_hand_energy(state: &mut GameState, p: PlayerId, n: u8) -> u8 {
 
 /// Discard the top `n` cards of a player's deck.
 fn mill(state: &mut GameState, owner: PlayerId, n: u8) {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_prevent_deck_discard)(state, owner))
+        .unwrap_or(false)
+    {
+        return;
+    }
     let mut k = 0u8;
     while k < n {
         let Some(c) = state.players[owner as usize].deck.pop() else {
@@ -1672,6 +1677,12 @@ fn discard_tools_opp_active(state: &mut GameState, attacker: PlayerId) -> bool {
 }
 
 fn return_self_to_hand(state: &mut GameState, p: PlayerId, slot: SlotRef) {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_cannot_return_pokemon_to_hand)(state, p, slot))
+        .unwrap_or(false)
+    {
+        return;
+    }
     let mut s = *get_slot(state, p, slot);
     get_slot_mut(state, p, slot).reset_empty();
     while let Some(c) = s.tools.pop() {

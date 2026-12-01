@@ -1,6 +1,6 @@
 //! Modular card-script shards for conflict-free parallel implementation across the G+H+I+J Standard pool.
 
-use ct_core::cards::CardDef;
+use ct_core::cards::{AttackCostModifier, CardDef};
 use ct_core::state::{GameState, PokemonSlot};
 use ct_core::types::{CardDefId, EnergyType, PlayerId, SlotRef};
 
@@ -104,7 +104,8 @@ pub fn on_evolve(
     slot: SlotRef,
     def_id: CardDefId,
 ) -> bool {
-    pokemon_a::on_evolve(state, player, slot, def_id)
+    special_mechanics::on_evolve_global(state, player, slot, def_id)
+        || pokemon_a::on_evolve(state, player, slot, def_id)
         || pokemon_b::on_evolve(state, player, slot, def_id)
         || pokemon_c::on_evolve(state, player, slot, def_id)
         || mega_pokemon_a::on_evolve(state, player, slot, def_id)
@@ -135,6 +136,130 @@ pub fn execute_attack(
         || pokemon_c::execute_attack(state, attacker, def_id, attack_idx)
         || mega_pokemon_a::execute_attack(state, attacker, def_id, attack_idx)
         || mega_pokemon_b::execute_attack(state, attacker, def_id, attack_idx)
+}
+
+pub fn query_heal_amount(state: &GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    tools_stadiums::query_heal_amount(state, owner, slot, amount)
+}
+
+pub fn query_attack_cost(
+    state: &GameState,
+    player: PlayerId,
+    def_id: ct_core::types::CardDefId,
+    attack_idx: usize,
+) -> AttackCostModifier {
+    special_mechanics::query_attack_cost(state, player, def_id, attack_idx)
+}
+
+pub fn query_cannot_play_items(state: &GameState, player: PlayerId) -> bool {
+    special_mechanics::query_cannot_play_items(state, player)
+}
+
+pub fn query_can_evolve(
+    state: &GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    evo_def_id: CardDefId,
+) -> bool {
+    special_mechanics::query_can_evolve(state, player, slot, evo_def_id)
+}
+
+pub fn query_can_use_attack(
+    state: &GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    def_id: CardDefId,
+    attack_idx: usize,
+) -> bool {
+    special_mechanics::query_can_use_attack(state, player, slot, def_id, attack_idx)
+}
+
+pub fn query_condition_immune(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+    cond: u8,
+) -> bool {
+    special_mechanics::query_condition_immune(state, owner, slot, cond)
+}
+
+pub fn on_bench_placed(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+    special_mechanics::on_bench_placed(state, player, slot, def_id);
+}
+
+pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: SlotRef) {
+    special_mechanics::on_switch(state, player, from, to);
+}
+
+pub fn query_weakness(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+    default: Option<EnergyType>,
+) -> Option<EnergyType> {
+    special_mechanics::query_weakness(state, owner, slot, default)
+}
+
+pub fn query_prevent_counter_placement(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    special_mechanics::query_prevent_counter_placement(state, owner, slot)
+}
+
+pub fn query_cannot_play_ace_spec(state: &GameState, player: PlayerId) -> bool {
+    special_mechanics::query_cannot_play_ace_spec(state, player)
+}
+
+pub fn on_incoming_damage_final(
+    state: &mut GameState,
+    attacker: PlayerId,
+    target_owner: PlayerId,
+    target_slot: SlotRef,
+    damage: u16,
+) -> u16 {
+    special_mechanics::on_incoming_damage_final(state, attacker, target_owner, target_slot, damage)
+}
+
+pub fn query_attack_extra_type(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> Option<EnergyType> {
+    special_mechanics::query_attack_extra_type(state, owner, slot)
+}
+
+pub fn query_cannot_return_pokemon_to_hand(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    special_mechanics::query_cannot_return_pokemon_to_hand(state, owner, slot)
+}
+
+pub fn query_prevent_attack_effects(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    special_mechanics::query_prevent_attack_effects(state, owner, slot)
+}
+
+pub fn query_use_previous_attacks(state: &GameState, owner: PlayerId, slot: SlotRef) -> bool {
+    special_mechanics::query_use_previous_attacks(state, owner, slot)
+}
+
+pub fn query_prevent_deck_discard(state: &GameState, owner: PlayerId) -> bool {
+    special_mechanics::query_prevent_deck_discard(state, owner)
+}
+
+pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
+    special_mechanics::on_end_turn(state, player);
+}
+
+pub fn on_checkup(state: &mut GameState) {
+    special_mechanics::on_checkup(state);
 }
 
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, hp: u16) -> u16 {

@@ -18,8 +18,8 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
-use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, TimedModifier};
+use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter};
+use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, opponent,
@@ -850,7 +850,80 @@ const BENCH_CARDS: [CardDefId; 1] = [
 // ---------------------------------------------------------------------------
 
 /// `(CardDefId, extra flags)` for every Pokémon this shard implements.
-const SCRIPTS: [(CardDefId, CardFlags); 372] = [
+// Gap-batch cards (issue #11): PAF / TEF / SCR.
+const GENGAR_PAF: CardDefId = 984;
+const SAWSBUCK_TEF: CardDefId = 1013;
+const NOCTOWL_SCR: CardDefId = 1498;
+const WHIMSICOTT_TEF: CardDefId = 1011;
+const METAPOD_JTG: CardDefId = 1773;
+const ROGGENROLA_WHT: CardDefId = 2235;
+const FROSLAKE_TWM: CardDefId = 1209;
+const MAGMORTAR_JTG: CardDefId = 1792;
+const LYCANROC_JTG: CardDefId = 1856;
+const ETHANS_QUILAVA_DRI: CardDefId = 1958;
+const ARVENS_GREEDENT_DRI: CardDefId = 2084;
+const SPIKY_ENERGY: CardDefId = 1926;
+const ETHANS_ADVENTURE_NAME_ID: u16 = 2090;
+const MILTANK_PAR: CardDefId = 917;
+const ETHANS_TYPHLOSION_DRI: CardDefId = 1959;
+const EEVEE_TWM: CardDefId = 1291;
+const VIVILLON_SSP: CardDefId = 1532;
+const PIDOVE_TEF: CardDefId = 1129;
+const UNFEZANT_NAME_ID: u16 = 736;
+const ELECTIVIRE_SCR: CardDefId = 1431;
+const WALREIN_SSP: CardDefId = 1570;
+const RILLABOOM_TWM: CardDefId = 1172;
+const SLAKING_EX_PRE: CardDefId = 1672;
+const THIEVUL_PAR: CardDefId = 890;
+const LICKITUNG_TEF: CardDefId = 1120;
+const MANDIBUZZ_WHT: CardDefId = 2253;
+const LILLIES_RIBOMBEE_PRSV: CardDefId = 2345;
+const MIRAIDON_SSP: CardDefId = 1594;
+const RIBOMBEE_TEF: CardDefId = 1072;
+const DRILBUR_TEF: CardDefId = 1081;
+const GRAPPLOCT_PAF: CardDefId = 980;
+const PINSIR_TWM: CardDefId = 1159;
+const GLACEON_TWM: CardDefId = 1210;
+const GLACEON_PRSV: CardDefId = 2335;
+const TEAM_ROCKETS_GRIMER_DRI: CardDefId = 2048;
+const FERALIGATR_TEF: CardDefId = 1037;
+const WEEZING_JTG: CardDefId = 1863;
+const MILTANK_PRE: CardDefId = 1754;
+const DIALGA_SSP: CardDefId = 1660;
+const DOTTLER_PRSV: CardDefId = 2013;
+const GOTHORITA_WHT: CardDefId = 2231;
+const CHINCHOU_PAF: CardDefId = 963;
+const DIPPLIN_TWM: CardDefId = 1174;
+const SEAKING_PRE: CardDefId = 1727;
+const ORANGURU_SSP: CardDefId = 1681;
+const ZAMAZENTA_DRI: CardDefId = 2071;
+const ALCREMIE_SCR: CardDefId = 1448;
+const INKAY_PAR: CardDefId = 1356;
+const WATCHOG_TEF: CardDefId = 2262;
+const EXEGGCUTE_SCR: CardDefId = 1526;
+const CLEFABLE_TWM: CardDefId = 1235;
+const ZOROARK_TWM: CardDefId = 2251;
+const MIMIKYU_PRE: CardDefId = 2012;
+const SUDOWOODO_DRI: CardDefId = 2018;
+const SLOWKING_SSP: CardDefId = 1442;
+const HYPNO_TWM: CardDefId = 1340;
+const SABLEYE_PAF: CardDefId = 1103;
+const PANGORO_DRI: CardDefId = 1870;
+const ILLUMISE_TWM: CardDefId = 1166;
+const PALAFIN_EX_TWM: CardDefId = 1217;
+const PALAFIN_TWM: CardDefId = 1216;
+const DELCATTY_TEF: CardDefId = 1127;
+const ESPURR_SSP: CardDefId = 1609;
+const PIDOVE_BLK: CardDefId = 2177;
+const YANMA_PRSV: CardDefId = 2347;
+const ROCKETS_BLIPBUG_DRI: CardDefId = 1941;
+const EEVEE_SFA: CardDefId = 1373;
+const ROCKETS_PERSIAN_EX_DRI: CardDefId = 2075;
+const MIME_JR_TWM: CardDefId = 969;
+const MR_MIME_TWM: CardDefId = 1059;
+const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
+
+const SCRIPTS: [(CardDefId, CardFlags); 441] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1225,6 +1298,75 @@ const SCRIPTS: [(CardDefId, CardFlags); 372] = [
     // Cynthia's Roserade: passive outgoing-damage aura resolved by
     // `query_outgoing_damage_bonus` (no active Ability action).
     (1934, CardFlags::HAS_ABILITY),
+    (GENGAR_PAF, CardFlags::HAS_ACTIVE_ABILITY),
+    (SAWSBUCK_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (NOCTOWL_SCR, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (WHIMSICOTT_TEF, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (METAPOD_JTG, CardFlags::NONE),
+    (ROGGENROLA_WHT, CardFlags::NONE),
+    (FROSLAKE_TWM, CardFlags::NONE),
+    (MAGMORTAR_JTG, CardFlags::NONE),
+    (LYCANROC_JTG, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (ETHANS_QUILAVA_DRI, CardFlags::HAS_ACTIVE_ABILITY),
+    (ARVENS_GREEDENT_DRI, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (MILTANK_PAR, CardFlags::NONE),
+    (ETHANS_TYPHLOSION_DRI, CardFlags::NONE),
+    (1888, CardFlags::NONE),
+    (2346, CardFlags::NONE),
+    (EEVEE_TWM, CardFlags::NONE),
+    (VIVILLON_SSP, CardFlags::NONE),
+    (PIDOVE_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (ELECTIVIRE_SCR, CardFlags::NONE),
+    (WALREIN_SSP, CardFlags::NONE),
+    (RILLABOOM_TWM, CardFlags::NONE),
+    (SLAKING_EX_PRE, CardFlags::NONE),
+    (THIEVUL_PAR, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (LICKITUNG_TEF, CardFlags::NONE),
+    (MANDIBUZZ_WHT, CardFlags::HAS_ACTIVE_ABILITY),
+    (LILLIES_RIBOMBEE_PRSV, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (MIRAIDON_SSP, CardFlags::NONE),
+    (RIBOMBEE_TEF, CardFlags::NONE),
+    (DRILBUR_TEF, CardFlags::HAS_ON_BENCH_ABILITY),
+    (GRAPPLOCT_PAF, CardFlags::NONE),
+    (PINSIR_TWM, CardFlags::NONE),
+    (GLACEON_TWM, CardFlags::NONE),
+    (GLACEON_PRSV, CardFlags::NONE),
+    (TEAM_ROCKETS_GRIMER_DRI, CardFlags::NONE),
+    (FERALIGATR_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (WEEZING_JTG, CardFlags::NONE),
+    (MILTANK_PRE, CardFlags::NONE),
+    (DIALGA_SSP, CardFlags::NONE),
+    (DOTTLER_PRSV, CardFlags::NONE),
+    (GOTHORITA_WHT, CardFlags::NONE),
+    (CHINCHOU_PAF, CardFlags::NONE),
+    (DIPPLIN_TWM, CardFlags::NONE),
+    (SEAKING_PRE, CardFlags::NONE),
+    (ORANGURU_SSP, CardFlags::NONE),
+    (ZAMAZENTA_DRI, CardFlags::NONE),
+    (ALCREMIE_SCR, CardFlags::NONE),
+    (INKAY_PAR, CardFlags::NONE),
+    (WATCHOG_TEF, CardFlags::NONE),
+    (EXEGGCUTE_SCR, CardFlags::NONE),
+    (CLEFABLE_TWM, CardFlags::NONE),
+    (ZOROARK_TWM, CardFlags::NONE),
+    (MIMIKYU_PRE, CardFlags::NONE),
+    (SUDOWOODO_DRI, CardFlags::NONE),
+    (SLOWKING_SSP, CardFlags::NONE),
+    (HYPNO_TWM, CardFlags::NONE),
+    (SABLEYE_PAF, CardFlags::NONE),
+    (PANGORO_DRI, CardFlags::NONE),
+    (ILLUMISE_TWM, CardFlags::NONE),
+    (PALAFIN_EX_TWM, CardFlags::NONE),
+    (PALAFIN_TWM, CardFlags::NONE),
+    (DELCATTY_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (ESPURR_SSP, CardFlags::NONE),
+    (PIDOVE_BLK, CardFlags::NONE),
+    (YANMA_PRSV, CardFlags::NONE),
+    (ROCKETS_BLIPBUG_DRI, CardFlags::NONE),
+    (EEVEE_SFA, CardFlags::NONE),
+    (ROCKETS_PERSIAN_EX_DRI, CardFlags::NONE),
+    (MIME_JR_TWM, CardFlags::NONE),
+    (MR_MIME_TWM, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -1656,9 +1798,8 @@ fn damage_all_own_bench(state: &mut GameState, p: PlayerId, dmg: u16) {
 // ---------------------------------------------------------------------------
 
 #[inline]
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amt);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amt: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amt)
 }
 
 fn heal_all_own(state: &mut GameState, p: PlayerId, amt: u16) {
@@ -2157,6 +2298,12 @@ fn discard_tools_opp_active(state: &mut GameState, attacker: PlayerId) -> bool {
 
 /// Put this Pokémon (and everything attached) back into its owner's hand.
 fn return_self_to_hand(state: &mut GameState, p: PlayerId, slot: SlotRef) {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_cannot_return_pokemon_to_hand)(state, p, slot))
+        .unwrap_or(false)
+    {
+        return;
+    }
     let mut s = *get_slot(state, p, slot);
     get_slot_mut(state, p, slot).reset_empty();
     while let Some(c) = s.tools.pop() {
@@ -2195,6 +2342,33 @@ fn shuffle_self_into_deck(state: &mut GameState, p: PlayerId, slot: SlotRef) {
     state
         .rng
         .shuffle(state.players[p as usize].deck.as_mut_slice());
+}
+
+/// `true` if the player's deck contains at least one card matching `filter`.
+fn deck_has_filter(state: &GameState, player: PlayerId, filter: CardFilter) -> bool {
+    state.players[player as usize]
+        .deck
+        .as_slice()
+        .iter()
+        .any(|&c| matches_card_filter(state.cards[c as usize].def_id, filter))
+}
+
+/// `true` if the player has any Tera Pokémon in play.
+fn has_tera_in_play(state: &GameState, player: PlayerId) -> bool {
+    (0..MAX_SLOTS).any(|i| {
+        SlotRef::from_index(i)
+            .map(|sref| {
+                get_slot(state, player, sref)
+                    .top_card()
+                    .map(|c| {
+                        card_def(state.cards[c as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_TERA)
+                    })
+                    .unwrap_or(false)
+            })
+            .unwrap_or(false)
+    })
 }
 
 /// Swap one of the player's Bench slots with their Active Pokémon.
@@ -3043,6 +3217,49 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        DELCATTY_TEF => get_slot(state, player, slot).ability_used_turn != state.turn,
+        FERALIGATR_TEF => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && core_max_hp(state, player, slot)
+                    .saturating_sub(get_slot(state, player, slot).damage)
+                    > 50
+        }
+        MANDIBUZZ_WHT => {
+            let opp = opponent(player);
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && state.players[opp as usize].first_empty_bench().is_some()
+                && state.players[opp as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| {
+                        matches_card_filter(
+                            state.cards[c as usize].def_id,
+                            CardFilter::BasicPokemonMaxHp(70),
+                        )
+                    })
+        }
+        PIDOVE_TEF => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && slot == SlotRef::Active
+                && core_max_hp(state, player, SlotRef::Active)
+                    .saturating_sub(get_slot(state, player, SlotRef::Active).damage)
+                    <= 30
+                && deck_has_filter(state, player, CardFilter::NameId(UNFEZANT_NAME_ID))
+        }
+        ETHANS_QUILAVA_DRI => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && deck_has_filter(state, player, CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID))
+        }
+        GENGAR_PAF => {
+            slot == SlotRef::Active
+                && get_slot(state, player, slot).ability_used_turn != state.turn
+                && state.players[player as usize].bench_count() > 0
+        }
+        SAWSBUCK_TEF => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && deck_has_filter(state, player, CardFilter::Stadium)
+        }
         MEOWSTIC_SSP => {
             opponent_has_bench(state, player)
                 && state.players[player as usize]
@@ -3198,6 +3415,98 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        DELCATTY_TEF => {
+            let turn = state.turn;
+            get_slot_mut(state, player, slot).ability_used_turn = turn;
+            state.pending.push(PendingStep::MoveEnergyAny {
+                player,
+                source: None,
+            });
+            true
+        }
+        FERALIGATR_TEF => {
+            let turn = state.turn;
+            let s = get_slot_mut(state, player, slot);
+            s.damage = s.damage.saturating_add(50);
+            s.ability_used_turn = turn;
+            s.modifiers.push(TimedModifier {
+                kind: ModifierKind::AttackDamageBonus(120),
+                expiry: Expiry::EndOfTurn {
+                    player,
+                    turns_remaining: 1,
+                },
+                source_card: def_id,
+            });
+            true
+        }
+        MANDIBUZZ_WHT => {
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::BasicPokemonMaxHp(70),
+                remaining: 1,
+                dest: OpponentHandDest::Bench,
+                allow_done: true,
+            });
+            true
+        }
+        PIDOVE_TEF => {
+            let target = state.players[player as usize]
+                .deck
+                .as_slice()
+                .iter()
+                .position(|&c| {
+                    card_def(state.cards[c as usize].def_id).name_id == UNFEZANT_NAME_ID
+                });
+            let Some(idx) = target else { return false };
+            let card = state.players[player as usize].deck.remove_at(idx).unwrap();
+            let evo_def = state.cards[card as usize].def_id;
+            let cur_turn = state.turn;
+            let s = get_slot_mut(state, player, SlotRef::Active);
+            s.pokemon_stack.push(card);
+            s.played_turn = cur_turn;
+            s.clear_on_leave_active_or_evolve();
+            s.ability_used_turn = cur_turn;
+            state.pending.push(PendingStep::RunCheckState);
+            crate::scripts::on_evolve(state, player, SlotRef::Active, evo_def);
+            state
+                .rng
+                .shuffle(state.players[player as usize].deck.as_mut_slice());
+            true
+        }
+        ETHANS_QUILAVA_DRI => {
+            if !deck_has_filter(state, player, CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID)) {
+                return false;
+            }
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID),
+                1,
+                true,
+            );
+            true
+        }
+        GENGAR_PAF => {
+            if !matches!(slot, SlotRef::Active) || state.players[player as usize].bench_count() == 0 {
+                return false;
+            }
+            get_slot_mut(state, player, SlotRef::Active).ability_used_turn = state.turn;
+            state.pending.push(PendingStep::GustSwitch {
+                chooser: player,
+                target_player: player,
+            });
+            true
+        }
+        SAWSBUCK_TEF => {
+            if !deck_has_filter(state, player, CardFilter::Stadium) {
+                return false;
+            }
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            primitives::search_deck_to_hand(state, player, CardFilter::Stadium, 1, true);
+            true
+        }
         MEOWSTIC_SSP => {
             let mut idx = None;
             for (i, &c) in state.players[player as usize].hand.as_slice().iter().enumerate() {
@@ -3411,6 +3720,82 @@ pub fn on_evolve(
 ) -> bool {
     let _ = slot;
     match def_id {
+        THIEVUL_PAR => {
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::Energy,
+                remaining: 2,
+                dest: OpponentHandDest::ShuffleIntoDeck,
+                allow_done: true,
+            });
+            true
+        }
+        LILLIES_RIBOMBEE_PRSV => {
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::BasicPokemon,
+                remaining: 8,
+                dest: OpponentHandDest::Bench,
+                allow_done: true,
+            });
+            true
+        }
+        LYCANROC_JTG => {
+            // Spike-Clad: attach up to 2 Spiky Energy from the discard to this Pokémon.
+            let mut attached = 0u8;
+            let mut i = 0usize;
+            while i < state.players[player as usize].discard.len() && attached < 2 {
+                let c = state.players[player as usize].discard.get(i).unwrap();
+                if state.cards[c as usize].def_id == SPIKY_ENERGY {
+                    let removed = state.players[player as usize].discard.remove_at(i).unwrap();
+                    get_slot_mut(state, player, slot).energies.push(removed);
+                    attached += 1;
+                } else {
+                    i += 1;
+                }
+            }
+            attached > 0
+        }
+        ARVENS_GREEDENT_DRI => {
+            // Greedy Order: recover up to 2 Arven's Sandwich from the discard.
+            primitives::recover_from_discard_to_hand(
+                state,
+                player,
+                CardFilter::NameId(ARVENS_SANDWICH_NAME_ID),
+                2,
+                true,
+            );
+            true
+        }
+        WHIMSICOTT_TEF => {
+            // Wafting Heal: heal all damage from the Active {G} Pokémon, then
+            // discard all Energy from it if any damage was healed.
+            let active_is_grass = get_slot(state, player, SlotRef::Active)
+                .top_card()
+                .map(|c| card_def(state.cards[c as usize].def_id).energy_type == EnergyType::Grass)
+                .unwrap_or(false);
+            if !active_is_grass {
+                return false;
+            }
+            let healed = heal_slot(state, player, SlotRef::Active, u16::MAX);
+            if healed > 0 {
+                let n = state.players[player as usize].active.energies.len();
+                for _ in 0..n {
+                    let e = state.players[player as usize].active.energies.pop().unwrap();
+                    state.players[player as usize].discard.push(e);
+                }
+            }
+            healed > 0
+        }
+        NOCTOWL_SCR => {
+            if !has_tera_in_play(state, player)
+                || !deck_has_filter(state, player, CardFilter::Trainer)
+            {
+                return false;
+            }
+            primitives::search_deck_to_hand(state, player, CardFilter::Trainer, 2, true);
+            true
+        }
         ARCHALUDON_EX_SSP => {
             primitives::accelerate_energy_from_discard(
                 state,
@@ -3462,6 +3847,25 @@ pub fn on_bench(
 ) -> bool {
     let _ = slot;
     match def_id {
+        DRILBUR_TEF => {
+            if deck_has_filter(
+                state,
+                player,
+                CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+            ) {
+                state.pending.push(PendingStep::SearchDeck {
+                    player,
+                    filter: CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+                    remaining: 3,
+                    dest: SearchDest::Discard,
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+                true
+            } else {
+                false
+            }
+        }
         INDEEDEE_SSP => {
             heal_slot(state, player, SlotRef::Active, 30);
             clear_conditions(state, player);
@@ -3470,6 +3874,7 @@ pub fn on_bench(
         _ => false,
     }
 }
+
 pub fn execute_attack(
     state: &mut GameState,
     attacker: PlayerId,
@@ -3478,6 +3883,584 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Team Rocket's Persian ex (DRI 116) Haughty Order: reveal the top 10 of
+        // the opponent's deck, choose a Pokémon's attack there and use it, then
+        // shuffle those cards back.
+        (ROCKETS_PERSIAN_EX_DRI, 0) => {
+            let opp = opponent(attacker);
+            state.step_ctx.top_deck_selected.clear();
+            let n = state.players[opp as usize].deck.len().min(10);
+            for _ in 0..n {
+                let c = state.players[opp as usize].deck.pop().unwrap();
+                state.step_ctx.top_deck_selected.push(c);
+            }
+            state.pending.push(PendingStep::ChooseRevealedAttack {
+                player: attacker,
+            });
+            true
+        }
+        // Mime Jr. (TWM 30) Mimed Games: the opponent chooses an attack from one
+        // of their Pokémon in play; auto-pick the Active's attack.
+        (MIME_JR_TWM, 0) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                let n = card_def(source).attacks.len();
+                if n > 0 {
+                    let idx = state.rng.gen_range(n);
+                    state.pending.push(PendingStep::ExecuteCopiedAttack {
+                        attacker,
+                        source_def: source,
+                        attack_idx: idx as u8,
+                    });
+                }
+            }
+            true
+        }
+        // Mr. Mime (TWM 64) Look-Alike Show: reveal the opponent's hand and use
+        // the effect of a Supporter found there.
+        (MR_MIME_TWM, 0) => {
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            let opp = opponent(attacker);
+            let supp = state.players[opp as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .find(|&&c| {
+                    card_def(state.cards[c as usize].def_id).trainer_kind
+                        == Some(ct_core::types::TrainerKind::Supporter)
+                })
+                .copied();
+            if let Some(c) = supp {
+                let sid = state.cards[c as usize].def_id;
+                if let Some(h) = ct_core::cards::script_hooks() {
+                    (h.play_trainer)(state, attacker, sid);
+                }
+            }
+            true
+        }
+        // Eevee (SFA 50): search up to 3 Basic Energy of different types.
+        (EEVEE_SFA, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.step_ctx.top_deck_selected.clear();
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::BasicEnergy,
+                    remaining: 3,
+                    dest: SearchDest::HandDistinctEnergy,
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
+        // Team Rocket's Blipbug: look at one of the opponent's face-down Prizes.
+        (ROCKETS_BLIPBUG_DRI, 0) => {
+            state.pending.push(PendingStep::LookAtOpponentPrize {
+                player: attacker,
+            });
+            true
+        }
+        // Espurr / Pidove: reveal the opponent's hand.
+        (ESPURR_SSP, 0) | (PIDOVE_BLK, 0) => {
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            true
+        }
+        // Yanma: 20 damage and reveal the opponent's hand.
+        (YANMA_PRSV, 0) => {
+            hit(state, attacker, 20);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            true
+        }
+        // Pangoro (DRI 118) Torment: lock one of the Defending Pokémon's attacks.
+        (PANGORO_DRI, 0) => {
+            hit(state, attacker, 30);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
+        // Illumise (TWM 10) Slowing Perfume: bounce one of the opponent's
+        // Benched Pokémon and all attached cards into their deck.
+        (ILLUMISE_TWM, 0) => {
+            let opp = opponent(attacker);
+            let b = (1..MAX_SLOTS).find(|&i| {
+                !get_slot(state, opp, SlotRef::from_index(i).unwrap()).is_empty()
+            });
+            if let Some(i) = b {
+                let sref = SlotRef::from_index(i).unwrap();
+                let mut cards = [0u8; 32];
+                let mut n = 0usize;
+                {
+                    let slot = get_slot_mut(state, opp, sref);
+                    while let Some(c) = slot.pokemon_stack.pop() {
+                        cards[n] = c;
+                        n += 1;
+                    }
+                    while let Some(c) = slot.energies.pop() {
+                        cards[n] = c;
+                        n += 1;
+                    }
+                    while let Some(c) = slot.tools.pop() {
+                        cards[n] = c;
+                        n += 1;
+                    }
+                    *slot = PokemonSlot::empty();
+                }
+                for &c in &cards[..n] {
+                    state.players[opp as usize].deck.push(c);
+                }
+                state.rng.shuffle(state.players[opp as usize].deck.as_mut_slice());
+            }
+            true
+        }
+        // Hypno (TWM 85) Daydream: attaching Energy to the Defending Pokémon
+        // ends the opponent's turn.
+        (HYPNO_TWM, 0) => {
+            hit(state, attacker, 80);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::EnergyAttachEndsTurnNextTurn,
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Sableye (PAF 29) Damage Collection: move counters from the opponent's
+        // Bench to their Active.
+        (SABLEYE_PAF, 1) => {
+            state.pending.push(PendingStep::MoveCountersToActive {
+                player: attacker,
+            });
+            true
+        }
+        // Clefable / Zoroark: copy one of the opponent's Active attacks.
+        (CLEFABLE_TWM, 0) | (ZOROARK_TWM, 1) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttack {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
+        // Mimikyu: copy an attack of the opponent's Active Tera Pokémon.
+        (MIMIKYU_PRE, 0) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                if card_def(source).flags.contains(CardFlags::IS_TERA) {
+                    state.pending.push(PendingStep::ChooseAttack {
+                        player: attacker,
+                        source_def: source,
+                    });
+                }
+            }
+            true
+        }
+        // Sudowoodo: flip a coin; on heads copy the opponent's Active attack.
+        (SUDOWOODO_DRI, 1) => {
+            if state.rng.flip_coin() {
+                if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                    let source = state.cards[top as usize].def_id;
+                    state.pending.push(PendingStep::ChooseAttack {
+                        player: attacker,
+                        source_def: source,
+                    });
+                }
+            }
+            true
+        }
+        // Slowking: discard the top card; if it is a non-Rule-Box Pokémon,
+        // copy one of its attacks.
+        (SLOWKING_SSP, 0) => {
+            if let Some(card) = state.players[attacker as usize].deck.pop() {
+                state.players[attacker as usize].discard.push(card);
+                let def = card_def(state.cards[card as usize].def_id);
+                if def.kind == CardKind::Pokemon
+                    && !def.flags.contains(CardFlags::IS_RULE_BOX)
+                {
+                    state.pending.push(PendingStep::ChooseAttack {
+                        player: attacker,
+                        source_def: def.id,
+                    });
+                }
+            }
+            true
+        }
+        // Watchog (TEF 152) Focus Energy: Hyper Fang's base damage is 240
+        // during your next turn.
+        (WATCHOG_TEF, 0) => {
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::AttackBaseDamageOverride {
+                        attack_idx: 1,
+                        amount: 240,
+                    },
+                    expiry: Expiry::EndOfTurn {
+                        player: attacker,
+                        turns_remaining: 2,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Watchog (TEF 152) Hyper Fang: 240 base damage if Focus Energy was used.
+        (WATCHOG_TEF, 1) => {
+            let boosted = get_slot(state, attacker, SlotRef::Active)
+                .modifiers
+                .as_slice()
+                .iter()
+                .any(|m| {
+                    matches!(
+                        m.kind,
+                        ModifierKind::AttackBaseDamageOverride {
+                            attack_idx: 1,
+                            amount: 240
+                        }
+                    )
+                });
+            if state.rng.flip_coin() {
+                hit(state, attacker, if boosted { 240 } else { 80 });
+            }
+            true
+        }
+        // Exeggcute (SCR 1): evolve this Pokémon with a card from the deck.
+        (EXEGGCUTE_SCR, 0) => {
+            let name_id = card_def(def_id).name_id;
+            if deck_has_filter(state, attacker, CardFilter::EvolvesFrom(name_id)) {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::EvolvesFrom(name_id),
+                    remaining: 1,
+                    dest: SearchDest::EvolveOnto {
+                        slot: SlotRef::Active,
+                    },
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
+        // Inkay (PAR 73): look at the top of the opponent's deck, then they may
+        // shuffle it.
+        (INKAY_PAR, 0) => {
+            state.pending.push(PendingStep::ShuffleOwnerDeck {
+                player: attacker,
+                owner: opponent(attacker),
+            });
+            true
+        }
+        // Alcremie (SCR 65) Colorful Confection: search up to 5 Pokémon sharing
+        // a type with a Basic Energy attached to this Pokémon.
+        (ALCREMIE_SCR, 0) => {
+            let active = get_slot(state, attacker, SlotRef::Active);
+            let etype = active.energies.as_slice().iter().find_map(|&c| {
+                let def = card_def(state.cards[c as usize].def_id);
+                if def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                    Some(def.energy_type)
+                } else {
+                    None
+                }
+            });
+            if let Some(et) = etype {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::PokemonOfType(et),
+                    remaining: 5,
+                    dest: SearchDest::Hand,
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
+        // Zamazenta (DRI 146) Strong Bash: 70 damage + reflect next turn.
+        (ZAMAZENTA_DRI, 0) => {
+            hit(state, attacker, 70);
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::ReflectDamageNextTurn,
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Oranguru (SSP 156): the Defending Pokémon's Weakness becomes Colorless
+        // until the end of your next turn.
+        (ORANGURU_SSP, 0) => {
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::WeaknessToColorlessNextTurn,
+                    expiry: Expiry::EndOfTurn {
+                        player: attacker,
+                        turns_remaining: 2,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Dottler (DRI 88) / Gothorita (WHT 42): reorder the top 5 of the
+        // opponent's deck.
+        (DOTTLER_PRSV, 0) | (GOTHORITA_WHT, 0) => {
+            let opp = opponent(attacker);
+            let len = state.players[opp as usize].deck.len();
+            if len > 0 {
+                state.step_ctx.top_deck_selected.clear();
+                state.pending.push(PendingStep::ReorderTopDeck {
+                    player: attacker,
+                    owner: opp,
+                    count: len.min(5) as u8,
+                });
+            }
+            true
+        }
+        // Chinchou (PAF 20) Shine On: look at the top card, may put it on the bottom.
+        (CHINCHOU_PAF, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.pending.push(PendingStep::TopCardToBottom {
+                    player: attacker,
+                    owner: attacker,
+                });
+            }
+            true
+        }
+        // Dialga (SSP 135) Time Manipulation: search 2 cards and put them on
+        // top of the deck in any order.
+        (DIALGA_SSP, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.step_ctx.top_deck_selected.clear();
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 2,
+                    dest: SearchDest::TopDeck,
+                    allow_fail_to_find: true,
+                    shuffle_after: false,
+                });
+            }
+            true
+        }
+        // Weezing (JTG 92) Crazy Blast: +120 if Pervasive Gas was used last turn.
+        (WEEZING_JTG, 1) => {
+            let s = get_slot(state, attacker, SlotRef::Active);
+            let boosted = s.last_attack == 0 && s.last_attack_turn < state.turn;
+            hit(state, attacker, if boosted { 170 } else { 50 });
+            true
+        }
+        // Grapploct (PAF 52) Slow-Acting Syncope: KO at the end of the
+        // opponent's next turn.
+        (GRAPPLOCT_PAF, 0) => {
+            hit(state, attacker, 30);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedKoNextTurn,
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Pinsir (TWM 3) Slow Crunch: discard all Energy, delayed KO.
+        (PINSIR_TWM, 0) => {
+            let n = state.players[attacker as usize].active.energies.len();
+            for _ in 0..n {
+                let e = state.players[attacker as usize].active.energies.pop().unwrap();
+                state.players[attacker as usize].discard.push(e);
+            }
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedKoNextTurn,
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Glaceon (TWM 54 / PR-SV 171) Permeating Chill: 9 counters next turn.
+        (GLACEON_TWM, 0) | (GLACEON_PRSV, 0) => {
+            hit(state, attacker, 30);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedCountersNextTurn(9),
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Team Rocket's Grimer (DRI 123) Corrosive Sludge: discard the Defending
+        // Pokémon at the end of the opponent's next turn.
+        (TEAM_ROCKETS_GRIMER_DRI, 0) => {
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::DelayedKoNextTurn,
+                    expiry: Expiry::WhileActive,
+                    source_card: def_id,
+                });
+            true
+        }
+        // Ribombee (TEF 76) Plentiful Pollen: +2 Prizes if the Defending
+        // Pokémon is KO'd during your next turn.
+        (RIBOMBEE_TEF, 0) => {
+            hit(state, attacker, 30);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::PrizeBonusNextTurn(2),
+                    expiry: Expiry::EndOfTurn {
+                        player: attacker,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Miraidon (SSP 69) C.O.D.E.: Protect: 40 damage + Future shield next turn.
+        (MIRAIDON_SSP, 0) => {
+            hit(state, attacker, 40);
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::PreventFutureDamageFromExNextTurn,
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Lickitung (TEF 124) Tongue Pull: put up to 2 Basic Pokémon from the
+        // opponent's hand onto their Bench.
+        (LICKITUNG_TEF, 0) => {
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player: attacker,
+                filter: CardFilter::BasicPokemon,
+                remaining: 2,
+                dest: OpponentHandDest::Bench,
+                allow_done: true,
+            });
+            true
+        }
+        // Electivire (SCR 47) Unleash Lightning: your Pokémon can't attack next turn.
+        (ELECTIVIRE_SCR, 1) => {
+            hit(state, attacker, 220);
+            state.players[attacker as usize]
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::CannotAttackNextTurn,
+                    expiry: Expiry::EndOfTurn {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Walrein (SSP 45) Frigid Fangs: Pokémon with <=2 Energy can't attack next turn.
+        (WALREIN_SSP, 0) => {
+            hit(state, attacker, 60);
+            state.players[defender as usize]
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::CannotAttackWithEnergyAtMostNextTurn(2),
+                    expiry: Expiry::EndOfTurn {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Rillaboom (TWM 16) Drum Beating: Defending attacks and retreat cost more.
+        (RILLABOOM_TWM, 0) => {
+            hit(state, attacker, 60);
+            let slot = get_slot_mut(state, defender, SlotRef::Active);
+            slot.modifiers.push(TimedModifier {
+                kind: ModifierKind::AttackCostSurchargeNextTurn(1),
+                expiry: Expiry::UntilLeaveActiveOrEvolve {
+                    player: defender,
+                    turns_remaining: 1,
+                },
+                source_card: def_id,
+            });
+            slot.modifiers.push(TimedModifier {
+                kind: ModifierKind::RetreatCostBonusNextTurn(1),
+                expiry: Expiry::UntilLeaveActiveOrEvolve {
+                    player: defender,
+                    turns_remaining: 1,
+                },
+                source_card: def_id,
+            });
+            true
+        }
+        // Eevee (TWM 135) Ascension: search the evolution and evolve this Pokémon.
+        (EEVEE_TWM, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: SearchDest::EvolveOnto {
+                        slot: SlotRef::Active,
+                    },
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
+        // Vivillon (SSP 7) Evo-Powder: evolve each of your Benched Pokémon.
+        (VIVILLON_SSP, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                for b in (0..MAX_BENCH).rev() {
+                    if !get_slot(state, attacker, SlotRef::Bench(b as u8)).is_empty() {
+                        state.pending.push(PendingStep::SearchDeck {
+                            player: attacker,
+                            filter: CardFilter::Any,
+                            remaining: 1,
+                            dest: SearchDest::EvolveOnto {
+                                slot: SlotRef::Bench(b as u8),
+                            },
+                            allow_fail_to_find: true,
+                            shuffle_after: true,
+                        });
+                    }
+                }
+            }
+            true
+        }
+        // Harden: during the opponent's next turn, prevent attack damage at
+        // or below the threshold.
+        (METAPOD_JTG, 0) | (ROGGENROLA_WHT, 0) => {
+            let max = if def_id == METAPOD_JTG { 60 } else { 40 };
+            get_slot_mut(state, attacker, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::PreventAttackDamageAtMostNextTurn(max),
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
 (SMOOCHUM_SSP, 0) => {
             primitives::search_deck_and_attach(state, attacker, CardFilter::BasicEnergyOfType(EnergyType::Psychic), SlotFilter::BenchOnly, 2, true);
             true
@@ -5702,6 +6685,24 @@ pub fn query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, bonus:
             }
         }
         bonus = bonus.saturating_add(cnt * 30);
+    }
+    // Miltank (PAR 147) Lively Tackle: +90 if this Pokémon was healed this turn.
+    if atk_id == MILTANK_PAR
+        && get_slot(state, attacker, SlotRef::Active).healed_turn == state.turn
+    {
+        bonus = bonus.saturating_add(90);
+    }
+    // Ethan's Typhlosion (DRI 34): +60 per Ethan's Adventure in the discard pile.
+    if atk_id == ETHANS_TYPHLOSION_DRI {
+        let n = state.players[attacker as usize]
+            .discard
+            .as_slice()
+            .iter()
+            .filter(|&&c| {
+                card_def(state.cards[c as usize].def_id).name_id == ETHANS_ADVENTURE_NAME_ID
+            })
+            .count() as i16;
+        bonus = bonus.saturating_add(n.saturating_mul(60));
     }
     // Hop's Snorlax (JTG 117 / SVP 184) Extra Helpings: +30 (non-stacking) for Hop's Pokémon.
     if is_hops_pokemon(atk_id)

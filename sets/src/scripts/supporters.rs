@@ -9,7 +9,7 @@ use ct_core::effect::{get_slot, get_slot_mut, matches_card_filter, matches_slot_
 use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::GameState;
 use ct_core::types::{
-    CardDefId, CardFlags, EnergyType, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions, opponent,
+    CardDefId, CardFlags, CardKind, EnergyType, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions, opponent,
 };
 
 use crate::generated_cards::NUM_STANDARD_CARDS;
@@ -46,6 +46,8 @@ const CARD_XEROSICS_MACHINATIONS: CardDefId = 1387;
 const CARD_LACEY: CardDefId = 1522;
 const CARD_CLEMONTS_QUICK_WIT: CardDefId = 1692;
 const CARD_DRASNA: CardDefId = 1698;
+const CARD_AMARYS: CardDefId = 1764;
+const CARD_TYME: CardDefId = 1715;
 const CARD_SURFER: CardDefId = 1712;
 const CARD_FRIENDS_IN_PALDEA: CardDefId = 1766;
 const CARD_LARRYS_SKILL: CardDefId = 1768;
@@ -59,7 +61,7 @@ const CARD_HARLEQUIN: CardDefId = 2271;
 const CARD_PICNICKER: CardDefId = 2318;
 const CARD_CIPHERMANIACS_CODEBREAKING: CardDefId = 1140;
 
-const SCRIPTED_SUPPORTERS: [CardDefId; 41] = [
+const SCRIPTED_SUPPORTERS: [CardDefId; 43] = [
     CARD_DAISYS_HELP,
     CARD_KATY,
     CARD_MIRIAM,
@@ -101,6 +103,8 @@ const SCRIPTED_SUPPORTERS: [CardDefId; 41] = [
     CARD_HARLEQUIN,
     CARD_PICNICKER,
     CARD_CIPHERMANIACS_CODEBREAKING,
+    CARD_AMARYS,
+    CARD_TYME,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -327,6 +331,9 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
 
         CARD_XEROSICS_MACHINATIONS => Some(opp.hand.len() > 3),
 
+        CARD_TYME => Some(pl.hand.as_slice().iter().any(|&c| {
+            card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon
+        })),
         _ => None,
     }
 }
@@ -336,6 +343,31 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
     match def_id {
         CARD_DAISYS_HELP => {
             primitives::draw_cards(state, player, 2);
+            true
+        }
+        CARD_TYME => {
+            let pos = state.players[player as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .position(|&c| {
+                    card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon
+                });
+            if let Some(p) = pos {
+                let c = state.players[player as usize].hand.get(p).unwrap();
+                let hp = card_def(state.cards[c as usize].def_id).hp;
+                let guess = state.rng.gen_range(351) as u16;
+                if guess == hp {
+                    primitives::draw_cards(state, opponent(player), 4);
+                } else {
+                    primitives::draw_cards(state, player, 4);
+                }
+            }
+            true
+        }
+        CARD_AMARYS => {
+            // Draw 4; the end-of-turn hand discard is handled by `on_end_turn`.
+            primitives::draw_cards(state, player, 4);
             true
         }
         CARD_NEMONA | CARD_FRIENDS_IN_PALDEA | CARD_CHEREN => {

@@ -32,6 +32,34 @@ pub enum Expiry {
 pub enum ModifierKind {
     DamageReductionNextTurn(u16),
     PreventAttackDamageNextTurn,
+    /// During the opponent's next turn, prevent attack damage at or below this amount.
+    PreventAttackDamageAtMostNextTurn(u16),
+    /// Player cannot attack during the opponent's next turn.
+    CannotAttackNextTurn,
+    /// Player's Pokémon with at most this many Energy cannot attack next turn.
+    CannotAttackWithEnergyAtMostNextTurn(u8),
+    /// Attacks used by this Pokémon cost this many more Colorless next turn.
+    AttackCostSurchargeNextTurn(u8),
+    /// This Pokémon's Retreat Cost is higher next turn.
+    RetreatCostBonusNextTurn(u8),
+    /// Prevent attack damage to your Future Pokémon from Pokémon ex next turn.
+    PreventFutureDamageFromExNextTurn,
+    /// Take this many extra Prize cards if this Pokémon is KO'd next turn.
+    PrizeBonusNextTurn(u8),
+    /// At the end of this Pokémon's owner's next turn, it is Knocked Out.
+    DelayedKoNextTurn,
+    /// At the end of this Pokémon's owner's next turn, place N counters on it.
+    DelayedCountersNextTurn(u8),
+    /// When damaged by an attack next turn, reflect the damage onto the attacker.
+    ReflectDamageNextTurn,
+    /// This Pokémon's Weakness is Colorless until the end of the attacker's next turn.
+    WeaknessToColorlessNextTurn,
+    /// Override the base damage of one of this Pokémon's attacks.
+    AttackBaseDamageOverride { attack_idx: u8, amount: u16 },
+    /// Attaching an Energy from hand to this Pokémon ends the turn.
+    EnergyAttachEndsTurnNextTurn,
+    /// This Pokémon cannot use the given attack during the next turn.
+    AttackLockedNextTurn { attack_idx: u8 },
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,
@@ -175,6 +203,15 @@ pub struct PokemonSlot {
     pub burn_damage: u16,
     pub played_turn: u16,
     pub ability_used_turn: u16,
+    /// Turn on which this Pokémon was last healed (Miltank / Maractus conditions).
+    #[serde(default)]
+    pub healed_turn: u16,
+    /// Last attack index used by this Pokémon (`0xFF` = none).
+    #[serde(default)]
+    pub last_attack: u8,
+    /// Turn of that last attack.
+    #[serde(default)]
+    pub last_attack_turn: u16,
     pub modifiers: ModList<12>,
 }
 
@@ -196,6 +233,9 @@ impl PokemonSlot {
             burn_damage: 20,
             played_turn: 0,
             ability_used_turn: 0,
+            healed_turn: 0,
+            last_attack: 0xFF,
+            last_attack_turn: 0,
             modifiers: ModList::new(),
         }
     }
@@ -215,6 +255,9 @@ impl PokemonSlot {
         self.conditions.clear();
         self.poison_damage = 10;
         self.burn_damage = 20;
+        // "Healed this turn" is a property of the Pokémon that was healed; it
+        // must not carry over to an evolution or a replacement.
+        self.healed_turn = 0;
         self.modifiers.retain(|m| {
             !matches!(
                 m.expiry,
@@ -250,12 +293,29 @@ pub struct PlayerState {
     pub modifiers: ModList<16>,
     #[serde(default)]
     pub knowledge: PlayerKnowledge,
+    /// Turn on which this player last revealed the opponent's hand (`u16::MAX` = never).
+    #[serde(default = "default_never_turn")]
+    pub revealed_opp_hand_turn: u16,
+    /// Opponent Prize slot index last revealed (`0xFF` = none).
+    #[serde(default = "default_revealed_prize")]
+    pub revealed_opp_prize: u8,
+    /// Turn of that Prize reveal (`u16::MAX` = never).
+    #[serde(default = "default_never_turn")]
+    pub revealed_opp_prize_turn: u16,
 }
 
 impl Default for PlayerState {
     fn default() -> Self {
         Self::new()
     }
+}
+
+const fn default_revealed_prize() -> u8 {
+    0xFF
+}
+
+const fn default_never_turn() -> u16 {
+    u16::MAX
 }
 
 impl PlayerState {
@@ -283,6 +343,9 @@ impl PlayerState {
             mulligans: 0,
             modifiers: ModList::new(),
             knowledge: PlayerKnowledge::new(),
+            revealed_opp_hand_turn: u16::MAX,
+            revealed_opp_prize: 0xFF,
+            revealed_opp_prize_turn: u16::MAX,
         }
     }
 
@@ -371,4 +434,13 @@ pub struct GameState {
     pub ability_lock_counter: u32,
     #[serde(default)]
     pub event_log: EventLog,
+    /// Player who declared the attack currently resolving (KO prize context).
+    #[serde(default)]
+    pub last_attacker: Option<PlayerId>,
+    /// One-shot Prize delta queued by an `on_before_ko` trigger.
+    #[serde(default)]
+    pub pending_prize_bonus: i8,
+    /// Festival Lead: the first attack KO'd the opponent; grant a second attack.
+    #[serde(default)]
+    pub extra_attack_pending: bool,
 }

@@ -43,6 +43,20 @@ const CARD_WALLYS_COMPASSION: CardDefId = 2497;
 const CARD_BLOWTORCH: CardDefId = 2583;
 
 // ---------------------------------------------------------------------------
+// DLR — Delta Reign
+// ---------------------------------------------------------------------------
+pub const CARD_CUSTOM_VEST: CardDefId = 3057;
+const CARD_GRISHAM: CardDefId = 3058;
+pub const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
+pub const CARD_LEGENDARY_SUMMIT: CardDefId = 3060;
+pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
+const CARD_TASTY_RICE_BALL: CardDefId = 3063;
+pub const CARD_AARUNE: CardDefId = 3055;
+pub const CARD_ADVENTURE_LANTERN: CardDefId = 3056;
+pub const CARD_TATE_AND_LIZA: CardDefId = 3064;
+pub const CARD_ZINNIAS_TRUST: CardDefId = 3065;
+
+// ---------------------------------------------------------------------------
 // PFL — Phantasmal Flames
 // ---------------------------------------------------------------------------
 const CARD_DAWN: CardDefId = 2584;
@@ -224,6 +238,25 @@ const SCRIPTED: [CardDefId; 66] = [
     CARD_CELEBRATORY_FANFARE,
 ];
 
+const DLR_SCRIPTED: [CardDefId; 10] = [
+    CARD_CUSTOM_VEST,
+    CARD_GRISHAM,
+    CARD_LEGENDARY_PYRODUCT,
+    CARD_LEGENDARY_SUMMIT,
+    CARD_LEGENDARY_TRENCH,
+    CARD_TASTY_RICE_BALL,
+    CARD_AARUNE,
+    CARD_ADVENTURE_LANTERN,
+    CARD_TATE_AND_LIZA,
+    CARD_ZINNIAS_TRUST,
+];
+
+const DLR_PASSIVE_STADIUMS: [CardDefId; 3] = [
+    CARD_LEGENDARY_PYRODUCT,
+    CARD_LEGENDARY_SUMMIT,
+    CARD_LEGENDARY_TRENCH,
+];
+
 const SCRIPTED_STADIUMS: [CardDefId; 7] = [
     CARD_MYSTERY_GARDEN,
     CARD_SURFING_BEACH,
@@ -247,6 +280,19 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         let id = SCRIPTED[i];
         cards[id as usize].script = id;
         i += 1;
+    }
+
+    let mut d = 0;
+    while d < DLR_SCRIPTED.len() {
+        let id = DLR_SCRIPTED[d];
+        cards[id as usize].script = id;
+        d += 1;
+    }
+    let mut ds = 0;
+    while ds < DLR_PASSIVE_STADIUMS.len() {
+        let id = DLR_PASSIVE_STADIUMS[ds];
+        cards[id as usize].zones = ZoneMask::STADIUM;
+        ds += 1;
     }
 
     // Fossil Items are played as 60-HP Basic {C} Pokémon onto the Bench.
@@ -807,9 +853,8 @@ fn discard_tool_from_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef,
     }
 }
 
-fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) {
-    let s = get_slot_mut(state, owner, slot);
-    s.damage = s.damage.saturating_sub(amount);
+fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
+    ct_core::effect::heal_slot(state, owner, slot, amount)
 }
 
 /// Swap `player`'s Active with the given Bench slot (leaving-Active effects applied).
@@ -874,6 +919,14 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
             hand_count_matching(state, player, is_basic_fire_energy) > 0
                 && (state.stadium.is_some() || opp_board_has_tool_or_special(state, opp_id)),
         ),
+
+        // ---------------- DLR ----------------
+        CARD_AARUNE => Some(!pl.deck.is_empty()),
+        CARD_TATE_AND_LIZA => Some(!pl.deck.is_empty()),
+        CARD_ZINNIAS_TRUST => Some(pl.bench_count() > 0),
+        CARD_ADVENTURE_LANTERN => Some(!pl.deck.is_empty()),
+        CARD_GRISHAM => Some(true),
+        CARD_TASTY_RICE_BALL => Some(pl.active.damage > 0),
 
         // ---------------- PFL ----------------
         CARD_DAWN => Some(
@@ -1435,6 +1488,99 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
 
+        // ---------------- DLR ----------------
+        CARD_ZINNIAS_TRUST => {
+            let b = (0..5).find(|&i| !state.players[player as usize].bench[i].is_empty());
+            if let Some(b) = b {
+                let mut old = state.players[player as usize].active;
+                old.clear_on_leave_active_or_evolve();
+                let new_active = state.players[player as usize].bench[b];
+                state.players[player as usize].active = new_active;
+                state.players[player as usize].bench[b] = old;
+                if let Some(e) = state.players[player as usize].bench[b].energies.pop() {
+                    state.players[player as usize].active.energies.push(e);
+                }
+                if let Some(h) = ct_core::cards::script_hooks() {
+                    (h.on_switch)(
+                        state,
+                        player,
+                        SlotRef::Active,
+                        SlotRef::Bench(b as u8),
+                    );
+                }
+                state.pending.push(PendingStep::RunCheckState);
+            }
+            true
+        }
+        CARD_TATE_AND_LIZA => {
+            primitives::draw_cards(state, player, 2);
+            let legendary = matches!(
+                state.stadium,
+                Some((_, st)) if card_def(state.cards[st as usize].def_id)
+                    .name
+                    .contains("Legendary")
+            );
+            if legendary {
+                if let Some(card) = state.players[player as usize].playing_trainer.take() {
+                    state.players[player as usize].hand.push(card);
+                }
+            }
+            true
+        }
+        CARD_AARUNE => {
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::SupporterOrStadium,
+                3,
+                true,
+            );
+            true
+        }
+        CARD_ADVENTURE_LANTERN => {
+            // Search one Basic {R} and one Basic {L} Energy (two sequential searches).
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                1,
+                true,
+            );
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                1,
+                true,
+            );
+            true
+        }
+        CARD_GRISHAM => {
+            // Heal 50 from all Pokémon in play (both sides).
+            for p in 0..2u8 {
+                for slot_i in 0..MAX_SLOTS {
+                    if let Some(sref) = SlotRef::from_index(slot_i) {
+                        heal_slot(state, p, sref, 50);
+                    }
+                }
+            }
+            true
+        }
+        CARD_TASTY_RICE_BALL => {
+            // 30 + 30 per other copy in the discard pile. The played copy is
+            // already in the discard pile, so exclude it.
+            let copies = state.players[player as usize]
+                .discard
+                .as_slice()
+                .iter()
+                .filter(|&&c| state.cards[c as usize].def_id == CARD_TASTY_RICE_BALL)
+                .count()
+                .saturating_sub(1);
+            let amount = 30u16.saturating_add(30u16.saturating_mul(copies as u16));
+            heal_slot(state, player, SlotRef::Active, amount);
+            true
+        }
+
         _ => false,
     }
 }
@@ -1628,6 +1774,17 @@ pub fn query_incoming_damage(
     let Some(def) = top_def(state, target_owner, target_slot) else {
         return Some(damage);
     };
+
+    // Custom Vest: a non-Mega Evolution Pokémon takes 60 less from opponent
+    // Mega Evolution Pokémon ex attacks.
+    if slot_has_tool(state, target_owner, target_slot, CARD_CUSTOM_VEST)
+        && !is_mega_ex(def)
+        && top_def(state, attacker, SlotRef::Active)
+            .map(is_mega_ex)
+            .unwrap_or(false)
+    {
+        damage = damage.saturating_sub(60);
+    }
 
     // Acerola's Mischief: the marked Pokémon ignores damage from opponent Pokémon ex.
     let acerola_marked = get_slot(state, target_owner, target_slot)

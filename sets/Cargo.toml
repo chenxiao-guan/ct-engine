@@ -1,6 +1,6 @@
 [package]
 name = "ct-sets"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 description = "Standard format card database, pure-data effect primitives, and meta decklists for ct-engine"

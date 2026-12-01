@@ -421,6 +421,32 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::DiscardBenchToLimit { .. } => "discard_bench_to_limit",
         PendingStep::ChoosePrizes { .. } => "choose_prizes",
         PendingStep::PromoteActive { .. } => "promote_active",
+        PendingStep::ChooseOpponentHandCard { .. } => "choose_opponent_hand_card",
+        PendingStep::ReorderTopDeck { .. } => "reorder_top_deck",
+        PendingStep::TopCardToBottom { .. } => "top_card_to_bottom",
+        PendingStep::ShuffleOwnerDeck { .. } => "shuffle_owner_deck",
+        PendingStep::ChooseAttack { .. } => "choose_attack",
+        PendingStep::MoveCountersToActive { .. } => "move_counters_to_active",
+        PendingStep::ChooseAttackLock { .. } => "choose_attack_lock",
+        PendingStep::EvolveFromDeckChoose { .. } => "evolve_from_deck_choose",
+        PendingStep::MoveEnergyAny { .. } => "move_energy_any",
+        PendingStep::LookAtOpponentPrize { .. } => "look_at_opponent_prize",
+        PendingStep::ChooseRevealedAttack { .. } => "choose_revealed_attack",
+        PendingStep::ChooseRevealedAttackIndex { .. } => "choose_revealed_attack_index",
+        PendingStep::ExecuteCopiedAttack { .. } => "execute_copied_attack",
+        PendingStep::ChooseOpponentHandCard { .. } => "choose_opponent_hand_card",
+        PendingStep::ReorderTopDeck { .. } => "reorder_top_deck",
+        PendingStep::TopCardToBottom { .. } => "top_card_to_bottom",
+        PendingStep::ShuffleOwnerDeck { .. } => "shuffle_owner_deck",
+        PendingStep::ChooseAttack { .. } => "choose_attack",
+        PendingStep::MoveCountersToActive { .. } => "move_counters_to_active",
+        PendingStep::ChooseAttackLock { .. } => "choose_attack_lock",
+        PendingStep::EvolveFromDeckChoose { .. } => "evolve_from_deck_choose",
+        PendingStep::MoveEnergyAny { .. } => "move_energy_any",
+        PendingStep::LookAtOpponentPrize { .. } => "look_at_opponent_prize",
+        PendingStep::ChooseRevealedAttack { .. } => "choose_revealed_attack",
+        PendingStep::ChooseRevealedAttackIndex { .. } => "choose_revealed_attack_index",
+        PendingStep::ExecuteCopiedAttack { .. } => "execute_copied_attack",
         PendingStep::RunCheckState => "run_check_state",
         PendingStep::FinishEndTurn => "finish_end_turn",
     }
@@ -467,6 +493,19 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::DiscardRetreatEnergy { remaining, .. } => (Some(remaining), None),
         PendingStep::DiscardBenchToLimit { target_limit, .. } => (None, Some(target_limit)),
         PendingStep::ChoosePrizes { remaining, .. } => (Some(remaining), None),
+        PendingStep::ChooseOpponentHandCard { remaining, .. } => (Some(remaining), None),
+        PendingStep::ReorderTopDeck { count, .. } => (None, Some(count)),
+        PendingStep::EvolveFromDeckChoose { remaining, .. } => (Some(remaining), None),
+        PendingStep::TopCardToBottom { .. }
+        | PendingStep::ShuffleOwnerDeck { .. }
+        | PendingStep::ChooseAttack { .. }
+        | PendingStep::MoveCountersToActive { .. }
+        | PendingStep::ChooseAttackLock { .. }
+        | PendingStep::MoveEnergyAny { .. }
+        | PendingStep::LookAtOpponentPrize { .. }
+        | PendingStep::ChooseRevealedAttack { .. }
+        | PendingStep::ChooseRevealedAttackIndex { .. }
+        | PendingStep::ExecuteCopiedAttack { .. } => (None, None),
         PendingStep::SetupChooseActive { .. }
         | PendingStep::SetupChooseBench { .. }
         | PendingStep::ShuffleDeck { .. }

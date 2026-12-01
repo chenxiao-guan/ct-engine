@@ -51,9 +51,9 @@ fn main() {
         println!("  {:>5} copies  #{} {}", c.usage, c.id, card_def(c.id).name);
     }
     match ct_sets::assert_meta_coverage() {
-        Ok(_) => println!("\nM4 coverage gate (>= 95%): PASS"),
+        Ok(_) => println!("\nStandard coverage gate (unimplemented == 0): PASS"),
         Err(e) => {
-            eprintln!("\nM4 coverage gate (>= 95%): FAIL: {e}");
+            eprintln!("\nStandard coverage gate (unimplemented == 0): FAIL: {e}");
             std::process::exit(1);
         }
     }

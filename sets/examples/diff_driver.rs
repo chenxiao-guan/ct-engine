@@ -305,6 +305,9 @@ fn build_board(
         rng: Rng::from_seed(seed),
         ability_lock_counter: 0,
         event_log: ct_core::EventLog::new(),
+        last_attacker: None,
+        pending_prize_bonus: 0,
+        extra_attack_pending: false,
     })
 }
 

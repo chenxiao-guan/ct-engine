@@ -62,7 +62,7 @@ cargo run --release --example cli_play
 # 全卡池 10 万局随机 Fuzz + legal_mask 双向契约
 cargo run --release --example fuzz_all_pool -- 100000
 
-# LimitlessTCG 行为覆盖率（>= 95%）与未实现队列
+# Standard 覆盖率（unimplemented == 0）与未实现队列
 cargo run --release --example meta_report
 
 # 确定性轮替 + 新系列追加演练

@@ -111,7 +111,11 @@ node tools/gen_carddb/gen_carddb.mjs --out /tmp/cards.rs --manifest /tmp/manifes
 
 规则：
 
-- 同 `(set, num)` → 替换该印刷版本（勘误、tcgdex 缺字段）；
+- 同 `(set, num)` → 替换该印刷版本（勘误、tcgdex 缺字段），因此 overlay 必须给出**完整**
+  `card` 对象，不能只写 `effect`；
+- tcgdex 文本为空的卡（例：`DLR` 的 11 张训练家）先用 twinleaf `text` 补全
+  `tools/gen_carddb/overlays/delta-reign-missing-text.json`，再谈行为实现；
+  `rotation_drill.mjs` 会强制检查“需要脚本的训练家都有文本”；
 - 新 `(set, num)` → 追加；若功能签名全新则追加 `CardDefId`；
 - **生产 Overlay 禁止修改既有卡的签名**（会重排 ID）；
 - 新系列演练使用 `tools/gen_carddb/fixtures/overlays/drill_new_series.json`。
@@ -146,7 +150,7 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
 
 即：有手写脚本，或所有文本都已降为纯数据招式且无特性。钩子型反应卡（Rocky Helmet、Misty Energy、Lillie's Pearl 等）在 `special_mechanics` 中标记为脚本。
 
-当前门禁：`>= 95%`（实测 `96.75%`，7 场 / 1,591 套卡表 / 20 流派）。
+当前门禁：`unimplemented == 0`（Standard 全量 3210 张，无容忍度）。
 
 未实现队列按赛事使用量降序，直接对应 Issue #5 的“未实现高频单卡队列”。
 
@@ -160,7 +164,7 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
 4. **边界单测**：`sets/tests/` 增加至少一个机制边界测试；
 5. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）；
 6. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
-7. **覆盖率**：`cargo run --release --example meta_report`（不得低于 95%）；
+7. **覆盖率**：`cargo run --release --example meta_report`（必须 `unimplemented == 0`）；
 8. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
 9. **提交**：`cargo test --release` 全绿后提交 PR。
 

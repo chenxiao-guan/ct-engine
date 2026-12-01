@@ -5,7 +5,7 @@ use ct_core::effect::{get_slot, get_slot_mut, matches_card_filter, matches_slot_
 use ct_core::pending::{CardFilter, SlotFilter};
 use ct_core::state::GameState;
 use ct_core::types::{
-    CardDefId, CardFlags, EnergyType, EventMask, MAX_SLOTS, PlayerId, SlotRef, Stage, ZoneMask,
+    CardDefId, CardFlags, EnergyType, EventMask, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage, ZoneMask,
     opponent,
 };
 
@@ -218,7 +218,22 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_max_hp: hook_query_max_hp,
     query_bench_limit: hook_query_bench_limit,
     query_retreat_cost: hook_query_retreat_cost,
-    query_attack_cost_discount: hook_query_attack_cost_discount,
+    query_attack_cost: crate::scripts::query_attack_cost,
+    query_cannot_play_items: crate::scripts::query_cannot_play_items,
+    query_can_evolve: crate::scripts::query_can_evolve,
+    query_can_use_attack: crate::scripts::query_can_use_attack,
+    query_condition_immune: crate::scripts::query_condition_immune,
+    on_bench_placed: crate::scripts::on_bench_placed,
+    on_switch: crate::scripts::on_switch,
+    query_weakness: crate::scripts::query_weakness,
+    query_prevent_counter_placement: crate::scripts::query_prevent_counter_placement,
+    query_cannot_play_ace_spec: crate::scripts::query_cannot_play_ace_spec,
+    on_incoming_damage_final: crate::scripts::on_incoming_damage_final,
+    query_attack_extra_type: crate::scripts::query_attack_extra_type,
+    query_cannot_return_pokemon_to_hand: crate::scripts::query_cannot_return_pokemon_to_hand,
+    query_prevent_attack_effects: crate::scripts::query_prevent_attack_effects,
+    query_use_previous_attacks: crate::scripts::query_use_previous_attacks,
+    query_prevent_deck_discard: crate::scripts::query_prevent_deck_discard,
     query_outgoing_damage_bonus: hook_query_outgoing_damage_bonus,
     query_incoming_damage: crate::scripts::query_incoming_damage,
     on_after_damage: crate::scripts::on_after_damage,
@@ -229,6 +244,9 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_tm_attack_cost: crate::scripts::special_mechanics::query_tm_attack_cost,
     execute_tm_attack: crate::scripts::special_mechanics::execute_tm_attack,
     query_ability_locked: hook_query_ability_locked,
+    query_heal_amount: crate::scripts::query_heal_amount,
+    on_end_turn: crate::scripts::on_end_turn,
+    on_checkup: crate::scripts::on_checkup,
     can_rare_candy_evolve: hook_can_rare_candy_evolve,
 };
 
@@ -785,18 +803,6 @@ fn hook_query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: 
     crate::scripts::query_max_hp(state, owner, slot, hp)
 }
 
-fn hook_query_attack_cost_discount(state: &GameState, player: PlayerId) -> u8 {
-    if let Some(top_id) = state.players[player as usize].active.top_card() {
-        let def = card_def(state.cards[top_id as usize].def_id);
-        if def.flags.contains(CardFlags::IS_TERA)
-            && slot_has_tool(state, player, SlotRef::Active, CARD_SPARKLING_CRYSTAL)
-        {
-            return 1;
-        }
-    }
-    0
-}
-
 fn hook_query_bench_limit(state: &GameState, player: PlayerId, mut limit: u8) -> u8 {
     if let Some((_, stad_inst)) = state.stadium {
         if state.cards[stad_inst as usize].def_id == CARD_AREA_ZERO_UNDERDEPTHS
@@ -839,11 +845,34 @@ fn hook_query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) 
 
     // Team Rocket's Watchtower: Colorless Pokémon in play have no Abilities.
     if let Some((_, stad_inst)) = state.stadium {
-        if state.cards[stad_inst as usize].def_id
-            == crate::scripts::tools_stadiums::CARD_ROCKETS_WATCHTOWER
+        let stad_def_id = state.cards[stad_inst as usize].def_id;
+        if stad_def_id == crate::scripts::tools_stadiums::CARD_ROCKETS_WATCHTOWER
             && target_def.energy_type == EnergyType::Colorless
         {
             return true;
+        }
+        // Legendary Pyroduct: Evolution Pokémon in play have no Abilities.
+        if stad_def_id == crate::scripts::mega_trainers::CARD_LEGENDARY_PYRODUCT
+            && target_def.stage != Stage::Basic
+        {
+            return true;
+        }
+    }
+
+    // Gastrodon: while it is on either player's Bench, Benched Stage 2
+    // Pokémon (both sides) have no Abilities.
+    if matches!(slot, SlotRef::Bench(_)) && target_def.stage == Stage::Stage2 {
+        for p in 0..2u8 {
+            for b in 0..MAX_BENCH {
+                let sref = SlotRef::Bench(b as u8);
+                if get_slot(state, p, sref)
+                    .top_card()
+                    .map(|c| state.cards[c as usize].def_id == 1632)
+                    .unwrap_or(false)
+                {
+                    return true;
+                }
+            }
         }
     }
 

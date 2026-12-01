@@ -8,7 +8,7 @@
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, matches_card_filter};
 use ct_core::pending::CardFilter;
-use ct_core::state::GameState;
+use ct_core::state::{GameState, ModifierKind};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, EventMask, MAX_BENCH, PlayerId, SlotRef,
     SpecialConditions, Stage, ZoneMask, opponent,
@@ -17,6 +17,20 @@ use ct_core::types::{
 use crate::generated_cards::NUM_STANDARD_CARDS;
 
 pub const CARD_ROCKETS_WATCHTOWER: CardDefId = 2104;
+pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
+pub const CARD_CALAMITOUS_SNOWY_MOUNTAIN: CardDefId = 554;
+pub const CARD_PERILOUS_JUNGLE: CardDefId = 1150;
+pub const CARD_LUXURIOUS_CAPE: CardDefId = 936;
+pub const CARD_LEAGUE_HQ: CardDefId = 766;
+pub const CARD_NIGHTTIME_MINE: CardDefId = 2710;
+pub const CARD_FOREST_OF_VITALITY: CardDefId = 2485;
+pub const CARD_RISKY_RUINS: CardDefId = 2494;
+pub const CARD_BATTLE_CAGE: CardDefId = 2582;
+pub const CARD_POWERGLASS: CardDefId = 1386;
+pub const CARD_HANDHELD_FAN: CardDefId = 1306;
+pub const CARD_DIZZYING_VALLEY: CardDefId = 2585;
+pub const CARD_PATROL_CAP: CardDefId = 765;
+pub const CARD_BACKTRACK_BADGE: CardDefId = 2956;
 use crate::primitives;
 
 // ---------------------------------------------------------------------------
@@ -54,7 +68,7 @@ const CARD_NS_CASTLE: CardDefId = 1920;
 const CARD_POSTWICK: CardDefId = 1922;
 const CARD_PARADISE_RESORT: CardDefId = 2293;
 
-const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 25] = [
+const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 37] = [
     // Tools (12)
     CARD_BIG_AIR_BALLOON,
     CARD_VITALITY_BAND,
@@ -82,6 +96,18 @@ const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 25] = [
     CARD_POSTWICK,
     CARD_PARADISE_RESORT,
     CARD_ROCKETS_WATCHTOWER,
+    CARD_CALAMITOUS_SNOWY_MOUNTAIN,
+    CARD_PERILOUS_JUNGLE,
+    CARD_LEAGUE_HQ,
+    CARD_NIGHTTIME_MINE,
+    CARD_FOREST_OF_VITALITY,
+    CARD_RISKY_RUINS,
+    CARD_BATTLE_CAGE,
+    CARD_POWERGLASS,
+    CARD_HANDHELD_FAN,
+    CARD_DIZZYING_VALLEY,
+    CARD_PATROL_CAP,
+    CARD_BACKTRACK_BADGE,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -131,6 +157,18 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     }
 
     cards[CARD_ROCKETS_WATCHTOWER as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_CALAMITOUS_SNOWY_MOUNTAIN as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_PERILOUS_JUNGLE as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_LEAGUE_HQ as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_NIGHTTIME_MINE as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_FOREST_OF_VITALITY as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_RISKY_RUINS as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_BATTLE_CAGE as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_POWERGLASS as usize].zones = ZoneMask::IN_PLAY;
+    cards[CARD_HANDHELD_FAN as usize].zones = ZoneMask::IN_PLAY;
+    cards[CARD_DIZZYING_VALLEY as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_PATROL_CAP as usize].zones = ZoneMask::IN_PLAY;
+    cards[CARD_BACKTRACK_BADGE as usize].zones = ZoneMask::IN_PLAY;
 
     let active_stadiums: [CardDefId; 4] = [
         CARD_TOWN_STORE,
@@ -410,7 +448,32 @@ pub fn use_stadium(state: &mut GameState, player: PlayerId, def_id: CardDefId) -
     }
 }
 
+/// Legendary Trench doubles every heal.
+pub fn query_heal_amount(
+    state: &GameState,
+    _owner: PlayerId,
+    _slot: SlotRef,
+    amount: u16,
+) -> u16 {
+    if let Some((_, stad)) = state.stadium {
+        if state.cards[stad as usize].def_id == CARD_LEGENDARY_TRENCH {
+            return amount.saturating_mul(2);
+        }
+    }
+    amount
+}
+
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: u16) -> u16 {
+    // Luxurious Cape: +100 HP on a holder without a Rule Box.
+    if !tools_blocked_by_stadium(state)
+        && slot_has_tool(state, owner, slot, CARD_LUXURIOUS_CAPE)
+        && get_slot(state, owner, slot)
+            .top_card()
+            .map(|c| !card_def(state.cards[c as usize].def_id).flags.contains(CardFlags::IS_RULE_BOX))
+            .unwrap_or(false)
+    {
+        hp = hp.saturating_add(100);
+    }
     let Some(top_id) = get_slot(state, owner, slot).top_card() else {
         return hp;
     };
@@ -441,6 +504,11 @@ pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: u
 }
 
 pub fn query_retreat_cost(state: &GameState, player: PlayerId, mut cost: u8) -> u8 {
+    for m in get_slot(state, player, SlotRef::Active).modifiers.as_slice() {
+        if let ModifierKind::RetreatCostBonusNextTurn(n) = m.kind {
+            cost = cost.saturating_add(n);
+        }
+    }
     let Some(top_id) = state.players[player as usize].active.top_card() else {
         return cost;
     };
