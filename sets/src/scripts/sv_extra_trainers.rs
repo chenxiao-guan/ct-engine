@@ -243,6 +243,14 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         cards[STADIUMS[s] as usize].zones = ZoneMask::STADIUM;
         s += 1;
     }
+
+    // Tag Future Pokemon so `CardFilter::FuturePokemon` can match them.
+    let mut f = 0;
+    while f < FUTURE_POKEMON.len() {
+        let id = FUTURE_POKEMON[f] as usize;
+        cards[id].flags = CardFlags(cards[id].flags.0 | CardFlags::IS_FUTURE.0);
+        f += 1;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -368,34 +376,18 @@ const fn is_ns_pokemon(id: CardDefId) -> bool {
     )
 }
 
+/// Future Pokémon that predate the `CardFlags::IS_FUTURE` tagging pass.
+///
+/// `patch()` sets the flag on every id in this list so `CardFilter::FuturePokemon`
+/// (used by Techno Radar and friends) can match them without a string lookup.
+const FUTURE_POKEMON: [CardDefId; 23] = [
+    798, 826, 840, 859, 928, 1021, 1057, 1058, 1076, 1077, 1095, 1114, 1117, 1118, 1135, 1175,
+    1218, 1233, 1332, 1454, 1580, 1594, 1657,
+];
+
 #[inline]
 fn is_future_pokemon(def: &CardDef) -> bool {
-    def.flags.contains(CardFlags::IS_FUTURE)
-        || matches!(
-            def.id,
-            798 | 826
-                | 840
-                | 859
-                | 928
-                | 1021
-                | 1057
-                | 1058
-                | 1076
-                | 1077
-                | 1095
-                | 1114
-                | 1117
-                | 1118
-                | 1135
-                | 1175
-                | 1218
-                | 1233
-                | 1332
-                | 1454
-                | 1580
-                | 1594
-                | 1657
-        )
+    def.flags.contains(CardFlags::IS_FUTURE) || FUTURE_POKEMON.contains(&def.id)
 }
 
 /// Declarative card predicate used by the hand-rolled deck/discard searches below.
@@ -404,19 +396,12 @@ enum Sel {
     PokemonAny,
     BasicPokemon,
     Evolution,
-    Stage1,
-    NonRuleBoxPokemon,
-    TeraPokemon,
-    FuturePokemon,
     BasicTrPokemon,
     EvolutionTrPokemon,
     BasicHopsPokemon,
     MarniePokemon,
-    TrainerAny,
     TrSupporter,
     TmTool,
-    Stadium,
-    EnergyAny,
     BasicEnergy,
     DarknessBasicEnergy,
     NemonaCard,
@@ -432,12 +417,6 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
         Sel::PokemonAny => def.kind == CardKind::Pokemon,
         Sel::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
         Sel::Evolution => def.kind == CardKind::Pokemon && def.stage != Stage::Basic,
-        Sel::Stage1 => def.kind == CardKind::Pokemon && def.stage == Stage::Stage1,
-        Sel::NonRuleBoxPokemon => {
-            def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX)
-        }
-        Sel::TeraPokemon => def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_TERA),
-        Sel::FuturePokemon => def.kind == CardKind::Pokemon && is_future_pokemon(def),
         Sel::BasicTrPokemon => {
             def.kind == CardKind::Pokemon && def.stage == Stage::Basic && is_tr_pokemon(id)
         }
@@ -448,17 +427,12 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
             def.kind == CardKind::Pokemon && def.stage == Stage::Basic && is_hops_pokemon(id)
         }
         Sel::MarniePokemon => def.kind == CardKind::Pokemon && is_marnie_pokemon(id),
-        Sel::TrainerAny => def.kind == CardKind::Trainer,
         Sel::TrSupporter => {
             def.kind == CardKind::Trainer
                 && def.trainer_kind == Some(TrainerKind::Supporter)
                 && is_tr_supporter(id)
         }
         Sel::TmTool => def.kind == CardKind::Trainer && def.flags.contains(CardFlags::IS_TM_TOOL),
-        Sel::Stadium => {
-            def.kind == CardKind::Trainer && def.trainer_kind == Some(TrainerKind::Stadium)
-        }
-        Sel::EnergyAny => def.kind == CardKind::Energy,
         Sel::BasicEnergy => is_basic_energy(def),
         Sel::DarknessBasicEnergy => is_basic_energy_of(def, EnergyType::Darkness),
         Sel::NemonaCard => id == CARD_NEMONA || id == CARD_NEMONAS_BACKPACK,
@@ -1351,8 +1325,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TECHNO_RADAR => {
-            deck_take_hand(state, player, Sel::FuturePokemon, 2);
-            shuffle_deck(state, player);
+            // LIFO: the discard cost resolves first, then the Future Pokemon search.
+            primitives::search_deck_to_hand(state, player, CardFilter::FuturePokemon, 2, true);
             state.pending.push(PendingStep::DiscardHand {
                 player,
                 remaining: 1,
@@ -1419,8 +1393,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_HYPER_AROMA => {
-            deck_take_hand(state, player, Sel::Stage1, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::Stage1Pokemon, 3, true);
             true
         }
         CARD_LOVE_BALL => {
@@ -1472,21 +1445,14 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_BRILLIANT_BLENDER => {
-            let mut buf = [0u8; 5];
-            let mut n = 0usize;
-            while n < buf.len() {
-                match state.players[player as usize].deck.pop() {
-                    Some(c) => {
-                        buf[n] = c;
-                        n += 1;
-                    }
-                    None => break,
-                }
-            }
-            for &c in &buf[..n] {
-                state.players[player as usize].discard.push(c);
-            }
-            shuffle_deck(state, player);
+            state.pending.push(PendingStep::SearchDeck {
+                player,
+                filter: CardFilter::Any,
+                remaining: 5,
+                dest: SearchDest::Discard,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         CARD_CHILL_TEASER_TOY => {
@@ -1581,8 +1547,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TERA_ORB => {
-            deck_take_hand(state, player, Sel::TeraPokemon, 1);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::TeraPokemon, 1, true);
             true
         }
         CARD_ROTO_STICK => {
@@ -1768,8 +1733,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_JACQ => {
-            deck_take_hand(state, player, Sel::Evolution, 2);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::EvolutionPokemon, 2, true);
             true
         }
         CARD_PENNY => {
@@ -1927,8 +1891,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 .iter()
                 .filter(|&&c| state.cards[c as usize].def_id == CARD_PALDEAN_STUDENT)
                 .count() as u8;
-            deck_take_hand(state, player, Sel::NonRuleBoxPokemon, 1u8.saturating_add(extra));
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::NonRuleBoxPokemon,
+                1u8.saturating_add(extra),
+                true,
+            );
             true
         }
         CARD_BIANCAS_DEVOTION => {
@@ -2026,9 +1995,9 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_COLRESSS_TENACITY => {
-            deck_take_hand(state, player, Sel::Stadium, 1);
-            deck_take_hand(state, player, Sel::EnergyAny, 1);
-            shuffle_deck(state, player);
+            // Two prompts (LIFO): Energy first, then Stadium.
+            primitives::search_deck_to_hand(state, player, CardFilter::Energy, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::Stadium, 1, true);
             true
         }
         CARD_JANINES_SECRET_ART => {
@@ -2306,8 +2275,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TEAM_ROCKETS_PETREL => {
-            deck_take_hand(state, player, Sel::TrainerAny, 1);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::Trainer, 1, true);
             true
         }
         CARD_TEAM_ROCKETS_PROTON => {
@@ -2338,9 +2306,9 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_HILDA => {
-            deck_take_hand(state, player, Sel::Evolution, 1);
-            deck_take_hand(state, player, Sel::EnergyAny, 1);
-            shuffle_deck(state, player);
+            // Two prompts (LIFO): Energy first, then the Evolution Pokemon.
+            primitives::search_deck_to_hand(state, player, CardFilter::Energy, 1, true);
+            primitives::search_deck_to_hand(state, player, CardFilter::EvolutionPokemon, 1, true);
             true
         }
         _ => false,

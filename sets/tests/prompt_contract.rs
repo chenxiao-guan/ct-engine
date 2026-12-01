@@ -34,33 +34,23 @@ const CARD_JET_ENERGY: CardDefId = 570;
 /// tracked in https://github.com/chenxiao-guan/ct-engine/issues/31 — shrink this
 /// list, never grow it.
 const KNOWN_AUTO: &[(CardDefId, &str)] = &[
-    (950, "Techno Radar"),
-    (1308, "Hyper Aroma"),
-    (1714, "Tera Orb"),
     (2099, "Team Rocket's Great Ball"),
     (2102, "Team Rocket's Transceiver"),
     (2105, "TM Machine"),
-    (359, "Jacq"),
-    (995, "Paldean Student"),
     (1316, "Perrin"),
-    (1380, "Colress's Tenacity"),
     (1914, "Brock's Scouting"),
     (2090, "Ethan's Adventure"),
-    (2100, "Team Rocket's Petrel"),
     (2101, "Team Rocket's Proton"),
-    (2272, "Hilda"),
     // Discovered by this audit when it was first written: manual look-top /
     // deck-take loops that never build a SearchDeck step.
     (1142, "Explorer's Guidance"),
     (1317, "Raifort"),
     (1516, "Crispin"),
-    (1689, "Brilliant Blender"),
     (1696, "Deduction Kit"),
     (1699, "Drayton"),
     (1701, "Energy Search Pro"),
     (1915, "Hop's Bag"),
     (2587, "Grimsley's Move"),
-    (2711, "Poké Pad"),
 ];
 
 /// Prompts that hand a deck decision to the player.
