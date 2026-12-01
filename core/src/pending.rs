@@ -36,6 +36,14 @@ pub enum CardFilter {
     PokemonEx,
     /// A Stage 1 Pokémon.
     Stage1Pokemon,
+    /// Any Evolution Pokémon (Stage 1 or Stage 2).
+    EvolutionPokemon,
+    /// Any Pokémon without a Rule Box.
+    NonRuleBoxPokemon,
+    /// Any Tera Pokémon (`CardFlags::IS_TERA`).
+    TeraPokemon,
+    /// Any Future Pokémon (`CardFlags::IS_FUTURE`).
+    FuturePokemon,
 }
 
 /// Where a card chosen from the opponent's hand goes.
