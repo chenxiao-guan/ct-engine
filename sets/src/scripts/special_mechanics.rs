@@ -561,6 +561,7 @@ pub fn on_energy_attached(
     }
 
     // --- Reactions that fire for any Energy attached from hand ---
+    let mut damage_added = false;
     // Calamitous Snowy Mountain: 2 counters on a Basic non-{W} Pokémon.
     if let Some((_, stad)) = state.stadium {
         if state.cards[stad as usize].def_id == CARD_CALAMITOUS_SNOWY_MOUNTAIN {
@@ -571,6 +572,7 @@ pub fn on_energy_attached(
                 if def.stage == Stage::Basic && def.energy_type != EnergyType::Water {
                     let s = get_slot_mut(state, player, slot);
                     s.damage = s.damage.saturating_add(20);
+                    damage_added = true;
                 }
             }
         }
@@ -590,6 +592,13 @@ pub fn on_energy_attached(
     {
         let s = get_slot_mut(state, player, slot);
         s.damage = s.damage.saturating_add(20);
+        damage_added = true;
+    }
+
+    // Damage counters added from an attach must run SBA before the next action;
+    // otherwise the Pokémon can sit at damage >= HP as a "zombie".
+    if damage_added {
+        state.pending.push(PendingStep::RunCheckState);
     }
 }
 
