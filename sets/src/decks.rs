@@ -290,11 +290,31 @@ Energy: 10
 3 Basic {D} Energy SVE 7
 "#;
 
-pub fn all_meta_decks() -> Result<[(&'static str, [CardDefId; DECK_SIZE]); 4], String> {
-    Ok([
-        ("Charizard/Pidgeot", parse_ptcgl_decklist(DECK_CHARIZARD_PIDGEOT)?),
+/// All curated meta decks: the four hand-maintained M2 flagship lists plus the
+/// 20 representative LimitlessTCG Standard archetypes captured in
+/// `tools/meta/limitless_snapshot.json`.
+pub fn all_meta_decks() -> Result<Vec<(&'static str, [CardDefId; DECK_SIZE])>, String> {
+    let mut out = vec![
+        (
+            "Charizard/Pidgeot",
+            parse_ptcgl_decklist(DECK_CHARIZARD_PIDGEOT)?,
+        ),
         ("Dragapult", parse_ptcgl_decklist(DECK_DRAGAPULT)?),
-        ("RagingBolt/Ogerpon", parse_ptcgl_decklist(DECK_RAGING_BOLT)?),
+        (
+            "RagingBolt/Ogerpon",
+            parse_ptcgl_decklist(DECK_RAGING_BOLT)?,
+        ),
         ("Gardevoir", parse_ptcgl_decklist(DECK_GARDEVOIR)?),
-    ])
+    ];
+    // Keep the four curated flagship lists authoritative when an archetype
+    // name collides (e.g. "Dragapult"); still expose every distinct Limitless
+    // archetype.
+    let mut seen: std::collections::HashSet<&'static str> =
+        out.iter().map(|(name, _)| *name).collect();
+    for &(name, _, deck) in crate::meta::META_DECKS.iter() {
+        if seen.insert(name) {
+            out.push((name, deck));
+        }
+    }
+    Ok(out)
 }

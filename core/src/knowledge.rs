@@ -177,6 +177,9 @@ impl<'de> Deserialize<'de> for EventLog {
         let (next_seq, items) = <(u32, Vec<GameEvent>)>::deserialize(deserializer)?;
         let mut log = EventLog::new();
         for ev in items {
+            // Preserve the recorded sequence number: `push` normally assigns
+            // `next_seq`, which would renumber a wrapped ring on roundtrip.
+            log.next_seq = ev.seq;
             log.push(ev);
         }
         log.next_seq = next_seq;

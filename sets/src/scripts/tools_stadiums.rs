@@ -15,6 +15,8 @@ use ct_core::types::{
 };
 
 use crate::generated_cards::NUM_STANDARD_CARDS;
+
+pub const CARD_ROCKETS_WATCHTOWER: CardDefId = 2104;
 use crate::primitives;
 
 // ---------------------------------------------------------------------------
@@ -52,7 +54,7 @@ const CARD_NS_CASTLE: CardDefId = 1920;
 const CARD_POSTWICK: CardDefId = 1922;
 const CARD_PARADISE_RESORT: CardDefId = 2293;
 
-const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 24] = [
+const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 25] = [
     // Tools (12)
     CARD_BIG_AIR_BALLOON,
     CARD_VITALITY_BAND,
@@ -79,6 +81,7 @@ const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 24] = [
     CARD_NS_CASTLE,
     CARD_POSTWICK,
     CARD_PARADISE_RESORT,
+    CARD_ROCKETS_WATCHTOWER,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -126,6 +129,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         cards[id].listens = EventMask::DEAL_DAMAGE;
         d += 1;
     }
+
+    cards[CARD_ROCKETS_WATCHTOWER as usize].zones = ZoneMask::STADIUM;
 
     let active_stadiums: [CardDefId; 4] = [
         CARD_TOWN_STORE,

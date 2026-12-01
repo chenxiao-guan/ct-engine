@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "prints": [
+    {
+      "set": "TST",
+      "num": "001",
+      "card": {
+        "name": { "en": "Drill Test Pidgeot" },
+        "category": "Pokemon",
+        "stage": "Stage2",
+        "evolveFrom": { "en": "Drill Test Pidgeotto" },
+        "hp": 310,
+        "types": ["Colorless"],
+        "weaknesses": [{ "type": "Lightning", "value": "×2" }],
+        "retreat": 1,
+        "regulationMark": "J",
+        "suffix": "ex",
+        "attacks": [
+          {
+            "cost": ["Colorless", "Colorless"],
+            "name": { "en": "Drill Dive" },
+            "damage": "120",
+            "effect": { "en": "" }
+          }
+        ]
+      }
+    },
+    {
+      "set": "TST",
+      "num": "002",
+      "card": {
+        "name": { "en": "Drill Test Energy" },
+        "category": "Energy",
+        "energyType": "Special",
+        "effect": { "en": "As long as this card is attached to a Pokémon, it provides {C} Energy." },
+        "regulationMark": "J"
+      }
+    }
+  ]
+}

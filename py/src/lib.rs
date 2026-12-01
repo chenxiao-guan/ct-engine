@@ -7,6 +7,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use rayon::prelude::*;
 
+use ct_core::action::Action;
 use ct_core::rng::Rng;
 use ct_core::types::DECK_SIZE;
 use ct_core::{
@@ -69,6 +70,64 @@ fn parse_ptcgl_decklist(text: &str) -> PyResult<Vec<u16>> {
     ct_sets::parse_ptcgl_decklist(text)
         .map(|d| d.to_vec())
         .map_err(|e| PyValueError::new_err(e))
+}
+
+/// Canonical rule hash (hex) for the registered Standard DB + script revision.
+#[pyfunction]
+fn rule_hash() -> String {
+    ct_sets::rule_hash_hex()
+}
+
+/// Limitless meta coverage + unimplemented-card queue as JSON.
+#[pyfunction]
+fn meta_report() -> String {
+    ct_sets::meta_report_json()
+}
+
+/// List benchmark cases in a directory as JSON.
+#[pyfunction]
+fn bench_cases(dir: &str) -> PyResult<String> {
+    let cases = ct_sets::bench::load_cases(std::path::Path::new(dir))
+        .map_err(PyValueError::new_err)?;
+    let out: Vec<_> = cases
+        .iter()
+        .map(|c| {
+            serde_json::json!({
+                "id": c.id,
+                "name": c.name,
+                "description": c.description,
+                "hero_seat": c.hero_seat,
+                "objective": c.objective,
+                "max_steps": c.max_steps,
+                "reference_actions": c.reference_actions,
+            })
+        })
+        .collect();
+    serde_json::to_string(&out).map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+/// Score an external action sequence against a CT-Bench case JSON.
+#[pyfunction]
+fn bench_score(case_json: &str, actions: Vec<u16>) -> PyResult<String> {
+    let case = ct_sets::bench::BenchCase::from_json(case_json)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let score = case
+        .evaluate(&actions)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    serde_json::to_string(&score).map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+/// Verify a CT-Bench action sequence and return its canonical replay JSON.
+#[pyfunction]
+fn bench_replay(case_json: &str, actions: Vec<u16>) -> PyResult<String> {
+    let case = ct_sets::bench::BenchCase::from_json(case_json)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let replay = case
+        .to_verified_replay(&actions)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    replay
+        .to_json_pretty()
+        .map_err(|e| PyValueError::new_err(e.to_string()))
 }
 
 /// Single-match interactive & search-capable game handle (aligns with `cabt` + M3 extensions).
@@ -245,6 +304,31 @@ impl Game {
         json_to_py(py, &s)
     }
 
+    /// Export a `ct-scenario/1` endgame snapshot (rule-hash locked).
+    #[pyo3(signature = (name="snapshot", description=""))]
+    fn to_snapshot_json(&self, name: &str, description: &str) -> PyResult<String> {
+        ct_sets::replay::Scenario::from_state(self.state.clone(), name, description)
+            .to_json()
+            .map_err(|e| PyValueError::new_err(e.to_string()))
+    }
+
+    /// Load a `ct-scenario/1` snapshot, rejecting a rule-hash mismatch.
+    #[staticmethod]
+    fn from_snapshot_json(s: &str) -> PyResult<Self> {
+        let scenario = ct_sets::replay::Scenario::from_json(s)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        scenario
+            .check_hash()
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(Self {
+            state: scenario.state,
+        })
+    }
+
+    fn state_digest(&self) -> String {
+        ct_sets::replay::state_digest(&self.state)
+    }
+
     fn to_json(&self) -> PyResult<String> {
         self.state
             .to_json()
@@ -260,6 +344,82 @@ impl Game {
 
     fn check_invariants(&self) -> PyResult<()> {
         check_invariants(&self.state).map_err(PyValueError::new_err)
+    }
+}
+
+/// Deterministic replay session: record actions, verify, serialize.
+#[pyclass(name = "Replay")]
+pub struct PyReplay {
+    inner: ct_sets::replay::Replay,
+    state: GameState,
+}
+
+#[pymethods]
+impl PyReplay {
+    #[new]
+    #[pyo3(signature = (deck0, deck1, seed=0))]
+    fn new(deck0: Vec<u16>, deck1: Vec<u16>, seed: u64) -> PyResult<Self> {
+        let d0 = vec_to_deck(deck0)?;
+        let d1 = vec_to_deck(deck1)?;
+        let inner = ct_sets::replay::Replay::start(d0, d1, seed);
+        let state = inner.initial_state.clone();
+        Ok(Self { inner, state })
+    }
+
+    fn step(&mut self, action_idx: usize) -> PyResult<()> {
+        let action = Action::decode(action_idx)
+            .ok_or_else(|| PyValueError::new_err("action index out of range"))?;
+        if self.state.is_over() {
+            return Err(PyValueError::new_err("game is already over"));
+        }
+        if !self.state.legal_mask()[action.encode()] {
+            return Err(PyValueError::new_err("illegal action"));
+        }
+        let before = self.state.clone();
+        self.state
+            .step(action)
+            .map_err(|e| PyValueError::new_err(e))?;
+        self.inner.record(&before, &self.state, action);
+        Ok(())
+    }
+
+    fn verify(&self) -> PyResult<String> {
+        let v = self
+            .inner
+            .verify()
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        serde_json::to_string(&v.result).map_err(|e| PyValueError::new_err(e.to_string()))
+    }
+
+    fn to_json(&self) -> PyResult<String> {
+        self.inner
+            .to_json()
+            .map_err(|e| PyValueError::new_err(e.to_string()))
+    }
+
+    #[staticmethod]
+    fn from_json(s: &str) -> PyResult<Self> {
+        let inner = ct_sets::replay::Replay::from_json(s)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let verified = inner
+            .verify()
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(Self {
+            state: verified.final_state,
+            inner,
+        })
+    }
+
+    fn steps(&self) -> usize {
+        self.inner.steps.len()
+    }
+
+    fn turns(&self) -> u16 {
+        self.state.turn
+    }
+
+    fn is_over(&self) -> bool {
+        self.state.is_over()
     }
 }
 
@@ -715,8 +875,14 @@ fn _ct_engine(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(all_attacks, m)?)?;
     m.add_function(wrap_pyfunction!(builtin_decks, m)?)?;
     m.add_function(wrap_pyfunction!(parse_ptcgl_decklist, m)?)?;
+    m.add_function(wrap_pyfunction!(rule_hash, m)?)?;
+    m.add_function(wrap_pyfunction!(meta_report, m)?)?;
+    m.add_function(wrap_pyfunction!(bench_cases, m)?)?;
+    m.add_function(wrap_pyfunction!(bench_score, m)?)?;
+    m.add_function(wrap_pyfunction!(bench_replay, m)?)?;
 
     m.add_class::<Game>()?;
+    m.add_class::<PyReplay>()?;
     m.add_class::<BatchEnv>()?;
     Ok(())
 }

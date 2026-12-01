@@ -18,7 +18,7 @@ fn test_ptcgl_import_and_reprint_merging() {
 
     // All 4 meta decks must parse cleanly into 60-card decks
     let decks = all_meta_decks().expect("all 4 meta decks should parse");
-    assert_eq!(decks.len(), 4);
+    assert!(decks.len() >= 20, "expected flagship + Limitless meta decks");
     for (name, deck) in &decks {
         assert_eq!(deck.len(), 60, "{name} should have 60 cards");
     }
@@ -509,4 +509,79 @@ fn test_six_special_mechanics_hooks() {
         "TM Tool should auto-discard at end of turn"
     );
     check_invariants(&g).unwrap();
+}
+
+#[test]
+fn test_ciphermaniac_top_deck_order_and_fail_to_find_conservation() {
+    init_standard();
+    // d0: Charmander active, Ciphermaniac + Pidgey in hand; d1: two Basics.
+    let mut d0 = [CARD_FIRE_ENERGY; 60];
+    let mut d1 = [CARD_FIRE_ENERGY; 60];
+    d0[0] = CARD_CHARMANDER_OBF;
+    d0[1] = 1140; // Ciphermaniac's Codebreaking
+    d0[2] = CARD_PIDGEY_OBF;
+    d1[0] = CARD_DREEPY_TWM;
+    d1[1] = CARD_HAWLUCHA_SVI;
+
+    let setup = || {
+        let mut g = GameState::new_with_fixed_order(d0, d1, 1, 1234);
+        g.step(Action::SelectHand(0)).unwrap(); // P0 active Charmander
+        g.step(Action::SelectHand(0)).unwrap(); // P1 active Dreepy
+        g.step(Action::EndOrDone).unwrap(); // P0 no bench
+        g.step(Action::SelectHand(0)).unwrap(); // P1 bench Hawlucha
+        assert_eq!(g.phase, GamePhase::PlayerTurn);
+        g.step(Action::EndOrDone).unwrap(); // P1 ends T1 -> P0 T2
+        assert_eq!(g.active_player, 0);
+        g
+    };
+
+    // --- fail-to-find after one selection: the selected card must return to deck.
+    {
+        let mut g = setup();
+        let idx = g.players[0]
+            .hand
+            .as_slice()
+            .iter()
+            .position(|&c| g.cards[c as usize].def_id == 1140)
+            .unwrap() as u8;
+        g.step(Action::SelectHand(idx)).unwrap();
+        assert!(matches!(
+            g.pending.top(),
+            Some(PendingStep::SearchDeck {
+                dest: ct_core::pending::SearchDest::TopDeck,
+                remaining: 2,
+                ..
+            })
+        ));
+        let picked = g.players[0].deck.get(0).unwrap();
+        g.step(Action::SelectDeck(0)).unwrap();
+        assert_eq!(g.step_ctx.top_deck_selected.as_slice(), &[picked]);
+        check_invariants(&g).unwrap();
+        g.step(Action::EndOrDone).unwrap();
+        assert!(g.step_ctx.top_deck_selected.is_empty());
+        check_invariants(&g).unwrap();
+        assert!(g.players[0].deck.as_slice().contains(&picked));
+    }
+
+    // --- success: search 2, shuffle, then put selected on top in order.
+    {
+        let mut g = setup();
+        let idx = g.players[0]
+            .hand
+            .as_slice()
+            .iter()
+            .position(|&c| g.cards[c as usize].def_id == 1140)
+            .unwrap() as u8;
+        g.step(Action::SelectHand(idx)).unwrap();
+        let first = g.players[0].deck.get(0).unwrap();
+        g.step(Action::SelectDeck(0)).unwrap();
+        let second_idx = 5usize.min(g.players[0].deck.len() - 1);
+        let second = g.players[0].deck.get(second_idx).unwrap();
+        g.step(Action::SelectDeck(second_idx as u8)).unwrap();
+        assert!(g.step_ctx.top_deck_selected.is_empty());
+        let len = g.players[0].deck.len();
+        assert_eq!(g.players[0].deck.get(len - 1), Some(second), "last selected is on top");
+        assert_eq!(g.players[0].deck.get(len - 2), Some(first), "first selected is below it");
+        check_invariants(&g).unwrap();
+    }
 }

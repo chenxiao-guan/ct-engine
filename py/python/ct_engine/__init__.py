@@ -6,10 +6,16 @@ from ._ct_engine import (
     OBS_DIM,
     OBS_IDS_DIM,
     OMNISCIENT_DIM,
+    Replay,
     all_attacks,
     all_card_data,
+    bench_cases,
+    bench_replay,
+    bench_score,
     builtin_decks,
+    meta_report,
     parse_ptcgl_decklist,
+    rule_hash,
 )
 from .gym_env import PTCGEnv, PTCGVectorEnv
 
@@ -23,8 +29,14 @@ __all__ = [
     "OMNISCIENT_DIM",
     "PTCGEnv",
     "PTCGVectorEnv",
+    "Replay",
     "all_attacks",
     "all_card_data",
+    "bench_cases",
+    "bench_replay",
+    "bench_score",
     "builtin_decks",
+    "meta_report",
     "parse_ptcgl_decklist",
+    "rule_hash",
 ]

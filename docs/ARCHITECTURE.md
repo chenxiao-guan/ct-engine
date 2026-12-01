@@ -1,4 +1,4 @@
-# ct-engine Architecture & Invariant Contract (v0.3)
+# ct-engine Architecture & Invariant Contract (v0.4)
 
 > **定位**：面向实卡 Pokémon TCG（60 张标准赛制）的高性能、确定性、无头（Headless）规则引擎与 AI 研究底座（纯引擎基础设施，不耦合任何模型或训练代码）。  
 > 本文档是 `ct-engine` 的最高架构契约；任何功能新增与重构都必须遵守其中的内存布局、状态机约束、信息隔离契约、性能红线与合规底线。
@@ -26,8 +26,9 @@ ct-engine/
 │   │   ├── effect.rs          # CheckEffect 问询管道、EventMask / ZoneMask、三层伤害拦截
 │   │   ├── pending.rs         # PendingStep 纯数据待办指令栈（零闭包，100% Clone/Serialize）
 │   │   ├── action.rs          # Action 枚举、平铺离散动作空间 (N_ACTIONS = 801) 与精确 legal_mask()
+│   │   ├── rules.rs           # [M4] 规则集版本、卡库 FNV-1a rule_hash、回放/评测格式常量
 │   │   ├── engine.rs          # 主状态机：Setup、主阶段、三层伤害管道、CheckState、BetweenTurns
-│   │   └── invariants.rs      # 120 张牌物理守恒、死锁/僵尸检测与 legal_mask 双向契约校验
+│   │   └── invariants.rs      # 120 张牌物理守恒（含 in_flight / TopDeck 中转牌）、死锁/僵尸检测与 legal_mask 双向契约校验
 │   ├── tests/
 │   │   ├── rules.rs           # 基础规则边界测试 + 5 大机制探针卡测试
 │   │   └── ai_capabilities.rs # [M3] 逐字节迷雾隔离测试、记牌器测试、determinize 守恒与 probe 测试
@@ -38,7 +39,13 @@ ct-engine/
 ├── sets/                      # [M2] crate `ct-sets`：标准环境卡库、原语库与主流 Meta 卡组
 │   ├── src/
 │   │   ├── lib.rs             # init_standard(), all_meta_decks(), parse_ptcgl_decklist()
-│   │   ├── generated_cards.rs # tcgdex 管线生成的标准环境静态卡牌定义表
+│   │   ├── generated_cards.rs # tcgdex 管线生成的标准环境静态卡牌定义表（含 NEEDS_SCRIPT / IS_ROTATED）
+│   │   ├── meta_generated.rs  # [M4] LimitlessTCG 20 个代表流派卡表 + 赛事单卡使用量
+│   │   ├── meta.rs            # [M4] 行为覆盖率、未实现高频队列、>=95% 门禁
+│   │   ├── legality.rs        # [M4] 轮替/4 张/ACE SPEC 卡表合法性
+│   │   ├── replay.rs          # [M4] ct-replay/1 回放、ct-scenario/1 残局快照
+│   │   ├── bench.rs           # [M4] CT-Bench 评分器（规则校验 + 目标化评分）
+│   │   ├── version.rs         # [M4] SCRIPT_REVISION + 对外 rule_hash
 │   │   ├── standard.rs        # 静态 ScriptHooks 路由注册
 │   │   ├── primitives.rs      # 通用效果原语库
 │   │   ├── decks.rs           # 主流 Meta 卡组与 PTCGL 卡表解析器
@@ -137,6 +144,33 @@ ct-engine/
 
 ---
 
+## 4.5 M4：卡池覆盖、轮替管线与 CT-Bench（#5）
+
+### 4.5.1 卡库标志位与轮替契约
+`tools/gen_carddb` 在解析期为每张功能卡写入两个正交标志：
+
+- `CardFlags::NEEDS_SCRIPT`：文本中存在无法降为纯数据 `AttackExtra` 的招式/特性/训练家效果；
+- `CardFlags::IS_ROTATED`：该卡所有印刷版本的 regulation mark 均不在当前 `rotation.json` profile 中。
+
+轮替**只翻转标志位，绝不重新分配 `CardDefId`**：因此历史回放、外部模型 embedding 与卡表索引在轮替后保持稳定。`FormatProfile::RotatedFiltered` 才在卡表合法性检查中拒绝 `IS_ROTATED` 卡。
+
+### 4.5.2 增量追新与 Overlay
+- `tools/gen_carddb/overlays/*.json` 支持按 `(set, num)` 替换/追加印刷版本；新功能签名只追加到 `CardDefId` 尾部。
+- `tools/gen_carddb/rotation_drill.mjs` 在 CI 中验证：基线可复现、轮替后所有 ID/名称不变、`standard-2026` 产生非空轮替集、新系列 Overlay 只追加。
+- `tools/meta/build_snapshot.mjs` 从 LimitlessTCG 公共 API 抓取近期标准赛事，生成紧凑快照；`gen_meta_decks.mjs` 编译为静态 Rust 卡表。
+
+### 4.5.3 确定性回放与 CT-Bench
+- `ct-replay/1`：初始 `GameState`（含 RNG、隐藏牌序、奖赏布局）+ 每步 `Action` 编码 + 玩家/回合 + 状态摘要；`Replay::verify()` 重放并逐步校验合法性、不变量与摘要。
+- `ct-scenario/1`：任意残局 `GameState` 快照 + `rule_hash` 锁；加载时拒绝规则集不一致。
+- `ct-bench/1`：`Scenario` + 目标（Win / PrizeDifferential / MaxDamage / Survive）+ 动作预算 + 可选黄金动作线/分数；`BenchCase::evaluate()` 不依赖任何模型，逐步校验 `legal_mask` 与 120 张牌守恒后给出透明分数。
+- `rule_hash` = core 卡库/规则集 FNV-1a 摘要 + `ct-sets::SCRIPT_REVISION` + 引擎版本；脚本语义变更必须 bump `SCRIPT_REVISION`。
+
+### 4.5.4 M4 验收实测
+- 标准卡定义 `3,229`（`3,210` 功能卡），行为实现 `3,044`；
+- LimitlessTCG 7 场赛事 / 1,591 套卡表 / 20 个代表流派，赛事卡位覆盖率 `96.75%`（`1,161 / 1,200`）；
+- 全卡池 10 万局 Fuzz：`100,000` 局 / `18,646,265` 步，0 Panic、0 死锁、0 守恒破坏；
+- `cargo test --release`、CT-Bench 黄金用例、`pip install` Wheel 与 10 行 Python 示例全部通过。
+
 ## 5. 各阶段验收标准（Definition of Done）
 
 ### M1（已完成）
@@ -154,6 +188,11 @@ ct-engine/
 2. **`determinize` 守恒与不变量**：无先验与带先验重采样 100% 通过 120 张牌守恒与 `check_invariants`，且不改变 `viewer` 的合法观测。
 3. **高并发与低延迟门禁**：Python 侧 `BatchEnv(n_games=512, threads=16)` 吞吐 `>= 500,000 steps/s`（实测 `~3.32M steps/s`），单核 `clone()` 维持 `< 1 µs`（实测 `0.156 µs`）。
 
+### M4（已完成，#5）
+1. LimitlessTCG 赛事卡位覆盖率 `>= 95%`（实测 `96.75%`），20 个代表流派卡表全部通过 60 张、4 张上限与 ACE SPEC 合法性检查。
+2. `rotation_drill.mjs` 完成一次“新系列 Overlay 追加 + standard-2026 轮替”演练，所有既有 `CardDefId` 保持不变。
+3. 全卡池 10 万局 Fuzz 通过；`ct-replay/1` 可逐步验证并拒绝摘要/规则哈希/非法动作篡改；`ct-bench/1` 黄金用例可复现。
+4. `maturin build` + `pip install` 通过，10 行 Python 示例可驱动标准 60 张对局、残局快照与 CT-Bench 评分。
+
 ### 后续演进规划
-* **M4 (#5)**：全标准环境卡池覆盖、追新轮替管线与引擎级评测协议。
 * **M5 (#6)**：面向 UI 与人机对战的 JSON 协议层与 HTTP/WebSocket Server（支持浏览器直接与已训练模型实时对打与复盘）。

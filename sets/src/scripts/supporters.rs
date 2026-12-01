@@ -6,7 +6,7 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, matches_card_filter, matches_slot_filter};
-use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SlotFilter};
+use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::GameState;
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions, opponent,
@@ -57,8 +57,9 @@ const CARD_FENNEL: CardDefId = 2187;
 const CARD_CHEREN: CardDefId = 2270;
 const CARD_HARLEQUIN: CardDefId = 2271;
 const CARD_PICNICKER: CardDefId = 2318;
+const CARD_CIPHERMANIACS_CODEBREAKING: CardDefId = 1140;
 
-const SCRIPTED_SUPPORTERS: [CardDefId; 40] = [
+const SCRIPTED_SUPPORTERS: [CardDefId; 41] = [
     CARD_DAISYS_HELP,
     CARD_KATY,
     CARD_MIRIAM,
@@ -99,6 +100,7 @@ const SCRIPTED_SUPPORTERS: [CardDefId; 40] = [
     CARD_CHEREN,
     CARD_HARLEQUIN,
     CARD_PICNICKER,
+    CARD_CIPHERMANIACS_CODEBREAKING,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -222,6 +224,8 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
     let opp = &state.players[opponent(player) as usize];
 
     match def_id {
+        CARD_CIPHERMANIACS_CODEBREAKING => Some(!pl.deck.is_empty()),
+
         CARD_DAISYS_HELP
         | CARD_NEMONA
         | CARD_FRIENDS_IN_PALDEA
@@ -341,6 +345,17 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         CARD_PICNICKER => {
             let count = if state.rng.flip_coin() { 4 } else { 2 };
             primitives::draw_cards(state, player, count);
+            true
+        }
+        CARD_CIPHERMANIACS_CODEBREAKING => {
+            state.pending.push(PendingStep::SearchDeck {
+                player,
+                filter: CardFilter::Any,
+                remaining: 2,
+                dest: SearchDest::TopDeck,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         CARD_FALKNER => {

@@ -7,11 +7,11 @@
 //! 6. All 7 Fossils & Dolls (played as 60 HP Basic Pokémon onto Bench)
 
 use ct_core::cards::{CardDef, card_def};
-use ct_core::effect::{get_slot, get_slot_mut, query_max_hp, query_retreat_cost};
+use ct_core::effect::{get_slot, get_slot_mut, query_ability_locked, query_max_hp, query_retreat_cost};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{GameState, PokemonSlot};
 use ct_core::types::{
-    CardDefId, CardFlags, EnergyType, MAX_BENCH, PlayerId, SlotRef, SpecialConditions as SC, Stage,
+    CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     opponent,
 };
 
@@ -61,6 +61,9 @@ pub const CARD_TEAM_ROCKETS_ENERGY: CardDefId = 2106;
 pub const CARD_PRISM_ENERGY: CardDefId = 2189;
 pub const CARD_IGNITION_ENERGY: CardDefId = 2274;
 
+// Passive Ability handled by the incoming-damage hook.
+pub const CARD_SHAYMIN_FLOWER_CURTAIN: CardDefId = 1936;
+
 // Fossils & Dolls (7 Items)
 pub const FOSSIL_DOLLS: [CardDefId; 7] = [170, 171, 172, 945, 1512, 1513, 2268];
 
@@ -100,6 +103,51 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         cards[id as usize].flags = cards[id as usize].flags.union(CardFlags::IS_TM_TOOL);
         t += 1;
     }
+
+    // Hook-only reactive Tools & Special Energies: the engine resolves these
+    // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
+    // rather than `play_trainer`, but they are still behaviourally implemented.
+    let hook_only: [CardDefId; 25] = [
+        CARD_RIGID_BAND,
+        CARD_ROCK_CHESTPLATE,
+        CARD_ROCKY_HELMET,
+        CARD_EXP_SHARE,
+        CARD_VENGEFUL_PUNCH,
+        CARD_DEFIANCE_VEST,
+        CARD_FULL_METAL_LAB,
+        CARD_HEAVY_BATON,
+        CARD_LUCKY_HELMET,
+        CARD_SURVIVAL_BRACE,
+        CARD_LILLIES_PEARL,
+        CARD_JET_ENERGY,
+        CARD_LUMINOUS_ENERGY,
+        CARD_REVERSAL_ENERGY,
+        CARD_THERAPEUTIC_ENERGY,
+        CARD_MEDICAL_ENERGY,
+        CARD_MIST_ENERGY,
+        CARD_NEO_UPPER_ENERGY,
+        CARD_BOOMERANG_ENERGY,
+        CARD_LEGACY_ENERGY,
+        CARD_ENRICHING_ENERGY,
+        CARD_SPIKY_ENERGY,
+        CARD_TEAM_ROCKETS_ENERGY,
+        CARD_PRISM_ENERGY,
+        CARD_IGNITION_ENERGY,
+    ];
+    let mut h = 0;
+    while h < hook_only.len() {
+        let id = hook_only[h];
+        cards[id as usize].script = id;
+        h += 1;
+    }
+
+    // Shaymin's Flower Curtain is a passive bench-protection Ability.
+    cards[CARD_SHAYMIN_FLOWER_CURTAIN as usize].script = CARD_SHAYMIN_FLOWER_CURTAIN;
+    cards[CARD_SHAYMIN_FLOWER_CURTAIN as usize].flags =
+        cards[CARD_SHAYMIN_FLOWER_CURTAIN as usize]
+            .flags
+            .union(CardFlags::HAS_ABILITY)
+            .union(CardFlags::HAS_ON_BENCH_ABILITY);
 
     // Mark ACE SPEC Special Energies & Survival Brace
     cards[CARD_SURVIVAL_BRACE as usize].flags = cards[CARD_SURVIVAL_BRACE as usize]
@@ -224,6 +272,28 @@ pub fn query_incoming_damage(
     target_slot: SlotRef,
     mut damage: u16,
 ) -> Option<u16> {
+    // Shaymin (1936) Flower Curtain: prevent all attack damage to this player's
+    // Benched Pokémon that do not have a Rule Box.
+    if target_slot != SlotRef::Active && target_owner != _attacker {
+        let target_def = get_slot(state, target_owner, target_slot)
+            .top_card()
+            .map(|c| card_def(state.cards[c as usize].def_id));
+        if target_def
+            .map(|d| !d.flags.contains(CardFlags::IS_RULE_BOX))
+            .unwrap_or(false)
+        {
+            for s in 0..MAX_SLOTS {
+                let sref = SlotRef::from_index(s).unwrap();
+                let is_shaymin = get_slot(state, target_owner, sref)
+                    .top_card()
+                    .map(|c| state.cards[c as usize].def_id == CARD_SHAYMIN_FLOWER_CURTAIN)
+                    .unwrap_or(false);
+                if is_shaymin && !query_ability_locked(state, target_owner, sref) {
+                    return None;
+                }
+            }
+        }
+    }
     let slot = get_slot(state, target_owner, target_slot);
     let top_id = slot.top_card()?;
     let def = card_def(state.cards[top_id as usize].def_id);

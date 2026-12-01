@@ -22,19 +22,75 @@ function getArg(flag, fallback) {
 
 const tcgdexDir = getArg('--tcgdex', '.cache/tcgdex');
 const outPath = getArg('--out', 'sets/src/generated_cards.rs');
+const manifestPath = getArg('--manifest', 'tools/gen_carddb/manifest.json');
+const rotationPath = getArg('--rotation-config', 'tools/gen_carddb/rotation.json');
+const overlayDir = getArg('--overlay', 'tools/gen_carddb/overlays');
+const rotationProfile = getArg('--rotation', '');
+const tcgdexLockPath = getArg('--tcgdex-lock', 'tools/gen_carddb/tcgdex.lock.json');
 
-// Ensure tcgdex/cards-database sparse checkout exists if missing
-if (!fs.existsSync(path.join(tcgdexDir, 'data', 'Scarlet & Violet'))) {
-  console.log(`Cloning tcgdex/cards-database (Scarlet & Violet) into ${tcgdexDir}...`);
-  fs.mkdirSync(path.dirname(tcgdexDir), { recursive: true });
+// Pinned tcgdex revision. The generator output must be byte-reproducible in CI,
+// so both the commit and the sparse series list are part of the pipeline
+// contract. Bump the lock file intentionally when syncing upstream data.
+let tcgdexLock = {
+  repository: 'https://github.com/tcgdex/cards-database.git',
+  rev: '',
+};
+if (fs.existsSync(tcgdexLockPath)) {
+  tcgdexLock = { ...tcgdexLock, ...JSON.parse(fs.readFileSync(tcgdexLockPath, 'utf8')) };
+}
+const tcgdexRepo = process.env.CT_TCGDEX_REPO || tcgdexLock.repository;
+const tcgdexRev = getArg('--tcgdex-rev', tcgdexLock.rev || '');
+const tcgdexSeries = [
+  'data/Scarlet & Violet',
+  // Mega Evolution is a separate top-level series folder. Omitting it here is
+  // what made a clean CI checkout generate only 2,371 cards instead of 3,229.
+  'data/Mega Evolution',
+];
+
+function tcgdexMissingSeries() {
+  return tcgdexSeries.filter((d) => !fs.existsSync(path.join(tcgdexDir, d)));
+}
+
+function ensureTcgdex() {
+  const gitDir = path.join(tcgdexDir, '.git');
+  if (!fs.existsSync(gitDir)) {
+    const missing = tcgdexMissingSeries();
+    if (missing.length === 0) return; // externally supplied read-only fixture
+    console.log(`Cloning tcgdex/cards-database into ${tcgdexDir}...`);
+    fs.mkdirSync(path.dirname(tcgdexDir), { recursive: true });
+    execSync(
+      `git clone --depth 1 --filter=blob:none --sparse "${tcgdexRepo}" "${tcgdexDir}"`,
+      { stdio: 'inherit' }
+    );
+  }
+
+  if (tcgdexRev) {
+    const current = execSync(`git -C "${tcgdexDir}" rev-parse HEAD`, {
+      encoding: 'utf8',
+    }).trim();
+    if (current !== tcgdexRev) {
+      console.log(`Checking out pinned tcgdex ${tcgdexRev}...`);
+      execSync(`git -C "${tcgdexDir}" fetch --depth 1 origin "${tcgdexRev}"`, {
+        stdio: 'inherit',
+      });
+      execSync(`git -C "${tcgdexDir}" checkout --detach "${tcgdexRev}"`, {
+        stdio: 'inherit',
+      });
+    }
+  }
+
+  // Idempotent: also repairs caches created by older generator versions that
+  // only sparse-checked out Scarlet & Violet.
+  console.log(`Sparse-checkout tcgdex series: ${tcgdexSeries.join(', ')}`);
   execSync(
-    `git clone --depth 1 --filter=blob:none --sparse https://github.com/tcgdex/cards-database.git "${tcgdexDir}"`,
+    `git -C "${tcgdexDir}" sparse-checkout set ${tcgdexSeries
+      .map((d) => `"${d}"`)
+      .join(' ')}`,
     { stdio: 'inherit' }
   );
-  execSync(`git -C "${tcgdexDir}" sparse-checkout set "data/Scarlet & Violet"`, {
-    stdio: 'inherit',
-  });
 }
+
+ensureTcgdex();
 
 // Official PTCGL / LimitlessTCG set codes for Scarlet & Violet series
 const SET_FOLDER_TO_CODE = {
@@ -71,7 +127,36 @@ const MEGA_FOLDER_TO_CODE = {
   'MEP Black Star Promos': 'MEP',
 };
 
-const VALID_REG_MARKS = new Set(['G', 'H', 'I', 'J']);
+// Marks parsed into the database. This set is intentionally *wider* than the
+// active rotation: Functional Card IDs must remain stable when a rotation
+// happens, so rotated cards stay in the table and are only flagged.
+const PARSE_REG_MARKS = new Set(['G', 'H', 'I', 'J']);
+
+// Rotation profile configuration (see tools/gen_carddb/rotation.json).
+let rotationConfig = {
+  default_profile: 'current',
+  profiles: { current: ['G', 'H', 'I', 'J'] },
+};
+if (fs.existsSync(rotationPath)) {
+  rotationConfig = JSON.parse(fs.readFileSync(rotationPath, 'utf8'));
+}
+const activeProfile = rotationProfile || rotationConfig.default_profile || 'current';
+const profileMarks =
+  (rotationConfig.profiles || {})[activeProfile] ||
+  (activeProfile === (rotationConfig.default_profile || 'current')
+    ? rotationConfig.active_regulation_marks
+    : undefined);
+if (!profileMarks) {
+  throw new Error(
+    `unknown rotation profile '${activeProfile}'; available: ${Object.keys(
+      rotationConfig.profiles || {}
+    ).join(', ')}`
+  );
+}
+const activeMarks = new Set(profileMarks);
+if (activeMarks.size === 0) {
+  throw new Error(`rotation profile '${activeProfile}' has no active regulation marks`);
+}
 
 const ENERGY_MAP = {
   Grass: 'EnergyType::Grass',
@@ -193,16 +278,72 @@ for (const [seriesRoot, folderMap] of SERIES_LIST) {
       const isBasicEnergy =
         category === 'Energy' &&
         (card.energyType === 'Normal' || name in BASIC_ENERGY_NAME_TO_ID);
-      if (!isBasicEnergy && !VALID_REG_MARKS.has(regMark)) {
+      if (!isBasicEnergy && !PARSE_REG_MARKS.has(regMark)) {
         continue;
       }
 
-      rawPrints.push({ setCode, number, name, card, isBasicEnergy });
+      rawPrints.push({ setCode, number, name, card, isBasicEnergy, source: 'tcgdex' });
     }
   }
 }
 
-console.log(`Parsed ${rawPrints.length} raw Standard prints from tcgdex.`);
+// Apply hand-authored overlays. Overlays are the escape hatch for:
+//  - cards/missing fields not yet present in the pinned tcgdex checkout,
+//  - text corrections / errata,
+//  - synthetic fixture prints used by the rotation drill.
+// Every entry replaces a print with the same (set, number) or appends a new
+// print. Appending a brand-new signature appends a new Functional Card ID,
+// so existing IDs never move.
+function loadOverlays(dir) {
+  if (!dir || !fs.existsSync(dir)) return [];
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort();
+  const entries = [];
+  for (const file of files) {
+    const full = path.join(dir, file);
+    const doc = JSON.parse(fs.readFileSync(full, 'utf8'));
+    const list = Array.isArray(doc) ? doc : doc.prints || [];
+    for (const e of list) {
+      if (!e || !e.set || !e.num || !e.card) {
+        throw new Error(`overlay ${file}: each print needs {set, num, card}`);
+      }
+      entries.push({ ...e, source: `overlay:${file}` });
+    }
+  }
+  return entries;
+}
+
+const overlayEntries = loadOverlays(overlayDir);
+const printKey = (sc, num) => `${sc}:${num}`;
+const rawByPrint = new Map(rawPrints.map((p) => [printKey(p.setCode, p.number), p]));
+for (const e of overlayEntries) {
+  const setCode = String(e.set);
+  const number = String(e.num);
+  const card = e.card;
+  const name = getEn(card.name).trim();
+  if (!name) throw new Error(`overlay ${e.source}: missing card.name.en`);
+  const isBasicEnergy =
+    card.category === 'Energy' &&
+    (card.energyType === 'Normal' || name in BASIC_ENERGY_NAME_TO_ID);
+  const next = { setCode, number, name, card, isBasicEnergy, source: e.source };
+  const key = printKey(setCode, number);
+  if (rawByPrint.has(key)) {
+    const prev = rawByPrint.get(key);
+    Object.assign(prev, next);
+    console.log(`Overlay replace ${key}: ${name}`);
+  } else {
+    rawPrints.push(next);
+    rawByPrint.set(key, next);
+    console.log(`Overlay add ${key}: ${name}`);
+  }
+}
+
+console.log(
+  `Parsed ${rawPrints.length} raw Standard prints from tcgdex ` +
+    `(+${overlayEntries.length} overlay entries, rotation=${activeProfile} [${[...activeMarks].join('')}]).`
+);
 
 // Build Functional Card table:
 // IDs 0..15: BUILTIN_CARDS (from ct-core)
@@ -261,7 +402,21 @@ for (const p of rawPrints) {
   if (defId === undefined) {
     defId = 19 + functionalCards.length;
     sigToId.set(sig, defId);
-    functionalCards.push({ defId, setCode, number, name, card });
+    functionalCards.push({
+      defId,
+      setCode,
+      number,
+      name,
+      card,
+      marks: new Set([card.regulationMark || '']),
+      source: p.source,
+    });
+  } else {
+    const fc = functionalCards.find((f) => f.defId === defId);
+    if (fc) {
+      fc.marks.add(card.regulationMark || '');
+      if (p.source && p.source !== 'tcgdex') fc.source = p.source;
+    }
   }
   printIndex.push([setCode, number, defId]);
 }
@@ -271,8 +426,10 @@ console.log(
 );
 
 // Helper: detect flags from tcgdex data
-function computeFlags(card, name) {
+function computeFlags(card, name, needsScript, rotated) {
   const flags = [];
+  if (needsScript) flags.push('CardFlags::NEEDS_SCRIPT');
+  if (rotated) flags.push('CardFlags::IS_ROTATED');
   const isEx = card.suffix === 'EX' || card.suffix === 'ex' || /\bex$/.test(name);
   if (isEx) {
     flags.push('CardFlags::IS_EX');
@@ -317,6 +474,31 @@ lines.push('pub const CARD_DARKNESS_ENERGY: CardDefId = 17;');
 lines.push('pub const CARD_METAL_ENERGY: CardDefId = 18;');
 lines.push('');
 lines.push(`pub const NUM_STANDARD_CARDS: usize = ${19 + functionalCards.length};`);
+lines.push('');
+// Pre-pass: determine implementation/rotation status before emitting header
+// counters. The attack-emission loop below reuses these fields.
+for (const fc of functionalCards) {
+  const abilities = (fc.card.abilities || []).length;
+  let hasUnhandledAttack = false;
+  for (const a of (fc.card.attacks || []).slice(0, 3)) {
+    if (!compileAttackExtra(a).handled) hasUnhandledAttack = true;
+  }
+  fc.needsScript =
+    fc.card.category !== 'Pokemon' || abilities > 0 || hasUnhandledAttack;
+  fc.rotated = ![...(fc.marks || new Set())].some((m) => m && activeMarks.has(m));
+}
+
+const rotatedCount = functionalCards.filter((f) => f.rotated).length;
+const needsScriptCount = functionalCards.filter((f) => f.needsScript).length;
+lines.push(`/// Rotation profile used to produce this database (see tools/gen_carddb/rotation.json).`);
+lines.push(`pub const ROTATION_PROFILE: &str = ${rustStr(activeProfile)};`);
+lines.push(`pub const ACTIVE_REGULATION_MARKS: [&str; ${activeMarks.size}] = [${[...activeMarks]
+  .map(rustStr)
+  .join(', ')}];`);
+lines.push(`/// Cards flagged \`IS_ROTATED\` under \`ROTATION_PROFILE\` (still present for ID stability).`);
+lines.push(`pub const ROTATED_CARD_COUNT: usize = ${rotatedCount};`);
+lines.push(`/// Cards whose text still needs a hand-written script to be complete.`);
+lines.push(`pub const NEEDS_SCRIPT_CARD_COUNT: usize = ${needsScriptCount};`);
 lines.push('');
 
 // Compile common English PTCG attack effect text into pure-data AttackExtra variants
@@ -470,6 +652,10 @@ for (const fc of functionalCards) {
   }));
   const needsScript =
     fc.card.category !== 'Pokemon' || abilities.length > 0 || hasUnhandledAttack;
+  fc.needsScript = needsScript;
+  fc.rotated = ![...(fc.marks || new Set())].some(
+    (m) => m && activeMarks.has(m)
+  );
   if (needsScript) {
     manifest.push({
       id: fc.defId,
@@ -481,6 +667,8 @@ for (const fc of functionalCards) {
       hp: fc.card.hp || 0,
       stage: fc.card.stage || 'Basic',
       effect: getEn(fc.card.effect).trim(),
+      regulationMark: fc.card.regulationMark || '',
+      rotated: !!fc.rotated,
       abilities,
       attacks: atkMeta.filter((x) => !x.auto),
     });
@@ -489,7 +677,8 @@ for (const fc of functionalCards) {
 console.log(
   `Auto-compiled ${autoCompiledAttacks} attack effects into AttackExtra! Remaining cards needing scripts: ${manifest.length} (complex attacks: ${remainingComplexAttacks}).`
 );
-fs.writeFileSync('tools/gen_carddb/manifest.json', JSON.stringify(manifest, null, 2), 'utf8');
+fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
 lines.push('');
 
 // Emit base generated CardDef array (scripts & flags overrides are applied by sets/src/standard.rs)
@@ -540,7 +729,7 @@ for (const fc of functionalCards) {
   const isEx = c.suffix === 'EX' || c.suffix === 'ex' || /\bex$/.test(fc.name);
   const isMegaEx = isEx && fc.name.startsWith('Mega ');
   const prizeVal = c.category === 'Pokemon' ? (isMegaEx ? 3 : isEx ? 2 : 1) : 0;
-  const flags = computeFlags(c, fc.name);
+  const flags = computeFlags(c, fc.name, fc.needsScript, fc.rotated);
   const atkRef = (c.attacks || []).length > 0 ? `&ATK_${fc.defId}` : '&[]';
 
   lines.push(

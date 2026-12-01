@@ -270,10 +270,23 @@ fn main() {
         let mut game = GameState::new(d0, d1, seed);
         let check_totality = g_idx < 32;
         let mut steps = 0u32;
+        let mut history: Vec<Action> = Vec::with_capacity(64);
 
         while !game.is_over() {
             if let Err(e) = check_invariants(&game) {
-                panic!("ALL-POOL INVARIANT FAIL seed={seed} step={steps}: {e}");
+                let tail: Vec<String> = history
+                    .iter()
+                    .rev()
+                    .take(32)
+                    .rev()
+                    .map(|a| format!("{a:?}"))
+                    .collect();
+                panic!(
+                    "ALL-POOL INVARIANT FAIL seed={seed} step={steps}: {e}\nselected={:?} pending={:?}\nlast actions: {}",
+                    game.step_ctx.selected.as_slice(),
+                    game.pending.top(),
+                    tail.join(" | ")
+                );
             }
             if check_totality {
                 if let Err(e) = check_mask_totality(&game) {
@@ -293,6 +306,10 @@ fn main() {
             assert!(count > 0, "Deadlock on seed={seed} step={steps}");
             let chosen = legal[rng.gen_range(count)];
             let action = Action::decode(chosen).unwrap();
+            if history.len() >= 64 {
+                history.remove(0);
+            }
+            history.push(action);
 
             // Telemetry before step
             let p_before = game.active_player as usize;

@@ -27,6 +27,9 @@ pub enum CardFilter {
 pub enum SearchDest {
     Hand,
     Bench,
+    /// Keep selected cards aside, shuffle the remaining deck, then put the
+    /// selected cards on top in selection order (bottom-most first).
+    TopDeck,
     AttachToOwnPokemon { slot_filter: SlotFilter },
 }
 
@@ -381,6 +384,10 @@ impl<'de> Deserialize<'de> for PendingStack {
 pub struct StepCtx {
     pub source_card: Option<CardDefId>,
     pub selected: CardStack<16>,
+    /// Cards removed from the deck for a `SearchDest::TopDeck` search while the
+    /// remaining deck is shuffled; they are put back on top when the search ends.
+    #[serde(default)]
+    pub top_deck_selected: CardStack<16>,
     pub last_count: u8,
     pub aux_slot: Option<SlotRef>,
     /// Owning transit slot for a single card removed from deck/discard/hand awaiting target slot selection.
@@ -391,6 +398,7 @@ impl StepCtx {
     pub fn reset(&mut self) {
         self.source_card = None;
         self.selected.clear();
+        self.top_deck_selected.clear();
         self.last_count = 0;
         self.aux_slot = None;
         self.in_flight = None;

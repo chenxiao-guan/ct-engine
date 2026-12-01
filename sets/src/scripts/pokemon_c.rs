@@ -850,7 +850,7 @@ const BENCH_CARDS: [CardDefId; 1] = [
 // ---------------------------------------------------------------------------
 
 /// `(CardDefId, extra flags)` for every Pokémon this shard implements.
-const SCRIPTS: [(CardDefId, CardFlags); 371] = [
+const SCRIPTS: [(CardDefId, CardFlags); 372] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1222,6 +1222,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 371] = [
     (GOTHITELLE_PRSV, CardFlags::HAS_ACTIVE_ABILITY),
     (REUNICLUS_PRSV, CardFlags::NONE),
     (FERALIGATR_PRSV, CardFlags::NONE),
+    // Cynthia's Roserade: passive outgoing-damage aura resolved by
+    // `query_outgoing_damage_bonus` (no active Ability action).
+    (1934, CardFlags::HAS_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {

@@ -1,0 +1,5 @@
+{
+  "repository": "https://github.com/tcgdex/cards-database.git",
+  "rev": "f4c5c759a18d154fba6de71d96c49a56eac73602",
+  "note": "Pinned tcgdex/cards-database revision. Bump intentionally with tools/gen_carddb/sync.mjs --pull and review the generated_cards.rs diff."
+}

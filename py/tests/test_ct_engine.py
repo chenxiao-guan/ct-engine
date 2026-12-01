@@ -174,3 +174,58 @@ def test_batch_env_512_16_throughput_dod():
     sps = (n_iters * n_games) / elapsed
     print(f"\nBatchEnv(n_games={n_games}, threads={threads}): {sps:,.0f} steps/s ({elapsed:.3f}s)")
     assert sps >= 500_000, f"Throughput {sps:,.0f} steps/s < 500,000 steps/s DoD gate"
+
+
+def test_m4_rule_hash_replay_and_scenario():
+    decks = builtin_decks()
+    assert len(ct_engine.rule_hash()) == 16
+    report = json.loads(ct_engine.meta_report())
+    assert report["coverage"] >= 0.95
+    assert len(report["archetypes"]) >= 20
+
+    g = Game(decks["Dragapult"], decks["N's Zoroark"], seed=11)
+    replay = ct_engine.Replay(decks["Dragapult"], decks["N's Zoroark"], seed=11)
+    rng = np.random.default_rng(11)
+    for _ in range(20):
+        if g.is_over():
+            break
+        a = int(rng.choice(g.legal_actions()))
+        g.step(a)
+        replay.step(a)
+    result = json.loads(replay.verify())
+    assert result["steps"] == replay.steps()
+    restored = ct_engine.Replay.from_json(replay.to_json())
+    assert restored.steps() == replay.steps()
+
+    snap = g.to_snapshot_json("py-snapshot", "roundtrip")
+    g2 = Game.from_snapshot_json(snap)
+    assert g2.state_digest() == g.state_digest()
+    # Rule hash lock rejects tampered snapshots.
+    doc = json.loads(snap)
+    doc["rule_hash"] = "0" * 16
+    try:
+        Game.from_snapshot_json(json.dumps(doc))
+        assert False, "tampered snapshot must be rejected"
+    except ValueError:
+        pass
+
+
+def test_m4_ctbench_python_scoring():
+    cases = json.loads(ct_engine.bench_cases("bench/cases"))
+    assert len(cases) >= 3
+    case = next(c for c in cases if c["objective"] == "PrizeDifferential")
+    text = json.dumps(case)
+    # Reuse the case's own reference actions by loading the full case JSON.
+    case_path = f"bench/cases/{case['id']}.json"
+    full = open(case_path).read()
+    score = json.loads(ct_engine.bench_score(full, case["reference_actions"]))
+    assert score["valid"] is True
+    replay = json.loads(ct_engine.bench_replay(full, case["reference_actions"]))
+    assert replay["format"] == "ct-replay/1"
+    assert len(replay["steps"]) == len(case["reference_actions"])
+    # Illegal actions must fail closed.
+    try:
+        ct_engine.bench_score(full, [9999])
+        assert False, "illegal action must be rejected"
+    except ValueError:
+        pass
