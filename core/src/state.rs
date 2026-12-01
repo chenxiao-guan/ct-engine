@@ -219,6 +219,9 @@ impl PokemonSlot {
         self.conditions.clear();
         self.poison_damage = 10;
         self.burn_damage = 20;
+        // "Healed this turn" is a property of the Pokémon that was healed; it
+        // must not carry over to an evolution or a replacement.
+        self.healed_turn = 0;
         self.modifiers.retain(|m| {
             !matches!(
                 m.expiry,
