@@ -1,5 +1,5 @@
 use ct_core::action::Action;
-use ct_core::cards::{CARD_FIRE_ENERGY, card_def};
+use ct_core::cards::{CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def};
 use ct_core::effect::{matches_card_filter, query_ability_locked, query_bench_limit, query_max_hp};
 use ct_core::invariants::{check_invariants, check_mask_totality};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
@@ -788,6 +788,39 @@ fn test_deck_search_filters() {
         CARD_CHARMANDER_OBF,
         CardFilter::FuturePokemon
     ));
+
+    // Brand groups are tagged by the script patch pass.
+    let tr_basic = 1941;
+    let tr_evolution = 1946;
+    assert!(matches_card_filter(tr_basic, CardFilter::TeamRocketsPokemon));
+    assert!(matches_card_filter(
+        tr_basic,
+        CardFilter::BasicTeamRocketsPokemon
+    ));
+    assert!(!matches_card_filter(
+        tr_basic,
+        CardFilter::EvolutionTeamRocketsPokemon
+    ));
+    assert!(matches_card_filter(
+        tr_evolution,
+        CardFilter::EvolutionTeamRocketsPokemon
+    ));
+    assert!(matches_card_filter(2100, CardFilter::TeamRocketsSupporter));
+    assert!(!matches_card_filter(CARD_BOSS_ORDERS, CardFilter::TeamRocketsSupporter));
+
+    assert!(matches_card_filter(1888, CardFilter::BasicHopsPokemon));
+    assert!(matches_card_filter(1927, CardFilter::EthanPokemonOrBasicFireEnergy));
+    assert!(matches_card_filter(
+        CARD_FIRE_ENERGY,
+        CardFilter::EthanPokemonOrBasicFireEnergy
+    ));
+    assert!(!matches_card_filter(
+        CARD_GRASS_ENERGY,
+        CardFilter::EthanPokemonOrBasicFireEnergy
+    ));
+
+    assert!(matches_card_filter(948, CardFilter::TmTool));
+    assert!(!matches_card_filter(CARD_DEFIANCE_BAND, CardFilter::TmTool));
 
     // Tera Pokemon are flagged by the standard pool patching pass.
     let tera = (0..NUM_STANDARD_CARDS as u16)

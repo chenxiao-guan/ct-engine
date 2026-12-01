@@ -44,6 +44,20 @@ pub enum CardFilter {
     TeraPokemon,
     /// Any Future Pokémon (`CardFlags::IS_FUTURE`).
     FuturePokemon,
+    /// Any "Team Rocket's" Pokémon.
+    TeamRocketsPokemon,
+    /// A Basic "Team Rocket's" Pokémon.
+    BasicTeamRocketsPokemon,
+    /// An Evolution "Team Rocket's" Pokémon.
+    EvolutionTeamRocketsPokemon,
+    /// A Supporter card in the "Team Rocket's" group.
+    TeamRocketsSupporter,
+    /// A Basic "Hop's" Pokémon.
+    BasicHopsPokemon,
+    /// An "Ethan's" Pokémon or a Basic Fire Energy.
+    EthanPokemonOrBasicFireEnergy,
+    /// A Pokémon Tool whose name starts with "Technical Machine".
+    TmTool,
 }
 
 /// Where a card chosen from the opponent's hand goes.
@@ -175,7 +189,8 @@ pub enum PendingStep {
     },
     /// Interactive top-N deck search (Electric Generator, Pokégear 3.0, Great Ball, Bug Catching Set).
     /// Inspects `deck[len-look_count..len]`, picks up to `remaining` cards matching `filter` to `dest`,
-    /// then either shuffles the deck (`shuffle_remainder = true`) or puts remaining looked cards on bottom.
+    /// then either shuffles the deck (`shuffle_remainder = true`), discards the looked cards that
+    /// were not picked (`discard_remainder = true`), or puts them on the bottom.
     SearchTopDeck {
         player: PlayerId,
         look_count: u8,
@@ -183,6 +198,8 @@ pub enum PendingStep {
         remaining: u8,
         dest: SearchDest,
         shuffle_remainder: bool,
+        #[serde(default)]
+        discard_remainder: bool,
     },
     /// Interactive Gust / Switch: `chooser` picks a benched Pokémon of `target_player` to swap to Active.
     GustSwitch {

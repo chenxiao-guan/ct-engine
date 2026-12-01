@@ -1454,7 +1454,7 @@ impl GameState {
                     }
                     SearchDest::HandDistinctEnergy => {
                         self.step_ctx.top_deck_selected.push(card);
-                        if done || self.step_ctx.top_deck_selected.len() >= 3 {
+                        if done || self.step_ctx.top_deck_selected.len() >= EnergyType::COUNT {
                             self.pending.pop();
                             let n = self.step_ctx.top_deck_selected.as_slice().len();
                             let mut picked = [0u8; 16];
@@ -1646,6 +1646,7 @@ impl GameState {
                     player,
                     look_count,
                     shuffle_remainder,
+                    discard_remainder,
                     dest,
                     ..
                 },
@@ -1672,6 +1673,12 @@ impl GameState {
                 }
                 if shuffle_remainder {
                     self.shuffle_player_deck(player);
+                } else if discard_remainder {
+                    for _ in 0..(look_count as usize).min(10) {
+                        if let Some(c) = self.players[player as usize].deck.pop() {
+                            self.players[player as usize].discard.push(c);
+                        }
+                    }
                 } else if look_count > 0 {
                     let mut bottom_cards = [0u8; 10];
                     let mut k = 0usize;
@@ -1692,6 +1699,7 @@ impl GameState {
                     remaining,
                     dest,
                     shuffle_remainder,
+                    discard_remainder,
                     ..
                 },
                 Action::SelectDeck(d_idx),
@@ -1723,7 +1731,7 @@ impl GameState {
                     }
                     SearchDest::HandDistinctEnergy => {
                         self.step_ctx.top_deck_selected.push(card);
-                        if done || self.step_ctx.top_deck_selected.len() >= 3 {
+                        if done || self.step_ctx.top_deck_selected.len() >= EnergyType::COUNT {
                             self.pending.pop();
                             let n = self.step_ctx.top_deck_selected.as_slice().len();
                             let mut picked = [0u8; 16];
@@ -1778,6 +1786,12 @@ impl GameState {
                         self.step_ctx.top_deck_selected.clear();
                     } else if shuffle_remainder {
                         self.shuffle_player_deck(player);
+                    } else if discard_remainder {
+                        for _ in 0..(next_look as usize).min(10) {
+                            if let Some(c) = self.players[player as usize].deck.pop() {
+                                self.players[player as usize].discard.push(c);
+                            }
+                        }
                     } else if next_look > 0 {
                         let mut bottom_cards = [0u8; 10];
                         let mut k = 0usize;

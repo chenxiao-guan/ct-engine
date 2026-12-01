@@ -244,6 +244,29 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         s += 1;
     }
 
+    // Tag brand groups and TM Tools so deck-search filters can match them by flag.
+    let mut b = 0;
+    while b < NUM_STANDARD_CARDS {
+        let mut f = cards[b].flags;
+        if is_tr_pokemon(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_TEAM_ROCKET_POKEMON.0);
+        }
+        if is_tr_supporter(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_TEAM_ROCKET_SUPPORTER.0);
+        }
+        if is_hops_pokemon(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_HOP_POKEMON.0);
+        }
+        if is_ethan_pokemon(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_ETHAN_POKEMON.0);
+        }
+        if is_tm_tool_id(b as CardDefId) {
+            f = CardFlags(f.0 | CardFlags::IS_TM_TOOL.0);
+        }
+        cards[b].flags = f;
+        b += 1;
+    }
+
     // Tag Future Pokemon so `CardFilter::FuturePokemon` can match them.
     let mut f = 0;
     while f < FUTURE_POKEMON.len() {
@@ -329,6 +352,11 @@ const fn is_tr_supporter(id: CardDefId) -> bool {
     matches!(id, 2094 | 2095 | 2098 | 2100 | 2101)
 }
 
+/// Pokémon Tool cards whose name starts with "Technical Machine" (TM Machine).
+const fn is_tm_tool_id(id: CardDefId) -> bool {
+    matches!(id, 946 | 947 | 948 | 949 | 996 | 1713)
+}
+
 const fn is_ethan_pokemon(id: CardDefId) -> bool {
     matches!(id, 1927 | 1957 | 1958 | 1959 | 1960 | 1961 | 1964 | 1996 | 2018)
 }
@@ -396,18 +424,12 @@ enum Sel {
     PokemonAny,
     BasicPokemon,
     Evolution,
-    BasicTrPokemon,
-    EvolutionTrPokemon,
-    BasicHopsPokemon,
     MarniePokemon,
-    TrSupporter,
-    TmTool,
     BasicEnergy,
     DarknessBasicEnergy,
     NemonaCard,
     NonRuleBoxPokemonOrBasicEnergy,
     PsychicPokemonOrBasicPsychicEnergy,
-    EthanPokemonOrBasicFireEnergy,
 }
 
 #[inline]
@@ -417,22 +439,7 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
         Sel::PokemonAny => def.kind == CardKind::Pokemon,
         Sel::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
         Sel::Evolution => def.kind == CardKind::Pokemon && def.stage != Stage::Basic,
-        Sel::BasicTrPokemon => {
-            def.kind == CardKind::Pokemon && def.stage == Stage::Basic && is_tr_pokemon(id)
-        }
-        Sel::EvolutionTrPokemon => {
-            def.kind == CardKind::Pokemon && def.stage != Stage::Basic && is_tr_pokemon(id)
-        }
-        Sel::BasicHopsPokemon => {
-            def.kind == CardKind::Pokemon && def.stage == Stage::Basic && is_hops_pokemon(id)
-        }
         Sel::MarniePokemon => def.kind == CardKind::Pokemon && is_marnie_pokemon(id),
-        Sel::TrSupporter => {
-            def.kind == CardKind::Trainer
-                && def.trainer_kind == Some(TrainerKind::Supporter)
-                && is_tr_supporter(id)
-        }
-        Sel::TmTool => def.kind == CardKind::Trainer && def.flags.contains(CardFlags::IS_TM_TOOL),
         Sel::BasicEnergy => is_basic_energy(def),
         Sel::DarknessBasicEnergy => is_basic_energy_of(def, EnergyType::Darkness),
         Sel::NemonaCard => id == CARD_NEMONA || id == CARD_NEMONAS_BACKPACK,
@@ -443,10 +450,6 @@ fn sel_matches(_state: &GameState, id: CardDefId, sel: Sel) -> bool {
         Sel::PsychicPokemonOrBasicPsychicEnergy => {
             (def.kind == CardKind::Pokemon && def.energy_type == EnergyType::Psychic)
                 || is_basic_energy_of(def, EnergyType::Psychic)
-        }
-        Sel::EthanPokemonOrBasicFireEnergy => {
-            (def.kind == CardKind::Pokemon && is_ethan_pokemon(id))
-                || is_basic_energy_of(def, EnergyType::Fire)
         }
     }
 }
@@ -1484,33 +1487,16 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_ENERGY_SEARCH_PRO => {
-            const ALL: [EnergyType; EnergyType::COUNT] = [
-                EnergyType::Grass,
-                EnergyType::Fire,
-                EnergyType::Water,
-                EnergyType::Lightning,
-                EnergyType::Psychic,
-                EnergyType::Fighting,
-                EnergyType::Darkness,
-                EnergyType::Metal,
-                EnergyType::Dragon,
-                EnergyType::Colorless,
-            ];
-            for et in ALL {
-                let mut pick = None;
-                for &c in state.players[player as usize].deck.as_slice() {
-                    if is_basic_energy_of(card_def(state.cards[c as usize].def_id), et) {
-                        pick = Some(c);
-                        break;
-                    }
-                }
-                if let Some(c) = pick {
-                    if state.players[player as usize].deck.remove_item(c) {
-                        state.players[player as usize].hand.push(c);
-                    }
-                }
-            }
-            shuffle_deck(state, player);
+            // Any number of Basic Energy of different types: the engine's
+            // `HandDistinctEnergy` destination removes duplicates by type.
+            state.pending.push(PendingStep::SearchDeck {
+                player,
+                filter: CardFilter::BasicEnergy,
+                remaining: EnergyType::COUNT as u8,
+                dest: SearchDest::HandDistinctEnergy,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         CARD_SCRAMBLE_SWITCH => {
@@ -1558,12 +1544,12 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 4,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
             });
             true
         }
         CARD_HOPS_BAG => {
-            deck_take_bench(state, player, Sel::BasicHopsPokemon, 2);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_bench(state, player, CardFilter::BasicHopsPokemon, 2, true);
             true
         }
         CARD_NS_PP_UP => {
@@ -1619,22 +1605,20 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TEAM_ROCKETS_GREAT_BALL => {
-            if state.rng.flip_coin() {
-                deck_take_hand(state, player, Sel::EvolutionTrPokemon, 1);
+            let filter = if state.rng.flip_coin() {
+                CardFilter::EvolutionTeamRocketsPokemon
             } else {
-                deck_take_hand(state, player, Sel::BasicTrPokemon, 1);
-            }
-            shuffle_deck(state, player);
+                CardFilter::BasicTeamRocketsPokemon
+            };
+            primitives::search_deck_to_hand(state, player, filter, 1, true);
             true
         }
         CARD_TEAM_ROCKETS_TRANSCEIVER => {
-            deck_take_hand(state, player, Sel::TrSupporter, 1);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::TeamRocketsSupporter, 1, true);
             true
         }
         CARD_TM_MACHINE => {
-            deck_take_hand(state, player, Sel::TmTool, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(state, player, CardFilter::TmTool, 3, true);
             true
         }
         CARD_TOOL_SCRAPPER => {
@@ -1675,6 +1659,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 8,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
             });
             true
         }
@@ -1877,6 +1862,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 2,
                 dest: SearchDest::Hand,
                 shuffle_remainder: false,
+            discard_remainder: false,
             });
             true
         }
@@ -1925,7 +1911,16 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_EXPLORERS_GUIDANCE => {
-            look_top_take_discard(state, player, 6, 2);
+            // Look at the top 6, put 2 into hand, discard the rest.
+            state.pending.push(PendingStep::SearchTopDeck {
+                player,
+                look_count: 6,
+                filter: CardFilter::Any,
+                remaining: 2,
+                dest: SearchDest::Hand,
+                shuffle_remainder: false,
+                discard_remainder: true,
+            });
             true
         }
         CARD_SALVATORE => {
@@ -1943,6 +1938,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 remaining: 3,
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
+            discard_remainder: false,
             });
             true
         }
@@ -2225,8 +2221,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_ETHANS_ADVENTURE => {
-            deck_take_hand(state, player, Sel::EthanPokemonOrBasicFireEnergy, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::EthanPokemonOrBasicFireEnergy,
+                3,
+                true,
+            );
             true
         }
         CARD_TEAM_ROCKETS_ARCHER => {
@@ -2281,8 +2282,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         CARD_TEAM_ROCKETS_PROTON => {
             // NOTE: the "may be used on your first turn if you go first" clause cannot be honoured
             // because `ct_core::effect::can_play_trainer` rejects Supporters before the shard hook.
-            deck_take_hand(state, player, Sel::BasicTrPokemon, 3);
-            shuffle_deck(state, player);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::BasicTeamRocketsPokemon,
+                3,
+                true,
+            );
             true
         }
         CARD_NS_PLAN => {
