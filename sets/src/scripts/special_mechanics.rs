@@ -66,6 +66,14 @@ pub const CARD_ORTHWORM_EX: CardDefId = 1493;
 pub const CARD_BRUXISH_SSP: CardDefId = 1574;
 pub const CARD_MARACTUS_JTG: CardDefId = 1779;
 pub const CARD_MARACTUS_BLK: CardDefId = 2114;
+pub const CARD_TURTWIG_TEF: CardDefId = 1006;
+pub const CARD_BOUFFALANT_SCR: CardDefId = 1502;
+pub const CARD_CETITAN_SSP: CardDefId = 1579;
+pub const CARD_BRONZONG_PRE: CardDefId = 1749;
+pub const CARD_FURFROU_PRE: CardDefId = 1760;
+pub const CARD_STEVENS_CARBINK_DRI: CardDefId = 2011;
+pub const CARD_MUDSDALE_DRI: CardDefId = 2033;
+pub const CARD_KLINKLANG_BLK: CardDefId = 2169;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -142,7 +150,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 51] = [
+    let hook_only: [CardDefId; 59] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -180,6 +188,14 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_BRUXISH_SSP,
         CARD_MARACTUS_JTG,
         CARD_MARACTUS_BLK,
+        CARD_TURTWIG_TEF,
+        CARD_BOUFFALANT_SCR,
+        CARD_CETITAN_SSP,
+        CARD_BRONZONG_PRE,
+        CARD_FURFROU_PRE,
+        CARD_STEVENS_CARBINK_DRI,
+        CARD_MUDSDALE_DRI,
+        CARD_KLINKLANG_BLK,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -391,6 +407,45 @@ pub fn query_incoming_damage(
                 damage = max_hp - 10;
             }
         }
+    }
+
+    // Passive damage reduction (self + auras), respecting Ability lock.
+    let self_unlocked = !query_ability_locked(state, target_owner, target_slot);
+    if self_unlocked {
+        match def.id {
+            CARD_TURTWIG_TEF | CARD_FURFROU_PRE => damage = damage.saturating_sub(20),
+            CARD_CETITAN_SSP | CARD_MUDSDALE_DRI => damage = damage.saturating_sub(30),
+            _ => {}
+        }
+    }
+    // Bouffalant: another Bouffalant grants all your Basic {C} Pokémon -60.
+    if def.stage == Stage::Basic
+        && def.energy_type == EnergyType::Colorless
+        && other_unlocked_def_in_play(state, target_owner, target_slot, CARD_BOUFFALANT_SCR)
+    {
+        damage = damage.saturating_sub(60);
+    }
+    // Bronzong: all your Pokémon take 10 less.
+    if has_unlocked_def_in_play(state, target_owner, CARD_BRONZONG_PRE) {
+        damage = damage.saturating_sub(10);
+    }
+    // Steven's Carbink: while on the Bench, your Steven's Pokémon take 30 less.
+    if is_stevens_name_id(def.name_id)
+        && bench_has_unlocked_def(state, target_owner, CARD_STEVENS_CARBINK_DRI)
+    {
+        damage = damage.saturating_sub(30);
+    }
+    // Klinklang: your Pokémon with any {M} Energy take 20 less.
+    if has_unlocked_def_in_play(state, target_owner, CARD_KLINKLANG_BLK)
+        && get_slot(state, target_owner, target_slot)
+            .energies
+            .as_slice()
+            .iter()
+            .any(|&e| {
+                card_def(state.cards[e as usize].def_id).energy_type == EnergyType::Metal
+            })
+    {
+        damage = damage.saturating_sub(20);
     }
 
     // Damage-only prevention abilities (no effect prevention needed).
@@ -718,6 +773,49 @@ pub fn on_energy_attached(
     if damage_added {
         state.pending.push(PendingStep::RunCheckState);
     }
+}
+
+/// `true` if `name_id` belongs to a "Steven's ..." Pokémon.
+fn is_stevens_name_id(name_id: u16) -> bool {
+    matches!(name_id, 1089 | 1090 | 1092 | 1135 | 1136 | 1137 | 1138)
+}
+
+/// `true` if `player` has an unlocked `def` on the Bench.
+fn bench_has_unlocked_def(state: &GameState, player: PlayerId, def: CardDefId) -> bool {
+    (0..MAX_BENCH).any(|b| {
+        let sref = SlotRef::Bench(b as u8);
+        get_slot(state, player, sref)
+            .top_card()
+            .map(|c| {
+                state.cards[c as usize].def_id == def
+                    && !query_ability_locked(state, player, sref)
+            })
+            .unwrap_or(false)
+    })
+}
+
+/// `true` if a slot other than `exclude` has an unlocked `def`.
+fn other_unlocked_def_in_play(
+    state: &GameState,
+    player: PlayerId,
+    exclude: SlotRef,
+    def: CardDefId,
+) -> bool {
+    (0..MAX_SLOTS).any(|i| {
+        let Some(sref) = SlotRef::from_index(i) else {
+            return false;
+        };
+        if sref == exclude {
+            return false;
+        }
+        get_slot(state, player, sref)
+            .top_card()
+            .map(|c| {
+                state.cards[c as usize].def_id == def
+                    && !query_ability_locked(state, player, sref)
+            })
+            .unwrap_or(false)
+    })
 }
 
 /// `true` if `player` has any Tera Pokémon in play.

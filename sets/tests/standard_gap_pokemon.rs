@@ -64,6 +64,15 @@ const CARD_MARACTUS_JTG: CardDefId = 1779;
 const CARD_MARACTUS_BLK: CardDefId = 2114;
 const CARD_TANDEMAUS: CardDefId = 923;
 const CARD_METAL_ENERGY: CardDefId = 18;
+const CARD_TURTWIG: CardDefId = 1006;
+const CARD_BOUFFALANT: CardDefId = 1502;
+const CARD_CETITAN: CardDefId = 1579;
+const CARD_BRONZONG: CardDefId = 1749;
+const CARD_FURFROU: CardDefId = 1760;
+const CARD_STEVENS_CARBINK: CardDefId = 2011;
+const CARD_MUDSDALE: CardDefId = 2033;
+const CARD_KLINKLANG: CardDefId = 2169;
+const CARD_STEVENS_METANG: CardDefId = 2069;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -747,4 +756,49 @@ fn reactive_abilities_hit_the_attacker() {
     }
     check(&mut g, 1, 0, SlotRef::Active, 30);
     assert_eq!(g.players[1].active.damage, 40);
+}
+
+
+#[test]
+fn passive_damage_reduction_abilities() {
+    init_standard();
+    let hook = script_hooks().expect("standard hooks").query_incoming_damage;
+
+    for (def, expected) in [
+        (CARD_TURTWIG, 80u16),
+        (CARD_FURFROU, 80),
+        (CARD_CETITAN, 70),
+        (CARD_MUDSDALE, 70),
+    ] {
+        let mut g = setup_turn2_p0();
+        set_active(&mut g, 0, def);
+        assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(expected), "card {def}");
+    }
+
+    // Bouffalant aura: another Bouffalant grants Basic {C} Pokémon -60.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PIDGEY_OBF); // Basic Colorless
+    give_to_bench(&mut g, 0, 0, CARD_BOUFFALANT);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(40));
+
+    // Bronzong: all your Pokémon take 10 less.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PIDGEY_OBF);
+    give_to_bench(&mut g, 0, 0, CARD_BRONZONG);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(90));
+
+    // Steven's Carbink on the Bench protects Steven's Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_STEVENS_METANG);
+    give_to_bench(&mut g, 0, 0, CARD_STEVENS_CARBINK);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(70));
+
+    // Klinklang: Pokémon with any {M} Energy take 20 less.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PIDGEY_OBF);
+    give_to_bench(&mut g, 0, 0, CARD_KLINKLANG);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_METAL_ENERGY;
+    g.players[0].active.energies.push(e);
+    assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(80));
 }
