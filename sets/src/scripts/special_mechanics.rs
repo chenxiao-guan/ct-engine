@@ -109,6 +109,8 @@ pub const CARD_POLTCHAGEIST_TWM: CardDefId = 1176;
 pub const CARD_MISTYS_MAGIKARP_DRI: CardDefId = 1973;
 pub const CARD_ROCKETS_KOFFING_DRI: CardDefId = 2050;
 pub const CARD_BATTLE_CAGE: CardDefId = 2582;
+pub const CARD_GENESECT_SFA: CardDefId = 1363;
+pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -193,7 +195,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 81] = [
+    let hook_only: [CardDefId; 82] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -261,6 +263,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_POLTCHAGEIST_TWM,
         CARD_MISTYS_MAGIKARP_DRI,
         CARD_ROCKETS_KOFFING_DRI,
+        CARD_GENESECT_SFA,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1540,6 +1543,26 @@ pub fn query_can_use_attack(
         }
     }
     true
+}
+
+/// Genesect: while it has a Pokémon Tool attached, the opponent cannot play
+/// ACE SPEC cards.
+pub fn query_cannot_play_ace_spec(state: &GameState, player: PlayerId) -> bool {
+    let opp = opponent(player);
+    for i in 0..MAX_SLOTS {
+        let Some(sref) = SlotRef::from_index(i) else {
+            continue;
+        };
+        let slot = get_slot(state, opp, sref);
+        if slot.is_empty() || slot.tools.is_empty() {
+            continue;
+        }
+        let id = slot.top_card().map(|c| state.cards[c as usize].def_id).unwrap_or(0);
+        if id == CARD_GENESECT_SFA && !query_ability_locked(state, opp, sref) {
+            return true;
+        }
+    }
+    false
 }
 
 /// Prevent damage counters from being placed on a slot (Bench protectors and

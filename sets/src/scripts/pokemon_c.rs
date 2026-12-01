@@ -897,9 +897,10 @@ const DIPPLIN_TWM: CardDefId = 1174;
 const SEAKING_PRE: CardDefId = 1727;
 const ORANGURU_SSP: CardDefId = 1681;
 const ZAMAZENTA_DRI: CardDefId = 2071;
+const ALCREMIE_SCR: CardDefId = 1448;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 417] = [
+const SCRIPTS: [(CardDefId, CardFlags); 418] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1319,6 +1320,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 417] = [
     (SEAKING_PRE, CardFlags::NONE),
     (ORANGURU_SSP, CardFlags::NONE),
     (ZAMAZENTA_DRI, CardFlags::NONE),
+    (ALCREMIE_SCR, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3819,6 +3821,30 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Alcremie (SCR 65) Colorful Confection: search up to 5 Pokémon sharing
+        // a type with a Basic Energy attached to this Pokémon.
+        (ALCREMIE_SCR, 0) => {
+            let active = get_slot(state, attacker, SlotRef::Active);
+            let etype = active.energies.as_slice().iter().find_map(|&c| {
+                let def = card_def(state.cards[c as usize].def_id);
+                if def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                    Some(def.energy_type)
+                } else {
+                    None
+                }
+            });
+            if let Some(et) = etype {
+                state.pending.push(PendingStep::SearchDeck {
+                    player: attacker,
+                    filter: CardFilter::PokemonOfType(et),
+                    remaining: 5,
+                    dest: SearchDest::Hand,
+                    allow_fail_to_find: true,
+                    shuffle_after: true,
+                });
+            }
+            true
+        }
         // Zamazenta (DRI 146) Strong Bash: 70 damage + reflect next turn.
         (ZAMAZENTA_DRI, 0) => {
             hit(state, attacker, 70);

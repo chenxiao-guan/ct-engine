@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:41:19.884Z",
+  "generated_at": "2026-12-01T05:47:10.598Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3163,
-    "missing": 47,
+    "implemented": 3165,
+    "missing": 45,
     "by_kind": {
       "Trainer": 12,
-      "Pokemon": 35
+      "Pokemon": 33
     },
     "by_set": {
       "OBF": {
@@ -64,16 +64,16 @@
         "set": "SFA",
         "name": "Shrouded Fable",
         "release": "2024-08-02",
-        "cards": 5,
-        "seen": 3,
-        "copies": 92,
+        "cards": 4,
+        "seen": 2,
+        "copies": 26,
         "days_before_snapshot": 851
       },
       "SCR": {
         "set": "SCR",
         "name": "Stellar Crown",
         "release": "2024-09-13",
-        "cards": 2,
+        "cards": 1,
         "seen": 1,
         "copies": 246,
         "days_before_snapshot": 809
@@ -178,13 +178,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 34,
-    "matched_name": 9,
+    "matched_set_number": 33,
+    "matched_name": 8,
     "twinleaf_missing": 4,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 38,
-    "seen_in_limitless": 17,
+    "needs_core_primitive": 36,
+    "seen_in_limitless": 16,
     "sets": 18
   },
   "primitives": [
@@ -490,17 +490,6 @@
       ]
     },
     {
-      "id": "search-filter-extension",
-      "title": "Richer search filters",
-      "core": "core/src/pending.rs CardFilter",
-      "desc": "Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search).",
-      "card_count": 2,
-      "cards": [
-        1373,
-        1448
-      ]
-    },
-    {
       "id": "deck-order",
       "title": "Look at / reorder N cards of a deck",
       "core": "core/src/pending.rs new PendingStep",
@@ -592,16 +581,6 @@
       ]
     },
     {
-      "id": "ace-spec-lock",
-      "title": "ACE SPEC play lock",
-      "core": "core/src/state.rs ModifierKind",
-      "desc": "Genesect locks ACE SPEC while a Tool is attached.",
-      "card_count": 1,
-      "cards": [
-        1363
-      ]
-    },
-    {
       "id": "opponent-trigger",
       "title": "Opponent-action triggers",
       "core": "core/src/engine.rs + ScriptHooks",
@@ -619,6 +598,16 @@
       "card_count": 1,
       "cards": [
         765
+      ]
+    },
+    {
+      "id": "search-filter-extension",
+      "title": "Richer search filters",
+      "core": "core/src/pending.rs CardFilter",
+      "desc": "Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search).",
+      "card_count": 1,
+      "cards": [
+        1373
       ]
     },
     {
@@ -1447,52 +1436,6 @@
       }
     },
     {
-      "id": 1363,
-      "name": "Genesect",
-      "kind": "Pokemon",
-      "set": "SFA",
-      "set_name": "Shrouded Fable",
-      "set_release_date": "2024-08-02",
-      "days_before_snapshot": 851,
-      "number": "40",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 66,
-      "our_text": "",
-      "card_text": "If this Pokémon has a Pokémon Tool attached, your opponent can't play any ACE SPEC cards from their hand.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "ace-spec-lock"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-shrouded-fable/genesect.ts",
-        "class": "Genesect",
-        "set": "SFA",
-        "number": "40",
-        "name": "Genesect",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttachEnergyEffect",
-          "AttachPokemonToolEffect",
-          "AttackEffect",
-          "PlayItemEffect",
-          "PlayStadiumEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1373,
       "name": "Eevee",
       "kind": "Pokemon",
@@ -1619,47 +1562,6 @@
         ],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 1448,
-      "name": "Alcremie",
-      "kind": "Pokemon",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "65",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Search your deck for up to 5 Pokémon that are the same type as any Basic Energy attached to this Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "search-filter-extension"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-brilliant-stars/alcremie.ts",
-        "class": "Alcremie",
-        "set": "BRS",
-        "number": "71",
-        "name": "Alcremie",
-        "regulation_mark": "E",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckProvidedEnergyEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
       }
     },
     {

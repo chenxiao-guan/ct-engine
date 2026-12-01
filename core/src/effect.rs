@@ -63,6 +63,7 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
                 && (def.trainer_kind == Some(TrainerKind::Supporter)
                     || def.trainer_kind == Some(TrainerKind::Stadium))
         }
+        CardFilter::PokemonOfType(et) => def.kind == CardKind::Pokemon && def.energy_type == et,
     }
 }
 
@@ -318,6 +319,13 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
     let def = card_def(def_id);
     if def.kind != CardKind::Trainer {
         return false;
+    }
+    if def.flags.contains(CardFlags::IS_ACE_SPEC) {
+        if let Some(hooks) = script_hooks() {
+            if (hooks.query_cannot_play_ace_spec)(state, player) {
+                return false;
+            }
+        }
     }
 
     match def.trainer_kind {

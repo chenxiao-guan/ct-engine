@@ -207,6 +207,10 @@ pub fn query_prevent_counter_placement(
     special_mechanics::query_prevent_counter_placement(state, owner, slot)
 }
 
+pub fn query_cannot_play_ace_spec(state: &GameState, player: PlayerId) -> bool {
+    special_mechanics::query_cannot_play_ace_spec(state, player)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

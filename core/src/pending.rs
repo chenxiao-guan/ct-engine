@@ -28,6 +28,8 @@ pub enum CardFilter {
     Energy,
     /// Supporter or Stadium card.
     SupporterOrStadium,
+    /// Pokémon of a given energy type.
+    PokemonOfType(EnergyType),
 }
 
 /// Where a card chosen from the opponent's hand goes.

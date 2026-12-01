@@ -136,6 +136,9 @@ const CARD_ZAMAZENTA: CardDefId = 2071;
 const CARD_POLTCHAGEIST: CardDefId = 1176;
 const CARD_ROCKETS_KOFFING: CardDefId = 2050;
 const CARD_BATTLE_CAGE: CardDefId = 2582;
+const CARD_GENESECT: CardDefId = 1363;
+const CARD_ALCREMIE: CardDefId = 1448;
+const CARD_ACE_SPEC_DRUM: CardDefId = 1136;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1591,4 +1594,36 @@ fn bench_protection_and_counter_prevention() {
     }
     (hooks.on_after_damage)(&mut g, 1, 0, SlotRef::Active, 30);
     assert_eq!(g.players[0].bench_count(), 2);
+}
+
+
+#[test]
+fn ace_spec_lock_and_type_filtered_search() {
+    init_standard();
+
+    // Genesect with a Tool locks the opponent out of ACE SPEC cards.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 1, CARD_GENESECT);
+    let tool = g.players[1].deck.pop().unwrap();
+    g.cards[tool as usize].def_id = 1146; // Hero's Cape (a Pokémon Tool)
+    g.players[1].active.tools.push(tool);
+    assert!(!ct_core::effect::can_play_trainer(&g, 0, CARD_ACE_SPEC_DRUM));
+    assert!(!(script_hooks().unwrap().query_cannot_play_ace_spec)(&g, 1));
+
+    // Alcremie: search Pokémon sharing the attached Basic Energy's type.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ALCREMIE);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = 0; // Basic Fire Energy
+    g.players[0].active.energies.push(e);
+    assert!((script_hooks().unwrap().execute_attack)(&mut g, 0, CARD_ALCREMIE, 0));
+    match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(filter, CardFilter::PokemonOfType(ct_core::types::EnergyType::Fire));
+            assert_eq!(remaining, 5);
+        }
+        other => panic!("expected type-filtered search, got {other:?}"),
+    }
 }
