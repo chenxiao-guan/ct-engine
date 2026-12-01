@@ -2,6 +2,10 @@
   <img src="assets/banner.png" alt="CT-ENGINE: A PTCG Rules Engine written in Rust" width="100%">
 </p>
 
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
 # ct-engine
 
 High-performance, deterministic, headless Pokémon TCG rules & AI research engine written in Rust, with zero-copy Python (`PyO3`) bindings for reinforcement learning, tree search, and game-theoretic research.
