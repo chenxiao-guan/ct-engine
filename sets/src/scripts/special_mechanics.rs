@@ -32,6 +32,10 @@ pub const CARD_LUCKY_HELMET: CardDefId = 1314;
 pub const CARD_SURVIVAL_BRACE: CardDefId = 1320;
 pub const CARD_LILLIES_PEARL: CardDefId = 1919;
 pub const CARD_AMULET_OF_HOPE: CardDefId = 1687;
+pub const CARD_MINUN: CardDefId = 831;
+pub const CARD_PLUSLE: CardDefId = 830;
+pub const CARD_MAGEARNA: CardDefId = 1878;
+pub const CARD_CALAMITOUS_SNOWY_MOUNTAIN: CardDefId = 554;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -108,7 +112,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 26] = [
+    let hook_only: [CardDefId; 28] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -121,6 +125,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_SURVIVAL_BRACE,
         CARD_LILLIES_PEARL,
         CARD_AMULET_OF_HOPE,
+        CARD_MINUN,
+        CARD_MAGEARNA,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -516,6 +522,48 @@ pub fn on_energy_attached(
         }
         _ => {}
     }
+
+    // --- Reactions that fire for any Energy attached from hand ---
+    // Calamitous Snowy Mountain: 2 counters on a Basic non-{W} Pokémon.
+    if let Some((_, stad)) = state.stadium {
+        if state.cards[stad as usize].def_id == CARD_CALAMITOUS_SNOWY_MOUNTAIN {
+            let def = get_slot(state, player, slot)
+                .top_card()
+                .map(|c| card_def(state.cards[c as usize].def_id));
+            if let Some(def) = def {
+                if def.stage == Stage::Basic && def.energy_type != EnergyType::Water {
+                    let s = get_slot_mut(state, player, slot);
+                    s.damage = s.damage.saturating_add(20);
+                }
+            }
+        }
+    }
+
+    // Magearna: while Active, heal 90 from the Pokémon that just got the Energy.
+    if let Some(act) = state.players[player as usize].active.top_card() {
+        if state.cards[act as usize].def_id == CARD_MAGEARNA {
+            ct_core::effect::heal_slot(state, player, slot, 90);
+        }
+    }
+
+    // Minun (owned by the opponent): 2 counters when the opponent attaches.
+    let minun_owner = opponent(player);
+    if has_def_in_play(state, minun_owner, CARD_MINUN)
+        && has_def_in_play(state, minun_owner, CARD_PLUSLE)
+    {
+        let s = get_slot_mut(state, player, slot);
+        s.damage = s.damage.saturating_add(20);
+    }
+}
+
+/// `true` if `player` has a Pokémon with definition `def` anywhere in play.
+fn has_def_in_play(state: &GameState, player: PlayerId, def: CardDefId) -> bool {
+    (0..MAX_SLOTS).any(|i| {
+        SlotRef::from_index(i)
+            .and_then(|sref| get_slot(state, player, sref).top_card())
+            .map(|c| state.cards[c as usize].def_id == def)
+            .unwrap_or(false)
+    })
 }
 
 /// Hook 4a: KO prize delta (Legacy Energy -1, Lillie's Pearl -1).

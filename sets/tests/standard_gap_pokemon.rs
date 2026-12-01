@@ -2,7 +2,7 @@
 //! Noctowl (SCR) and Amulet of Hope (SSP).
 
 use ct_core::action::Action;
-use ct_core::cards::{CARD_GRASS_ENERGY, card_def, script_hooks};
+use ct_core::cards::{CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef};
@@ -19,6 +19,10 @@ const CARD_AMULET_OF_HOPE: CardDefId = 1687;
 const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
 const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 const CARD_WHIMSICOTT_TEF: CardDefId = 1011;
+const CARD_MINUN: CardDefId = 831;
+const CARD_PLUSLE: CardDefId = 830;
+const CARD_MAGEARNA: CardDefId = 1878;
+const CARD_CALAMITOUS_SNOWY_MOUNTAIN: CardDefId = 554;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -244,4 +248,43 @@ fn whimsicott_heals_active_grass_and_discards_its_energy() {
     assert_eq!(g.players[0].active.damage, 0, "all damage healed");
     assert_eq!(g.players[0].active.energies.len(), 0, "all Energy discarded");
     assert_eq!(g.players[0].discard.len(), discard_before + 2);
+}
+
+
+#[test]
+fn calamitous_snowy_mountain_punishes_basic_non_water_attach() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_CALAMITOUS_SNOWY_MOUNTAIN);
+    let hooks = script_hooks().expect("standard hooks");
+
+    (hooks.on_energy_attached)(&mut g, 0, SlotRef::Active, CARD_FIRE_ENERGY);
+    assert_eq!(g.players[0].active.damage, 20);
+}
+
+#[test]
+fn magearna_heals_the_receiver_not_the_active() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MAGEARNA);
+    give_to_bench(&mut g, 0, 0, CARD_PIDGEY_OBF);
+    g.players[0].bench[0].damage = 50;
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_energy_attached)(&mut g, 0, SlotRef::Bench(0), CARD_FIRE_ENERGY);
+    assert_eq!(g.players[0].bench[0].damage, 0);
+}
+
+#[test]
+fn minun_punishes_opponent_energy_attach_when_plusle_is_in_play() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    // Player 1 owns Minun + Plusle; player 0 attaches.
+    set_active(&mut g, 1, CARD_MINUN);
+    give_to_bench(&mut g, 1, 0, CARD_PLUSLE);
+    g.players[0].active.damage = 0;
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_energy_attached)(&mut g, 0, SlotRef::Active, CARD_FIRE_ENERGY);
+    assert_eq!(g.players[0].active.damage, 20);
 }

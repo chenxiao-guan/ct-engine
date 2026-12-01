@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:13:11.307Z",
+  "generated_at": "2026-12-01T04:15:37.913Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3055,
-    "missing": 155,
+    "implemented": 3058,
+    "missing": 152,
     "by_kind": {
-      "Trainer": 32,
-      "Pokemon": 123
+      "Trainer": 31,
+      "Pokemon": 121
     },
     "by_set": {
       "MEW": {
@@ -23,15 +23,6 @@
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1166
-      },
-      "PAL": {
-        "set": "PAL",
-        "name": "Paldea Evolved",
-        "release": "2023-06-09",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 1271
       },
       "OBF": {
         "set": "OBF",
@@ -46,7 +37,7 @@
         "set": "PAR",
         "name": "Paradox Rift",
         "release": "2023-11-03",
-        "cards": 9,
+        "cards": 8,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1124
@@ -118,9 +109,9 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 11,
-        "seen": 3,
-        "copies": 20,
+        "cards": 10,
+        "seen": 2,
+        "copies": 19,
         "days_before_snapshot": 613
       },
       "DRI": {
@@ -223,14 +214,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 104,
+    "matched_set_number": 101,
     "matched_name": 44,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 12,
-    "needs_core_primitive": 136,
-    "seen_in_limitless": 49,
-    "sets": 23
+    "needs_core_primitive": 133,
+    "seen_in_limitless": 48,
+    "sets": 22
   },
   "primitives": [
     {
@@ -731,19 +722,6 @@
       ]
     },
     {
-      "id": "energy-attach-trigger",
-      "title": "Energy-attach trigger (any player, basic + special)",
-      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs attach path",
-      "desc": "on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti).",
-      "card_count": 4,
-      "cards": [
-        554,
-        831,
-        1252,
-        1878
-      ]
-    },
-    {
       "id": "query-weakness-type",
       "title": "Weakness / type-change query",
       "core": "core/src/effect.rs apply_weakness_resistance + new ScriptHooks query",
@@ -813,17 +791,6 @@
       ]
     },
     {
-      "id": "opponent-trigger",
-      "title": "Opponent-action triggers",
-      "core": "core/src/engine.rs + ScriptHooks",
-      "desc": "Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO).",
-      "card_count": 2,
-      "cards": [
-        831,
-        1999
-      ]
-    },
-    {
       "id": "move-damage-counters",
       "title": "Move arbitrary damage counters",
       "core": "core/src/pending.rs MoveDamageTarget extension",
@@ -874,6 +841,16 @@
       ]
     },
     {
+      "id": "opponent-trigger",
+      "title": "Opponent-action triggers",
+      "core": "core/src/engine.rs + ScriptHooks",
+      "desc": "Minun (opponent attaches Energy), Team Rocket's Ampharos (opponent evolves), Huntail (ally KO), Togekiss (opponent Active KO).",
+      "card_count": 1,
+      "cards": [
+        1999
+      ]
+    },
+    {
       "id": "deck-discard-prevention",
       "title": "Deck-discard / mill prevention",
       "core": "core/src/engine.rs discard-from-deck paths",
@@ -891,6 +868,16 @@
       "card_count": 1,
       "cards": [
         1754
+      ]
+    },
+    {
+      "id": "energy-attach-trigger",
+      "title": "Energy-attach trigger (any player, basic + special)",
+      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs attach path",
+      "desc": "on_energy_attached only fires for the attacker's own Special Energy; cards need any-player and Basic Energy triggers (Calamitous Snowy Mountain, Magearna, Minun, Fezandipiti).",
+      "card_count": 1,
+      "cards": [
+        1252
       ]
     },
     {
@@ -1048,49 +1035,6 @@
       }
     },
     {
-      "id": 554,
-      "name": "Calamitous Snowy Mountain",
-      "kind": "Trainer",
-      "set": "PAL",
-      "set_name": "Paldea Evolved",
-      "set_release_date": "2023-06-09",
-      "days_before_snapshot": 1271,
-      "number": "174",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "Whenever any player attaches an Energy card from their hand to 1 of their Basic non-{W} Pokémon, put 2 damage counters on that Pokémon.",
-      "card_text": "Whenever any player attaches an Energy card from their hand to 1 of their Basic non-[W] Pokémon, put 2 damage counters on that Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "energy-attach-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paldea-evolved/calamitous-snowy-mountain.ts",
-        "class": "CalamitousSnowyMountain",
-        "set": "PAL",
-        "number": "174",
-        "name": "Calamitous Snowy Mountain",
-        "regulation_mark": "G",
-        "text": "Whenever any player attaches an Energy card from their hand to 1 of their Basic non-[W] Pokémon, put 2 damage counters on that Pokémon.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttachEnergyEffect",
-          "CheckPokemonTypeEffect",
-          "UseStadiumEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 765,
       "name": "Patrol Cap",
       "kind": "Trainer",
@@ -1167,49 +1111,6 @@
         "prompts": [],
         "prefabs": [
           "IS_STADIUM_EFFECT_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 831,
-      "name": "Minun",
-      "kind": "Pokemon",
-      "set": "PAR",
-      "set_name": "Paradox Rift",
-      "set_release_date": "2023-11-03",
-      "days_before_snapshot": 1124,
-      "number": "61",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If you have Plusle in play, whenever your opponent attaches an Energy card from their hand to 1 of their Pokémon, put 2 damage counters on that Pokémon. The effect of Buddy Pulse doesn't stack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-trigger",
-        "energy-attach-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-paradox-rift/minun.ts",
-        "class": "Minun",
-        "set": "PAR",
-        "number": "61",
-        "name": "Minun",
-        "regulation_mark": "G",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttachEnergyEffect",
-          "PlaceDamageCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
         ]
       }
     },
@@ -5232,50 +5133,6 @@
         "effects": [],
         "prompts": [],
         "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1878,
-      "name": "Magearna",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "107",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 1,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is in the Active Spot, whenever you attach an Energy card from your hand to 1 of your Pokémon, heal 90 damage from that Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "energy-attach-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/magearna.ts",
-        "class": "Magearna",
-        "set": "JTG",
-        "number": "107",
-        "name": "Magearna",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttachEnergyEffect",
-          "HealEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "DRAW_CARDS",
-          "IS_ABILITY_BLOCKED",
           "WAS_ATTACK_USED"
         ]
       }

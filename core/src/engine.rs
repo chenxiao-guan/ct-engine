@@ -1579,10 +1579,11 @@ impl GameState {
                     CardKind::Energy => {
                         self.players[p as usize].energy_attached_turn = self.turn;
                         get_slot_mut(self, p, sref).energies.push(card);
-                        if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
-                            if let Some(hooks) = script_hooks() {
-                                (hooks.on_energy_attached)(self, p, sref, def_id);
-                            }
+                        // Fire for Basic and Special Energy alike: cards such as
+                        // Calamitous Snowy Mountain and Magearna react to any
+                        // Energy attached from hand.
+                        if let Some(hooks) = script_hooks() {
+                            (hooks.on_energy_attached)(self, p, sref, def_id);
                         }
                         Ok(())
                     }
