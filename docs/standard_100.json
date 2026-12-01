@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:30:10.033Z",
+  "generated_at": "2026-12-01T04:32:59.087Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3080,
-    "missing": 130,
+    "implemented": 3084,
+    "missing": 126,
     "by_kind": {
       "Trainer": 23,
-      "Pokemon": 107
+      "Pokemon": 103
     },
     "by_set": {
       "MEW": {
@@ -109,7 +109,7 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 7,
+        "cards": 5,
         "seen": 2,
         "copies": 19,
         "days_before_snapshot": 613
@@ -118,9 +118,9 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 16,
-        "seen": 7,
-        "copies": 183,
+        "cards": 14,
+        "seen": 6,
+        "copies": 107,
         "days_before_snapshot": 550
       },
       "BLK": {
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 84,
+    "matched_set_number": 80,
     "matched_name": 39,
     "twinleaf_missing": 7,
     "text_missing": 0,
-    "portable": 11,
+    "portable": 7,
     "needs_core_primitive": 112,
-    "seen_in_limitless": 40,
+    "seen_in_limitless": 39,
     "sets": 22
   },
   "primitives": [
@@ -4222,51 +4222,6 @@
       }
     },
     {
-      "id": 1856,
-      "name": "Lycanroc",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "85",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may attach up to 2 Spiky Energy cards from your discard pile to this Pokémon.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/lycanroc.ts",
-        "class": "Lycanroc",
-        "set": "JTG",
-        "number": "85",
-        "name": "Lycanroc",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "EvolveEffect",
-          "PowerEffect"
-        ],
-        "prompts": [
-          "AttachEnergyPrompt",
-          "ConfirmPrompt"
-        ],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "MOVE_CARDS",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1863,
       "name": "Weezing",
       "kind": "Pokemon",
@@ -4307,47 +4262,6 @@
           "CAN_APPLY_ABILITY_TO_TARGET",
           "COIN_FLIP_PROMPT",
           "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1866,
-      "name": "Tyranitar",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "95",
-      "trainer_kind": null,
-      "stage": "Stage2",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is in the Active Spot, your opponent can't play any Item cards from their hand.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: ModifierKind::CannotPlayItems already models the Item lock.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/tyranitar.ts",
-        "class": "Tyranitar",
-        "set": "JTG",
-        "number": "95",
-        "name": "Tyranitar",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlayItemEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "MOVE_CARDS",
           "WAS_ATTACK_USED"
         ]
       }
@@ -4456,53 +4370,6 @@
       ],
       "note": null,
       "twinleaf": null
-    },
-    {
-      "id": 1958,
-      "name": "Ethan's Quilava",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "33",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 76,
-      "our_text": "",
-      "card_text": "Once during your turn, you may search your deck for an Ethan's Adventure card, reveal it, and put it into your hand. Then, shuffle your deck.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/ethans-quilava.ts",
-        "class": "EthansQuilava",
-        "set": "DRI",
-        "number": "33",
-        "name": "Ethan's Quilava",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "ChooseCardsPrompt"
-        ],
-        "prefabs": [
-          "ABILITY_USED",
-          "ADD_MARKER",
-          "BLOCK_EFFECT_IF_MARKER",
-          "BLOCK_IF_DECK_EMPTY",
-          "MOVE_CARDS",
-          "REMOVE_MARKER_AT_END_OF_TURN",
-          "SHOW_CARDS_TO_PLAYER",
-          "SHUFFLE_DECK",
-          "WAS_POWER_USED"
-        ]
-      }
     },
     {
       "id": 1959,
@@ -5020,50 +4887,6 @@
           "MOVE_CARDS",
           "SHUFFLE_DECK",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2084,
-      "name": "Arven's Greedent",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "159",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may put up to 2 Arven's Sandwich cards from your discard pile into your hand.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/arvens-greedent.ts",
-        "class": "ArvensGreedent",
-        "set": "DRI",
-        "number": "159",
-        "name": "Arven's Greedent",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PlayPokemonEffect",
-          "PowerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ConfirmPrompt"
-        ],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "MOVE_CARDS_TO_HAND"
         ]
       }
     },

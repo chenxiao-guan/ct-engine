@@ -859,8 +859,14 @@ const METAPOD_JTG: CardDefId = 1773;
 const ROGGENROLA_WHT: CardDefId = 2235;
 const FROSLAKE_TWM: CardDefId = 1209;
 const MAGMORTAR_JTG: CardDefId = 1792;
+const LYCANROC_JTG: CardDefId = 1856;
+const ETHANS_QUILAVA_DRI: CardDefId = 1958;
+const ARVENS_GREEDENT_DRI: CardDefId = 2084;
+const SPIKY_ENERGY: CardDefId = 1926;
+const ETHANS_ADVENTURE_NAME_ID: u16 = 2090;
+const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 380] = [
+const SCRIPTS: [(CardDefId, CardFlags); 383] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1243,6 +1249,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 380] = [
     (ROGGENROLA_WHT, CardFlags::NONE),
     (FROSLAKE_TWM, CardFlags::NONE),
     (MAGMORTAR_JTG, CardFlags::NONE),
+    (LYCANROC_JTG, CardFlags::HAS_ON_EVOLVE_ABILITY),
+    (ETHANS_QUILAVA_DRI, CardFlags::HAS_ACTIVE_ABILITY),
+    (ARVENS_GREEDENT_DRI, CardFlags::HAS_ON_EVOLVE_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3087,6 +3096,10 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        ETHANS_QUILAVA_DRI => {
+            get_slot(state, player, slot).ability_used_turn != state.turn
+                && deck_has_filter(state, player, CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID))
+        }
         GENGAR_PAF => {
             slot == SlotRef::Active
                 && get_slot(state, player, slot).ability_used_turn != state.turn
@@ -3251,6 +3264,20 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        ETHANS_QUILAVA_DRI => {
+            if !deck_has_filter(state, player, CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID)) {
+                return false;
+            }
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::NameId(ETHANS_ADVENTURE_NAME_ID),
+                1,
+                true,
+            );
+            true
+        }
         GENGAR_PAF => {
             if !matches!(slot, SlotRef::Active) || state.players[player as usize].bench_count() == 0 {
                 return false;
@@ -3483,6 +3510,33 @@ pub fn on_evolve(
 ) -> bool {
     let _ = slot;
     match def_id {
+        LYCANROC_JTG => {
+            // Spike-Clad: attach up to 2 Spiky Energy from the discard to this Pokémon.
+            let mut attached = 0u8;
+            let mut i = 0usize;
+            while i < state.players[player as usize].discard.len() && attached < 2 {
+                let c = state.players[player as usize].discard.get(i).unwrap();
+                if state.cards[c as usize].def_id == SPIKY_ENERGY {
+                    let removed = state.players[player as usize].discard.remove_at(i).unwrap();
+                    get_slot_mut(state, player, slot).energies.push(removed);
+                    attached += 1;
+                } else {
+                    i += 1;
+                }
+            }
+            attached > 0
+        }
+        ARVENS_GREEDENT_DRI => {
+            // Greedy Order: recover up to 2 Arven's Sandwich from the discard.
+            primitives::recover_from_discard_to_hand(
+                state,
+                player,
+                CardFilter::NameId(ARVENS_SANDWICH_NAME_ID),
+                2,
+                true,
+            );
+            true
+        }
         WHIMSICOTT_TEF => {
             // Wafting Heal: heal all damage from the Active {G} Pokémon, then
             // discard all Energy from it if any damage was healed.

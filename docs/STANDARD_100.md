@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3080** 张，未实现 **130** 张（宝可梦 107、训练家 23）。
-- twinleaf 映射：**123 / 130**（set+number 84，名称回退 39）；twinleaf 也没有 **7** 张。
+- 功能标准卡 **3210** 张，已实现 **3084** 张，未实现 **126** 张（宝可梦 103、训练家 23）。
+- twinleaf 映射：**119 / 126**（set+number 80，名称回退 39）；twinleaf 也没有 **7** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**11** 张；需要新核心原语 **112** 张，聚合为 **38** 组。
-- 这 130 张里有 **40** 张在 LimitlessTCG 快照中真实出现（共 22 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**7** 张；需要新核心原语 **112** 张，聚合为 **38** 组。
+- 这 126 张里有 **39** 张在 LimitlessTCG 快照中真实出现（共 22 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -21,8 +21,8 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | BLK | Black Bolt | 2025-07-17 | 502 天 | 5 | 0 | 0 |
 | CHR | Chaos Rising | 2026-05-22 | 193 天 | 1 | 1 | 12 |
 | DLR | Delta Reign | 2026-11-06 | 25 天 | 5 | 4 | 230 |
-| DRI | Destined Rivals | 2025-05-30 | 550 天 | 16 | 7 | 183 |
-| JTG | Journey Together | 2025-03-28 | 613 天 | 7 | 2 | 19 |
+| DRI | Destined Rivals | 2025-05-30 | 550 天 | 14 | 6 | 107 |
+| JTG | Journey Together | 2025-03-28 | 613 天 | 5 | 2 | 19 |
 | MEG | Mega Evolution | 2025-09-26 | 431 天 | 2 | 2 | 890 |
 | MEW | 151 | 2023-09-22 | 1166 天 | 1 | 0 | 0 |
 | OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 1 | 0 | 0 |
@@ -328,11 +328,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | 批次 | 内容 | 验收 |
 | --- | --- | --- |
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
-| B2 | 可直接移植 11 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
+| B2 | 可直接移植 7 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 11 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 112 张按上面的原语组推进。
+> 说明：B2 的 7 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 112 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -437,13 +437,10 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1760 | Furfrou | Pokemon | PRE 88 | H |  | furfrou.ts | needs_core_primitive | `query-damage-reduction` |
 | 1779 | Maractus | Pokemon | JTG 8 | I | 8 | maractus.ts | needs_core_primitive | `on-damaged-trigger`, `on-ko-trigger` |
 | 1838 | Lillie's Ribombee | Pokemon | JTG 67 | I |  | lillies-ribombee.ts | needs_core_primitive | `opponent-hand-choice` |
-| 1856 | Lycanroc | Pokemon | JTG 85 | I |  | lycanroc.ts | portable | — |
 | 1863 | Weezing | Pokemon | JTG 92 | I |  | weezing.ts | needs_core_primitive | `damage-bonus-query` |
-| 1866 | Tyranitar | Pokemon | JTG 95 | I |  | tyranitar.ts | portable | — |
 | 1870 | Pangoro | Pokemon | JTG 99 | I |  | pangoro.ts | needs_core_primitive | `attack-restriction` |
 | 1888 | Hop's Snorlax | Pokemon | JTG 117 | I | 11 | hops-snorlax.ts | needs_core_primitive | `damage-bonus-query` |
 | 1941 | Team Rocket's Blipbug | Pokemon | DRI 15 | I | 2 | **无** | twinleaf_missing | `look-at-prizes` |
-| 1958 | Ethan's Quilava | Pokemon | DRI 33 | I | 76 | ethans-quilava.ts | portable | — |
 | 1959 | Ethan's Typhlosion | Pokemon | DRI 34 | I | 59 | ethans-typhlosion.ts | needs_core_primitive | `damage-bonus-query` |
 | 1973 | Misty's Magikarp | Pokemon | DRI 48 | I | 8 | mistys-magikarp.ts | needs_core_primitive | `query-damage-prevention` |
 | 1980 | Huntail | Pokemon | DRI 55 | I |  | huntail.ts | needs_core_primitive | `on-ko-trigger`, `move-energy` |
@@ -457,7 +454,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 2050 | Team Rocket's Koffing | Pokemon | DRI 125 | I |  | team-rockets-koffing.ts | needs_core_primitive | `on-damaged-trigger` |
 | 2071 | Zamazenta | Pokemon | DRI 146 | I |  | zamazenta.ts | needs_core_primitive | `on-damaged-trigger` |
 | 2075 | Team Rocket's Persian ex | Pokemon | DRI 150 | I |  | team-rockets-persian-ex.ts | needs_core_primitive | `attack-copy`, `deck-order` |
-| 2084 | Arven's Greedent | Pokemon | DRI 159 | I |  | arvens-greedent.ts | portable | — |
 | 2114 | Maractus | Pokemon | BLK 8 | I |  | maractus.ts | needs_core_primitive | `damage-bonus-query` |
 | 2115 | Karrablast | Pokemon | BLK 9 | I |  | karrablast.ts | needs_core_primitive | `evolve-in-play` |
 | 2158 | Crustle | Pokemon | BLK 52 | I |  | crustle.ts | needs_core_primitive | `survive-at-full-hp` |

@@ -57,6 +57,7 @@ pub const CARD_NOIVERN_JTG: CardDefId = 1899;
 pub const CARD_ESPATHRA_EX_PAF: CardDefId = 954;
 pub const CARD_LEAGUE_HQ: CardDefId = 766;
 pub const CARD_NIGHTTIME_MINE: CardDefId = 2710;
+pub const CARD_TYRANITAR_JTG: CardDefId = 1866;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -133,7 +134,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 42] = [
+    let hook_only: [CardDefId; 43] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -162,6 +163,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_BLOODMOON_PRSV,
         CARD_AZUMARILL_SSP,
         CARD_NOIVERN_JTG,
+        CARD_TYRANITAR_JTG,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -960,6 +962,18 @@ pub fn on_checkup(state: &mut GameState) {
     }
 }
 
+
+/// Tyranitar: while it is in the opponent's Active Spot, Item cards are locked.
+pub fn query_cannot_play_items(state: &GameState, player: PlayerId) -> bool {
+    let opp = opponent(player);
+    get_slot(state, opp, SlotRef::Active)
+        .top_card()
+        .map(|c| {
+            state.cards[c as usize].def_id == CARD_TYRANITAR_JTG
+                && !query_ability_locked(state, opp, SlotRef::Active)
+        })
+        .unwrap_or(false)
+}
 
 /// Attack-cost adjustments for the printed cost of a specific attack.
 pub fn query_attack_cost(

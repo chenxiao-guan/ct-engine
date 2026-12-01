@@ -22,6 +22,8 @@ pub enum CardFilter {
     PokemonOrBasicEnergy,
     /// Any Trainer card (Item / Supporter / Stadium / Tool).
     Trainer,
+    /// Any card whose `CardDef::name_id` equals this value (reprints share it).
+    NameId(u16),
 }
 
 /// Pure-data destination for cards selected via `SearchDeck`.

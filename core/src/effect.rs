@@ -56,6 +56,7 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
                 || (def.kind == CardKind::Energy && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
         }
         CardFilter::Trainer => def.kind == CardKind::Trainer,
+        CardFilter::NameId(id) => def.name_id == id,
     }
 }
 
@@ -322,6 +323,11 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
                 .any(|m| m.kind == ModifierKind::CannotPlayItems)
             {
                 return false;
+            }
+            if let Some(hooks) = script_hooks() {
+                if (hooks.query_cannot_play_items)(state, player) {
+                    return false;
+                }
             }
             if def_id == CARD_PROBE_DISCARD_DRAW {
                 return pl.hand.len() >= 3;
