@@ -157,7 +157,7 @@ gh workflow run release.yml --repo chenxiao-guan/ct-engine --ref main \
 - [ ] PyPI / TestPyPI 发布后 `pip install ct-engine==<version>` 可安装（首次发布后）
 - [ ] 若脚本语义变化：`SCRIPT_REVISION` 已 bump
 - [ ] 若核心规则变化：`RULESET_VERSION` 已 bump
-- [ ] README / ARCHITECTURE / UI_PROTOCOL / CT_BENCH / CARD_PIPELINE 已同步
+- [ ] README / README.zh-CN / ARCHITECTURE / UI_PROTOCOL / CT_BENCH / CARD_PIPELINE 已同步
 
 ## 7. 版本约定
 

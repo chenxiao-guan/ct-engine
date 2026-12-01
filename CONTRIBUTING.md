@@ -4,6 +4,11 @@ Thanks for helping build a deterministic, headless Pokémon TCG research engine.
 This guide is the short version; the full card-pipeline details live in
 [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md).
 
+The current support matrix — card categories, mechanics, card-pool coverage,
+Python APIs, replay and UI protocol — is maintained in
+[`README.md`](README.md#what-it-supports-today). Check it before opening a
+card-implementation or feature issue so the scope is clear.
+
 ## Every change goes through an issue + PR
 
 `main` is protected. Direct pushes are disabled; every change needs:

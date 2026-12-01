@@ -1,6 +1,6 @@
 # ct-ui/1：引擎侧 UI 协议与 ct-arena 交接
 
-> 状态：`ct-ui/1` 的**引擎侧最小协议**已在 `ct-core` / `ct-py` 落地（issue #6）。
+> 状态：`ct-ui/1` 是当前稳定版本，引擎侧实现位于 `ct-core` / `ct-py`。
 > 产品层（FastAPI / Socket.IO server、Twinleaf Web UI 适配、房间/会话、AI 插件、
 > 前端卡图映射）拆分到新仓库 **ct-arena**，不在本仓实现。
 
@@ -27,6 +27,14 @@ ct-core / ct-py (本仓)                 ct-arena (新仓)
 
 **ct-engine 只提供确定性、可序列化、只读的引擎能力**；不引入 FastAPI、Socket.IO、
 Node 运行时、Web 前端依赖，也不把 UI 状态写回 `GameState`。
+
+当前引擎侧可提供给产品的数据：
+
+- 合法视野局面：双方场面、己方手牌/弃牌/奖赏、已知牌库顶底；
+- 当前待办步骤的稳定名称与剩余数量（`UiPending`）；
+- 与 `legal_actions()` 严格一一对应的语义化动作描述；
+- 带脱敏的增量事件流与游标；
+- 固定 seed / 动作序列的确定性回放与残局快照。
 
 ---
 
@@ -102,7 +110,7 @@ game.event_log_from(viewer, seq)  # 增量合法视野事件
 }
 ```
 
-- `view` 沿用 M3 的 `ObserverView`：双方场面、己方手牌、弃牌、奖赏、已知牌库顶底、
+- `view` 沿用引擎的合法视野层 `ObserverView`：双方场面、己方手牌、弃牌、奖赏、已知牌库顶底、
   合法动作索引、合法视野事件；对手手牌/暗置奖赏/牌库序永不出现。
 - `pending` 是当前 `PendingStep` 的 UI 描述；`kind` 为稳定 snake_case 名称。
   自动步骤（抽牌/洗牌/结算）`automatic = true`，通常客户端无需渲染交互。
@@ -174,7 +182,7 @@ cursor = max((ev["seq"] for ev in events), default=cursor) + 1
 1. `ui_snapshot(viewer)` 的 `view` 与 `actions` 都只包含合法视野；
 2. 非行动方 `action_descriptors()` 必为空，避免通过描述泄露行动方手牌/牌库；
 3. `SelectPrize` 的 `card_def` 仅在奖赏已翻开（`face_up`）时出现；
-4. `event_log_from` 对 `PlayerOnly` 事件沿用 M3 规则：对手只看到序号/时间线占位，
+4. `event_log_from` 对 `PlayerOnly` 事件沿用合法视野规则：对手只看到序号/时间线占位，
    `card_def/value/slot` 被清空；
 5. `determinize()` / `probe_actions()` 仍使用独立 RNG 种子，不受 UI 层影响。
 
@@ -207,28 +215,27 @@ Golden fixture 由公开 Python API 生成，`ct-arena` 的 CI 可以直接安�
 
 ---
 
-## 8. 本轮 gap 清单与归属
+## 8. 协议覆盖范围与边界
 
-### 8.1 已在 ct-engine 补齐（本 PR / issue #6）
+### 8.1 当前已覆盖
 
-| Gap | 交付 |
+| 能力 | 实现 |
 | --- | --- |
-| Python 侧只能拿到动作索引，无法表达"贴能到哪只/进化成什么/选哪张牌" | `describe_action()` + `Game.action_descriptors()` |
-| 缺少 UI 友好快照 envelope / 协议版本 / 动作描述 / 事件游标 | `Game.ui_snapshot()`（`ct-ui/1`） |
-| `EventLog` 只能整段拉取，无法增量推送 | `event_log_from()` + `next_event_seq`/`oldest_event_seq` |
-| `PendingStep` 只有数字 code，无稳定名称/数量 | `UiPending`（`pending.kind`、`remaining`、`count`） |
-| 动作空间/golden 契约不可跨仓校验 | `contracts/ct-ui/1/*.json` + Rust/Python 契约测试 |
-| 版本来源分散 | `VERSION` + `tools/release/version.mjs` + CI 检查 |
-| 无 tag 发布流程 | `.github/workflows/release.yml`（tag → linux x86_64 wheel → GitHub Release） |
+| Python 侧动作语义 | `describe_action()` + `Game.action_descriptors()`，可表达“贴能到哪只 / 进化成什么 / 选哪张牌” |
+| UI 快照 envelope | `Game.ui_snapshot()`（`ct-ui/1`），含协议版本、视角、动作描述与事件游标 |
+| 增量事件推送 | `event_log_from()` + `next_event_seq` / `oldest_event_seq` |
+| 待办步骤提示 | `UiPending`（`pending.kind`、`remaining`、`count`） |
+| 跨仓契约校验 | `contracts/ct-ui/1/*.json` + Rust / Python 契约测试 |
+| 版本来源 | `VERSION` + `tools/release/version.mjs` + CI 检查 |
+| Tag 发布 | `.github/workflows/release.yml`（tag → linux x86_64 wheel → GitHub Release） |
 
-### 8.2 留在 ct-engine（后续可独立 PR）
+### 8.2 继续由本仓维护
 
-- 若后续需要更细的提示层（例如 `SearchDeck` 的过滤器文案、卡图 URL 映射），在
-  `ct-ui/1` 之上新增**非破坏性**字段；
-- 回放格式/规则哈希/卡库覆盖/CT-Bench 继续由本仓维护；
-- `ct-ui/N` 协议版本与 golden fixture 的维护。
+- `ct-ui/N` 协议版本、字段语义与 golden fixture；
+- 回放格式、`rule_hash`、卡库覆盖与 CT-Bench；
+- 若后续需要更细的提示层（例如 `SearchDeck` 的过滤器文案、卡图 URL 映射），在 `ct-ui/1` 之上新增**非破坏性**字段。
 
-### 8.3 移到 ct-arena（不在本仓实现）
+### 8.3 归属 ct-arena（不在本仓实现）
 
 - FastAPI / Socket.IO server、房间/会话/席位编排；
 - Twinleaf `ptcg-server` 协议适配（`StateSerializer`、`TablePromptLayer`、12 个动作、
@@ -238,9 +245,9 @@ Golden fixture 由公开 Python API 生成，`ct-arena` 的 CI 可以直接安�
 - OpenAPI、最小演示页、前端开局配置、卡图映射（公开 CDN，不打包官方美术）；
 - 浏览器端动效、AI 胜率/Top-K 侧栏。
 
-### 8.4 已知但不阻塞
+### 8.4 已知限制（不阻塞）
 
 - `pending.kind` 已稳定，但 `SearchDeck` 的 `CardFilter` 细节仍不在快照中；当前可
   依赖 `actions` 的 `card_def`/`select_deck` 描述驱动 UI。若 ct-arena 需要展示
-  "只能选物品卡"等提示，建议在 ct-engine 追加 `UiPending.filter` 字段（非破坏性）。
+  “只能选物品卡”等提示，建议在 ct-engine 追加 `UiPending.filter` 字段（非破坏性）。
 - `ct-ui/1` 的 `label` 是英文；本地化由 ct-arena / 前端根据 `kind` + `card_def` 完成。
