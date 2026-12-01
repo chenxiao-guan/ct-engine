@@ -246,6 +246,14 @@ pub fn query_prevent_attack_effects(
     special_mechanics::query_prevent_attack_effects(state, owner, slot)
 }
 
+pub fn query_use_previous_attacks(state: &GameState, owner: PlayerId, slot: SlotRef) -> bool {
+    special_mechanics::query_use_previous_attacks(state, owner, slot)
+}
+
+pub fn query_prevent_deck_discard(state: &GameState, owner: PlayerId) -> bool {
+    special_mechanics::query_prevent_deck_discard(state, owner)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

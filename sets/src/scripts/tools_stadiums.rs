@@ -29,6 +29,8 @@ pub const CARD_BATTLE_CAGE: CardDefId = 2582;
 pub const CARD_POWERGLASS: CardDefId = 1386;
 pub const CARD_HANDHELD_FAN: CardDefId = 1306;
 pub const CARD_DIZZYING_VALLEY: CardDefId = 2585;
+pub const CARD_PATROL_CAP: CardDefId = 765;
+pub const CARD_BACKTRACK_BADGE: CardDefId = 2956;
 use crate::primitives;
 
 // ---------------------------------------------------------------------------
@@ -66,7 +68,7 @@ const CARD_NS_CASTLE: CardDefId = 1920;
 const CARD_POSTWICK: CardDefId = 1922;
 const CARD_PARADISE_RESORT: CardDefId = 2293;
 
-const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 35] = [
+const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 37] = [
     // Tools (12)
     CARD_BIG_AIR_BALLOON,
     CARD_VITALITY_BAND,
@@ -104,6 +106,8 @@ const SCRIPTED_TOOLS_AND_STADIUMS: [CardDefId; 35] = [
     CARD_POWERGLASS,
     CARD_HANDHELD_FAN,
     CARD_DIZZYING_VALLEY,
+    CARD_PATROL_CAP,
+    CARD_BACKTRACK_BADGE,
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -163,6 +167,8 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     cards[CARD_POWERGLASS as usize].zones = ZoneMask::IN_PLAY;
     cards[CARD_HANDHELD_FAN as usize].zones = ZoneMask::IN_PLAY;
     cards[CARD_DIZZYING_VALLEY as usize].zones = ZoneMask::STADIUM;
+    cards[CARD_PATROL_CAP as usize].zones = ZoneMask::IN_PLAY;
+    cards[CARD_BACKTRACK_BADGE as usize].zones = ZoneMask::IN_PLAY;
 
     let active_stadiums: [CardDefId; 4] = [
         CARD_TOWN_STORE,

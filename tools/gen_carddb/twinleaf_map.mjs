@@ -880,7 +880,7 @@ function renderMarkdown(r) {
     `| B2 | 可直接移植 ${s.portable} 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |`
   );
   L.push('| B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |');
-  L.push('| B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |');
+  L.push('| B9 | ✅ 已删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |');
   L.push('');
   L.push(
     `> 说明：B2 的 ${s.portable} 张并非全部“简单”，但都能用现有 \`PendingStep\`/hook 表达；` +

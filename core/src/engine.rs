@@ -18,7 +18,7 @@ use crate::state::{
     TimedModifier,
 };
 use crate::types::{
-    CardDefId, CardFlags, CardInstId, CardKind, DECK_SIZE, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT,
+    CardDefId, CardFlags, CardInstId, CardKind, DECK_SIZE, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT,
     PlayerId, SlotRef, SpecialConditions as SC, Stage, TOTAL_CARDS, TrainerKind, opponent,
 };
 
@@ -853,6 +853,33 @@ impl GameState {
                         .unwrap_or(crate::cards::AttackCostModifier::None);
                     if can_pay_attack_cost(&provided, atk.cost, modifier, any_e) {
                         mask[Action::Attack(a_idx as u8).encode()] = true;
+                    }
+                }
+                // Relicanth: previous-evolution attacks are also usable.
+                if let Some(hooks) = script_hooks() {
+                    if (hooks.query_use_previous_attacks)(self, p, SlotRef::Active) {
+                        let stack = &pl.active.pokemon_stack;
+                        let mut idx = def.attacks.len().min(3);
+                        for k in 0..stack.len().saturating_sub(1) {
+                            if idx >= 3 {
+                                break;
+                            }
+                            let src = card_def(self.cards[stack.get(k).unwrap() as usize].def_id);
+                            for atk in src.attacks.iter() {
+                                if idx >= 3 {
+                                    break;
+                                }
+                                if can_pay_attack_cost(
+                                    &provided,
+                                    atk.cost,
+                                    crate::cards::AttackCostModifier::None,
+                                    any_e,
+                                ) {
+                                    mask[Action::Attack(idx as u8).encode()] = true;
+                                }
+                                idx += 1;
+                            }
+                        }
                     }
                 }
                 // Slot 3: TM Tool attack (fast-path: only check if Active has a Tool attached)
@@ -2438,6 +2465,15 @@ impl GameState {
         let def_id = self.cards[top_id as usize].def_id;
         let def = card_def(def_id);
 
+        if attack_idx >= def.attacks.len() {
+            if let Some((src_def, src_idx)) =
+                self.previous_attack_source(attacker, SlotRef::Active, attack_idx)
+            {
+                self.execute_copied_attack(attacker, src_def, src_idx);
+            }
+            return;
+        }
+
         if def.script != 0 {
             if let Some(hooks) = script_hooks() {
                 if (hooks.execute_attack)(self, attacker, def_id, attack_idx) {
@@ -2482,6 +2518,52 @@ impl GameState {
         self.resolve_attack_data(attacker, source_def, def.attacks[attack_idx], attack_idx);
     }
 
+    fn previous_attack_source(
+        &self,
+        player: PlayerId,
+        slot: SlotRef,
+        attack_idx: usize,
+    ) -> Option<(CardDefId, usize)> {
+        let stack = &get_slot(self, player, slot).pokemon_stack;
+        let top = stack.top()?;
+        let own = card_def(self.cards[top as usize].def_id).attacks.len().min(3);
+        let mut idx = own;
+        for k in 0..stack.len().saturating_sub(1) {
+            if idx >= 3 {
+                break;
+            }
+            let src = card_def(self.cards[stack.get(k).unwrap() as usize].def_id);
+            for a in 0..src.attacks.len() {
+                if idx >= 3 {
+                    break;
+                }
+                if idx == attack_idx {
+                    return Some((src.id, a));
+                }
+                idx += 1;
+            }
+        }
+        None
+    }
+
+    fn attack_flip_coin(&mut self, attacker: PlayerId) -> bool {
+        let first = self.rng.flip_coin();
+        let badge = get_slot(self, attacker, SlotRef::Active)
+            .tools
+            .as_slice()
+            .iter()
+            .any(|&t| self.cards[t as usize].def_id == 2956)
+            && get_slot(self, attacker, SlotRef::Active)
+                .top_card()
+                .map(|c| card_def(self.cards[c as usize].def_id).energy_type == EnergyType::Colorless)
+                .unwrap_or(false);
+        if badge {
+            self.rng.flip_coin()
+        } else {
+            first
+        }
+    }
+
     fn resolve_attack_data(
         &mut self,
         attacker: PlayerId,
@@ -2507,19 +2589,19 @@ impl GameState {
         let mut skip_attack = false;
         match atk.extra {
             AttackExtra::CoinFlipBonusDamage(bonus) => {
-                if self.rng.flip_coin() {
+                if self.attack_flip_coin(attacker) {
                     base_dmg = base_dmg.saturating_add(bonus);
                 }
             }
             AttackExtra::CoinFlipOrNothing => {
-                if !self.rng.flip_coin() {
+                if !self.attack_flip_coin(attacker) {
                     skip_attack = true;
                 }
             }
             AttackExtra::MultiCoinDamage { flips, per_heads } => {
                 let mut heads = 0u16;
                 for _ in 0..flips {
-                    if self.rng.flip_coin() {
+                    if self.attack_flip_coin(attacker) {
                         heads += 1;
                     }
                 }
@@ -2527,7 +2609,7 @@ impl GameState {
             }
             AttackExtra::FlipUntilTailsDamage(per_heads) => {
                 let mut heads = 0u16;
-                while heads < 20 && self.rng.flip_coin() {
+                while heads < 20 && self.attack_flip_coin(attacker) {
                     heads += 1;
                 }
                 base_dmg = heads.saturating_mul(per_heads);
@@ -2596,7 +2678,7 @@ impl GameState {
                 }
             }
             AttackExtra::CoinFlipCondition(cond) => {
-                if !prevent_effects && self.rng.flip_coin() {
+                if !prevent_effects && self.attack_flip_coin(attacker) {
                     self.players[defender as usize]
                         .active
                         .conditions
@@ -2700,9 +2782,14 @@ impl GameState {
                     });
             }
             AttackExtra::MillOpponentDeck(cnt) => {
-                for _ in 0..cnt {
-                    if let Some(c) = self.players[defender as usize].deck.pop() {
-                        self.players[defender as usize].discard.push(c);
+                let blocked = script_hooks()
+                    .map(|h| (h.query_prevent_deck_discard)(self, defender))
+                    .unwrap_or(false);
+                if !blocked {
+                    for _ in 0..cnt {
+                        if let Some(c) = self.players[defender as usize].deck.pop() {
+                            self.players[defender as usize].discard.push(c);
+                        }
                     }
                 }
             }

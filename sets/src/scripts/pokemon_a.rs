@@ -845,6 +845,12 @@ fn shuffle_slot_into_deck(state: &mut GameState, owner: PlayerId, slot: SlotRef)
 }
 
 fn discard_top_of_deck(state: &mut GameState, player: PlayerId, n: u8) -> u8 {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_prevent_deck_discard)(state, player))
+        .unwrap_or(false)
+    {
+        return 0;
+    }
     let mut i = 0u8;
     while i < n {
         if let Some(c) = state.players[player as usize].deck.pop() {

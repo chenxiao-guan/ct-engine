@@ -62,7 +62,7 @@ cargo run --release --example cli_play
 # Full-pool random fuzz (100k games) + legal_mask totality
 cargo run --release --example fuzz_all_pool -- 100000
 
-# LimitlessTCG behavioural coverage (>= 95% gate) + unimplemented queue
+# Standard coverage (unimplemented == 0 gate) + unimplemented queue
 cargo run --release --example meta_report
 
 # Deterministic rotation + append-only new-set drill

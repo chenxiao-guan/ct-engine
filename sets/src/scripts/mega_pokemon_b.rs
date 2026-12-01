@@ -1975,6 +1975,12 @@ fn opp_hand_item_to_bottom(state: &mut GameState, chooser: PlayerId) -> bool {
 }
 
 fn mill(state: &mut GameState, owner: PlayerId, n: u8) {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_prevent_deck_discard)(state, owner))
+        .unwrap_or(false)
+    {
+        return;
+    }
     let mut k = 0u8;
     while k < n {
         let Some(c) = state.players[owner as usize].deck.pop() else {

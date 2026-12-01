@@ -149,6 +149,10 @@ pub struct ScriptHooks {
     pub query_cannot_return_pokemon_to_hand: fn(&GameState, PlayerId, SlotRef) -> bool,
     /// Attack effects are prevented on this Pokémon (Charmeleon).
     pub query_prevent_attack_effects: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// This Pokémon may use its previous evolutions' attacks (Relicanth).
+    pub query_use_previous_attacks: fn(&GameState, PlayerId, SlotRef) -> bool,
+    /// Deck discards are prevented for this player (Patrol Cap).
+    pub query_prevent_deck_discard: fn(&GameState, PlayerId) -> bool,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

@@ -186,6 +186,10 @@ const CARD_EEVEE: CardDefId = 1373;
 const CARD_PERSIAN_EX: CardDefId = 2075;
 const CARD_MIME_JR: CardDefId = 969;
 const CARD_MR_MIME: CardDefId = 1059;
+const CARD_RELICANTH: CardDefId = 1080;
+const CARD_PATROL_CAP: CardDefId = 765;
+const CARD_LECHONK: CardDefId = 340;
+const CARD_BACKTRACK_BADGE: CardDefId = 2956;
 const CARD_DIPPLIN: CardDefId = 1174;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
@@ -2275,4 +2279,77 @@ fn persian_mime_jr_and_mr_mime() {
     g.cards[mon as usize].def_id = CARD_PIDGEY_OBF;
     assert!((hooks.execute_attack)(&mut g, 0, CARD_MR_MIME, 0));
     assert_eq!(g.players[0].revealed_opp_hand_turn, g.turn);
+}
+
+
+#[test]
+fn relicanth_patrol_cap_and_backtrack_badge() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Relicanth: an evolved Pokémon can use its pre-evolution's attack.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, 22); // Charmander
+    let evo = g.players[0].deck.pop().unwrap();
+    g.cards[evo as usize].def_id = CARD_CHARMELEON_EVO;
+    g.players[0].active.pokemon_stack.push(evo);
+    give_to_bench(&mut g, 0, 0, CARD_RELICANTH);
+    for _ in 0..2 {
+        let e = g.players[0].deck.pop().unwrap();
+        g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+        g.players[0].active.energies.push(e);
+    }
+    assert!(g.legal_mask()[Action::Attack(2).encode()]);
+    g.step(Action::Attack(2)).unwrap();
+    assert_eq!(g.players[1].active.damage, 30);
+
+    // Patrol Cap: the opponent's mill is blocked while the holder is Active.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PIDGEY_OBF);
+    let idx = give_to_hand(&mut g, 0, CARD_PATROL_CAP);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    set_active(&mut g, 1, 84); // Mountain Mashing mills 1
+    let e = g.players[1].deck.pop().unwrap();
+    g.cards[e as usize].def_id = 16; // Basic Fighting Energy
+    g.players[1].active.energies.push(e);
+    g.active_player = 1;
+    g.turn = 2;
+    assert!((hooks.query_prevent_deck_discard)(&g, 0));
+    let discard_before = g.players[0].discard.len();
+    g.step(Action::Attack(0)).unwrap();
+    assert_eq!(g.players[0].discard.len(), discard_before);
+
+    // Backtrack Badge: the holder's attack coin flips are re-flipped.
+    // Find a seed whose first flip differs from the second.
+    let mut seed = 1u64;
+    let (first, second) = loop {
+        let mut rng = ct_core::rng::Rng::from_seed(seed);
+        let a = rng.flip_coin();
+        let b = rng.flip_coin();
+        if a != b {
+            break (a, b);
+        }
+        seed += 1;
+    };
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_LECHONK);
+    for _ in 0..3 {
+        let e = g.players[0].deck.pop().unwrap();
+        g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+        g.players[0].active.energies.push(e);
+    }
+    let idx = give_to_hand(&mut g, 0, CARD_BACKTRACK_BADGE);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.rng = ct_core::rng::Rng::from_seed(seed);
+    g.step(Action::Attack(0)).unwrap();
+    let expected = if second { 70 } else { 0 };
+    assert_eq!(g.players[1].active.damage, expected);
 }

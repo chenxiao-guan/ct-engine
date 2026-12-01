@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3207** 张，未实现 **3** 张（宝可梦 1、训练家 2）。
-- twinleaf 映射：**3 / 3**（set+number 3，名称回退 0）；twinleaf 也没有 **0** 张。
+- 功能标准卡 **3210** 张，已实现 **3210** 张，未实现 **0** 张（宝可梦 0、训练家 0）。
+- twinleaf 映射：**0 / 0**（set+number 0，名称回退 0）；twinleaf 也没有 **0** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**0** 张；需要新核心原语 **3** 张，聚合为 **3** 组。
-- 这 3 张里有 **2** 张在 LimitlessTCG 快照中真实出现（共 3 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**0** 张；需要新核心原语 **0** 张，聚合为 **0** 组。
+- 这 0 张里有 **0** 张在 LimitlessTCG 快照中真实出现（共 0 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -17,9 +17,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 
 | 系列 | 名称 | 发售日 | 距快照 | 缺口卡 | 快照中出现 | 总使用量 |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 1 | 0 | 0 |
-| PBL | Pitch Black | 2026-07-17 | 137 天 | 1 | 1 | 8 |
-| TEF | Temporal Forces | 2024-03-22 | 984 天 | 1 | 1 | 3 |
 
 结论：
 
@@ -37,27 +34,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 
 | # | 原语 | 卡数 | core 落点 | 说明 |
 | ---: | --- | ---: | --- | --- |
-| 1 | `attack-copy` Attack copying | 1 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
-| 2 | `coin-flip-control` Coin-flip result control | 1 | core/src/rng.rs + attack resolution | Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API. |
-| 3 | `deck-discard-prevention` Deck-discard / mill prevention | 1 | core/src/engine.rs discard-from-deck paths | Patrol Cap. |
-
-### `attack-copy` — Attack copying（1 张）
-
-- **core**：core/src/engine.rs execute_attack + new PendingStep
-- **要解决的问题**：Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.
-- **影响卡**：Relicanth (TEF 84)
-
-### `coin-flip-control` — Coin-flip result control（1 张）
-
-- **core**：core/src/rng.rs + attack resolution
-- **要解决的问题**：Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API.
-- **影响卡**：Backtrack Badge (PBL 74)
-
-### `deck-discard-prevention` — Deck-discard / mill prevention（1 张）
-
-- **core**：core/src/engine.rs discard-from-deck paths
-- **要解决的问题**：Patrol Cap.
-- **影响卡**：Patrol Cap (OBF 191)
 
 ## 3. 批次计划
 
@@ -66,9 +42,9 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | B1 | 文本缺失 11 张：用 overlay 写入 twinleaf `text`，重生成卡库 | 11 张文本非空；`coverage_report` 不变差 |
 | B2 | 可直接移植 0 张（无新原语）：按系列/分片拆 PR，每张边界单测 | 每张有 script + 单测 |
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
-| B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
+| B9 | ✅ 已删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 0 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 3 张按上面的原语组推进。
+> 说明：B2 的 0 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 0 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -87,6 +63,3 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 
 | id | 卡 | 类别 | 系列 | 标记 | Limitless | twinleaf | 分类 | 原语 |
 | ---: | --- | --- | --- | --- | ---: | --- | --- | --- |
-| 765 | Patrol Cap | Trainer | OBF 191 | G |  | patrol-cap.ts | needs_core_primitive | `deck-discard-prevention` |
-| 1080 | Relicanth | Pokemon | TEF 84 | H | 3 | relicanth.ts | needs_core_primitive | `attack-copy` |
-| 2956 | Backtrack Badge | Trainer | PBL 74 | J | 8 | backtrack-badge.ts | needs_core_primitive | `coin-flip-control` |

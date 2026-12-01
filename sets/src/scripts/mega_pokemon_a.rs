@@ -1581,6 +1581,12 @@ fn discard_hand_energy(state: &mut GameState, p: PlayerId, n: u8) -> u8 {
 
 /// Discard the top `n` cards of a player's deck.
 fn mill(state: &mut GameState, owner: PlayerId, n: u8) {
+    if ct_core::cards::script_hooks()
+        .map(|h| (h.query_prevent_deck_discard)(state, owner))
+        .unwrap_or(false)
+    {
+        return;
+    }
     let mut k = 0u8;
     while k < n {
         let Some(c) = state.players[owner as usize].deck.pop() else {

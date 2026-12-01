@@ -232,6 +232,8 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     query_attack_extra_type: crate::scripts::query_attack_extra_type,
     query_cannot_return_pokemon_to_hand: crate::scripts::query_cannot_return_pokemon_to_hand,
     query_prevent_attack_effects: crate::scripts::query_prevent_attack_effects,
+    query_use_previous_attacks: crate::scripts::query_use_previous_attacks,
+    query_prevent_deck_discard: crate::scripts::query_prevent_deck_discard,
     query_outgoing_damage_bonus: hook_query_outgoing_damage_bonus,
     query_incoming_damage: crate::scripts::query_incoming_damage,
     on_after_damage: crate::scripts::on_after_damage,

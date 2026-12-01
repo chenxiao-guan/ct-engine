@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T07:05:35.776Z",
+  "generated_at": "2026-12-01T07:30:09.927Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,49 +8,18 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3207,
-    "missing": 3,
-    "by_kind": {
-      "Trainer": 2,
-      "Pokemon": 1
-    },
-    "by_set": {
-      "OBF": {
-        "set": "OBF",
-        "name": "Obsidian Flames",
-        "release": "2023-08-11",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 1208
-      },
-      "TEF": {
-        "set": "TEF",
-        "name": "Temporal Forces",
-        "release": "2024-03-22",
-        "cards": 1,
-        "seen": 1,
-        "copies": 3,
-        "days_before_snapshot": 984
-      },
-      "PBL": {
-        "set": "PBL",
-        "name": "Pitch Black",
-        "release": "2026-07-17",
-        "cards": 1,
-        "seen": 1,
-        "copies": 8,
-        "days_before_snapshot": 137
-      }
-    },
-    "matched_set_number": 3,
+    "implemented": 3210,
+    "missing": 0,
+    "by_kind": {},
+    "by_set": {},
+    "matched_set_number": 0,
     "matched_name": 0,
     "twinleaf_missing": 0,
     "text_missing": 0,
     "portable": 0,
-    "needs_core_primitive": 3,
-    "seen_in_limitless": 2,
-    "sets": 3
+    "needs_core_primitive": 0,
+    "seen_in_limitless": 0,
+    "sets": 0
   },
   "primitives": [
     {
@@ -288,159 +257,6 @@
       "desc": "Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck."
     }
   ],
-  "primitive_groups": [
-    {
-      "id": "attack-copy",
-      "title": "Attack copying",
-      "core": "core/src/engine.rs execute_attack + new PendingStep",
-      "desc": "Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.",
-      "card_count": 1,
-      "cards": [
-        1080
-      ]
-    },
-    {
-      "id": "coin-flip-control",
-      "title": "Coin-flip result control",
-      "core": "core/src/rng.rs + attack resolution",
-      "desc": "Backtrack Badge re-flips attack coins; Fezandipiti prevents damage on heads. Scripts need a coin-flip API.",
-      "card_count": 1,
-      "cards": [
-        2956
-      ]
-    },
-    {
-      "id": "deck-discard-prevention",
-      "title": "Deck-discard / mill prevention",
-      "core": "core/src/engine.rs discard-from-deck paths",
-      "desc": "Patrol Cap.",
-      "card_count": 1,
-      "cards": [
-        765
-      ]
-    }
-  ],
-  "cards": [
-    {
-      "id": 765,
-      "name": "Patrol Cap",
-      "kind": "Trainer",
-      "set": "OBF",
-      "set_name": "Obsidian Flames",
-      "set_release_date": "2023-08-11",
-      "days_before_snapshot": 1208,
-      "number": "191",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "As long as the Pokémon this card is attached to is in the Active Spot, cards in your deck can't be discarded by effects of your opponent's attacks, Abilities, Item cards, Pokémon Tool cards, or Supporter cards.",
-      "card_text": "As long as the Pokémon this card is attached to is in the Active Spot, cards in your deck can't be discarded by effects of your opponent's attacks, Abilities, Item cards, Pokémon Tool cards, or Supporter cards.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "deck-discard-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-obsidian-flames/patrol-cap.ts",
-        "class": "PatrolCap",
-        "set": "OBF",
-        "number": "191",
-        "name": "Patrol Cap",
-        "regulation_mark": null,
-        "text": "As long as the Pokémon this card is attached to is in the Active Spot, cards in your deck can't be discarded by effects of your opponent's attacks, Abilities, Item cards, Pokémon Tool cards, or Supporter cards.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "MoveCardsEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
-    {
-      "id": 1080,
-      "name": "Relicanth",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "84",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 3,
-      "our_text": "",
-      "card_text": "Each of your evolved Pokémon can use any attack from its previous Evolutions. (You still need the necessary Energy to use each attack.)",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/relicanth.ts",
-        "class": "Relicanth",
-        "set": "TEF",
-        "number": "84",
-        "name": "Relicanth",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckPokemonAttacksEffect",
-          "CheckTableStateEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 2956,
-      "name": "Backtrack Badge",
-      "kind": "Trainer",
-      "set": "PBL",
-      "set_name": "Pitch Black",
-      "set_release_date": "2026-07-17",
-      "days_before_snapshot": 137,
-      "number": "74",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 8,
-      "our_text": "Once during your turn, after you flip any coins for an attack of the {C} Pokémon this card is attached to, you may ignore all results of those coin flips and begin flipping those coins again.",
-      "card_text": "Once during your turn, after you flip any coins for an attack of the [C] Pokémon this card is attached to, you may ignore the results of those coin flips and begin flipping those coins again.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "coin-flip-control"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-pitch-black/backtrack-badge.ts",
-        "class": "BacktrackBadge",
-        "set": "PBL",
-        "number": "74",
-        "name": "Backtrack Badge",
-        "regulation_mark": "J",
-        "text": "Once during your turn, after you flip any coins for an attack of the [C] Pokémon this card is attached to, you may ignore the results of those coin flips and begin flipping those coins again.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "ATTACK_COIN_REFLIP_REDUCE_EFFECT",
-          "IS_TOOL_BLOCKED"
-        ]
-      }
-    }
-  ]
+  "primitive_groups": [],
+  "cards": []
 }

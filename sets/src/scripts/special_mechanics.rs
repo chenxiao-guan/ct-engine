@@ -121,6 +121,9 @@ pub const CARD_FEZANDIPITI_PRE: CardDefId = 1252;
 pub const CARD_SCOVILLAIN_EX: CardDefId = 1562;
 pub const CARD_MILOTIC_TWM: CardDefId = 1206;
 pub const CARD_CHARMELEON_TEF: CardDefId = 955;
+pub const CARD_RELICANTH_PRE: CardDefId = 1080;
+pub const CARD_PATROL_CAP: CardDefId = 765;
+pub const CARD_BACKTRACK_BADGE: CardDefId = 2956;
 pub const CARD_GENESECT_SFA: CardDefId = 1363;
 pub const CARD_ALCREMIE_SCR: CardDefId = 1448;
 pub const CARD_POWERGLASS: CardDefId = 1386;
@@ -214,7 +217,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 93] = [
+    let hook_only: [CardDefId; 94] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -294,6 +297,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_SCOVILLAIN_EX,
         CARD_MILOTIC_TWM,
         CARD_CHARMELEON_TEF,
+        CARD_RELICANTH_PRE,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -1748,6 +1752,24 @@ pub fn query_prevent_attack_effects(
         .map(|c| state.cards[c as usize].def_id == CARD_CHARMELEON_TEF)
         .unwrap_or(false)
         && !query_ability_locked(state, owner, slot)
+}
+
+/// Relicanth: each of your evolved Pokémon may use its previous evolutions' attacks.
+pub fn query_use_previous_attacks(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    get_slot(state, owner, slot).pokemon_stack.len() > 1
+        && has_unlocked_def_in_play(state, owner, CARD_RELICANTH_PRE)
+}
+
+/// Patrol Cap: while the holder is Active, the owner's deck cannot be discarded
+/// by the opponent's effects.
+pub fn query_prevent_deck_discard(state: &GameState, owner: PlayerId) -> bool {
+    !tools_blocked(state)
+        && !get_slot(state, owner, SlotRef::Active).is_empty()
+        && slot_has_tool(state, owner, SlotRef::Active, CARD_PATROL_CAP)
 }
 
 /// Scovillain ex is both Grass and Fire.
