@@ -2909,6 +2909,7 @@ pub fn use_ability(
                 },
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -2925,6 +2926,7 @@ pub fn use_ability(
                 dest: SearchDest::Hand,
                 shuffle_remainder: false,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -3371,6 +3373,7 @@ pub fn execute_attack(
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -3402,6 +3405,7 @@ pub fn execute_attack(
                 dest: SearchDest::Bench,
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }

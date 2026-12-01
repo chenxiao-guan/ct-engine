@@ -440,9 +440,6 @@ fn is_lightning_pokemon(def: &CardDef) -> bool {
 }
 
 #[inline]
-fn is_darkness_pokemon(def: &CardDef) -> bool {
-    def.kind == CardKind::Pokemon && def.energy_type == EnergyType::Darkness
-}
 
 #[inline]
 fn is_basic_pokemon(def: &CardDef) -> bool {
@@ -1222,6 +1219,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 dest: SearchDest::Bench,
                 shuffle_remainder: false,
                 discard_remainder: false,
+                then_filter: None,
             });
             true
         }
@@ -1256,6 +1254,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 },
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }

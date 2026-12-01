@@ -404,6 +404,7 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 },
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -416,6 +417,7 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -428,6 +430,7 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
@@ -440,6 +443,7 @@ pub fn play_item(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> 
                 dest: SearchDest::Hand,
                 shuffle_remainder: true,
             discard_remainder: false,
+            then_filter: None,
             });
             true
         }
