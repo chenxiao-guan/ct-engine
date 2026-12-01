@@ -286,9 +286,14 @@ pub enum PendingStep {
     LookAtOpponentPrize {
         player: PlayerId,
     },
-    /// Choose an attack from Pokémon revealed in `top_deck_selected`.
+    /// Choose a Pokémon revealed in `top_deck_selected`.
     ChooseRevealedAttack {
         player: PlayerId,
+    },
+    /// Choose which attack of the revealed Pokémon to copy.
+    ChooseRevealedAttackIndex {
+        player: PlayerId,
+        source_def: CardDefId,
     },
     /// Automatically execute a copied attack.
     ExecuteCopiedAttack {
@@ -353,6 +358,7 @@ impl PendingStep {
             | PendingStep::MoveEnergyAny { player, .. }
             | PendingStep::LookAtOpponentPrize { player }
             | PendingStep::ChooseRevealedAttack { player }
+            | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

@@ -333,7 +333,7 @@ fn main() {
             }
 
             game.step_index(chosen).unwrap_or_else(|e| {
-                panic!("Legal action {chosen} ({action:?}) failed on seed={seed} step={steps}: {e}")
+                panic!("Legal action {chosen} ({action:?}) failed on seed={seed} step={steps} pending={:?}: {e}", game.pending.top())
             });
 
             if matches!(action, Action::Attack(_)) {

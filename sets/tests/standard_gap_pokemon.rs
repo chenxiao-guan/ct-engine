@@ -2245,7 +2245,12 @@ fn persian_mime_jr_and_mr_mime() {
         .iter()
         .position(|&c| g.cards[c as usize].def_id == CARD_PIDGEY_OBF)
         .unwrap();
-    g.step(Action::SelectNumber((pos * 4) as u8)).unwrap();
+    g.step(Action::SelectNumber(pos as u8)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ChooseRevealedAttackIndex { .. })
+    ));
+    g.step(Action::SelectNumber(0)).unwrap();
     assert!(g.step_ctx.top_deck_selected.is_empty());
     assert_eq!(g.players[1].deck.len(), deck_before);
 

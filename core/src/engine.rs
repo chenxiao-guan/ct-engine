@@ -616,18 +616,21 @@ impl GameState {
                         }
                     }
                 }
-                PendingStep::ChooseRevealedAttack { player } => {
+                PendingStep::ChooseRevealedAttack { .. } => {
                     mask[Action::EndOrDone.encode()] = true;
                     for (pos, &c) in self.step_ctx.top_deck_selected.as_slice().iter().enumerate() {
                         let def = card_def(self.cards[c as usize].def_id);
-                        if def.kind != CardKind::Pokemon {
-                            continue;
-                        }
-                        for a in 0..def.attacks.len() {
-                            mask[Action::SelectNumber((pos * 4 + a) as u8).encode()] = true;
+                        if def.kind == CardKind::Pokemon && !def.attacks.is_empty() && pos < 10 {
+                            mask[Action::SelectNumber(pos as u8).encode()] = true;
                         }
                     }
-                    let _ = player;
+                }
+                PendingStep::ChooseRevealedAttackIndex { player, source_def } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    for a in 0..card_def(source_def).attacks.len().min(4) {
+                        let _ = player;
+                        mask[Action::SelectNumber(a as u8).encode()] = true;
+                    }
                 }
                 PendingStep::LookAtOpponentPrize { player } => {
                     let opp = opponent(player);
@@ -1185,19 +1188,33 @@ impl GameState {
                 self.return_revealed_to_deck();
                 Ok(())
             }
-            (PendingStep::ChooseRevealedAttack { player }, Action::SelectNumber(n)) => {
-                let pos = (n / 4) as usize;
-                let atk_idx = (n % 4) as usize;
-                let Some(card) = self.step_ctx.top_deck_selected.get(pos) else {
+            (PendingStep::ChooseRevealedAttackIndex { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                self.return_revealed_to_deck();
+                Ok(())
+            }
+            (PendingStep::ChooseRevealedAttack { player }, Action::SelectNumber(pos)) => {
+                let Some(card) = self.step_ctx.top_deck_selected.get(pos as usize) else {
                     return Ok(());
                 };
                 let source = self.cards[card as usize].def_id;
-                if atk_idx >= card_def(source).attacks.len() {
+                self.pending.pop();
+                self.pending.push(PendingStep::ChooseRevealedAttackIndex {
+                    player,
+                    source_def: source,
+                });
+                Ok(())
+            }
+            (
+                PendingStep::ChooseRevealedAttackIndex { player, source_def },
+                Action::SelectNumber(n),
+            ) => {
+                if (n as usize) >= card_def(source_def).attacks.len() {
                     return Ok(());
                 }
                 self.return_revealed_to_deck();
                 self.pending.pop();
-                self.execute_copied_attack(player, source, atk_idx);
+                self.execute_copied_attack(player, source_def, n as usize);
                 Ok(())
             }
             (PendingStep::LookAtOpponentPrize { player }, Action::SelectNumber(n)) => {
