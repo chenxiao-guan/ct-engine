@@ -261,6 +261,10 @@ pub enum PendingStep {
         player: PlayerId,
         source_def: CardDefId,
     },
+    /// Move damage counters from the opponent's Bench to their Active.
+    MoveCountersToActive {
+        player: PlayerId,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -311,6 +315,7 @@ impl PendingStep {
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
             | PendingStep::ChooseAttack { player, .. }
+            | PendingStep::MoveCountersToActive { player }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

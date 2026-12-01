@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:06:46.949Z",
+  "generated_at": "2026-12-01T06:14:14.082Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3178,
-    "missing": 32,
+    "implemented": 3182,
+    "missing": 28,
     "by_kind": {
-      "Trainer": 10,
-      "Pokemon": 22
+      "Trainer": 8,
+      "Pokemon": 20
     },
     "by_set": {
       "OBF": {
@@ -46,7 +46,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 4,
+        "cards": 3,
         "seen": 1,
         "copies": 3,
         "days_before_snapshot": 984
@@ -64,7 +64,7 @@
         "set": "SFA",
         "name": "Shrouded Fable",
         "release": "2024-08-02",
-        "cards": 2,
+        "cards": 1,
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 851
@@ -114,15 +114,6 @@
         "copies": 0,
         "days_before_snapshot": 1341
       },
-      "PFL": {
-        "set": "PFL",
-        "name": "Phantasmal Flames",
-        "release": "2025-11-14",
-        "cards": 1,
-        "seen": 0,
-        "copies": 0,
-        "days_before_snapshot": 382
-      },
       "CHR": {
         "set": "CHR",
         "name": "Chaos Rising",
@@ -145,20 +136,20 @@
         "set": "DLR",
         "name": "Delta Reign",
         "release": "2026-11-06",
-        "cards": 2,
+        "cards": 1,
         "seen": 1,
         "copies": 30,
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 23,
-    "matched_name": 5,
-    "twinleaf_missing": 4,
+    "matched_set_number": 21,
+    "matched_name": 4,
+    "twinleaf_missing": 3,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 23,
+    "needs_core_primitive": 20,
     "seen_in_limitless": 8,
-    "sets": 15
+    "sets": 14
   },
   "primitives": [
     {
@@ -433,17 +424,6 @@
       ]
     },
     {
-      "id": "attack-restriction",
-      "title": "Per-attack / conditional attack lock",
-      "core": "core/src/state.rs ModifierKind + core/src/engine.rs legal_mask",
-      "desc": "CannotAttack exists, but not per-attack, per-energy-count or \"their turn ends\" (Electivire, Walrein, Slaking, Pangoro, Hypno).",
-      "card_count": 2,
-      "cards": [
-        1340,
-        1870
-      ]
-    },
-    {
       "id": "query-weakness-type",
       "title": "Weakness / type-change query",
       "core": "core/src/effect.rs apply_weakness_resistance + new ScriptHooks query",
@@ -464,16 +444,6 @@
       ]
     },
     {
-      "id": "move-damage-counters",
-      "title": "Move arbitrary damage counters",
-      "core": "core/src/pending.rs MoveDamageTarget extension",
-      "desc": "Sableye moves any number of counters from the opponent's Bench to their Active.",
-      "card_count": 1,
-      "cards": [
-        1103
-      ]
-    },
-    {
       "id": "opponent-hand-choice",
       "title": "Choose cards from the opponent's hand",
       "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
@@ -481,6 +451,16 @@
       "card_count": 1,
       "cards": [
         1838
+      ]
+    },
+    {
+      "id": "attack-restriction",
+      "title": "Per-attack / conditional attack lock",
+      "core": "core/src/state.rs ModifierKind + core/src/engine.rs legal_mask",
+      "desc": "CannotAttack exists, but not per-attack, per-energy-count or \"their turn ends\" (Electivire, Walrein, Slaking, Pangoro, Hypno).",
+      "card_count": 1,
+      "cards": [
+        1870
       ]
     },
     {
@@ -873,48 +853,6 @@
       }
     },
     {
-      "id": 1103,
-      "name": "Sableye",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "107",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "You may move any number of damage counters from your opponent's Benched Pokémon to their Active Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "move-damage-counters"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/sableye.ts",
-        "class": "Sableye",
-        "set": "TEF",
-        "number": "107",
-        "name": "Sableye",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "MoveDamagePrompt"
-        ],
-        "prefabs": [
-          "MOVE_DAMAGE_COUNTERS",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1127,
       "name": "Delcatty",
       "kind": "Pokemon",
@@ -1194,46 +1132,6 @@
       "primitives": [],
       "note": null,
       "twinleaf": null
-    },
-    {
-      "id": 1340,
-      "name": "Hypno",
-      "kind": "Pokemon",
-      "set": "SFA",
-      "set_name": "Shrouded Fable",
-      "set_release_date": "2024-08-02",
-      "days_before_snapshot": 851,
-      "number": "17",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "During your opponent's next turn, if they attach an Energy card from their hand to the Defending Pokémon, their turn ends.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-restriction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/hypno.ts",
-        "class": "Hypno",
-        "set": "DLR",
-        "number": "44",
-        "name": "Hypno",
-        "regulation_mark": "J",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED",
-          "YOUR_OPPPONENTS_ACTIVE_POKEMON_IS_NOW_ASLEEP"
-        ]
-      }
     },
     {
       "id": 1373,
@@ -1701,28 +1599,6 @@
       }
     },
     {
-      "id": 2585,
-      "name": "Dizzying Valley",
-      "kind": "Trainer",
-      "set": "PFL",
-      "set_name": "Phantasmal Flames",
-      "set_release_date": "2025-11-14",
-      "days_before_snapshot": 382,
-      "number": "88",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "Confused Pokémon (both yours and your opponent's) don't recover from that Special Condition when they evolve or devolve.",
-      "card_text": "Confused Pokémon (both yours and your opponent's) don't recover from that Special Condition when they evolve or devolve.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [],
-      "note": null,
-      "twinleaf": null
-    },
-    {
       "id": 2879,
       "name": "Transformation Tome",
       "kind": "Trainer",
@@ -1803,48 +1679,6 @@
         "prefabs": [
           "ATTACK_COIN_REFLIP_REDUCE_EFFECT",
           "IS_TOOL_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 3064,
-      "name": "Tate & Liza's Training",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "102",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 0,
-      "our_text": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile.",
-      "card_text": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "trainer-return-to-hand"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/tate-and-lizas-training.ts",
-        "class": "TateAndLizasTraining",
-        "set": "DLR",
-        "number": "102",
-        "name": "Tate & Liza's Training",
-        "regulation_mark": "J",
-        "text": "Draw 2 cards. If you drew any cards in this way, and if a Stadium that has \"Legendary\" in its name is in play, put this Tate & Liza's Training into your hand instead of the discard pile.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "TrainerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "DRAW_CARDS",
-          "MOVE_CARDS"
         ]
       }
     },

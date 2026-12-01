@@ -17,7 +17,6 @@ const CARD_GENGAR_PAF: CardDefId = 984;
 const CARD_SAWSBUCK_TEF: CardDefId = 1013;
 const CARD_NOCTOWL_SCR: CardDefId = 1498;
 const CARD_AMULET_OF_HOPE: CardDefId = 1687;
-const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
 const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 const CARD_WHIMSICOTT_TEF: CardDefId = 1011;
 const CARD_MINUN: CardDefId = 831;
@@ -154,6 +153,12 @@ const CARD_MIMIKYU: CardDefId = 2012;
 const CARD_SUDOWOODO: CardDefId = 2018;
 const CARD_SLOWKING: CardDefId = 1442;
 const CARD_TERA_OGERPON: CardDefId = 1181;
+const CARD_HYPNO: CardDefId = 1340;
+const CARD_CHARMELEON: CardDefId = 955;
+const CARD_SABLEYE: CardDefId = 1103;
+const CARD_TATE_AND_LIZA: CardDefId = 3064;
+const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
+const CARD_DIZZYING_VALLEY: CardDefId = 2585;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1816,4 +1821,52 @@ fn attack_copy_cards() {
     assert!((hooks.execute_attack)(&mut g, 0, CARD_SLOWKING, 0));
     assert!(matches!(g.pending.top(), Some(PendingStep::ChooseAttack { .. })));
     assert_eq!(g.players[0].discard.top().unwrap(), top);
+}
+
+
+#[test]
+fn hypno_sableye_tate_and_dizzying_valley() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Hypno: the Defending Pokémon is marked for the energy-attach turn end.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_HYPNO);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_HYPNO, 0));
+    assert!(g.players[1].active.modifiers.as_slice().iter().any(|m| {
+        m.kind == ct_core::state::ModifierKind::EnergyAttachEndsTurnNextTurn
+    }));
+
+    // Sableye: move counters from the opponent's Bench to their Active.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SABLEYE);
+    give_to_bench(&mut g, 1, 0, CARD_PIDGEY_OBF);
+    g.players[1].bench[0].damage = 20;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_SABLEYE, 1));
+    assert!(matches!(g.pending.top(), Some(PendingStep::MoveCountersToActive { .. })));
+    g.step(Action::SelectSlot(1)).unwrap();
+    assert_eq!(g.players[1].bench[0].damage, 10);
+    assert_eq!(g.players[1].active.damage, 10);
+
+    // Tate & Liza's Training: returns to hand with a "Legendary" Stadium.
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_LEGENDARY_PYRODUCT);
+    let idx = give_to_hand(&mut g, 0, CARD_TATE_AND_LIZA);
+    g.step(Action::SelectHand(idx)).unwrap();
+    assert!(g.players[0].playing_trainer.is_none());
+    assert!(g.players[0].hand.as_slice().iter().any(|&c| g.cards[c as usize].def_id == CARD_TATE_AND_LIZA));
+
+    // Dizzying Valley keeps Confused through evolution.
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_DIZZYING_VALLEY);
+    set_active(&mut g, 0, 22); // Charmander (name_id 23, evolves into Charmeleon 955)
+    g.players[0].active.conditions.apply(SC::CONFUSED);
+    let idx = give_to_hand(&mut g, 0, CARD_CHARMELEON);
+    g.turn = 3; // evolution is legal from turn 3 onwards
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    assert!(g.players[0].active.conditions.has(SC::CONFUSED));
 }

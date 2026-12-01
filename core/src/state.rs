@@ -56,6 +56,8 @@ pub enum ModifierKind {
     WeaknessToColorlessNextTurn,
     /// Override the base damage of one of this Pokémon's attacks.
     AttackBaseDamageOverride { attack_idx: u8, amount: u16 },
+    /// Attaching an Energy from hand to this Pokémon ends the turn.
+    EnergyAttachEndsTurnNextTurn,
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

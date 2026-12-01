@@ -53,6 +53,7 @@ pub const CARD_LEGENDARY_TRENCH: CardDefId = 3061;
 const CARD_TASTY_RICE_BALL: CardDefId = 3063;
 pub const CARD_AARUNE: CardDefId = 3055;
 pub const CARD_ADVENTURE_LANTERN: CardDefId = 3056;
+pub const CARD_TATE_AND_LIZA: CardDefId = 3064;
 
 // ---------------------------------------------------------------------------
 // PFL — Phantasmal Flames
@@ -236,7 +237,7 @@ const SCRIPTED: [CardDefId; 66] = [
     CARD_CELEBRATORY_FANFARE,
 ];
 
-const DLR_SCRIPTED: [CardDefId; 8] = [
+const DLR_SCRIPTED: [CardDefId; 9] = [
     CARD_CUSTOM_VEST,
     CARD_GRISHAM,
     CARD_LEGENDARY_PYRODUCT,
@@ -245,6 +246,7 @@ const DLR_SCRIPTED: [CardDefId; 8] = [
     CARD_TASTY_RICE_BALL,
     CARD_AARUNE,
     CARD_ADVENTURE_LANTERN,
+    CARD_TATE_AND_LIZA,
 ];
 
 const DLR_PASSIVE_STADIUMS: [CardDefId; 3] = [
@@ -918,6 +920,7 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
 
         // ---------------- DLR ----------------
         CARD_AARUNE => Some(!pl.deck.is_empty()),
+        CARD_TATE_AND_LIZA => Some(!pl.deck.is_empty()),
         CARD_ADVENTURE_LANTERN => Some(!pl.deck.is_empty()),
         CARD_GRISHAM => Some(true),
         CARD_TASTY_RICE_BALL => Some(pl.active.damage > 0),
@@ -1483,6 +1486,21 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         }
 
         // ---------------- DLR ----------------
+        CARD_TATE_AND_LIZA => {
+            primitives::draw_cards(state, player, 2);
+            let legendary = matches!(
+                state.stadium,
+                Some((_, st)) if card_def(state.cards[st as usize].def_id)
+                    .name
+                    .contains("Legendary")
+            );
+            if legendary {
+                if let Some(card) = state.players[player as usize].playing_trainer.take() {
+                    state.players[player as usize].hand.push(card);
+                }
+            }
+            true
+        }
         CARD_AARUNE => {
             primitives::search_deck_to_hand(
                 state,

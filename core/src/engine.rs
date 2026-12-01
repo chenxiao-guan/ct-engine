@@ -591,6 +591,16 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     mask[Action::SelectNumber(1).encode()] = true;
                 }
+                PendingStep::MoveCountersToActive { player } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let opp = opponent(player);
+                    for i in 1..MAX_SLOTS {
+                        let sref = SlotRef::from_index(i).unwrap();
+                        if get_slot(self, opp, sref).damage >= 10 {
+                            mask[Action::SelectSlot(i as u8).encode()] = true;
+                        }
+                    }
+                }
                 PendingStep::ChooseAttack { source_def, .. } => {
                     let n = card_def(source_def).attacks.len();
                     if n == 0 {
@@ -1091,6 +1101,22 @@ impl GameState {
                 self.pending.pop();
                 Ok(())
             }
+            (PendingStep::MoveCountersToActive { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                self.pending.push(PendingStep::RunCheckState);
+                Ok(())
+            }
+            (PendingStep::MoveCountersToActive { player }, Action::SelectSlot(s_idx)) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let opp = opponent(player);
+                let src = get_slot_mut(self, opp, sref);
+                if src.damage >= 10 {
+                    src.damage -= 10;
+                    let dst = get_slot_mut(self, opp, SlotRef::Active);
+                    dst.damage = dst.damage.saturating_add(10);
+                }
+                Ok(())
+            }
             (PendingStep::TopCardToBottom { owner, .. }, Action::SelectNumber(1)) => {
                 self.pending.pop();
                 let top = self.players[owner as usize].deck.pop().unwrap();
@@ -1211,10 +1237,25 @@ impl GameState {
                     SearchDest::EvolveOnto { slot } => {
                         let evo_def_id = self.cards[card as usize].def_id;
                         let cur_turn = self.turn;
-                        let s = get_slot_mut(self, player, slot);
-                        s.pokemon_stack.push(card);
-                        s.played_turn = cur_turn;
-                        s.clear_on_leave_active_or_evolve();
+                        let was_confused = get_slot(self, player, slot)
+                            .conditions
+                            .has(SC::CONFUSED);
+                        let keep_confused = was_confused
+                            && matches!(
+                                self.stadium,
+                                Some((_, st)) if self.cards[st as usize].def_id == 2585
+                            );
+                        {
+                            let s = get_slot_mut(self, player, slot);
+                            s.pokemon_stack.push(card);
+                            s.played_turn = cur_turn;
+                            s.clear_on_leave_active_or_evolve();
+                        }
+                        if keep_confused {
+                            get_slot_mut(self, player, slot)
+                                .conditions
+                                .apply(SC::CONFUSED);
+                        }
                         self.pending.push(PendingStep::RunCheckState);
                         self.trigger_on_evolve(player, slot, evo_def_id);
                     }
@@ -1568,10 +1609,24 @@ impl GameState {
                     .ok_or("bad hand idx")?;
                 let evo_def_id = self.cards[card as usize].def_id;
                 let cur_turn = self.turn;
-                let slot = get_slot_mut(self, player, target_slot);
-                slot.pokemon_stack.push(card);
-                slot.played_turn = cur_turn;
-                slot.clear_on_leave_active_or_evolve();
+                let keep_confused = get_slot(self, player, target_slot)
+                    .conditions
+                    .has(SC::CONFUSED)
+                    && matches!(
+                        self.stadium,
+                        Some((_, st)) if self.cards[st as usize].def_id == 2585
+                    );
+                {
+                    let slot = get_slot_mut(self, player, target_slot);
+                    slot.pokemon_stack.push(card);
+                    slot.played_turn = cur_turn;
+                    slot.clear_on_leave_active_or_evolve();
+                }
+                if keep_confused {
+                    get_slot_mut(self, player, target_slot)
+                        .conditions
+                        .apply(SC::CONFUSED);
+                }
                 self.pending.push(PendingStep::RunCheckState);
                 self.trigger_on_evolve(player, target_slot, evo_def_id);
                 Ok(())
@@ -1828,15 +1883,39 @@ impl GameState {
                         // Energy attached from hand.
                         if let Some(hooks) = script_hooks() {
                             (hooks.on_energy_attached)(self, p, sref, def_id);
+                            let ends = get_slot(self, p, sref)
+                                .modifiers
+                                .as_slice()
+                                .iter()
+                                .any(|m| {
+                                    m.kind == ModifierKind::EnergyAttachEndsTurnNextTurn
+                                });
+                            if ends {
+                                self.pending.push(PendingStep::FinishEndTurn);
+                            }
                         }
                         Ok(())
                     }
                     CardKind::Pokemon => {
                         let cur_turn = self.turn;
-                        let slot = get_slot_mut(self, p, sref);
-                        slot.pokemon_stack.push(card);
-                        slot.played_turn = cur_turn;
-                        slot.clear_on_leave_active_or_evolve();
+                        let keep_confused = get_slot(self, p, sref)
+                            .conditions
+                            .has(SC::CONFUSED)
+                            && matches!(
+                                self.stadium,
+                                Some((_, st)) if self.cards[st as usize].def_id == 2585
+                            );
+                        {
+                            let slot = get_slot_mut(self, p, sref);
+                            slot.pokemon_stack.push(card);
+                            slot.played_turn = cur_turn;
+                            slot.clear_on_leave_active_or_evolve();
+                        }
+                        if keep_confused {
+                            get_slot_mut(self, p, sref)
+                                .conditions
+                                .apply(SC::CONFUSED);
+                        }
                         self.pending.push(PendingStep::RunCheckState);
                         self.trigger_on_evolve(p, sref, def_id);
                         Ok(())

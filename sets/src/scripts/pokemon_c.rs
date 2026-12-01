@@ -906,9 +906,11 @@ const ZOROARK_TWM: CardDefId = 2251;
 const MIMIKYU_PRE: CardDefId = 2012;
 const SUDOWOODO_DRI: CardDefId = 2018;
 const SLOWKING_SSP: CardDefId = 1442;
+const HYPNO_TWM: CardDefId = 1340;
+const SABLEYE_PAF: CardDefId = 1103;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 426] = [
+const SCRIPTS: [(CardDefId, CardFlags); 428] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1337,6 +1339,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 426] = [
     (MIMIKYU_PRE, CardFlags::NONE),
     (SUDOWOODO_DRI, CardFlags::NONE),
     (SLOWKING_SSP, CardFlags::NONE),
+    (HYPNO_TWM, CardFlags::NONE),
+    (SABLEYE_PAF, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3837,6 +3841,30 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Hypno (TWM 85) Daydream: attaching Energy to the Defending Pokémon
+        // ends the opponent's turn.
+        (HYPNO_TWM, 0) => {
+            hit(state, attacker, 80);
+            get_slot_mut(state, defender, SlotRef::Active)
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::EnergyAttachEndsTurnNextTurn,
+                    expiry: Expiry::UntilLeaveActiveOrEvolve {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Sableye (PAF 29) Damage Collection: move counters from the opponent's
+        // Bench to their Active.
+        (SABLEYE_PAF, 1) => {
+            state.pending.push(PendingStep::MoveCountersToActive {
+                player: attacker,
+            });
+            true
+        }
         // Clefable / Zoroark: copy one of the opponent's Active attacks.
         (CLEFABLE_TWM, 0) | (ZOROARK_TWM, 1) => {
             if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
