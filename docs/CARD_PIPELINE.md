@@ -162,10 +162,14 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
 2. **实现**：在 `sets/src/scripts/` 对应分片添加 `id` 与钩子逻辑，`patch()` 中设置 `cards[id].script = id`；
 3. **注册**：如为持续效果，在 `standard.rs` / `scripts/mod.rs` 的查询总线接入；
 4. **边界单测**：`sets/tests/` 增加至少一个机制边界测试；
-5. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）；
-6. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
-7. **覆盖率**：`cargo run --release --example meta_report`（必须 `unimplemented == 0`）；
-8. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
+5. **交互契约**：如果卡面文本要求玩家从牌库选牌（"search your deck" / "look at the top N"），
+   `sets/tests/prompt_contract.rs` 会自动审计它（名单由
+   `node tools/gen_carddb/gen_prompt_contract.mjs` 从卡库生成，CI 校验是否同步）。
+   还没有做成交互的卡必须登记进 `KNOWN_AUTO` 债务表，改一张删一条；
+6. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）；
+7. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
+8. **覆盖率**：`cargo run --release --example meta_report`（必须 `unimplemented == 0`）；
+9. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
 9. **提交**：`cargo test --release` 全绿后提交 PR。
 
 CI 会跑：Rust 全量测试 + CT-Bench 黄金用例 + 10 万局全卡池 Fuzz + 轮替演练 + Python Wheel。

@@ -56,6 +56,10 @@ jobs:
         run: |
           node tools/meta/gen_meta_decks.mjs
           git diff --exit-code -- sets/src/meta_generated.rs
+      - name: Prompt contract module is in sync with the card DB
+        run: |
+          node tools/gen_carddb/gen_prompt_contract.mjs
+          git diff --exit-code -- sets/src/prompt_contract_generated.rs
 
   python-wheel:
     name: Python wheel + pytest

@@ -4,6 +4,7 @@ pub mod generated_cards;
 pub mod legality;
 pub mod meta;
 pub mod meta_generated;
+pub mod prompt_contract_generated;
 pub mod primitives;
 pub mod replay;
 pub mod scripts;
