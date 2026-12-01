@@ -602,6 +602,14 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::LookAtOpponentPrize { player } => {
+                    let opp = opponent(player);
+                    for i in 0..PRIZE_COUNT {
+                        if self.players[opp as usize].prizes[i].card.is_some() {
+                            mask[Action::SelectNumber(i as u8).encode()] = true;
+                        }
+                    }
+                }
                 PendingStep::MoveEnergyAny { player, source } => {
                     mask[Action::EndOrDone.encode()] = true;
                     for i in 0..MAX_SLOTS {
@@ -1142,6 +1150,13 @@ impl GameState {
             }
             (PendingStep::ChooseAttackLock { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::LookAtOpponentPrize { player }, Action::SelectNumber(n)) => {
+                self.pending.pop();
+                let pl = &mut self.players[player as usize];
+                pl.revealed_opp_prize = n;
+                pl.revealed_opp_prize_turn = self.turn;
                 Ok(())
             }
             (PendingStep::MoveEnergyAny { .. }, Action::EndOrDone) => {

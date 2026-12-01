@@ -916,9 +916,10 @@ const DELCATTY_TEF: CardDefId = 1127;
 const ESPURR_SSP: CardDefId = 1609;
 const PIDOVE_BLK: CardDefId = 2177;
 const YANMA_PRSV: CardDefId = 2347;
+const ROCKETS_BLIPBUG_DRI: CardDefId = 1941;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 436] = [
+const SCRIPTS: [(CardDefId, CardFlags); 437] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1357,6 +1358,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 436] = [
     (ESPURR_SSP, CardFlags::NONE),
     (PIDOVE_BLK, CardFlags::NONE),
     (YANMA_PRSV, CardFlags::NONE),
+    (ROCKETS_BLIPBUG_DRI, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3867,6 +3869,13 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Team Rocket's Blipbug: look at one of the opponent's face-down Prizes.
+        (ROCKETS_BLIPBUG_DRI, 0) => {
+            state.pending.push(PendingStep::LookAtOpponentPrize {
+                player: attacker,
+            });
+            true
+        }
         // Espurr / Pidove: reveal the opponent's hand.
         (ESPURR_SSP, 0) | (PIDOVE_BLK, 0) => {
             state.players[attacker as usize].revealed_opp_hand_turn = state.turn;

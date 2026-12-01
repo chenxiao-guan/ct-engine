@@ -178,6 +178,8 @@ const CARD_ZINNIAS_TRUST: CardDefId = 3065;
 const CARD_ESPURR: CardDefId = 1609;
 const CARD_PIDOVE: CardDefId = 2177;
 const CARD_YANMA: CardDefId = 2347;
+const CARD_BLIPBUG: CardDefId = 1941;
+const CARD_TYME: CardDefId = 1715;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -2112,4 +2114,31 @@ fn reveal_hand_attacks_expose_opponent_hand() {
     assert!((hooks.execute_attack)(&mut g, 0, CARD_YANMA, 0));
     assert_eq!(g.players[1].active.damage, 20);
     assert!(!g.observe_view(0).opp_revealed_hand.is_empty());
+}
+
+
+#[test]
+fn blipbug_prize_look_and_tyme_guess() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Blipbug: look at one of the opponent's face-down Prizes.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_BLIPBUG);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_BLIPBUG, 0));
+    assert!(matches!(g.pending.top(), Some(PendingStep::LookAtOpponentPrize { .. })));
+    g.step(Action::SelectNumber(0)).unwrap();
+    let view = g.observe_view(0);
+    assert!(view.opp_revealed_prizes[0].is_some());
+
+    // Tyme: random opponent guess; one side draws 4.
+    let mut g = setup_turn2_p0();
+    let p0_hand = g.players[0].hand.len();
+    let p1_hand = g.players[1].hand.len();
+    let idx = give_to_hand(&mut g, 0, CARD_TYME);
+    assert!((hooks.can_play_trainer)(&g, 0, CARD_TYME));
+    g.step(Action::SelectHand(idx)).unwrap();
+    let d0 = g.players[0].hand.len() as i32 - p0_hand as i32;
+    let d1 = g.players[1].hand.len() as i32 - p1_hand as i32;
+    assert!(d0 + d1 == 4, "expected one player to draw 4, got {d0}/{d1}");
 }

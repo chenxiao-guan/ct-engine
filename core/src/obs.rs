@@ -219,6 +219,9 @@ pub struct ObserverView {
     /// Opponent's hand contents when legally revealed this turn.
     #[serde(default)]
     pub opp_revealed_hand: Vec<CardDefId>,
+    /// Opponent Prize cards revealed to this player this turn.
+    #[serde(default)]
+    pub opp_revealed_prizes: [Option<CardDefId>; PRIZE_COUNT],
     pub opp_deck_count: u8,
     pub opp_discard: Vec<CardDefId>,
     pub opp_lost_zone: Vec<CardDefId>,
@@ -288,6 +291,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::ChooseAttackLock { .. }) => 35,
         Some(PendingStep::EvolveFromDeckChoose { .. }) => 36,
         Some(PendingStep::MoveEnergyAny { .. }) => 37,
+        Some(PendingStep::LookAtOpponentPrize { .. }) => 38,
         Some(PendingStep::RunCheckState) => 27,
         Some(PendingStep::FinishEndTurn) => 28,
     }
@@ -438,6 +442,18 @@ impl GameState {
             my_known_bottom_unordered: me.knowledge.known_bottom_unordered,
             my_search_visible_deck,
             opp_hand_count: op.hand.len() as u8,
+            opp_revealed_prizes: {
+                let mut out = [None; PRIZE_COUNT];
+                if me.revealed_opp_prize_turn == self.turn {
+                    let idx = me.revealed_opp_prize as usize;
+                    if idx < PRIZE_COUNT {
+                        out[idx] = op.prizes[idx]
+                            .card
+                            .map(|c| self.cards[c as usize].def_id);
+                    }
+                }
+                out
+            },
             opp_revealed_hand: if me.revealed_opp_hand_turn == self.turn {
                 op.hand
                     .as_slice()

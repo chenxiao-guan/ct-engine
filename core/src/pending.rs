@@ -280,6 +280,10 @@ pub enum PendingStep {
         player: PlayerId,
         source: Option<SlotRef>,
     },
+    /// Look at one of the opponent's face-down Prize cards.
+    LookAtOpponentPrize {
+        player: PlayerId,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -334,6 +338,7 @@ impl PendingStep {
             | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::MoveEnergyAny { player, .. }
+            | PendingStep::LookAtOpponentPrize { player }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

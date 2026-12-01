@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:41:24.509Z",
+  "generated_at": "2026-12-01T06:46:08.402Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3198,
-    "missing": 12,
+    "implemented": 3200,
+    "missing": 10,
     "by_kind": {
-      "Trainer": 3,
-      "Pokemon": 9
+      "Trainer": 2,
+      "Pokemon": 8
     },
     "by_set": {
       "OBF": {
@@ -64,7 +64,7 @@
         "set": "SSP",
         "name": "Surging Sparks",
         "release": "2024-11-08",
-        "cards": 2,
+        "cards": 1,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 753
@@ -73,9 +73,9 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 2,
-        "seen": 1,
-        "copies": 2,
+        "cards": 1,
+        "seen": 0,
+        "copies": 0,
         "days_before_snapshot": 550
       },
       "PBL": {
@@ -88,13 +88,13 @@
         "days_before_snapshot": 137
       }
     },
-    "matched_set_number": 11,
+    "matched_set_number": 10,
     "matched_name": 0,
-    "twinleaf_missing": 1,
+    "twinleaf_missing": 0,
     "text_missing": 0,
     "portable": 0,
-    "needs_core_primitive": 11,
-    "seen_in_limitless": 4,
+    "needs_core_primitive": 10,
+    "seen_in_limitless": 3,
     "sets": 8
   },
   "primitives": [
@@ -378,16 +378,6 @@
       ]
     },
     {
-      "id": "look-at-prizes",
-      "title": "Look at face-down Prize cards",
-      "core": "core/src/pending.rs new PendingStep + obs",
-      "desc": "Team Rocket's Blipbug.",
-      "card_count": 1,
-      "cards": [
-        1941
-      ]
-    },
-    {
       "id": "deck-discard-prevention",
       "title": "Deck-discard / mill prevention",
       "core": "core/src/engine.rs discard-from-deck paths",
@@ -405,16 +395,6 @@
       "card_count": 1,
       "cards": [
         1373
-      ]
-    },
-    {
-      "id": "opponent-guess",
-      "title": "Opponent guesses a card from hand",
-      "core": "core/src/pending.rs new PendingStep + hidden-info policy",
-      "desc": "Tyme: name a Pokémon in hand, opponent guesses; needs a two-step hidden-information step.",
-      "card_count": 1,
-      "cards": [
-        1715
       ]
     },
     {
@@ -775,75 +755,6 @@
           "WAS_ATTACK_USED"
         ]
       }
-    },
-    {
-      "id": 1715,
-      "name": "Tyme",
-      "kind": "Trainer",
-      "set": "SSP",
-      "set_name": "Surging Sparks",
-      "set_release_date": "2024-11-08",
-      "days_before_snapshot": 753,
-      "number": "190",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "Tell your opponent the name of a Pokémon in your hand and put that Pokémon face down in front of you. Your opponent guesses that Pokémon's HP, and then you reveal it. If your opponent guessed right, they draw 4 cards. If they guessed wrong, you draw 4 cards. Then, return the Pokémon to your hand.",
-      "card_text": "Tell your opponent the name of a Pokémon in your hand and put that Pokémon face down in front of you. Your opponent guesses that Pokémon's HP, and then you reveal it. If your opponent guessed right, they draw 4 cards. If they guessed wrong, you draw 4 cards. Then, return the Pokémon to your hand.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "opponent-guess"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-surging-sparks/tyme.ts",
-        "class": "Tyme",
-        "set": "SSP",
-        "number": "190",
-        "name": "Tyme",
-        "regulation_mark": "H",
-        "text": "Tell your opponent the name of a Pokémon in your hand and put that Pokémon face down in front of you. Your opponent guesses that Pokémon's HP, and then you reveal it. If your opponent guessed right, they draw 4 cards. If they guessed wrong, you draw 4 cards. Then, return the Pokémon to your hand.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "TrainerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "SelectPrompt",
-          "ShowCardsPrompt"
-        ],
-        "prefabs": [
-          "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 1941,
-      "name": "Team Rocket's Blipbug",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "15",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 2,
-      "our_text": "",
-      "card_text": "Look at 1 of your opponent's face-down Prize cards.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [
-        "look-at-prizes"
-      ],
-      "note": null,
-      "twinleaf": null
     },
     {
       "id": 2075,

@@ -296,12 +296,22 @@ pub struct PlayerState {
     /// Turn on which this player last revealed the opponent's hand.
     #[serde(default)]
     pub revealed_opp_hand_turn: u16,
+    /// Opponent Prize slot index last revealed (`0xFF` = none).
+    #[serde(default = "default_revealed_prize")]
+    pub revealed_opp_prize: u8,
+    /// Turn of that Prize reveal.
+    #[serde(default)]
+    pub revealed_opp_prize_turn: u16,
 }
 
 impl Default for PlayerState {
     fn default() -> Self {
         Self::new()
     }
+}
+
+const fn default_revealed_prize() -> u8 {
+    0xFF
 }
 
 impl PlayerState {
@@ -330,6 +340,8 @@ impl PlayerState {
             modifiers: ModList::new(),
             knowledge: PlayerKnowledge::new(),
             revealed_opp_hand_turn: 0,
+            revealed_opp_prize: 0xFF,
+            revealed_opp_prize_turn: 0,
         }
     }
 
