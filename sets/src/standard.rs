@@ -839,9 +839,15 @@ fn hook_query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) 
 
     // Team Rocket's Watchtower: Colorless Pokémon in play have no Abilities.
     if let Some((_, stad_inst)) = state.stadium {
-        if state.cards[stad_inst as usize].def_id
-            == crate::scripts::tools_stadiums::CARD_ROCKETS_WATCHTOWER
+        let stad_def_id = state.cards[stad_inst as usize].def_id;
+        if stad_def_id == crate::scripts::tools_stadiums::CARD_ROCKETS_WATCHTOWER
             && target_def.energy_type == EnergyType::Colorless
+        {
+            return true;
+        }
+        // Legendary Pyroduct: Evolution Pokémon in play have no Abilities.
+        if stad_def_id == crate::scripts::mega_trainers::CARD_LEGENDARY_PYRODUCT
+            && target_def.stage != Stage::Basic
         {
             return true;
         }

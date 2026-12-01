@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:01:52.265Z",
+  "generated_at": "2026-12-01T04:06:04.282Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,10 +8,10 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3044,
-    "missing": 166,
+    "implemented": 3049,
+    "missing": 161,
     "by_kind": {
-      "Trainer": 39,
+      "Trainer": 34,
       "Pokemon": 127
     },
     "by_set": {
@@ -217,19 +217,19 @@
         "set": "DLR",
         "name": "Delta Reign",
         "release": "2026-11-06",
-        "cards": 11,
-        "seen": 10,
-        "copies": 953,
+        "cards": 6,
+        "seen": 5,
+        "copies": 278,
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 114,
-    "matched_name": 45,
+    "matched_set_number": 110,
+    "matched_name": 44,
     "twinleaf_missing": 7,
     "text_missing": 0,
-    "portable": 17,
-    "needs_core_primitive": 142,
-    "seen_in_limitless": 57,
+    "portable": 16,
+    "needs_core_primitive": 138,
+    "seen_in_limitless": 52,
     "sets": 23
   },
   "primitives": [
@@ -549,24 +549,6 @@
       ]
     },
     {
-      "id": "query-damage-reduction",
-      "title": "Per-slot damage reduction query",
-      "core": "core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage",
-      "desc": "The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context.",
-      "card_count": 9,
-      "cards": [
-        1006,
-        1502,
-        1579,
-        1749,
-        1760,
-        2011,
-        2033,
-        2169,
-        3057
-      ]
-    },
-    {
       "id": "attack-copy",
       "title": "Attack copying",
       "core": "core/src/engine.rs execute_attack + new PendingStep",
@@ -582,6 +564,23 @@
         2018,
         2075,
         2251
+      ]
+    },
+    {
+      "id": "query-damage-reduction",
+      "title": "Per-slot damage reduction query",
+      "core": "core/src/effect.rs resolve_put_damage_hooks / core/src/cards.rs query_incoming_damage",
+      "desc": "The hook receives only attacker/target/damage; it needs tool, bench/active, energy-type and source-kind context.",
+      "card_count": 8,
+      "cards": [
+        1006,
+        1502,
+        1579,
+        1749,
+        1760,
+        2011,
+        2033,
+        2169
       ]
     },
     {
@@ -719,19 +718,6 @@
       ]
     },
     {
-      "id": "ability-suppression",
-      "title": "Ability suppression / condition immunity",
-      "core": "core/src/cards.rs query_ability_locked + engine",
-      "desc": "Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep).",
-      "card_count": 4,
-      "cards": [
-        1472,
-        1632,
-        1753,
-        3059
-      ]
-    },
-    {
       "id": "search-filter-extension",
       "title": "Richer search filters",
       "core": "core/src/pending.rs CardFilter",
@@ -742,19 +728,6 @@
         1448,
         3055,
         3056
-      ]
-    },
-    {
-      "id": "heal-target",
-      "title": "Heal chosen target / all Pokémon",
-      "core": "core/src/pending.rs new PendingStep + engine handler",
-      "desc": "Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench).",
-      "card_count": 4,
-      "cards": [
-        1011,
-        3058,
-        3061,
-        3063
       ]
     },
     {
@@ -780,6 +753,18 @@
         182,
         1562,
         1681
+      ]
+    },
+    {
+      "id": "ability-suppression",
+      "title": "Ability suppression / condition immunity",
+      "core": "core/src/cards.rs query_ability_locked + engine",
+      "desc": "Gastrodon (benched Stage 2), Garganacl (Special Conditions), Hoothoot (Asleep).",
+      "card_count": 3,
+      "cards": [
+        1472,
+        1632,
+        1753
       ]
     },
     {
@@ -836,6 +821,17 @@
       "cards": [
         831,
         1999
+      ]
+    },
+    {
+      "id": "heal-target",
+      "title": "Heal chosen target / all Pokémon",
+      "core": "core/src/pending.rs new PendingStep + engine handler",
+      "desc": "Only script-local `heal_slot` helpers exist; heal needs a data step with per-card heal modifiers (Grisham, Tasty Rice Ball, Leftovers, Legendary Trench).",
+      "card_count": 2,
+      "cards": [
+        1011,
+        3061
       ]
     },
     {
@@ -7514,171 +7510,6 @@
       }
     },
     {
-      "id": 3057,
-      "name": "Custom Vest",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "91",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 7,
-      "our_text": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance).",
-      "card_text": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-reduction"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/custom-vest.ts",
-        "class": "CustomVest",
-        "set": "DLR",
-        "number": "91",
-        "name": "Custom Vest",
-        "regulation_mark": "J",
-        "text": "If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes 60 less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance).",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_TOOL_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 3058,
-      "name": "Grisham",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "93",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 6,
-      "our_text": "Heal 50 damage from all Pokémon in play (both yours and your opponent's).",
-      "card_text": "Heal 50 damage from all Pokémon in play (both yours and your opponent's).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "heal-target"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-mega-evolution-promos/grisham.ts",
-        "class": "Grisham",
-        "set": "M-P",
-        "number": "99",
-        "name": "Grisham",
-        "regulation_mark": "J",
-        "text": "Heal 50 damage from all Pokémon in play (both yours and your opponent's).",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "HealEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_TRAINER_USED"
-        ]
-      }
-    },
-    {
-      "id": 3059,
-      "name": "Legendary Pyroduct",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "94",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 456,
-      "our_text": "Evolution Pokémon in play (both yours and your opponent's) have no Abilities.",
-      "card_text": "Evolution Pokémon in play (both yours and your opponent's) have no Abilities.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "ability-suppression"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/legendary-lava-lake-left.ts",
-        "class": "LegendaryLavaLakeLeft",
-        "set": "DLR",
-        "number": "94",
-        "name": "Legendary Pyroduct",
-        "regulation_mark": "J",
-        "text": "Evolution Pokémon in play (both yours and your opponent's) have no Abilities.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "TrainerPowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "HANDLE_ABILITY_LOCK",
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 3060,
-      "name": "Legendary Summit",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "96",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 30,
-      "our_text": "Whenever a [C] Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card.",
-      "card_text": "Whenever a [C] Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card.",
-      "classification": "portable",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [],
-      "note": "Portable: query_ko_prize_delta returns i8 and can subtract 1.",
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/legendary-summit-left.ts",
-        "class": "LegendarySummitLeft",
-        "set": "DLR",
-        "number": "96",
-        "name": "Legendary Summit",
-        "regulation_mark": null,
-        "text": "Whenever a [C] Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckPokemonTypeEffect",
-          "KnockOutEffect",
-          "TrainerPowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 3061,
       "name": "Legendary Trench",
       "kind": "Trainer",
@@ -7760,47 +7591,6 @@
           "ShuffleDeckPrompt"
         ],
         "prefabs": []
-      }
-    },
-    {
-      "id": 3063,
-      "name": "Tasty Rice Ball",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "101",
-      "trainer_kind": "Item",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 176,
-      "our_text": "Heal 30 damage from your Active Pokémon. For each Tasty Rice Ball card (not including this card) in your discard pile, heal 30 more damage.",
-      "card_text": "Heal 30 damage from your Active Pokémon. For each Tasty Rice Ball card (not including this card) in your discard pile, heal 30 more damage.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "heal-target"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/tasty-rice-ball.ts",
-        "class": "DeliciousRiceBalls",
-        "set": "DLR",
-        "number": "101",
-        "name": "Tasty Rice Ball",
-        "regulation_mark": "J",
-        "text": "Heal 30 damage from your Active Pokémon. For each Tasty Rice Ball card (not including this card) in your discard pile, heal 30 more damage.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "HealEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_TRAINER_USED"
-        ]
       }
     },
     {

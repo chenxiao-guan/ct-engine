@@ -531,6 +531,18 @@ pub fn query_ko_prize_delta(state: &GameState, ko_owner: PlayerId, ko_slot: Slot
     if slot_has_tool(state, ko_owner, ko_slot, CARD_LILLIES_PEARL) {
         delta -= 1;
     }
+    // Legendary Summit: a {C} Pokémon KO'd by an attack costs its owner 1 fewer Prize.
+    if let Some((_, stad_inst)) = state.stadium {
+        if state.cards[stad_inst as usize].def_id
+            == crate::scripts::mega_trainers::CARD_LEGENDARY_SUMMIT
+        {
+            if let Some(top) = slot.top_card() {
+                if card_def(state.cards[top as usize].def_id).energy_type == EnergyType::Colorless {
+                    delta -= 1;
+                }
+            }
+        }
+    }
     delta
 }
 

@@ -43,6 +43,15 @@ const CARD_WALLYS_COMPASSION: CardDefId = 2497;
 const CARD_BLOWTORCH: CardDefId = 2583;
 
 // ---------------------------------------------------------------------------
+// DLR — Delta Reign
+// ---------------------------------------------------------------------------
+pub const CARD_CUSTOM_VEST: CardDefId = 3057;
+const CARD_GRISHAM: CardDefId = 3058;
+pub const CARD_LEGENDARY_PYRODUCT: CardDefId = 3059;
+pub const CARD_LEGENDARY_SUMMIT: CardDefId = 3060;
+const CARD_TASTY_RICE_BALL: CardDefId = 3063;
+
+// ---------------------------------------------------------------------------
 // PFL — Phantasmal Flames
 // ---------------------------------------------------------------------------
 const CARD_DAWN: CardDefId = 2584;
@@ -224,6 +233,16 @@ const SCRIPTED: [CardDefId; 66] = [
     CARD_CELEBRATORY_FANFARE,
 ];
 
+const DLR_SCRIPTED: [CardDefId; 5] = [
+    CARD_CUSTOM_VEST,
+    CARD_GRISHAM,
+    CARD_LEGENDARY_PYRODUCT,
+    CARD_LEGENDARY_SUMMIT,
+    CARD_TASTY_RICE_BALL,
+];
+
+const DLR_PASSIVE_STADIUMS: [CardDefId; 2] = [CARD_LEGENDARY_PYRODUCT, CARD_LEGENDARY_SUMMIT];
+
 const SCRIPTED_STADIUMS: [CardDefId; 7] = [
     CARD_MYSTERY_GARDEN,
     CARD_SURFING_BEACH,
@@ -247,6 +266,19 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         let id = SCRIPTED[i];
         cards[id as usize].script = id;
         i += 1;
+    }
+
+    let mut d = 0;
+    while d < DLR_SCRIPTED.len() {
+        let id = DLR_SCRIPTED[d];
+        cards[id as usize].script = id;
+        d += 1;
+    }
+    let mut ds = 0;
+    while ds < DLR_PASSIVE_STADIUMS.len() {
+        let id = DLR_PASSIVE_STADIUMS[ds];
+        cards[id as usize].zones = ZoneMask::STADIUM;
+        ds += 1;
     }
 
     // Fossil Items are played as 60-HP Basic {C} Pokémon onto the Bench.
@@ -875,6 +907,10 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
                 && (state.stadium.is_some() || opp_board_has_tool_or_special(state, opp_id)),
         ),
 
+        // ---------------- DLR ----------------
+        CARD_GRISHAM => Some(true),
+        CARD_TASTY_RICE_BALL => Some(pl.active.damage > 0),
+
         // ---------------- PFL ----------------
         CARD_DAWN => Some(
             !pl.deck.is_empty()
@@ -1435,6 +1471,33 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
 
+        // ---------------- DLR ----------------
+        CARD_GRISHAM => {
+            // Heal 50 from all Pokémon in play (both sides).
+            for p in 0..2u8 {
+                for slot_i in 0..MAX_SLOTS {
+                    if let Some(sref) = SlotRef::from_index(slot_i) {
+                        heal_slot(state, p, sref, 50);
+                    }
+                }
+            }
+            true
+        }
+        CARD_TASTY_RICE_BALL => {
+            // 30 + 30 per other copy in the discard pile. The played copy is
+            // already in the discard pile, so exclude it.
+            let copies = state.players[player as usize]
+                .discard
+                .as_slice()
+                .iter()
+                .filter(|&&c| state.cards[c as usize].def_id == CARD_TASTY_RICE_BALL)
+                .count()
+                .saturating_sub(1);
+            let amount = 30u16.saturating_add(30u16.saturating_mul(copies as u16));
+            heal_slot(state, player, SlotRef::Active, amount);
+            true
+        }
+
         _ => false,
     }
 }
@@ -1628,6 +1691,17 @@ pub fn query_incoming_damage(
     let Some(def) = top_def(state, target_owner, target_slot) else {
         return Some(damage);
     };
+
+    // Custom Vest: a non-Mega Evolution Pokémon takes 60 less from opponent
+    // Mega Evolution Pokémon ex attacks.
+    if slot_has_tool(state, target_owner, target_slot, CARD_CUSTOM_VEST)
+        && !is_mega_ex(def)
+        && top_def(state, attacker, SlotRef::Active)
+            .map(is_mega_ex)
+            .unwrap_or(false)
+    {
+        damage = damage.saturating_sub(60);
+    }
 
     // Acerola's Mischief: the marked Pokémon ignores damage from opponent Pokémon ex.
     let acerola_marked = get_slot(state, target_owner, target_slot)
