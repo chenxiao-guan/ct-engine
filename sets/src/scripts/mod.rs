@@ -163,6 +163,16 @@ pub fn query_can_evolve(
     special_mechanics::query_can_evolve(state, player, slot, evo_def_id)
 }
 
+pub fn query_can_use_attack(
+    state: &GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    def_id: CardDefId,
+    attack_idx: usize,
+) -> bool {
+    special_mechanics::query_can_use_attack(state, player, slot, def_id, attack_idx)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

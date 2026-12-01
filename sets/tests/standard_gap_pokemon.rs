@@ -89,6 +89,10 @@ const CARD_VAPOREON: CardDefId = 152;
 const CARD_VIVILLON: CardDefId = 1532;
 const CARD_PIDOVE_TEF: CardDefId = 1129;
 const CARD_UNFEZANT: CardDefId = 1131;
+const CARD_ELECTIVIRE: CardDefId = 1431;
+const CARD_WALREIN: CardDefId = 1570;
+const CARD_RILLABOOM: CardDefId = 1172;
+const CARD_SLAKING_EX: CardDefId = 1672;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -962,5 +966,50 @@ fn evolve_from_deck_cards() {
     assert_eq!(
         card_def(g.cards[g.players[0].active.top_card().unwrap() as usize].def_id).id,
         CARD_UNFEZANT
+    );
+}
+
+
+#[test]
+fn attack_restriction_cards() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Slaking ex can attack only while the opponent has a Pokémon ex.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SLAKING_EX);
+    assert!(!(hooks.query_can_use_attack)(&g, 0, SlotRef::Active, CARD_SLAKING_EX, 0));
+    set_active(&mut g, 1, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    assert!((hooks.query_can_use_attack)(&g, 0, SlotRef::Active, CARD_SLAKING_EX, 0));
+
+    // Electivire: your Pokémon cannot attack next turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ELECTIVIRE);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ELECTIVIRE, 1));
+    assert!(!(hooks.query_can_use_attack)(&g, 0, SlotRef::Active, CARD_ELECTIVIRE, 0));
+
+    // Walrein: Pokémon with <=2 Energy cannot attack next turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_WALREIN);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_WALREIN, 0));
+    assert!(!(hooks.query_can_use_attack)(&g, 1, SlotRef::Active, CARD_PIDGEY_OBF, 0));
+    for _ in 0..3 {
+        let c = g.players[1].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_WATER_ENERGY;
+        g.players[1].active.energies.push(c);
+    }
+    assert!((hooks.query_can_use_attack)(&g, 1, SlotRef::Active, CARD_PIDGEY_OBF, 0));
+
+    // Rillaboom: Defending attacks and retreat cost more.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_RILLABOOM);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_RILLABOOM, 0));
+    assert_eq!(
+        (hooks.query_attack_cost)(&g, 1, CARD_PIDGEY_OBF, 0),
+        AttackCostModifier::SurchargeColorless(1)
+    );
+    assert_eq!(
+        ct_core::effect::query_retreat_cost(&g, 1),
+        card_def(CARD_PIDGEY_OBF).retreat_cost + 1
     );
 }

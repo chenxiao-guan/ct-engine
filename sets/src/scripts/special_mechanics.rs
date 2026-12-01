@@ -9,7 +9,7 @@
 use ct_core::cards::{AttackCostModifier, CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, query_ability_locked, query_max_hp, query_retreat_cost};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
-use ct_core::state::{GameState, PokemonSlot};
+use ct_core::state::{GameState, ModifierKind, PokemonSlot};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     opponent,
@@ -85,6 +85,7 @@ pub const CARD_EEVEE_PRSV: CardDefId = 2337;
 pub const CARD_KARRABLAST_BLK: CardDefId = 2115;
 pub const CARD_SHELMET_WHT: CardDefId = 2197;
 pub const CARD_FOREST_OF_VITALITY: CardDefId = 2485;
+pub const CARD_SLAKING_EX: CardDefId = 1672;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -1244,6 +1245,45 @@ pub fn on_checkup(state: &mut GameState) {
 }
 
 
+/// Per-attack legality: player-wide locks, energy thresholds and Slaking's
+/// "opponent must have a Pokémon ex" restriction.
+pub fn query_can_use_attack(
+    state: &GameState,
+    player: PlayerId,
+    slot: SlotRef,
+    def_id: CardDefId,
+    _attack_idx: usize,
+) -> bool {
+    for m in state.players[player as usize].modifiers.as_slice() {
+        match m.kind {
+            ModifierKind::CannotAttackNextTurn => return false,
+            ModifierKind::CannotAttackWithEnergyAtMostNextTurn(n) => {
+                if get_slot(state, player, slot).energies.len() <= n as usize {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+    }
+    if def_id == CARD_SLAKING_EX {
+        let opp = opponent(player);
+        let has_ex = (0..MAX_SLOTS).any(|i| {
+            SlotRef::from_index(i)
+                .and_then(|sref| get_slot(state, opp, sref).top_card())
+                .map(|c| {
+                    card_def(state.cards[c as usize].def_id)
+                        .flags
+                        .contains(CardFlags::IS_EX)
+                })
+                .unwrap_or(false)
+        });
+        if !has_ex {
+            return false;
+        }
+    }
+    true
+}
+
 /// Extra evolution permissions: first turn / turn played / Stadium auras.
 pub fn query_can_evolve(
     state: &GameState,
@@ -1395,6 +1435,13 @@ pub fn query_attack_cost(
         .unwrap_or(false);
     if espathra_active {
         surcharge = surcharge.saturating_add(1);
+    }
+
+    // Rillaboom-style next-turn surcharge sits on the attacker's slot.
+    for m in get_slot(state, player, SlotRef::Active).modifiers.as_slice() {
+        if let ModifierKind::AttackCostSurchargeNextTurn(n) = m.kind {
+            surcharge = surcharge.saturating_add(n);
+        }
     }
 
     if surcharge > discount {

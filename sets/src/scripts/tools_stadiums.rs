@@ -8,7 +8,7 @@
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, matches_card_filter};
 use ct_core::pending::CardFilter;
-use ct_core::state::GameState;
+use ct_core::state::{GameState, ModifierKind};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, EventMask, MAX_BENCH, PlayerId, SlotRef,
     SpecialConditions, Stage, ZoneMask, opponent,
@@ -483,6 +483,11 @@ pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, mut hp: u
 }
 
 pub fn query_retreat_cost(state: &GameState, player: PlayerId, mut cost: u8) -> u8 {
+    for m in get_slot(state, player, SlotRef::Active).modifiers.as_slice() {
+        if let ModifierKind::RetreatCostBonusNextTurn(n) = m.kind {
+            cost = cost.saturating_add(n);
+        }
+    }
     let Some(top_id) = state.players[player as usize].active.top_card() else {
         return cost;
     };

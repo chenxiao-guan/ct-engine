@@ -688,6 +688,11 @@ impl GameState {
                 let def = card_def(self.cards[top_id as usize].def_id);
                 let (provided, any_e) = query_provided_energy_ext(self, &pl.active);
                 for (a_idx, atk) in def.attacks.iter().enumerate().take(3) {
+                    if let Some(hooks) = script_hooks() {
+                        if !(hooks.query_can_use_attack)(self, p, SlotRef::Active, def.id, a_idx) {
+                            continue;
+                        }
+                    }
                     let modifier = script_hooks()
                         .map(|hooks| (hooks.query_attack_cost)(self, p, def.id, a_idx))
                         .unwrap_or(crate::cards::AttackCostModifier::None);

@@ -124,6 +124,9 @@ pub struct ScriptHooks {
     pub query_cannot_play_items: fn(&GameState, PlayerId) -> bool,
     /// Extra evolution permission (same-turn / first-turn / stadium rules).
     pub query_can_evolve: fn(&GameState, PlayerId, SlotRef, CardDefId) -> bool,
+    /// Per-attack legality (attack locks, energy thresholds).
+    pub query_can_use_attack:
+        fn(&GameState, PlayerId, SlotRef, CardDefId, usize) -> bool,
     pub query_outgoing_damage_bonus: fn(&GameState, PlayerId, i16) -> i16,
     /// Incoming attack damage filter (Rigid Band, Full Metal Lab, Survival Brace, etc.). Returns `None` to prevent all damage.
     pub query_incoming_damage: fn(&GameState, PlayerId, PlayerId, SlotRef, u16) -> Option<u16>,

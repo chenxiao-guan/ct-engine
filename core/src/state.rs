@@ -34,6 +34,14 @@ pub enum ModifierKind {
     PreventAttackDamageNextTurn,
     /// During the opponent's next turn, prevent attack damage at or below this amount.
     PreventAttackDamageAtMostNextTurn(u16),
+    /// Player cannot attack during the opponent's next turn.
+    CannotAttackNextTurn,
+    /// Player's Pokémon with at most this many Energy cannot attack next turn.
+    CannotAttackWithEnergyAtMostNextTurn(u8),
+    /// Attacks used by this Pokémon cost this many more Colorless next turn.
+    AttackCostSurchargeNextTurn(u8),
+    /// This Pokémon's Retreat Cost is higher next turn.
+    RetreatCostBonusNextTurn(u8),
     AttackDamageBonus(i16),
     CannotRetreat,
     CannotAttack,

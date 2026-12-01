@@ -870,9 +870,13 @@ const EEVEE_TWM: CardDefId = 1291;
 const VIVILLON_SSP: CardDefId = 1532;
 const PIDOVE_TEF: CardDefId = 1129;
 const UNFEZANT_NAME_ID: u16 = 736;
+const ELECTIVIRE_SCR: CardDefId = 1431;
+const WALREIN_SSP: CardDefId = 1570;
+const RILLABOOM_TWM: CardDefId = 1172;
+const SLAKING_EX_PRE: CardDefId = 1672;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 390] = [
+const SCRIPTS: [(CardDefId, CardFlags); 394] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1265,6 +1269,10 @@ const SCRIPTS: [(CardDefId, CardFlags); 390] = [
     (EEVEE_TWM, CardFlags::NONE),
     (VIVILLON_SSP, CardFlags::NONE),
     (PIDOVE_TEF, CardFlags::HAS_ACTIVE_ABILITY),
+    (ELECTIVIRE_SCR, CardFlags::NONE),
+    (WALREIN_SSP, CardFlags::NONE),
+    (RILLABOOM_TWM, CardFlags::NONE),
+    (SLAKING_EX_PRE, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3679,6 +3687,58 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Electivire (SCR 47) Unleash Lightning: your Pokémon can't attack next turn.
+        (ELECTIVIRE_SCR, 1) => {
+            hit(state, attacker, 220);
+            state.players[attacker as usize]
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::CannotAttackNextTurn,
+                    expiry: Expiry::EndOfTurn {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Walrein (SSP 45) Frigid Fangs: Pokémon with <=2 Energy can't attack next turn.
+        (WALREIN_SSP, 0) => {
+            hit(state, attacker, 60);
+            state.players[defender as usize]
+                .modifiers
+                .push(TimedModifier {
+                    kind: ModifierKind::CannotAttackWithEnergyAtMostNextTurn(2),
+                    expiry: Expiry::EndOfTurn {
+                        player: defender,
+                        turns_remaining: 1,
+                    },
+                    source_card: def_id,
+                });
+            true
+        }
+        // Rillaboom (TWM 16) Drum Beating: Defending attacks and retreat cost more.
+        (RILLABOOM_TWM, 0) => {
+            hit(state, attacker, 60);
+            let slot = get_slot_mut(state, defender, SlotRef::Active);
+            slot.modifiers.push(TimedModifier {
+                kind: ModifierKind::AttackCostSurchargeNextTurn(1),
+                expiry: Expiry::UntilLeaveActiveOrEvolve {
+                    player: defender,
+                    turns_remaining: 1,
+                },
+                source_card: def_id,
+            });
+            slot.modifiers.push(TimedModifier {
+                kind: ModifierKind::RetreatCostBonusNextTurn(1),
+                expiry: Expiry::UntilLeaveActiveOrEvolve {
+                    player: defender,
+                    turns_remaining: 1,
+                },
+                source_card: def_id,
+            });
+            true
+        }
         // Eevee (TWM 135) Ascension: search the evolution and evolve this Pokémon.
         (EEVEE_TWM, 0) => {
             if !state.players[attacker as usize].deck.is_empty() {
