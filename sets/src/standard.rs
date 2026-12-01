@@ -230,6 +230,8 @@ pub static STANDARD_HOOKS: ScriptHooks = ScriptHooks {
     execute_tm_attack: crate::scripts::special_mechanics::execute_tm_attack,
     query_ability_locked: hook_query_ability_locked,
     query_heal_amount: crate::scripts::query_heal_amount,
+    on_end_turn: crate::scripts::on_end_turn,
+    on_checkup: crate::scripts::on_checkup,
     can_rare_candy_evolve: hook_can_rare_candy_evolve,
 };
 

@@ -141,6 +141,14 @@ pub fn query_heal_amount(state: &GameState, owner: PlayerId, slot: SlotRef, amou
     tools_stadiums::query_heal_amount(state, owner, slot, amount)
 }
 
+pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
+    special_mechanics::on_end_turn(state, player);
+}
+
+pub fn on_checkup(state: &mut GameState) {
+    special_mechanics::on_checkup(state);
+}
+
 pub fn query_max_hp(state: &GameState, owner: PlayerId, slot: SlotRef, hp: u16) -> u16 {
     let hp = tools_stadiums::query_max_hp(state, owner, slot, hp);
     let hp = mega_trainers::query_max_hp(state, owner, slot, hp);

@@ -5,9 +5,9 @@ use ct_core::action::Action;
 use ct_core::cards::{CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::pending::{CardFilter, PendingStep, SearchDest};
 use ct_core::state::{GamePhase, GameState};
-use ct_core::types::{CardDefId, SlotRef};
+use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
 use ct_sets::generated_cards::{
-    CARD_CHARMANDER_OBF, CARD_DRAGAPULT_EX_TWM, CARD_PIDGEY_OBF,
+    CARD_CHARMANDER_OBF, CARD_CHARIZARD_EX_OBF, CARD_DRAGAPULT_EX_TWM, CARD_PIDGEY_OBF,
     CARD_TEAL_MASK_OGERPON_EX_TWM,
 };
 use ct_sets::init_standard;
@@ -30,6 +30,10 @@ const CARD_CARRACOSTA_BLK: CardDefId = 2129;
 const CARD_METAPOD_JTG: CardDefId = 1773;
 const CARD_ROGGENROLA_WHT: CardDefId = 2235;
 const CARD_JET_ENERGY: CardDefId = 570;
+const CARD_LEFTOVERS: CardDefId = 181;
+const CARD_PERILOUS_JUNGLE: CardDefId = 1150;
+const CARD_FROSLAKE: CardDefId = 1209;
+const CARD_MAGMORTAR: CardDefId = 1792;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -359,4 +363,58 @@ fn harden_prevents_small_attack_damage_next_turn() {
         ct_core::effect::resolve_put_damage_hooks(&g, 1, 0, SlotRef::Active, 50, true),
         Some(50)
     );
+}
+
+
+#[test]
+fn leftovers_heals_active_at_end_of_turn() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    let idx = give_to_hand(&mut g, 0, CARD_LEFTOVERS);
+    g.step(Action::PlayHandOnSlot {
+        hand_idx: idx,
+        slot_idx: 0,
+    })
+    .unwrap();
+    g.players[0].active.damage = 50;
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_end_turn)(&mut g, 0);
+    assert_eq!(g.players[0].active.damage, 30);
+}
+
+#[test]
+fn checkup_perilous_jungle_punishes_poisoned_non_dark() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_PERILOUS_JUNGLE);
+    g.players[0].active.conditions.apply(SC::POISONED);
+
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_checkup)(&mut g);
+    assert_eq!(g.players[0].active.damage, 20);
+}
+
+#[test]
+fn checkup_froslass_and_magmortar_add_counters() {
+    init_standard();
+    // Froslass: +10 on each Pokémon with an Ability, except Froslass itself.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_FROSLAKE);
+    set_active(&mut g, 1, CARD_CHARIZARD_EX_OBF); // has an Ability
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_checkup)(&mut g);
+    assert_eq!(g.players[1].active.damage, 10);
+    assert_eq!(
+        g.players[0].active.damage, 0,
+        "Froslass excludes itself from the checkup counter"
+    );
+
+    // Magmortar: +30 on the opponent's Burned Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MAGMORTAR);
+    g.players[1].active.conditions.apply(SC::BURNED);
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_checkup)(&mut g);
+    assert_eq!(g.players[1].active.damage, 30);
 }

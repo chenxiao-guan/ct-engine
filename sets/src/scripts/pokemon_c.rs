@@ -857,8 +857,10 @@ const NOCTOWL_SCR: CardDefId = 1498;
 const WHIMSICOTT_TEF: CardDefId = 1011;
 const METAPOD_JTG: CardDefId = 1773;
 const ROGGENROLA_WHT: CardDefId = 2235;
+const FROSLAKE_TWM: CardDefId = 1209;
+const MAGMORTAR_JTG: CardDefId = 1792;
 
-const SCRIPTS: [(CardDefId, CardFlags); 378] = [
+const SCRIPTS: [(CardDefId, CardFlags); 380] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1239,6 +1241,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 378] = [
     (WHIMSICOTT_TEF, CardFlags::HAS_ON_EVOLVE_ABILITY),
     (METAPOD_JTG, CardFlags::NONE),
     (ROGGENROLA_WHT, CardFlags::NONE),
+    (FROSLAKE_TWM, CardFlags::NONE),
+    (MAGMORTAR_JTG, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {

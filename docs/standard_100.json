@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:19:07.566Z",
+  "generated_at": "2026-12-01T04:23:47.432Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,18 +8,18 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3064,
-    "missing": 146,
+    "implemented": 3068,
+    "missing": 142,
     "by_kind": {
-      "Trainer": 31,
-      "Pokemon": 115
+      "Trainer": 29,
+      "Pokemon": 113
     },
     "by_set": {
       "MEW": {
         "set": "MEW",
         "name": "151",
         "release": "2023-09-22",
-        "cards": 2,
+        "cards": 1,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1166
@@ -55,18 +55,18 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 16,
-        "seen": 3,
-        "copies": 12,
+        "cards": 15,
+        "seen": 2,
+        "copies": 8,
         "days_before_snapshot": 984
       },
       "TWM": {
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 16,
-        "seen": 8,
-        "copies": 482,
+        "cards": 15,
+        "seen": 7,
+        "copies": 436,
         "days_before_snapshot": 921
       },
       "SFA": {
@@ -109,7 +109,7 @@
         "set": "JTG",
         "name": "Journey Together",
         "release": "2025-03-28",
-        "cards": 9,
+        "cards": 8,
         "seen": 2,
         "copies": 19,
         "days_before_snapshot": 613
@@ -214,13 +214,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 97,
+    "matched_set_number": 93,
     "matched_name": 42,
     "twinleaf_missing": 7,
     "text_missing": 0,
     "portable": 12,
-    "needs_core_primitive": 127,
-    "seen_in_limitless": 46,
+    "needs_core_primitive": 123,
+    "seen_in_limitless": 44,
     "sets": 22
   },
   "primitives": [
@@ -587,21 +587,6 @@
       ]
     },
     {
-      "id": "end-of-turn-hook",
-      "title": "End-of-turn / Checkup trigger",
-      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
-      "desc": "Scripts cannot observe \"at the end of your turn\" or Pokémon Checkup; only fixed poison/burn damage runs.",
-      "card_count": 6,
-      "cards": [
-        181,
-        1150,
-        1209,
-        1386,
-        1764,
-        1792
-      ]
-    },
-    {
       "id": "opponent-hand-choice",
       "title": "Choose cards from the opponent's hand",
       "core": "core/src/pending.rs new PendingStep + legal-action/obs wiring",
@@ -749,6 +734,17 @@
         859,
         1025,
         1216
+      ]
+    },
+    {
+      "id": "end-of-turn-hook",
+      "title": "End-of-turn / Checkup trigger",
+      "core": "core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance",
+      "desc": "Scripts cannot observe \"at the end of your turn\" or Pokémon Checkup; only fixed poison/burn damage runs.",
+      "card_count": 2,
+      "cards": [
+        1386,
+        1764
       ]
     },
     {
@@ -946,47 +942,6 @@
     }
   ],
   "cards": [
-    {
-      "id": 181,
-      "name": "Leftovers",
-      "kind": "Trainer",
-      "set": "MEW",
-      "set_name": "151",
-      "set_release_date": "2023-09-22",
-      "days_before_snapshot": 1166,
-      "number": "163",
-      "trainer_kind": "Tool",
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "At the end of your turn, if the Pokémon this card is attached to is in the Active Spot, heal 20 damage from it.",
-      "card_text": "At the end of your turn, if the Pokémon this card is attached to is in the Active Spot, heal 20 damage from it.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "end-of-turn-hook"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-pokemon-151/leftovers.ts",
-        "class": "Leftovers",
-        "set": "MEW",
-        "number": "163",
-        "name": "Leftovers",
-        "regulation_mark": "G",
-        "text": "At the end of your turn, if the Pokémon this card is attached to is in the Active Spot, heal 20 damage from it.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "EndTurnEffect",
-          "HealEffect",
-          "ToolEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
     {
       "id": 182,
       "name": "Protective Goggles",
@@ -2290,49 +2245,6 @@
       }
     },
     {
-      "id": 1150,
-      "name": "Perilous Jungle",
-      "kind": "Trainer",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "156",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 4,
-      "our_text": "During Pokémon Checkup, put 2 more damage counters on each Poisoned non-{D} Pokémon (both yours and your opponent's).",
-      "card_text": "During Pokémon Checkup, put 2 more damage counters on each Poisoned non-[D] Pokémon (both yours and your opponent's).",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "end-of-turn-hook"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-temporal-forces/perilous-jungle.ts",
-        "class": "PerilousJungle",
-        "set": "TEF",
-        "number": "156",
-        "name": "Perilous Jungle",
-        "regulation_mark": "H",
-        "text": "During Pokémon Checkup, put 2 more damage counters on each Poisoned non-[D] Pokémon (both yours and your opponent's).",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "BetweenTurnsEffect",
-          "CheckPokemonTypeEffect",
-          "UseStadiumEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1159,
       "name": "Pinsir",
       "kind": "Pokemon",
@@ -2572,50 +2484,6 @@
         "has_reduce_effect": true,
         "effects": [
           "MoveCardsEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1209,
-      "name": "Froslass",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "53",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 46,
-      "our_text": "",
-      "card_text": "During Pokémon Checkup, put 1 damage counter on each Pokémon that has an Ability (both yours and your opponent's), except any Froslass.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "end-of-turn-hook"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/froslass.ts",
-        "class": "Froslass",
-        "set": "TWM",
-        "number": "53",
-        "name": "Froslass",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "BetweenTurnsEffect",
-          "CheckPokemonPowersEffect",
-          "EndTurnEffect",
-          "PlaceDamageCountersEffect"
         ],
         "prompts": [],
         "prefabs": [
@@ -4697,50 +4565,6 @@
         "prefabs": [
           "BLOCK_RETREAT",
           "IS_ABILITY_BLOCKED",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1792,
-      "name": "Magmortar",
-      "kind": "Pokemon",
-      "set": "JTG",
-      "set_name": "Journey Together",
-      "set_release_date": "2025-03-28",
-      "days_before_snapshot": 613,
-      "number": "21",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "During Pokémon Checkup, put 3 more damage counters on your opponent's Burned Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "end-of-turn-hook"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-journey-together/magmortar.ts",
-        "class": "Magmortar",
-        "set": "JTG",
-        "number": "21",
-        "name": "Magmortar",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AddSpecialConditionsEffect",
-          "BetweenTurnsEffect",
-          "PowerEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COIN_FLIP_PROMPT",
           "WAS_ATTACK_USED"
         ]
       }

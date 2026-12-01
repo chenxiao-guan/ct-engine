@@ -128,6 +128,10 @@ pub struct ScriptHooks {
     pub can_rare_candy_evolve: fn(&GameState, CardDefId, CardDefId) -> bool,
     /// Modifies a heal amount before it is applied (e.g. Legendary Trench doubles it).
     pub query_heal_amount: fn(&GameState, PlayerId, SlotRef, u16) -> u16,
+    /// "At the end of your turn" triggers (state mutations only).
+    pub on_end_turn: fn(&mut GameState, PlayerId),
+    /// "During Pokémon Checkup" triggers (state mutations only, before SBA).
+    pub on_checkup: fn(&mut GameState),
 }
 
 static REGISTERED_DB: OnceLock<&'static [CardDef]> = OnceLock::new();

@@ -40,6 +40,10 @@ pub const CARD_FARIGIRAF_EX: CardDefId = 1104;
 pub const CARD_SYLVEON_PRE: CardDefId = 1736;
 pub const CARD_MILOTIC_EX_SSP: CardDefId = 1567;
 pub const CARD_CARRACOSTA_BLK: CardDefId = 2129;
+pub const CARD_LEFTOVERS: CardDefId = 181;
+pub const CARD_PERILOUS_JUNGLE: CardDefId = 1150;
+pub const CARD_FROSLAKE: CardDefId = 1209;
+pub const CARD_MAGMORTAR: CardDefId = 1792;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -116,7 +120,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 32] = [
+    let hook_only: [CardDefId; 33] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -135,6 +139,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_SYLVEON_PRE,
         CARD_MILOTIC_EX_SSP,
         CARD_CARRACOSTA_BLK,
+        CARD_LEFTOVERS,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -602,6 +607,22 @@ pub fn on_energy_attached(
     }
 }
 
+/// `true` if `player` has an unlocked Pokémon with definition `def` in play.
+fn has_unlocked_def_in_play(state: &GameState, player: PlayerId, def: CardDefId) -> bool {
+    (0..MAX_SLOTS).any(|i| {
+        let Some(sref) = SlotRef::from_index(i) else {
+            return false;
+        };
+        get_slot(state, player, sref)
+            .top_card()
+            .map(|c| {
+                state.cards[c as usize].def_id == def
+                    && !query_ability_locked(state, player, sref)
+            })
+            .unwrap_or(false)
+    })
+}
+
 /// `true` if `player` has a Pokémon with definition `def` anywhere in play.
 fn has_def_in_play(state: &GameState, player: PlayerId, def: CardDefId) -> bool {
     (0..MAX_SLOTS).any(|i| {
@@ -788,5 +809,71 @@ pub fn execute_tm_attack(state: &mut GameState, attacker: PlayerId) {
             primitives::snipe_any_target(state, attacker, 100);
         }
         _ => {}
+    }
+}
+
+
+/// "At the end of your turn" triggers. State mutations only (no PendingSteps),
+/// because the engine calls this while entering the BetweenTurns phase.
+pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
+    // Leftovers: heal 20 from the Active Pokémon it is attached to.
+    if !tools_blocked(state)
+        && slot_has_tool(state, player, SlotRef::Active, CARD_LEFTOVERS)
+        && !get_slot(state, player, SlotRef::Active).is_empty()
+    {
+        ct_core::effect::heal_slot(state, player, SlotRef::Active, 20);
+    }
+}
+
+/// "During Pokémon Checkup" triggers, applied after poison/burn damage and
+/// before the SBA check.
+pub fn on_checkup(state: &mut GameState) {
+    let perilous = matches!(
+        state.stadium,
+        Some((_, s)) if state.cards[s as usize].def_id == CARD_PERILOUS_JUNGLE
+    );
+
+    for p in 0..2u8 {
+        for i in 0..MAX_SLOTS {
+            let Some(sref) = SlotRef::from_index(i) else {
+                continue;
+            };
+            let Some(top) = get_slot(state, p, sref).top_card() else {
+                continue;
+            };
+            let def = card_def(state.cards[top as usize].def_id);
+            let mut extra = 0u16;
+
+            // Perilous Jungle: Poisoned non-{D} Pokémon take 2 more counters.
+            if perilous
+                && get_slot(state, p, sref).conditions.has(SC::POISONED)
+                && def.energy_type != EnergyType::Darkness
+            {
+                extra = extra.saturating_add(20);
+            }
+
+            // Froslass: 1 counter on each Pokémon with an Ability, except Froslass.
+            if def.flags.contains(CardFlags::HAS_ABILITY)
+                && def.id != CARD_FROSLAKE
+                && (has_unlocked_def_in_play(state, 0, CARD_FROSLAKE)
+                    || has_unlocked_def_in_play(state, 1, CARD_FROSLAKE))
+            {
+                extra = extra.saturating_add(10);
+            }
+
+            // Magmortar: 3 more counters on that player's opponent's Burned Pokémon.
+            let owner = opponent(p);
+            if sref == SlotRef::Active
+                && get_slot(state, p, sref).conditions.has(SC::BURNED)
+                && has_unlocked_def_in_play(state, owner, CARD_MAGMORTAR)
+            {
+                extra = extra.saturating_add(30);
+            }
+
+            if extra > 0 {
+                let s = get_slot_mut(state, p, sref);
+                s.damage = s.damage.saturating_add(extra);
+            }
+        }
     }
 }
