@@ -60,7 +60,10 @@ All three must be green. The repo targets stable Rust and Node 20+.
    cargo run --release --example fuzz_all_pool -- 10000
    cargo run --release --example meta_report
    ```
-6. Optional but recommended: `cd tools/diff_twinleaf && npx tsx diff_test.ts`.
+6. Differential check (needs a local twinleafgg checkout): `cd tools/diff_twinleaf && npx tsx card_oracle.ts --check`.
+   The nightly `oracle` workflow runs the same check against the committed
+   `tools/diff_twinleaf/baseline.json`; a new mismatch id or a new
+   "engines disagree about whether the card asks" id fails it.
 
 If the card text has been lowered fully into pure-data `AttackExtra`, you may not
 need a script at all — only add one when behaviour cannot be expressed by the
