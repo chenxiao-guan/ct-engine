@@ -275,6 +275,11 @@ pub enum PendingStep {
         player: PlayerId,
         remaining: u8,
     },
+    /// Delcatty: move any amount of Energy between your Pokémon.
+    MoveEnergyAny {
+        player: PlayerId,
+        source: Option<SlotRef>,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -328,6 +333,7 @@ impl PendingStep {
             | PendingStep::MoveCountersToActive { player }
             | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::EvolveFromDeckChoose { player, .. }
+            | PendingStep::MoveEnergyAny { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

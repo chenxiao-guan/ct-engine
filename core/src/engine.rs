@@ -602,6 +602,25 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::MoveEnergyAny { player, source } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    for i in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(i).unwrap();
+                        match source {
+                            None => {
+                                if !get_slot(self, player, sref).energies.is_empty() {
+                                    mask[Action::SelectSlot(i as u8).encode()] = true;
+                                }
+                            }
+                            Some(src) if sref != src => {
+                                if !get_slot(self, player, sref).is_empty() {
+                                    mask[Action::SelectSlot(i as u8).encode()] = true;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
                 PendingStep::EvolveFromDeckChoose { player, remaining } => {
                     mask[Action::EndOrDone.encode()] = true;
                     let deck = &self.players[player as usize].deck;
@@ -1123,6 +1142,33 @@ impl GameState {
             }
             (PendingStep::ChooseAttackLock { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::MoveEnergyAny { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::MoveEnergyAny { source: None, .. }, Action::SelectSlot(s_idx)) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if let Some(PendingStep::MoveEnergyAny { source, .. }) = self.pending.top_mut() {
+                    *source = Some(sref);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::MoveEnergyAny {
+                    player,
+                    source: Some(src),
+                },
+                Action::SelectSlot(d_idx),
+            ) => {
+                let dst = SlotRef::from_index(d_idx as usize).ok_or("bad slot")?;
+                if let Some(energy) = get_slot_mut(self, player, src).energies.pop() {
+                    get_slot_mut(self, player, dst).energies.push(energy);
+                }
+                if let Some(PendingStep::MoveEnergyAny { source, .. }) = self.pending.top_mut() {
+                    *source = None;
+                }
                 Ok(())
             }
             (PendingStep::EvolveFromDeckChoose { .. }, Action::EndOrDone) => {

@@ -54,6 +54,7 @@ const CARD_TASTY_RICE_BALL: CardDefId = 3063;
 pub const CARD_AARUNE: CardDefId = 3055;
 pub const CARD_ADVENTURE_LANTERN: CardDefId = 3056;
 pub const CARD_TATE_AND_LIZA: CardDefId = 3064;
+pub const CARD_ZINNIAS_TRUST: CardDefId = 3065;
 
 // ---------------------------------------------------------------------------
 // PFL — Phantasmal Flames
@@ -237,7 +238,7 @@ const SCRIPTED: [CardDefId; 66] = [
     CARD_CELEBRATORY_FANFARE,
 ];
 
-const DLR_SCRIPTED: [CardDefId; 9] = [
+const DLR_SCRIPTED: [CardDefId; 10] = [
     CARD_CUSTOM_VEST,
     CARD_GRISHAM,
     CARD_LEGENDARY_PYRODUCT,
@@ -247,6 +248,7 @@ const DLR_SCRIPTED: [CardDefId; 9] = [
     CARD_AARUNE,
     CARD_ADVENTURE_LANTERN,
     CARD_TATE_AND_LIZA,
+    CARD_ZINNIAS_TRUST,
 ];
 
 const DLR_PASSIVE_STADIUMS: [CardDefId; 3] = [
@@ -921,6 +923,7 @@ pub fn can_play(state: &GameState, player: PlayerId, def_id: CardDefId) -> Optio
         // ---------------- DLR ----------------
         CARD_AARUNE => Some(!pl.deck.is_empty()),
         CARD_TATE_AND_LIZA => Some(!pl.deck.is_empty()),
+        CARD_ZINNIAS_TRUST => Some(pl.bench_count() > 0),
         CARD_ADVENTURE_LANTERN => Some(!pl.deck.is_empty()),
         CARD_GRISHAM => Some(true),
         CARD_TASTY_RICE_BALL => Some(pl.active.damage > 0),
@@ -1486,6 +1489,29 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         }
 
         // ---------------- DLR ----------------
+        CARD_ZINNIAS_TRUST => {
+            let b = (0..5).find(|&i| !state.players[player as usize].bench[i].is_empty());
+            if let Some(b) = b {
+                let mut old = state.players[player as usize].active;
+                old.clear_on_leave_active_or_evolve();
+                let new_active = state.players[player as usize].bench[b];
+                state.players[player as usize].active = new_active;
+                state.players[player as usize].bench[b] = old;
+                if let Some(e) = state.players[player as usize].bench[b].energies.pop() {
+                    state.players[player as usize].active.energies.push(e);
+                }
+                if let Some(h) = ct_core::cards::script_hooks() {
+                    (h.on_switch)(
+                        state,
+                        player,
+                        SlotRef::Active,
+                        SlotRef::Bench(b as u8),
+                    );
+                }
+                state.pending.push(PendingStep::RunCheckState);
+            }
+            true
+        }
         CARD_TATE_AND_LIZA => {
             primitives::draw_cards(state, player, 2);
             let legendary = matches!(

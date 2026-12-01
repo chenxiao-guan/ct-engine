@@ -912,9 +912,10 @@ const PANGORO_DRI: CardDefId = 1870;
 const ILLUMISE_TWM: CardDefId = 1166;
 const PALAFIN_EX_TWM: CardDefId = 1217;
 const PALAFIN_TWM: CardDefId = 1216;
+const DELCATTY_TEF: CardDefId = 1127;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 432] = [
+const SCRIPTS: [(CardDefId, CardFlags); 433] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1349,6 +1350,7 @@ const SCRIPTS: [(CardDefId, CardFlags); 432] = [
     (ILLUMISE_TWM, CardFlags::NONE),
     (PALAFIN_EX_TWM, CardFlags::NONE),
     (PALAFIN_TWM, CardFlags::NONE),
+    (DELCATTY_TEF, CardFlags::HAS_ACTIVE_ABILITY),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3193,6 +3195,7 @@ pub fn can_use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        DELCATTY_TEF => get_slot(state, player, slot).ability_used_turn != state.turn,
         FERALIGATR_TEF => {
             get_slot(state, player, slot).ability_used_turn != state.turn
                 && core_max_hp(state, player, slot)
@@ -3390,6 +3393,15 @@ pub fn use_ability(
     def_id: CardDefId,
 ) -> bool {
     match def_id {
+        DELCATTY_TEF => {
+            let turn = state.turn;
+            get_slot_mut(state, player, slot).ability_used_turn = turn;
+            state.pending.push(PendingStep::MoveEnergyAny {
+                player,
+                source: None,
+            });
+            true
+        }
         FERALIGATR_TEF => {
             let turn = state.turn;
             let s = get_slot_mut(state, player, slot);

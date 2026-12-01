@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:31:16.556Z",
+  "generated_at": "2026-12-01T06:35:51.461Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3193,
-    "missing": 17,
+    "implemented": 3195,
+    "missing": 15,
     "by_kind": {
-      "Trainer": 4,
-      "Pokemon": 13
+      "Trainer": 3,
+      "Pokemon": 12
     },
     "by_set": {
       "OBF": {
@@ -37,7 +37,7 @@
         "set": "TEF",
         "name": "Temporal Forces",
         "release": "2024-03-22",
-        "cards": 3,
+        "cards": 2,
         "seen": 1,
         "copies": 3,
         "days_before_snapshot": 984
@@ -104,25 +104,16 @@
         "seen": 1,
         "copies": 8,
         "days_before_snapshot": 137
-      },
-      "DLR": {
-        "set": "DLR",
-        "name": "Delta Reign",
-        "release": "2026-11-06",
-        "cards": 1,
-        "seen": 1,
-        "copies": 30,
-        "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 14,
-    "matched_name": 2,
+    "matched_set_number": 13,
+    "matched_name": 1,
     "twinleaf_missing": 1,
     "text_missing": 0,
     "portable": 3,
-    "needs_core_primitive": 13,
-    "seen_in_limitless": 5,
-    "sets": 11
+    "needs_core_primitive": 11,
+    "seen_in_limitless": 4,
+    "sets": 10
   },
   "primitives": [
     {
@@ -372,17 +363,6 @@
         1059,
         1080,
         2075
-      ]
-    },
-    {
-      "id": "move-energy",
-      "title": "Move / attach Energy between slots",
-      "core": "core/src/pending.rs new PendingStep + engine handler",
-      "desc": "Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass).",
-      "card_count": 2,
-      "cards": [
-        1127,
-        3065
       ]
     },
     {
@@ -684,47 +664,6 @@
         "prompts": [],
         "prefabs": [
           "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
-      "id": 1127,
-      "name": "Delcatty",
-      "kind": "Pokemon",
-      "set": "TEF",
-      "set_name": "Temporal Forces",
-      "set_release_date": "2024-03-22",
-      "days_before_snapshot": 984,
-      "number": "131",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "You may move any amount of Energy from your Pokémon to your other Pokémon in any way you like.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "move-energy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-ascended-heroes/delcatty.ts",
-        "class": "Delcatty",
-        "set": "ASC",
-        "number": "166",
-        "name": "Delcatty",
-        "regulation_mark": "J",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": true,
-        "effects": [
-          "CheckProvidedEnergyEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "WAS_ATTACK_USED"
         ]
       }
     },
@@ -1124,48 +1063,6 @@
           "ATTACK_COIN_REFLIP_REDUCE_EFFECT",
           "IS_TOOL_BLOCKED"
         ]
-      }
-    },
-    {
-      "id": 3065,
-      "name": "Zinnia's Trust",
-      "kind": "Trainer",
-      "set": "DLR",
-      "set_name": "Delta Reign",
-      "set_release_date": "2026-11-06",
-      "days_before_snapshot": 25,
-      "number": "103",
-      "trainer_kind": "Supporter",
-      "stage": "Basic",
-      "regulation_mark": "J",
-      "limitless_copies": 30,
-      "our_text": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon.",
-      "card_text": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "move-energy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-delta-reign/zinnias-trust.ts",
-        "class": "ZinniasTrust",
-        "set": "DLR",
-        "number": "103",
-        "name": "Zinnia's Trust",
-        "regulation_mark": "J",
-        "text": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, move an Energy from the Pokémon you moved to your Bench to the new Active Pokémon.",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "TrainerEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt",
-          "ChoosePokemonPrompt"
-        ],
-        "prefabs": []
       }
     }
   ]

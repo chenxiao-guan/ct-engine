@@ -173,6 +173,8 @@ const CARD_FEZANDIPITI: CardDefId = 1252;
 const CARD_TM_EVOLUTION: CardDefId = 948;
 const CARD_CHARMANDER: CardDefId = 22;
 const CARD_CHARMELEON_EVO: CardDefId = 955;
+const CARD_DELCATTY: CardDefId = 1127;
+const CARD_ZINNIAS_TRUST: CardDefId = 3065;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -2046,4 +2048,41 @@ fn fezandipiti_shield_and_tm_evolution() {
         .unwrap();
     g.step(Action::SelectDeck(pos as u8)).unwrap();
     assert_eq!(g.players[0].bench[0].top_card().unwrap(), evo);
+}
+
+
+#[test]
+fn delcatty_and_zinnia_move_energy() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Delcatty: interactive "any amount, any way".
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_DELCATTY);
+    give_to_bench(&mut g, 0, 0, CARD_PIDGEY_OBF);
+    for _ in 0..2 {
+        let e = g.players[0].deck.pop().unwrap();
+        g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+        g.players[0].bench[0].energies.push(e);
+    }
+    (hooks.use_ability)(&mut g, 0, SlotRef::Active, CARD_DELCATTY);
+    assert!(matches!(g.pending.top(), Some(PendingStep::MoveEnergyAny { .. })));
+    g.step(Action::SelectSlot(1)).unwrap(); // source: Bench 0
+    g.step(Action::SelectSlot(0)).unwrap(); // destination: Active
+    assert_eq!(g.players[0].bench[0].energies.len(), 1);
+    assert_eq!(g.players[0].active.energies.len(), 1);
+    g.step(Action::EndOrDone).unwrap();
+
+    // Zinnia's Trust: switch, then move an Energy from the old Active.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_CHARMANDER);
+    give_to_bench(&mut g, 0, 0, CARD_PIDGEY_OBF);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].active.energies.push(e);
+    let idx = give_to_hand(&mut g, 0, CARD_ZINNIAS_TRUST);
+    g.step(Action::SelectHand(idx)).unwrap();
+    assert_eq!(g.players[0].active.top_card().map(|c| g.cards[c as usize].def_id), Some(CARD_PIDGEY_OBF));
+    assert_eq!(g.players[0].active.energies.len(), 1);
+    assert_eq!(g.players[0].bench[0].energies.len(), 0);
 }
