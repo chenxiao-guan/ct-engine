@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:13:51.641Z",
+  "generated_at": "2026-12-01T05:16:17.020Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3151,
-    "missing": 59,
+    "implemented": 3154,
+    "missing": 56,
     "by_kind": {
       "Trainer": 14,
-      "Pokemon": 45
+      "Pokemon": 42
     },
     "by_set": {
       "MEW": {
@@ -46,7 +46,7 @@
         "set": "PAF",
         "name": "Paldean Fates",
         "release": "2024-01-26",
-        "cards": 3,
+        "cards": 2,
         "seen": 0,
         "copies": 0,
         "days_before_snapshot": 1040
@@ -118,9 +118,9 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 9,
-        "seen": 5,
-        "copies": 48,
+        "cards": 8,
+        "seen": 4,
+        "copies": 46,
         "days_before_snapshot": 550
       },
       "BLK": {
@@ -136,7 +136,7 @@
         "set": "WHT",
         "name": "White Flare",
         "release": "2025-07-17",
-        "cards": 3,
+        "cards": 2,
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 502
@@ -187,13 +187,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 42,
-    "matched_name": 12,
-    "twinleaf_missing": 5,
+    "matched_set_number": 41,
+    "matched_name": 11,
+    "twinleaf_missing": 4,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 49,
-    "seen_in_limitless": 22,
+    "needs_core_primitive": 47,
+    "seen_in_limitless": 21,
     "sets": 19
   },
   "primitives": [
@@ -452,20 +452,6 @@
       ]
     },
     {
-      "id": "deck-order",
-      "title": "Look at / reorder N cards of a deck",
-      "core": "core/src/pending.rs new PendingStep",
-      "desc": "Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck.",
-      "card_count": 5,
-      "cards": [
-        963,
-        1356,
-        2013,
-        2075,
-        2231
-      ]
-    },
-    {
       "id": "query-damage-prevention",
       "title": "Full damage + effect prevention query",
       "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
@@ -558,6 +544,17 @@
       "cards": [
         1373,
         1448
+      ]
+    },
+    {
+      "id": "deck-order",
+      "title": "Look at / reorder N cards of a deck",
+      "core": "core/src/pending.rs new PendingStep",
+      "desc": "Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck.",
+      "card_count": 2,
+      "cards": [
+        1356,
+        2075
       ]
     },
     {
@@ -908,43 +905,6 @@
           "PowerEffect",
           "PutDamageEffect"
         ],
-        "prompts": [],
-        "prefabs": []
-      }
-    },
-    {
-      "id": 963,
-      "name": "Chinchou",
-      "kind": "Pokemon",
-      "set": "PAF",
-      "set_name": "Paldean Fates",
-      "set_release_date": "2024-01-26",
-      "days_before_snapshot": 1040,
-      "number": "20",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "G",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Look at the top card of your deck. You may put that card on the bottom of your deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "deck-order"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/09-sword-and-shield/set-silver-tempest/chinchou.ts",
-        "class": "Chinchou",
-        "set": "SIT",
-        "number": "51",
-        "name": "Chinchou",
-        "regulation_mark": "F",
-        "text": "",
-        "match": "name",
-        "has_reduce_effect": false,
-        "effects": [],
         "prompts": [],
         "prefabs": []
       }
@@ -2451,30 +2411,6 @@
       }
     },
     {
-      "id": 2013,
-      "name": "Team Rocket's Dottler",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "88",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 2,
-      "our_text": "",
-      "card_text": "Look at the top 5 cards of your opponent's deck and put them back in any order.",
-      "classification": "twinleaf_missing",
-      "text_missing": false,
-      "text_source": "n/a",
-      "primitives": [
-        "deck-order"
-      ],
-      "note": null,
-      "twinleaf": null
-    },
-    {
       "id": 2018,
       "name": "Ethan's Sudowoodo",
       "kind": "Pokemon",
@@ -2689,48 +2625,6 @@
         ],
         "prefabs": [
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2231,
-      "name": "Gothorita",
-      "kind": "Pokemon",
-      "set": "WHT",
-      "set_name": "White Flare",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "42",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "Look at the top 5 cards of your opponent's deck and put them back in any order.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "deck-order"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-black-bolt-white-flare/gothorita.ts",
-        "class": "Gothorita",
-        "set": "WHT",
-        "number": "42",
-        "name": "Gothorita",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [
-          "OrderCardsPrompt"
-        ],
-        "prefabs": [
-          "AFTER_ATTACK",
-          "MOVE_CARDS"
         ]
       }
     },

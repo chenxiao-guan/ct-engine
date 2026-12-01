@@ -890,9 +890,12 @@ const FERALIGATR_TEF: CardDefId = 1037;
 const WEEZING_JTG: CardDefId = 1863;
 const MILTANK_PRE: CardDefId = 1754;
 const DIALGA_SSP: CardDefId = 1660;
+const DOTTLER_PRSV: CardDefId = 2013;
+const GOTHORITA_WHT: CardDefId = 2231;
+const CHINCHOU_PAF: CardDefId = 963;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 410] = [
+const SCRIPTS: [(CardDefId, CardFlags); 413] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1305,6 +1308,9 @@ const SCRIPTS: [(CardDefId, CardFlags); 410] = [
     (WEEZING_JTG, CardFlags::NONE),
     (MILTANK_PRE, CardFlags::NONE),
     (DIALGA_SSP, CardFlags::NONE),
+    (DOTTLER_PRSV, CardFlags::NONE),
+    (GOTHORITA_WHT, CardFlags::NONE),
+    (CHINCHOU_PAF, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3805,6 +3811,30 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Dottler (DRI 88) / Gothorita (WHT 42): reorder the top 5 of the
+        // opponent's deck.
+        (DOTTLER_PRSV, 0) | (GOTHORITA_WHT, 0) => {
+            let opp = opponent(attacker);
+            let len = state.players[opp as usize].deck.len();
+            if len > 0 {
+                state.pending.push(PendingStep::ReorderTopDeck {
+                    player: attacker,
+                    owner: opp,
+                    count: len.min(5) as u8,
+                });
+            }
+            true
+        }
+        // Chinchou (PAF 20) Shine On: look at the top card, may put it on the bottom.
+        (CHINCHOU_PAF, 0) => {
+            if !state.players[attacker as usize].deck.is_empty() {
+                state.pending.push(PendingStep::TopCardToBottom {
+                    player: attacker,
+                    owner: attacker,
+                });
+            }
+            true
+        }
         // Dialga (SSP 135) Time Manipulation: search 2 cards and put them on
         // top of the deck in any order.
         (DIALGA_SSP, 0) => {

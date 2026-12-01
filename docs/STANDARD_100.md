@@ -5,11 +5,11 @@
 
 ## 0. 结论
 
-- 功能标准卡 **3210** 张，已实现 **3151** 张，未实现 **59** 张（宝可梦 45、训练家 14）。
-- twinleaf 映射：**54 / 59**（set+number 42，名称回退 12）；twinleaf 也没有 **5** 张。
+- 功能标准卡 **3210** 张，已实现 **3154** 张，未实现 **56** 张（宝可梦 42、训练家 14）。
+- twinleaf 映射：**52 / 56**（set+number 41，名称回退 11）；twinleaf 也没有 **4** 张。
 - 文本缺失 **0** 张：所有 Standard 训练家缺口文本均已补全（overlay）。
-- 可直接移植（现有原语即可表达）**5** 张；需要新核心原语 **49** 张，聚合为 **28** 组。
-- 这 59 张里有 **22** 张在 LimitlessTCG 快照中真实出现（共 19 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
+- 可直接移植（现有原语即可表达）**5** 张；需要新核心原语 **47** 张，聚合为 **28** 组。
+- 这 56 张里有 **21** 张在 LimitlessTCG 快照中真实出现（共 19 个系列）。**“没人用”不成立**；“未发售”只对快照日期之后的系列成立，见第 1 节。
 
 ## 1. 这些卡是没人用，还是还没发售？
 
@@ -20,11 +20,11 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | BLK | Black Bolt | 2025-07-17 | 502 天 | 1 | 0 | 0 |
 | CHR | Chaos Rising | 2026-05-22 | 193 天 | 1 | 1 | 12 |
 | DLR | Delta Reign | 2026-11-06 | 25 天 | 2 | 1 | 30 |
-| DRI | Destined Rivals | 2025-05-30 | 550 天 | 9 | 5 | 48 |
+| DRI | Destined Rivals | 2025-05-30 | 550 天 | 8 | 4 | 46 |
 | JTG | Journey Together | 2025-03-28 | 613 天 | 2 | 0 | 0 |
 | MEW | 151 | 2023-09-22 | 1166 天 | 1 | 0 | 0 |
 | OBF | Obsidian Flames | 2023-08-11 | 1208 天 | 1 | 0 | 0 |
-| PAF | Paldean Fates | 2024-01-26 | 1040 天 | 3 | 0 | 0 |
+| PAF | Paldean Fates | 2024-01-26 | 1040 天 | 2 | 0 | 0 |
 | PAR | Paradox Rift | 2023-11-03 | 1124 天 | 1 | 0 | 0 |
 | PBL | Pitch Black | 2026-07-17 | 137 天 | 1 | 1 | 8 |
 | PFL | Phantasmal Flames | 2025-11-14 | 382 天 | 2 | 1 | 466 |
@@ -35,7 +35,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | SSP | Surging Sparks | 2024-11-08 | 753 天 | 7 | 0 | 0 |
 | TEF | Temporal Forces | 2024-03-22 | 984 天 | 4 | 1 | 3 |
 | TWM | Twilight Masquerade | 2024-05-24 | 921 天 | 10 | 5 | 291 |
-| WHT | White Flare | 2025-07-17 | 502 天 | 3 | 1 | 1 |
+| WHT | White Flare | 2025-07-17 | 502 天 | 2 | 1 | 1 |
 
 结论：
 
@@ -54,15 +54,15 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | # | 原语 | 卡数 | core 落点 | 说明 |
 | ---: | --- | ---: | --- | --- |
 | 1 | `attack-copy` Attack copying | 9 | core/src/engine.rs execute_attack + new PendingStep | Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks. |
-| 2 | `deck-order` Look at / reorder N cards of a deck | 5 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
-| 3 | `query-damage-prevention` Full damage + effect prevention query | 4 | core/src/effect.rs / core/src/engine.rs attack resolution | Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex). |
-| 4 | `move-energy` Move / attach Energy between slots | 4 | core/src/pending.rs new PendingStep + engine handler | Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass). |
-| 5 | `query-weakness-type` Weakness / type-change query | 3 | core/src/effect.rs apply_weakness_resistance + new ScriptHooks query | No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru). |
-| 6 | `on-damaged-trigger` On-damaged reactive hook | 3 | core/src/cards.rs on_after_damage / on_before_ko + engine call sites | Needs bench defenders, "even if Knocked Out", attacker energy/type and opponent-attack source context. |
-| 7 | `evolve-in-play` Evolve in play / same-turn evolution permission | 3 | core/src/engine.rs evolve action + query hook | Search-and-evolve (Eevee, Exeggcute, Vivillon, Pidove), Rainbow DNA, Forest of Vitality, Karrablast/Shelmet. |
-| 8 | `extra-attack` Attack twice / attack again | 2 | core/src/engine.rs turn action loop | Festival Lead (Dipplin / Seaking) allows a second attack after a KO. |
-| 9 | `attack-restriction` Per-attack / conditional attack lock | 2 | core/src/state.rs ModifierKind + core/src/engine.rs legal_mask | CannotAttack exists, but not per-attack, per-energy-count or "their turn ends" (Electivire, Walrein, Slaking, Pangoro, Hypno). |
-| 10 | `search-filter-extension` Richer search filters | 2 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
+| 2 | `query-damage-prevention` Full damage + effect prevention query | 4 | core/src/effect.rs / core/src/engine.rs attack resolution | Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex). |
+| 3 | `move-energy` Move / attach Energy between slots | 4 | core/src/pending.rs new PendingStep + engine handler | Move any amount of Energy (Delcatty), move attacker Energy (Handheld Fan), attach from discard at end of turn (Powerglass). |
+| 4 | `query-weakness-type` Weakness / type-change query | 3 | core/src/effect.rs apply_weakness_resistance + new ScriptHooks query | No way to nullify Weakness (Protective Goggles) or change a Pokémon's type/Weakness (Scovillain, Oranguru). |
+| 5 | `on-damaged-trigger` On-damaged reactive hook | 3 | core/src/cards.rs on_after_damage / on_before_ko + engine call sites | Needs bench defenders, "even if Knocked Out", attacker energy/type and opponent-attack source context. |
+| 6 | `evolve-in-play` Evolve in play / same-turn evolution permission | 3 | core/src/engine.rs evolve action + query hook | Search-and-evolve (Eevee, Exeggcute, Vivillon, Pidove), Rainbow DNA, Forest of Vitality, Karrablast/Shelmet. |
+| 7 | `extra-attack` Attack twice / attack again | 2 | core/src/engine.rs turn action loop | Festival Lead (Dipplin / Seaking) allows a second attack after a KO. |
+| 8 | `attack-restriction` Per-attack / conditional attack lock | 2 | core/src/state.rs ModifierKind + core/src/engine.rs legal_mask | CannotAttack exists, but not per-attack, per-energy-count or "their turn ends" (Electivire, Walrein, Slaking, Pangoro, Hypno). |
+| 9 | `search-filter-extension` Richer search filters | 2 | core/src/pending.rs CardFilter | Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search). |
+| 10 | `deck-order` Look at / reorder N cards of a deck | 2 | core/src/pending.rs new PendingStep | Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck. |
 | 11 | `end-of-turn-hook` End-of-turn / Checkup trigger | 1 | core/src/cards.rs ScriptHooks + core/src/engine.rs run_between_turns_and_advance | Scripts cannot observe "at the end of your turn" or Pokémon Checkup; only fixed poison/burn damage runs. |
 | 12 | `move-damage-counters` Move arbitrary damage counters | 1 | core/src/pending.rs MoveDamageTarget extension | Sableye moves any number of counters from the opponent's Bench to their Active. |
 | 13 | `opponent-hand-choice` Choose cards from the opponent's hand | 1 | core/src/pending.rs new PendingStep + legal-action/obs wiring | Reveal + choose / discard from the opponent hand (Thievul, Gourgeist, Lillie's Ribombee, Mandibuzz, Lickitung). |
@@ -87,12 +87,6 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **core**：core/src/engine.rs execute_attack + new PendingStep
 - **要解决的问题**：Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.
 - **影响卡**：Mime Jr. (PAF 31)、Mr. Mime (TEF 63)、Relicanth (TEF 84)、Clefable (TWM 79)、Slowking (SCR 58)、Team Rocket's Mimikyu (DRI 87)、Ethan's Sudowoodo (DRI 93)、Team Rocket's Persian ex (DRI 150)、Zoroark (WHT 62)
-
-### `deck-order` — Look at / reorder N cards of a deck（5 张）
-
-- **core**：core/src/pending.rs new PendingStep
-- **要解决的问题**：Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck.
-- **影响卡**：Chinchou (PAF 20)、Inkay (SFA 33)、Team Rocket's Dottler (DRI 88)、Team Rocket's Persian ex (DRI 150)、Gothorita (WHT 42)
 
 ### `query-damage-prevention` — Full damage + effect prevention query（4 张）
 
@@ -141,6 +135,12 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 - **core**：core/src/pending.rs CardFilter
 - **要解决的问题**：Eevee (Basic Energy of different types), Alcremie (same type as attached Energy), Aarune (Supporter or Stadium in one search).
 - **影响卡**：Eevee (SFA 50)、Alcremie (SCR 65)
+
+### `deck-order` — Look at / reorder N cards of a deck（2 张）
+
+- **core**：core/src/pending.rs new PendingStep
+- **要解决的问题**：Dottler/Gothorita reorder the opponent's top 5, Dialga reorders own top 2, Inkay/Persian ex manipulate the opponent deck.
+- **影响卡**：Inkay (SFA 33)、Team Rocket's Persian ex (DRI 150)
 
 ### `end-of-turn-hook` — End-of-turn / Checkup trigger（1 张）
 
@@ -259,7 +259,7 @@ LimitlessTCG 快照生成时间 **2026-12-01T03:28:07.909Z**。下表按系列�
 | B3.. | 每个原语 1 个 PR（先小后大），先补 `core` + 单测，再改卡脚本 | 原语单测 + 至少 1 张卡集成测试 |
 | B9 | 删除 95% 门禁：`META_COVERAGE_GATE` 改为 `unimplemented == 0` 硬约束 | CI 无容忍度；100k Fuzz + twinleaf 对拍 |
 
-> 说明：B2 的 5 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 49 张按上面的原语组推进。
+> 说明：B2 的 5 张并非全部“简单”，但都能用现有 `PendingStep`/hook 表达；每张仍需单测。B3 的 47 张按上面的原语组推进。
 
 ## 4. 文本缺失的卡（第一批）
 
@@ -276,7 +276,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1315 | Ogre's Mask (TWM 159) | Choose a Pokémon ex in your discard pile that has "Ogerpon" in its name, and switch it with 1 of your Pokémon ex in play that has "Ogerpon" in its name. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. |
 | 1713 | Technical Machine: Fluorite (SSP 188) | The Pokémon this card is attached to can use the attack on this card. (You still need the necessary Energy to use this attack.) If this card is attached to 1 of your Pokémon, discard it at the end of your turn. Discard all Energy from this Pokémon, and heal all damage from each of your Tera Pokémon. |
 | 1941 | Team Rocket's Blipbug (DRI 15) | Look at 1 of your opponent's face-down Prize cards. |
-| 2013 | Team Rocket's Dottler (DRI 88) | Look at the top 5 cards of your opponent's deck and put them back in any order. |
 | 2585 | Dizzying Valley (PFL 88) | Confused Pokémon (both yours and your opponent's) don't recover from that Special Condition when they evolve or devolve. |
 
 ## 6. 166 张逐卡映射
@@ -287,7 +286,6 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 765 | Patrol Cap | Trainer | OBF 191 | G |  | patrol-cap.ts | needs_core_primitive | `deck-discard-prevention` |
 | 948 | Technical Machine: Evolution | Trainer | PAR 178 | G |  | technical-machine-evolution.ts | portable | — |
 | 955 | Charmeleon | Pokemon | PAF 8 | G |  | charmeleon.ts | needs_core_primitive | `query-damage-prevention` |
-| 963 | Chinchou | Pokemon | PAF 20 | G |  | chinchou.ts | needs_core_primitive | `deck-order` |
 | 969 | Mime Jr. | Pokemon | PAF 31 | G |  | mime-jr.ts | needs_core_primitive | `attack-copy` |
 | 1059 | Mr. Mime | Pokemon | TEF 63 | H |  | mr-mime.ts | needs_core_primitive | `attack-copy` |
 | 1080 | Relicanth | Pokemon | TEF 84 | H | 3 | relicanth.ts | needs_core_primitive | `attack-copy` |
@@ -325,13 +323,11 @@ tcgdex 文本为空，twinleaf 有完整 `text`，应通过 `tools/gen_carddb/ov
 | 1973 | Misty's Magikarp | Pokemon | DRI 48 | I | 8 | mistys-magikarp.ts | needs_core_primitive | `query-damage-prevention` |
 | 1999 | Team Rocket's Ampharos | Pokemon | DRI 74 | I |  | team-rockets-ampharos.ts | needs_core_primitive | `opponent-trigger` |
 | 2012 | Team Rocket's Mimikyu | Pokemon | DRI 87 | I | 33 | team-rockets-mimikyu.ts | needs_core_primitive | `attack-copy` |
-| 2013 | Team Rocket's Dottler | Pokemon | DRI 88 | I | 2 | **无** | twinleaf_missing | `deck-order` |
 | 2018 | Ethan's Sudowoodo | Pokemon | DRI 93 | I | 3 | ethans-sudowoodo.ts | needs_core_primitive | `attack-copy` |
 | 2050 | Team Rocket's Koffing | Pokemon | DRI 125 | I |  | team-rockets-koffing.ts | needs_core_primitive | `on-damaged-trigger` |
 | 2071 | Zamazenta | Pokemon | DRI 146 | I |  | zamazenta.ts | needs_core_primitive | `on-damaged-trigger` |
 | 2075 | Team Rocket's Persian ex | Pokemon | DRI 150 | I |  | team-rockets-persian-ex.ts | needs_core_primitive | `attack-copy`, `deck-order` |
 | 2177 | Pidove | Pokemon | BLK 71 | I |  | pidove.ts | portable | — |
-| 2231 | Gothorita | Pokemon | WHT 42 | I |  | gothorita.ts | needs_core_primitive | `deck-order` |
 | 2251 | Zoroark | Pokemon | WHT 62 | I | 1 | zoroark.ts | needs_core_primitive | `attack-copy` |
 | 2262 | Watchog | Pokemon | WHT 73 | I |  | watchog.ts | needs_core_primitive | `attack-damage-override` |
 | 2338 | Eevee ex | Pokemon | PR-SV 174 | H |  | eevee-ex.ts | needs_core_primitive | `evolve-in-play` |

@@ -564,6 +564,20 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::ReorderTopDeck { owner, count, .. } => {
+                    let len = self.players[owner as usize].deck.len();
+                    let start = len.saturating_sub(count as usize);
+                    for i in start..len {
+                        let c = self.players[owner as usize].deck.get(i).unwrap();
+                        if !self.step_ctx.selected.as_slice().contains(&c) {
+                            mask[Action::SelectDeck(i as u8).encode()] = true;
+                        }
+                    }
+                }
+                PendingStep::TopCardToBottom { .. } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    mask[Action::SelectNumber(1).encode()] = true;
+                }
                 PendingStep::PromoteActive { player } => {
                     let pl = &self.players[player as usize];
                     for b in 0..MAX_BENCH {
@@ -1000,6 +1014,52 @@ impl GameState {
             }
             (PendingStep::ChooseOpponentHandCard { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ReorderTopDeck {
+                    owner, count, ..
+                },
+                Action::SelectDeck(d_idx),
+            ) => {
+                let card = self.players[owner as usize]
+                    .deck
+                    .get(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                self.step_ctx.push_selected(card);
+                if self.step_ctx.selected.len() == count as usize {
+                    self.pending.pop();
+                    let n = self.step_ctx.selected.len();
+                    let mut picked = [0u8; 16];
+                    picked[..n].copy_from_slice(self.step_ctx.selected.as_slice());
+                    // Remove every picked card (they all still sit in the deck),
+                    // then push them back so the first pick ends up on top.
+                    for k in 0..n {
+                        self.players[owner as usize].deck.remove_item(picked[k]);
+                    }
+                    for k in (0..n).rev() {
+                        self.players[owner as usize].deck.push(picked[k]);
+                    }
+                    self.step_ctx.selected.clear();
+                }
+                Ok(())
+            }
+            (PendingStep::TopCardToBottom { player, .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (PendingStep::TopCardToBottom { owner, .. }, Action::SelectNumber(1)) => {
+                self.pending.pop();
+                let top = self.players[owner as usize].deck.pop().unwrap();
+                let n = self.players[owner as usize].deck.len();
+                let mut rest = [0u8; 60];
+                for i in 0..n {
+                    rest[i] = self.players[owner as usize].deck.remove_at(0).unwrap();
+                }
+                self.players[owner as usize].deck.push(top);
+                for &c in &rest[..n] {
+                    self.players[owner as usize].deck.push(c);
+                }
                 Ok(())
             }
             (PendingStep::DiscardHand { player, remaining }, Action::SelectHand(h)) => {

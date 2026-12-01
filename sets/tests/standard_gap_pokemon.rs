@@ -124,6 +124,9 @@ const CARD_ADVENTURE_LANTERN: CardDefId = 3056;
 const CARD_IRON_VALIANT: CardDefId = 859;
 const CARD_MAGCARGO: CardDefId = 1025;
 const CARD_DIALGA: CardDefId = 1660;
+const CARD_DOTTLER: CardDefId = 2013;
+const CARD_GOTHORITA: CardDefId = 2231;
+const CARD_CHINCHOU: CardDefId = 963;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1418,4 +1421,47 @@ fn switch_triggers_and_filtered_searches() {
         }) => assert_eq!(remaining, 2),
         other => panic!("expected TopDeck search, got {other:?}"),
     }
+}
+
+
+#[test]
+fn deck_order_cards() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Dottler/Gothorita: reorder the top 5 of the opponent's deck.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_DOTTLER);
+    let len = g.players[1].deck.len();
+    for i in 0..5 {
+        let c = g.players[1].deck.get(len - 1 - i).unwrap();
+        g.cards[c as usize].def_id = 16 + (i as u16 % 3);
+    }
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_DOTTLER, 0));
+    match g.pending.top() {
+        Some(PendingStep::ReorderTopDeck { count, .. }) => assert_eq!(count, 5),
+        other => panic!("expected ReorderTopDeck, got {other:?}"),
+    }
+    // Pick the current top card five times; the first pick ends up on top.
+    let mut first_pick = 0u8;
+    let deck_len = g.players[1].deck.len();
+    for k in 0..5 {
+        let d = deck_len - 1 - k;
+        if k == 0 {
+            first_pick = g.players[1].deck.get(d).unwrap();
+        }
+        g.step(Action::SelectDeck(d as u8)).unwrap();
+    }
+    assert_eq!(g.players[1].deck.top().unwrap(), first_pick);
+
+    // Chinchou: move the top card to the bottom.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_CHINCHOU);
+    let len = g.players[0].deck.len();
+    g.cards[g.players[0].deck.get(len - 1).unwrap() as usize].def_id = 0;
+    g.cards[g.players[0].deck.get(len - 2).unwrap() as usize].def_id = 1;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_CHINCHOU, 0));
+    g.step(Action::SelectNumber(1)).unwrap();
+    assert_eq!(card_def(g.cards[g.players[0].deck.top().unwrap() as usize].def_id).id, 1);
+    assert_eq!(card_def(g.cards[g.players[0].deck.get(0).unwrap() as usize].def_id).id, 0);
 }

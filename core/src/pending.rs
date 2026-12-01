@@ -236,6 +236,17 @@ pub enum PendingStep {
         dest: OpponentHandDest,
         allow_done: bool,
     },
+    /// Chooser reorders the top `count` cards of `owner`'s deck (one pick per step).
+    ReorderTopDeck {
+        player: PlayerId,
+        owner: PlayerId,
+        count: u8,
+    },
+    /// Chooser may put the top card of `owner`'s deck on the bottom.
+    TopCardToBottom {
+        player: PlayerId,
+        owner: PlayerId,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -282,6 +293,8 @@ impl PendingStep {
             | PendingStep::DiscardBenchToLimit { player, .. }
             | PendingStep::ChoosePrizes { player, .. }
             | PendingStep::ChooseOpponentHandCard { player, .. }
+            | PendingStep::ReorderTopDeck { player, .. }
+            | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),
