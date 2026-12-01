@@ -893,9 +893,11 @@ const DIALGA_SSP: CardDefId = 1660;
 const DOTTLER_PRSV: CardDefId = 2013;
 const GOTHORITA_WHT: CardDefId = 2231;
 const CHINCHOU_PAF: CardDefId = 963;
+const DIPPLIN_TWM: CardDefId = 1174;
+const SEAKING_PRE: CardDefId = 1727;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 413] = [
+const SCRIPTS: [(CardDefId, CardFlags); 415] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1311,6 +1313,8 @@ const SCRIPTS: [(CardDefId, CardFlags); 413] = [
     (DOTTLER_PRSV, CardFlags::NONE),
     (GOTHORITA_WHT, CardFlags::NONE),
     (CHINCHOU_PAF, CardFlags::NONE),
+    (DIPPLIN_TWM, CardFlags::NONE),
+    (SEAKING_PRE, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {

@@ -127,6 +127,9 @@ const CARD_DIALGA: CardDefId = 1660;
 const CARD_DOTTLER: CardDefId = 2013;
 const CARD_GOTHORITA: CardDefId = 2231;
 const CARD_CHINCHOU: CardDefId = 963;
+const CARD_SEAKING: CardDefId = 1727;
+const CARD_DIPPLIN: CardDefId = 1174;
+const CARD_FESTIVAL_GROUNDS: CardDefId = 1305;
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1464,4 +1467,44 @@ fn deck_order_cards() {
     g.step(Action::SelectNumber(1)).unwrap();
     assert_eq!(card_def(g.cards[g.players[0].deck.top().unwrap() as usize].def_id).id, 1);
     assert_eq!(card_def(g.cards[g.players[0].deck.get(0).unwrap() as usize].def_id).id, 0);
+}
+
+
+#[test]
+fn festival_lead_grants_second_attack_after_ko() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_FESTIVAL_GROUNDS);
+    set_active(&mut g, 0, CARD_SEAKING);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF); // 60 HP, Seaking does 60
+    give_to_bench(&mut g, 1, 0, CARD_PIDGEY_OBF);
+    let e = g.players[0].deck.pop().unwrap();
+    g.cards[e as usize].def_id = CARD_FIRE_ENERGY;
+    g.players[0].active.energies.push(e);
+
+    assert!(g.legal_mask()[Action::Attack(0).encode()]);
+    g.step(Action::Attack(0)).unwrap();
+
+    // Resolve the KO: pick a prize and promote the opponent's Bench.
+    for _ in 0..4 {
+        match g.pending.top() {
+            Some(PendingStep::ChoosePrizes { .. }) => {
+                let p = g.players[0]
+                    .prizes
+                    .iter()
+                    .position(|pr| pr.card.is_some())
+                    .unwrap() as u8;
+                g.step(Action::SelectPrize(p)).unwrap();
+            }
+            Some(PendingStep::PromoteActive { .. }) => {
+                g.step(Action::SelectBench(0)).unwrap();
+            }
+            _ => {}
+        }
+        if g.phase == ct_core::state::GamePhase::PlayerTurn {
+            break;
+        }
+    }
+    assert_eq!(g.active_player, 0, "still the same player's turn");
+    assert!(g.legal_mask()[Action::Attack(0).encode()], "second attack allowed");
 }

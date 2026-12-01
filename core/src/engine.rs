@@ -63,6 +63,7 @@ impl GameState {
             event_log: EventLog::new(),
             last_attacker: None,
             pending_prize_bonus: 0,
+            extra_attack_pending: false,
         };
 
         game.run_opening_draw_and_mulligans();
@@ -112,6 +113,7 @@ impl GameState {
             event_log: EventLog::new(),
             last_attacker: None,
             pending_prize_bonus: 0,
+            extra_attack_pending: false,
         };
 
         // Draw 7 opening cards and 6 prizes without shuffling
@@ -1989,6 +1991,25 @@ impl GameState {
 
     fn execute_attack(&mut self, attacker: PlayerId, attack_idx: usize) {
         self.execute_attack_inner(attacker, attack_idx);
+        // Festival Lead: Dipplin / Seaking may attack twice when Festival
+        // Grounds is in play and the first attack Knocked Out the opponent.
+        if let Some(top) = get_slot(self, attacker, SlotRef::Active).top_card() {
+            let def_id = self.cards[top as usize].def_id;
+            let festival = matches!(
+                self.stadium,
+                Some((_, st)) if self.cards[st as usize].def_id == 1305
+            );
+            if festival && (def_id == 1174 || def_id == 1727) {
+                let opp = opponent(attacker);
+                if let Some(c) = get_slot(self, opp, SlotRef::Active).top_card() {
+                    let hp = query_max_hp(self, opp, SlotRef::Active);
+                    if get_slot(self, opp, SlotRef::Active).damage >= hp {
+                        self.extra_attack_pending = true;
+                    }
+                    let _ = c;
+                }
+            }
+        }
         // Record the attack for "used X during your last turn" cards.
         if get_slot(self, attacker, SlotRef::Active).top_card().is_some() {
             let turn = self.turn;
@@ -2375,7 +2396,12 @@ impl GameState {
                     self.run_check_state();
                 }
                 PendingStep::FinishEndTurn => {
-                    self.run_between_turns_and_advance();
+                    if self.extra_attack_pending {
+                        self.extra_attack_pending = false;
+                        self.phase = GamePhase::PlayerTurn;
+                    } else {
+                        self.run_between_turns_and_advance();
+                    }
                 }
                 _ => unreachable!(),
             }
@@ -2725,6 +2751,7 @@ impl GameState {
         self.active_player = next_player;
         self.turn = self.turn.saturating_add(1);
         self.last_attacker = None;
+        self.extra_attack_pending = false;
         self.players[next_player as usize].once_per_turn_flags = 0;
 
         if let Some(c) = self.pop_deck_card(next_player) {

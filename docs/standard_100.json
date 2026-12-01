@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:16:17.020Z",
+  "generated_at": "2026-12-01T05:19:37.432Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3154,
-    "missing": 56,
+    "implemented": 3156,
+    "missing": 54,
     "by_kind": {
       "Trainer": 14,
-      "Pokemon": 42
+      "Pokemon": 40
     },
     "by_set": {
       "MEW": {
@@ -64,9 +64,9 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 10,
-        "seen": 5,
-        "copies": 291,
+        "cards": 9,
+        "seen": 4,
+        "copies": 49,
         "days_before_snapshot": 921
       },
       "SFA": {
@@ -100,9 +100,9 @@
         "set": "PRE",
         "name": "Prismatic Evolutions",
         "release": "2025-01-17",
-        "cards": 2,
-        "seen": 2,
-        "copies": 76,
+        "cards": 1,
+        "seen": 1,
+        "copies": 11,
         "days_before_snapshot": 683
       },
       "JTG": {
@@ -187,13 +187,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 41,
+    "matched_set_number": 39,
     "matched_name": 11,
     "twinleaf_missing": 4,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 47,
-    "seen_in_limitless": 21,
+    "needs_core_primitive": 45,
+    "seen_in_limitless": 19,
     "sets": 19
   },
   "primitives": [
@@ -511,17 +511,6 @@
         1526,
         1751,
         2338
-      ]
-    },
-    {
-      "id": "extra-attack",
-      "title": "Attack twice / attack again",
-      "core": "core/src/engine.rs turn action loop",
-      "desc": "Festival Lead (Dipplin / Seaking) allows a second attack after a KO.",
-      "card_count": 2,
-      "cards": [
-        1174,
-        1727
       ]
     },
     {
@@ -1158,46 +1147,6 @@
         ],
         "prefabs": [
           "MOVE_CARDS",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1174,
-      "name": "Dipplin",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "18",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 242,
-      "our_text": "",
-      "card_text": "If Festival Grounds is in play, this Pokémon may use an attack it has twice. If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "extra-attack"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/dipplin.ts",
-        "class": "Dipplin",
-        "set": "TWM",
-        "number": "18",
-        "name": "Dipplin",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
           "WAS_ATTACK_USED"
         ]
       }
@@ -2091,47 +2040,6 @@
         ],
         "prefabs": [
           "MOVE_CARDS"
-        ]
-      }
-    },
-    {
-      "id": 1727,
-      "name": "Seaking",
-      "kind": "Pokemon",
-      "set": "PRE",
-      "set_name": "Prismatic Evolutions",
-      "set_release_date": "2025-01-17",
-      "days_before_snapshot": 683,
-      "number": "21",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 65,
-      "our_text": "",
-      "card_text": "If Festival Grounds is in play, this Pokémon may use an attack it has twice. If the first attack Knocks Out your opponent's Active Pokémon, you may attack again after your opponent chooses a new Active Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "extra-attack"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-prismatic-evolution/seaking.ts",
-        "class": "Seaking",
-        "set": "PRE",
-        "number": "21",
-        "name": "Seaking",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED",
-          "MOVE_CARDS",
-          "WAS_ATTACK_USED"
         ]
       }
     },

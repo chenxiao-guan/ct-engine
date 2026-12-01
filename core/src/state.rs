@@ -410,4 +410,7 @@ pub struct GameState {
     /// One-shot Prize delta queued by an `on_before_ko` trigger.
     #[serde(default)]
     pub pending_prize_bonus: i8,
+    /// Festival Lead: the first attack KO'd the opponent; grant a second attack.
+    #[serde(default)]
+    pub extra_attack_pending: bool,
 }

@@ -307,6 +307,7 @@ fn build_board(
         event_log: ct_core::EventLog::new(),
         last_attacker: None,
         pending_prize_bonus: 0,
+        extra_attack_pending: false,
     })
 }
 
