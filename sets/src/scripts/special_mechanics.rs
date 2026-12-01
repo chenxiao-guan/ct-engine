@@ -74,6 +74,12 @@ pub const CARD_FURFROU_PRE: CardDefId = 1760;
 pub const CARD_STEVENS_CARBINK_DRI: CardDefId = 2011;
 pub const CARD_MUDSDALE_DRI: CardDefId = 2033;
 pub const CARD_KLINKLANG_BLK: CardDefId = 2169;
+pub const CARD_HYDREIGON_EX_WHT: CardDefId = 2256;
+pub const CARD_MUNKIDORI_EX: CardDefId = 1360;
+pub const CARD_BRIAR: CardDefId = 1515;
+pub const CARD_ANTHEA_CONCORDIA: CardDefId = 2707;
+pub const CARD_HUNTAIL: CardDefId = 1980;
+pub const CARD_PECHARUNT_EX: CardDefId = 1362;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -150,7 +156,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 59] = [
+    let hook_only: [CardDefId; 64] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -196,6 +202,11 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_STEVENS_CARBINK_DRI,
         CARD_MUDSDALE_DRI,
         CARD_KLINKLANG_BLK,
+        CARD_HYDREIGON_EX_WHT,
+        CARD_MUNKIDORI_EX,
+        CARD_BRIAR,
+        CARD_ANTHEA_CONCORDIA,
+        CARD_HUNTAIL,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -897,11 +908,106 @@ pub fn query_ko_prize_delta(state: &GameState, ko_owner: PlayerId, ko_slot: Slot
             }
         }
     }
+    // Context-aware prize deltas from the resolving attack.
+    if let Some(att) = state.last_attacker {
+        let ko_def = slot
+            .top_card()
+            .map(|c| card_def(state.cards[c as usize].def_id));
+        let attacker_ok = att == opponent(ko_owner);
+        // Hydreigon ex: opponent's Basic KO'd by this Pokémon's attack.
+        let hydreigon_active = get_slot(state, att, SlotRef::Active)
+            .top_card()
+            .map(|c| state.cards[c as usize].def_id == CARD_HYDREIGON_EX_WHT)
+            .unwrap_or(false);
+        if attacker_ok
+            && hydreigon_active
+            && ko_def.map(|d| d.stage == Stage::Basic).unwrap_or(false)
+        {
+            delta += 1;
+        }
+        // Briar: Tera attacker, +1 Prize.
+        if attacker_ok
+            && state.players[att as usize]
+                .playing_trainer
+                .map(|c| state.cards[c as usize].def_id == CARD_BRIAR)
+                .unwrap_or(false)
+            && get_slot(state, att, SlotRef::Active)
+                .top_card()
+                .map(|c| {
+                    card_def(state.cards[c as usize].def_id)
+                        .flags
+                        .contains(CardFlags::IS_TERA)
+                })
+                .unwrap_or(false)
+        {
+            delta += 1;
+        }
+        // Anthea & Concordia: an N's Pokémon attacker, +3 Prizes.
+        if attacker_ok
+            && state.players[att as usize]
+                .playing_trainer
+                .map(|c| state.cards[c as usize].def_id == CARD_ANTHEA_CONCORDIA)
+                .unwrap_or(false)
+            && get_slot(state, att, SlotRef::Active)
+                .top_card()
+                .map(|c| is_ns_name_id(card_def(state.cards[c as usize].def_id).name_id))
+                .unwrap_or(false)
+        {
+            delta += 3;
+        }
+        // Munkidori ex: KO'd by an attack while Pecharunt ex is in play, -1 Prize.
+        if attacker_ok
+            && ko_def.map(|d| d.id == CARD_MUNKIDORI_EX).unwrap_or(false)
+            && has_unlocked_def_in_play(state, ko_owner, CARD_PECHARUNT_EX)
+        {
+            delta -= 1;
+        }
+    }
+
     delta
+}
+
+/// `true` if `name_id` belongs to an "N's ..." Pokémon.
+fn is_ns_name_id(name_id: u16) -> bool {
+    matches!(
+        name_id,
+        972 | 973 | 988 | 996 | 1008 | 1009 | 1010 | 1012 | 1013 | 1014 | 1024 | 1263 | 1264
+            | 1265 | 1293
+    )
 }
 
 /// Hook 4b: Before-KO energy transfer (Exp. Share, Heavy Baton).
 pub fn on_before_ko(state: &mut GameState, ko_owner: PlayerId, ko_slot: SlotRef) {
+    // Huntail: Basic {W} Energy on the KO'd {W} Pokémon goes to hand instead of
+    // the discard pile.
+    if has_unlocked_def_in_play(state, ko_owner, CARD_HUNTAIL) {
+        let is_water = get_slot(state, ko_owner, ko_slot)
+            .top_card()
+            .map(|c| card_def(state.cards[c as usize].def_id).energy_type == EnergyType::Water)
+            .unwrap_or(false);
+        if is_water {
+            let mut i = 0usize;
+            while i < get_slot(state, ko_owner, ko_slot).energies.len() {
+                let id = get_slot(state, ko_owner, ko_slot)
+                    .energies
+                    .get(i)
+                    .unwrap();
+                let def = card_def(state.cards[id as usize].def_id);
+                if def.flags.contains(CardFlags::IS_BASIC_ENERGY)
+                    && def.energy_type == EnergyType::Water
+                {
+                    let removed = get_slot_mut(state, ko_owner, ko_slot)
+                        .energies
+                        .remove_at(i)
+                        .unwrap();
+                    state.players[ko_owner as usize].hand.push(removed);
+                } else {
+                    i += 1;
+                }
+            }
+        }
+    }
+
     // Amulet of Hope: when the holder is KO'd, search the deck for up to 3 cards.
     // It is not restricted to the Active Spot.
     if !tools_blocked(state) && slot_has_tool(state, ko_owner, ko_slot, CARD_AMULET_OF_HOPE) {

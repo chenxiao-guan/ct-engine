@@ -61,6 +61,7 @@ impl GameState {
             step_ctx: StepCtx::default(),
             ability_lock_counter: 0,
             event_log: EventLog::new(),
+            last_attacker: None,
         };
 
         game.run_opening_draw_and_mulligans();
@@ -108,6 +109,7 @@ impl GameState {
             step_ctx: StepCtx::default(),
             ability_lock_counter: 0,
             event_log: EventLog::new(),
+            last_attacker: None,
         };
 
         // Draw 7 opening cards and 6 prizes without shuffling
@@ -1781,6 +1783,7 @@ impl GameState {
 
     fn execute_attack(&mut self, attacker: PlayerId, attack_idx: usize) {
         self.phase = GamePhase::Attack;
+        self.last_attacker = Some(attacker);
         let defender = opponent(attacker);
 
         // Always end turn after attack resolves (push FinishEndTurn then RunCheckState on top).
@@ -2432,6 +2435,7 @@ impl GameState {
         let next_player = opponent(ending_player);
         self.active_player = next_player;
         self.turn = self.turn.saturating_add(1);
+        self.last_attacker = None;
         self.players[next_player as usize].once_per_turn_flags = 0;
 
         if let Some(c) = self.pop_deck_card(next_player) {

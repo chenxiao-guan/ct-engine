@@ -73,6 +73,15 @@ const CARD_STEVENS_CARBINK: CardDefId = 2011;
 const CARD_MUDSDALE: CardDefId = 2033;
 const CARD_KLINKLANG: CardDefId = 2169;
 const CARD_STEVENS_METANG: CardDefId = 2069;
+const CARD_HYDREIGON_EX: CardDefId = 2256;
+const CARD_MUNKIDORI_EX: CardDefId = 1360;
+const CARD_BRIAR: CardDefId = 1515;
+const CARD_ANTHEA: CardDefId = 2707;
+const CARD_HUNTAIL: CardDefId = 1980;
+const CARD_PECHARUNT_EX: CardDefId = 1362;
+const CARD_NS_ZOROARK_EX: CardDefId = 1869;
+const CARD_WATER_ENERGY: CardDefId = 1;
+const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_CHARMANDER_OBF; 60];
@@ -801,4 +810,62 @@ fn passive_damage_reduction_abilities() {
     g.cards[e as usize].def_id = CARD_METAL_ENERGY;
     g.players[0].active.energies.push(e);
     assert_eq!(hook(&g, 1, 0, SlotRef::Active, 100), Some(80));
+}
+
+
+#[test]
+fn prize_delta_cards_use_attack_context() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+    let prize = hooks.query_ko_prize_delta;
+
+    // Hydreigon ex: +1 for KO'ing a Basic with its own attack.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_HYDREIGON_EX);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    g.last_attacker = Some(0);
+    assert_eq!(prize(&g, 1, SlotRef::Active), 1);
+
+    // Munkidori ex: -1 while Pecharunt ex is in play.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 1, CARD_MUNKIDORI_EX);
+    give_to_bench(&mut g, 1, 0, CARD_PECHARUNT_EX);
+    g.last_attacker = Some(0);
+    assert_eq!(prize(&g, 1, SlotRef::Active), -1);
+
+    // Briar: +1 for a Tera attacker after playing the Supporter this turn.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_TEAL_MASK_OGERPON_EX_TWM);
+    let c = g.players[0].deck.pop().unwrap();
+    g.cards[c as usize].def_id = CARD_BRIAR;
+    g.players[0].playing_trainer = Some(c);
+    g.last_attacker = Some(0);
+    assert_eq!(prize(&g, 1, SlotRef::Active), 1);
+
+    // Anthea & Concordia: +3 for an N's Pokémon attacker.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_NS_ZOROARK_EX);
+    let c = g.players[0].deck.pop().unwrap();
+    g.cards[c as usize].def_id = CARD_ANTHEA;
+    g.players[0].playing_trainer = Some(c);
+    g.last_attacker = Some(0);
+    assert_eq!(prize(&g, 1, SlotRef::Active), 3);
+}
+
+#[test]
+fn huntail_moves_water_energy_to_hand_on_ko() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    give_to_bench(&mut g, 0, 0, CARD_HUNTAIL);
+    set_active(&mut g, 0, CARD_MISTYS_MAGIKARP);
+    for def in [CARD_WATER_ENERGY, CARD_WATER_ENERGY, CARD_FIRE_ENERGY] {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = def;
+        g.players[0].active.energies.push(c);
+    }
+    let hand_before = g.players[0].hand.len();
+    let hooks = script_hooks().expect("standard hooks");
+    (hooks.on_before_ko)(&mut g, 0, SlotRef::Active);
+    assert_eq!(g.players[0].hand.len(), hand_before + 2);
+    assert_eq!(g.players[0].active.energies.len(), 1, "Fire stays attached");
 }
