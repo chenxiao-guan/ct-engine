@@ -7,7 +7,7 @@
   "objective": "MaxDamage",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "f70e5831edaa474d",
+    "rule_hash": "3f332a6d3bc4c3a0",
     "name": "Dragapult vs Basic Box (attack line)",
     "description": "Midgame snapshot with an active attacker and a 32-action golden line.",
     "source": "ct-engine",

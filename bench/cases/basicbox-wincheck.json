@@ -7,7 +7,7 @@
   "objective": "Win",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "f70e5831edaa474d",
+    "rule_hash": "3f332a6d3bc4c3a0",
     "name": "Basic Box vs Dragapult (win check)",
     "description": "Snapshot for evaluating a fresh external agent with a 96-step budget.",
     "source": "ct-engine",
