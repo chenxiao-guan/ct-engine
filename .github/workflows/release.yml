@@ -1,0 +1,108 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_testpypi:
+        description: "Upload the built wheels to TestPyPI"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version and tag check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Manifests match VERSION
+        run: node tools/release/version.mjs --check
+      - name: Tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::tag $tag does not match v$version from VERSION"
+            exit 1
+          fi
+
+  build-wheels:
+    name: Wheel (cp${{ matrix.python }}, linux x86_64)
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build manylinux wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          manylinux: auto
+          args: --release -m py/Cargo.toml --out dist --compatibility pypi -i python${{ matrix.python }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-cp${{ matrix.python }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  github-release:
+    name: Publish GitHub Release
+    needs: build-wheels
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - name: Write SHA256SUMS
+        run: |
+          cd dist
+          sha256sum *.whl > SHA256SUMS
+          cat SHA256SUMS
+      - name: Upload wheels to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/SHA256SUMS
+            contracts/ct-ui/1/action-index.json
+            contracts/ct-ui/1/golden-game.json
+            contracts/ct-ui/1/README.md
+          generate_release_notes: true
+
+  testpypi:
+    name: Publish to TestPyPI
+    needs: build-wheels
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_testpypi }}
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - name: Publish wheels
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/

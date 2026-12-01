@@ -132,6 +132,15 @@ impl EventLog {
         Some(self.entries[idx])
     }
 
+    /// Oldest sequence number still retained by the ring buffer.
+    ///
+    /// `None` means no events have been recorded yet. A client polling with
+    /// `events_from(cursor)` can detect a dropped tail when `cursor < oldest_seq`.
+    #[inline]
+    pub fn oldest_seq(&self) -> Option<u32> {
+        self.get(0).map(|ev| ev.seq)
+    }
+
     /// Return all events in chronological order (omniscient).
     pub fn all_events(&self) -> Vec<GameEvent> {
         let mut out = Vec::with_capacity(self.len as usize);
@@ -143,25 +152,54 @@ impl EventLog {
         out
     }
 
-    /// Return events legally visible to `viewer`, strictly redacting opponent-private events.
-    pub fn visible_events(&self, viewer: PlayerId) -> Vec<GameEvent> {
-        let mut out = Vec::with_capacity(self.len as usize);
+    /// Return events with `seq >= from_seq` (omniscient).
+    pub fn events_from(&self, from_seq: u32) -> Vec<GameEvent> {
+        let mut out = Vec::new();
         for i in 0..(self.len as usize) {
-            if let Some(mut ev) = self.get(i) {
-                match ev.visibility {
-                    EventVisibility::Public => out.push(ev),
-                    EventVisibility::PlayerOnly(p) if p == viewer => out.push(ev),
-                    EventVisibility::PlayerOnly(_) => {
-                        // Redact hidden details while preserving public sequence continuity
-                        ev.card_def = 0;
-                        ev.value = 0;
-                        ev.slot = 0xFF;
-                        out.push(ev);
-                    }
+            if let Some(ev) = self.get(i) {
+                if ev.seq >= from_seq {
+                    out.push(ev);
                 }
             }
         }
         out
+    }
+
+    /// Return events legally visible to `viewer`, strictly redacting opponent-private events.
+    pub fn visible_events(&self, viewer: PlayerId) -> Vec<GameEvent> {
+        self.visible_events_from(viewer, 0)
+    }
+
+    /// Return events with `seq >= from_seq` that are legally visible to `viewer`.
+    ///
+    /// Private events owned by the opponent are redacted exactly like
+    /// [`Self::visible_events`], preserving sequence continuity.
+    pub fn visible_events_from(&self, viewer: PlayerId, from_seq: u32) -> Vec<GameEvent> {
+        let mut out = Vec::with_capacity(self.len as usize);
+        for i in 0..(self.len as usize) {
+            if let Some(ev) = self.get(i) {
+                if ev.seq < from_seq {
+                    continue;
+                }
+                out.push(redact_event(ev, viewer));
+            }
+        }
+        out
+    }
+}
+
+#[inline]
+fn redact_event(mut ev: GameEvent, viewer: PlayerId) -> GameEvent {
+    match ev.visibility {
+        EventVisibility::Public => ev,
+        EventVisibility::PlayerOnly(p) if p == viewer => ev,
+        EventVisibility::PlayerOnly(_) => {
+            // Redact hidden details while preserving public sequence continuity.
+            ev.card_def = 0;
+            ev.value = 0;
+            ev.slot = 0xFF;
+            ev
+        }
     }
 }
 

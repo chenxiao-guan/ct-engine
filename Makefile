@@ -1,4 +1,4 @@
-.PHONY: test fuzz fuzz-100k bench drill meta wheel py-test fmt clean
+.PHONY: test fuzz fuzz-100k bench drill meta wheel py-test fmt clean version version-check ui-fixture
 
 test:
 	cargo test --release
@@ -25,7 +25,16 @@ wheel:
 
 py-test:
 	UV_CACHE_DIR=$(CURDIR)/.cache/uv VIRTUAL_ENV=$(CURDIR)/.venv .venv/bin/maturin develop --release -m py/Cargo.toml
-	.venv/bin/python -m pytest -q py/tests/test_ct_engine.py
+	.venv/bin/python -m pytest -q py/tests
+
+version:
+	node tools/release/version.mjs
+
+version-check:
+	node tools/release/version.mjs --check
+
+ui-fixture:
+	.venv/bin/python tools/contract/gen_ui_fixture.py
 
 clean:
 	cargo clean
