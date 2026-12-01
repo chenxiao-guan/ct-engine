@@ -901,9 +901,14 @@ const ALCREMIE_SCR: CardDefId = 1448;
 const INKAY_PAR: CardDefId = 1356;
 const WATCHOG_TEF: CardDefId = 2262;
 const EXEGGCUTE_SCR: CardDefId = 1526;
+const CLEFABLE_TWM: CardDefId = 1235;
+const ZOROARK_TWM: CardDefId = 2251;
+const MIMIKYU_PRE: CardDefId = 2012;
+const SUDOWOODO_DRI: CardDefId = 2018;
+const SLOWKING_SSP: CardDefId = 1442;
 const ARVENS_SANDWICH_NAME_ID: u16 = 2086;
 
-const SCRIPTS: [(CardDefId, CardFlags); 421] = [
+const SCRIPTS: [(CardDefId, CardFlags); 426] = [
     (SMOOCHUM_SSP, CardFlags::NONE),
     (LATIAS_EX_SSP, CardFlags::NONE),
     (LATIOS_SSP, CardFlags::NONE),
@@ -1327,6 +1332,11 @@ const SCRIPTS: [(CardDefId, CardFlags); 421] = [
     (INKAY_PAR, CardFlags::NONE),
     (WATCHOG_TEF, CardFlags::NONE),
     (EXEGGCUTE_SCR, CardFlags::NONE),
+    (CLEFABLE_TWM, CardFlags::NONE),
+    (ZOROARK_TWM, CardFlags::NONE),
+    (MIMIKYU_PRE, CardFlags::NONE),
+    (SUDOWOODO_DRI, CardFlags::NONE),
+    (SLOWKING_SSP, CardFlags::NONE),
 ];
 
 pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
@@ -3827,6 +3837,60 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        // Clefable / Zoroark: copy one of the opponent's Active attacks.
+        (CLEFABLE_TWM, 0) | (ZOROARK_TWM, 1) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttack {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
+        // Mimikyu: copy an attack of the opponent's Active Tera Pokémon.
+        (MIMIKYU_PRE, 0) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                if card_def(source).flags.contains(CardFlags::IS_TERA) {
+                    state.pending.push(PendingStep::ChooseAttack {
+                        player: attacker,
+                        source_def: source,
+                    });
+                }
+            }
+            true
+        }
+        // Sudowoodo: flip a coin; on heads copy the opponent's Active attack.
+        (SUDOWOODO_DRI, 1) => {
+            if state.rng.flip_coin() {
+                if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                    let source = state.cards[top as usize].def_id;
+                    state.pending.push(PendingStep::ChooseAttack {
+                        player: attacker,
+                        source_def: source,
+                    });
+                }
+            }
+            true
+        }
+        // Slowking: discard the top card; if it is a non-Rule-Box Pokémon,
+        // copy one of its attacks.
+        (SLOWKING_SSP, 0) => {
+            if let Some(card) = state.players[attacker as usize].deck.pop() {
+                state.players[attacker as usize].discard.push(card);
+                let def = card_def(state.cards[card as usize].def_id);
+                if def.kind == CardKind::Pokemon
+                    && !def.flags.contains(CardFlags::IS_RULE_BOX)
+                {
+                    state.pending.push(PendingStep::ChooseAttack {
+                        player: attacker,
+                        source_def: def.id,
+                    });
+                }
+            }
+            true
+        }
         // Watchog (TEF 152) Focus Energy: Hyper Fang's base damage is 240
         // during your next turn.
         (WATCHOG_TEF, 0) => {

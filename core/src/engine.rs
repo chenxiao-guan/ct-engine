@@ -1,5 +1,5 @@
 use crate::action::{Action, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
-use crate::cards::{AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
+use crate::cards::{AttackDef, AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
     apply_weakness_resistance, can_pay_attack_cost, can_play_trainer,
     first_occupied_bench, get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
@@ -591,6 +591,16 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     mask[Action::SelectNumber(1).encode()] = true;
                 }
+                PendingStep::ChooseAttack { source_def, .. } => {
+                    let n = card_def(source_def).attacks.len();
+                    if n == 0 {
+                        mask[Action::EndOrDone.encode()] = true;
+                    } else {
+                        for i in 0..n {
+                            mask[Action::SelectNumber(i as u8).encode()] = true;
+                        }
+                    }
+                }
                 PendingStep::PromoteActive { player } => {
                     let pl = &self.players[player as usize];
                     for b in 0..MAX_BENCH {
@@ -1067,6 +1077,18 @@ impl GameState {
             (PendingStep::ShuffleOwnerDeck { owner, .. }, Action::SelectNumber(1)) => {
                 self.pending.pop();
                 self.shuffle_player_deck(owner);
+                Ok(())
+            }
+            (PendingStep::ChooseAttack { player, source_def }, Action::SelectNumber(n)) => {
+                self.pending.pop();
+                let len = card_def(source_def).attacks.len();
+                if (n as usize) < len {
+                    self.execute_copied_attack(player, source_def, n as usize);
+                }
+                Ok(())
+            }
+            (PendingStep::ChooseAttack { .. }, Action::EndOrDone) => {
+                self.pending.pop();
                 Ok(())
             }
             (PendingStep::TopCardToBottom { owner, .. }, Action::SelectNumber(1)) => {
@@ -2085,6 +2107,34 @@ impl GameState {
         }
 
         let atk = def.attacks[attack_idx];
+        self.resolve_attack_data(attacker, def_id, atk, attack_idx);
+    }
+
+    fn execute_copied_attack(
+        &mut self,
+        attacker: PlayerId,
+        source_def: CardDefId,
+        attack_idx: usize,
+    ) {
+        let def = card_def(source_def);
+        if def.script != 0 {
+            if let Some(hooks) = script_hooks() {
+                if (hooks.execute_attack)(self, attacker, source_def, attack_idx) {
+                    return;
+                }
+            }
+        }
+        self.resolve_attack_data(attacker, source_def, def.attacks[attack_idx], attack_idx);
+    }
+
+    fn resolve_attack_data(
+        &mut self,
+        attacker: PlayerId,
+        def_id: CardDefId,
+        atk: AttackDef,
+        attack_idx: usize,
+    ) {
+        let defender = opponent(attacker);
 
         // Compute dynamic base damage for pure-data AttackExtra damage modifiers
         let mut base_dmg = atk.damage;

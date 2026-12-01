@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T06:02:01.122Z",
+  "generated_at": "2026-12-01T06:06:46.949Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3173,
-    "missing": 37,
+    "implemented": 3178,
+    "missing": 32,
     "by_kind": {
       "Trainer": 10,
-      "Pokemon": 27
+      "Pokemon": 22
     },
     "by_set": {
       "OBF": {
@@ -55,9 +55,9 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 7,
-        "seen": 3,
-        "copies": 8,
+        "cards": 6,
+        "seen": 2,
+        "copies": 6,
         "days_before_snapshot": 921
       },
       "SFA": {
@@ -68,15 +68,6 @@
         "seen": 1,
         "copies": 1,
         "days_before_snapshot": 851
-      },
-      "SCR": {
-        "set": "SCR",
-        "name": "Stellar Crown",
-        "release": "2024-09-13",
-        "cards": 1,
-        "seen": 1,
-        "copies": 246,
-        "days_before_snapshot": 809
       },
       "SSP": {
         "set": "SSP",
@@ -100,9 +91,9 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 5,
-        "seen": 3,
-        "copies": 38,
+        "cards": 3,
+        "seen": 1,
+        "copies": 2,
         "days_before_snapshot": 550
       },
       "BLK": {
@@ -112,15 +103,6 @@
         "cards": 1,
         "seen": 0,
         "copies": 0,
-        "days_before_snapshot": 502
-      },
-      "WHT": {
-        "set": "WHT",
-        "name": "White Flare",
-        "release": "2025-07-17",
-        "cards": 1,
-        "seen": 1,
-        "copies": 1,
         "days_before_snapshot": 502
       },
       "PR-SV": {
@@ -169,14 +151,14 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 28,
+    "matched_set_number": 23,
     "matched_name": 5,
     "twinleaf_missing": 4,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 28,
-    "seen_in_limitless": 13,
-    "sets": 17
+    "needs_core_primitive": 23,
+    "seen_in_limitless": 8,
+    "sets": 15
   },
   "primitives": [
     {
@@ -420,17 +402,12 @@
       "title": "Attack copying",
       "core": "core/src/engine.rs execute_attack + new PendingStep",
       "desc": "Use another Pokémon's attack (opponent Active, previous evolution, discard pile). TM Tools already have dedicated hooks.",
-      "card_count": 9,
+      "card_count": 4,
       "cards": [
         969,
         1059,
         1080,
-        1235,
-        1442,
-        2012,
-        2018,
-        2075,
-        2251
+        2075
       ]
     },
     {
@@ -1151,48 +1128,6 @@
       }
     },
     {
-      "id": 1235,
-      "name": "Clefable",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "79",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 2,
-      "our_text": "",
-      "card_text": "Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/clefable.ts",
-        "class": "Clefable",
-        "set": "TWM",
-        "number": "79",
-        "name": "Clefable",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COPY_OPPONENT_ACTIVE_ATTACK_WITH_RETRY",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 1252,
       "name": "Fezandipiti",
       "kind": "Pokemon",
@@ -1343,45 +1278,6 @@
           "MOVE_CARDS",
           "WAS_ATTACK_USED"
         ]
-      }
-    },
-    {
-      "id": 1442,
-      "name": "Slowking",
-      "kind": "Pokemon",
-      "set": "SCR",
-      "set_name": "Stellar Crown",
-      "set_release_date": "2024-09-13",
-      "days_before_snapshot": 809,
-      "number": "58",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "H",
-      "limitless_copies": 246,
-      "our_text": "",
-      "card_text": "Discard the top card of your deck, and if that card is a Pokémon that doesn't have a Rule Box, choose 1 of its attacks and use it as this attack. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-stellar-crown/slowking.ts",
-        "class": "Slowking",
-        "set": "SCR",
-        "number": "58",
-        "name": "Slowking",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": []
       }
     },
     {
@@ -1682,92 +1578,6 @@
       }
     },
     {
-      "id": 2012,
-      "name": "Team Rocket's Mimikyu",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "87",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 33,
-      "our_text": "",
-      "card_text": "Choose 1 of your opponent's Active Tera Pokémon's attacks and use it as this attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/team-rockets-mimikyu.ts",
-        "class": "TeamRocketsMimikyu",
-        "set": "DRI",
-        "number": "87",
-        "name": "Team Rocket's Mimikyu",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COPY_ATTACK_FROM_POKEMON_LIST",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2018,
-      "name": "Ethan's Sudowoodo",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "93",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 3,
-      "our_text": "",
-      "card_text": "Flip a coin. If heads, choose 1 of your opponent's Active Pokémon's attacks and use it as this attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/ethans-sudowoodo.ts",
-        "class": "EthansSudowoodo",
-        "set": "DRI",
-        "number": "93",
-        "name": "Ethan's Sudowoodo",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "BLOCK_RETREAT",
-          "COIN_FLIP_PROMPT",
-          "COPY_OPPONENT_ACTIVE_ATTACK_WITH_RETRY",
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
       "id": 2075,
       "name": "Team Rocket's Persian ex",
       "kind": "Pokemon",
@@ -1851,48 +1661,6 @@
           "ShowCardsPrompt"
         ],
         "prefabs": [
-          "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2251,
-      "name": "Zoroark",
-      "kind": "Pokemon",
-      "set": "WHT",
-      "set_name": "White Flare",
-      "set_release_date": "2025-07-17",
-      "days_before_snapshot": 502,
-      "number": "62",
-      "trainer_kind": null,
-      "stage": "Stage1",
-      "regulation_mark": "I",
-      "limitless_copies": 1,
-      "our_text": "",
-      "card_text": "Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "attack-copy"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-black-bolt-white-flare/zoroark.ts",
-        "class": "Zoroark",
-        "set": "WHT",
-        "number": "62",
-        "name": "Zoroark",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AttackEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "COPY_OPPONENT_ACTIVE_ATTACK",
           "WAS_ATTACK_USED"
         ]
       }

@@ -148,6 +148,12 @@ const CARD_WATCHOG: CardDefId = 2262;
 const CARD_EXEGGCUTE: CardDefId = 1526;
 const CARD_EEVEE_EX: CardDefId = 1751;
 const CARD_VAPOREON_EX: CardDefId = 1728;
+const CARD_CLEFABLE: CardDefId = 1235;
+const CARD_ZOROARK: CardDefId = 2251;
+const CARD_MIMIKYU: CardDefId = 2012;
+const CARD_SUDOWOODO: CardDefId = 2018;
+const CARD_SLOWKING: CardDefId = 1442;
+const CARD_TERA_OGERPON: CardDefId = 1181;
 
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
@@ -1746,4 +1752,68 @@ fn watchog_override_exeggcute_evolve_and_eevee_ex() {
     let mut g = setup_turn2_p0();
     set_active(&mut g, 0, CARD_EEVEE_EX);
     assert!((hooks.query_can_evolve)(&g, 0, SlotRef::Active, CARD_VAPOREON_EX));
+}
+
+
+#[test]
+fn attack_copy_cards() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Clefable copies the opponent's Active attack and uses it.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_CLEFABLE);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_CLEFABLE, 0));
+    match g.pending.top() {
+        Some(PendingStep::ChooseAttack { source_def, .. }) => {
+            assert_eq!(source_def, CARD_PIDGEY_OBF);
+        }
+        other => panic!("expected ChooseAttack, got {other:?}"),
+    }
+    g.step(Action::SelectNumber(0)).unwrap();
+    assert_eq!(g.players[1].active.damage, 20);
+
+    // Zoroark copies in the same way.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ZOROARK);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_ZOROARK, 1));
+    assert!(matches!(g.pending.top(), Some(PendingStep::ChooseAttack { .. })));
+
+    // Mimikyu only copies from a Tera Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MIMIKYU);
+    set_active(&mut g, 1, CARD_TERA_OGERPON);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_MIMIKYU, 0));
+    assert!(matches!(g.pending.top(), Some(PendingStep::ChooseAttack { .. })));
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_MIMIKYU);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_MIMIKYU, 0));
+    assert!(g.pending.is_empty());
+
+    // Sudowoodo copies on heads only.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SUDOWOODO);
+    set_active(&mut g, 1, CARD_PIDGEY_OBF);
+    let mut found = false;
+    for _ in 0..100 {
+        (hooks.execute_attack)(&mut g, 0, CARD_SUDOWOODO, 1);
+        if matches!(g.pending.top(), Some(PendingStep::ChooseAttack { .. })) {
+            found = true;
+            break;
+        }
+    }
+    assert!(found, "heads never occurred for Sudowoodo");
+
+    // Slowking discards the top card and copies if it is a non-Rule-Box Pokémon.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_SLOWKING);
+    let top = g.players[0].deck.pop().unwrap();
+    g.cards[top as usize].def_id = CARD_PIDGEY_OBF;
+    g.players[0].deck.push(top);
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_SLOWKING, 0));
+    assert!(matches!(g.pending.top(), Some(PendingStep::ChooseAttack { .. })));
+    assert_eq!(g.players[0].discard.top().unwrap(), top);
 }

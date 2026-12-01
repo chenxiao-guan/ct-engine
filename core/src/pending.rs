@@ -256,6 +256,11 @@ pub enum PendingStep {
         player: PlayerId,
         owner: PlayerId,
     },
+    /// Chooser picks one of `source_def`'s attacks to use as this attack.
+    ChooseAttack {
+        player: PlayerId,
+        source_def: CardDefId,
+    },
     /// Player must promote a Benched Pokémon to Active.
     PromoteActive {
         player: PlayerId,
@@ -305,6 +310,7 @@ impl PendingStep {
             | PendingStep::ReorderTopDeck { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
+            | PendingStep::ChooseAttack { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),

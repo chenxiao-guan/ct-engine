@@ -280,6 +280,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::ReorderTopDeck { .. }) => 30,
         Some(PendingStep::TopCardToBottom { .. }) => 31,
         Some(PendingStep::ShuffleOwnerDeck { .. }) => 32,
+        Some(PendingStep::ChooseAttack { .. }) => 33,
         Some(PendingStep::RunCheckState) => 27,
         Some(PendingStep::FinishEndTurn) => 28,
     }
