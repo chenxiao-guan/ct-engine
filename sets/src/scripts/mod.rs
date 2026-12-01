@@ -199,6 +199,14 @@ pub fn query_weakness(
     special_mechanics::query_weakness(state, owner, slot, default)
 }
 
+pub fn query_prevent_counter_placement(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    special_mechanics::query_prevent_counter_placement(state, owner, slot)
+}
+
 pub fn on_end_turn(state: &mut GameState, player: PlayerId) {
     special_mechanics::on_end_turn(state, player);
 }

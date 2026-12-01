@@ -467,7 +467,15 @@ impl GameState {
                     let mut any = false;
                     for s in start..MAX_SLOTS {
                         let sref = SlotRef::from_index(s).unwrap();
-                        if !get_slot(self, target_player, sref).is_empty() {
+                        if get_slot(self, target_player, sref).is_empty() {
+                            continue;
+                        }
+                        let blocked = script_hooks()
+                            .map(|h| {
+                                (h.query_prevent_counter_placement)(self, target_player, sref)
+                            })
+                            .unwrap_or(false);
+                        if !blocked {
                             mask[Action::SelectSlot(s as u8).encode()] = true;
                             any = true;
                         }
@@ -2205,10 +2213,16 @@ impl GameState {
             }
             AttackExtra::SnipeBenchCounters(counters) => {
                 if let Some(b_idx) = first_occupied_bench(self, defender) {
-                    self.players[defender as usize].bench[b_idx as usize].damage =
-                        self.players[defender as usize].bench[b_idx as usize]
-                            .damage
-                            .saturating_add(counters.saturating_mul(10));
+                    let sref = SlotRef::Bench(b_idx as u8);
+                    let blocked = script_hooks()
+                        .map(|h| (h.query_prevent_counter_placement)(self, defender, sref))
+                        .unwrap_or(false);
+                    if !blocked {
+                        self.players[defender as usize].bench[b_idx as usize].damage =
+                            self.players[defender as usize].bench[b_idx as usize]
+                                .damage
+                                .saturating_add(counters.saturating_mul(10));
+                    }
                 }
             }
             AttackExtra::SelfDamageReductionNextTurn(amount) => {

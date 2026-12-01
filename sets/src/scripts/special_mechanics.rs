@@ -105,6 +105,10 @@ pub const CARD_MAGCARGO_TEF: CardDefId = 1025;
 pub const CARD_PROTECTIVE_GOGGLES: CardDefId = 182;
 pub const CARD_ORANGURU_SSP: CardDefId = 1681;
 pub const CARD_ZAMAZENTA_DRI: CardDefId = 2071;
+pub const CARD_POLTCHAGEIST_TWM: CardDefId = 1176;
+pub const CARD_MISTYS_MAGIKARP_DRI: CardDefId = 1973;
+pub const CARD_ROCKETS_KOFFING_DRI: CardDefId = 2050;
+pub const CARD_BATTLE_CAGE: CardDefId = 2582;
 
 // Technical Machine Tools
 pub const CARD_TM_BLINDSIDE: CardDefId = 946;
@@ -189,7 +193,7 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     // Hook-only reactive Tools & Special Energies: the engine resolves these
     // through `query_incoming_damage` / `on_after_damage` / `query_ko_prize_delta`
     // rather than `play_trainer`, but they are still behaviourally implemented.
-    let hook_only: [CardDefId; 78] = [
+    let hook_only: [CardDefId; 81] = [
         CARD_RIGID_BAND,
         CARD_ROCK_CHESTPLATE,
         CARD_ROCKY_HELMET,
@@ -254,6 +258,9 @@ pub const fn patch(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
         CARD_IRON_VALIANT_EX,
         CARD_MAGCARGO_TEF,
         CARD_PROTECTIVE_GOGGLES,
+        CARD_POLTCHAGEIST_TWM,
+        CARD_MISTYS_MAGIKARP_DRI,
+        CARD_ROCKETS_KOFFING_DRI,
         CARD_JET_ENERGY,
         CARD_LUMINOUS_ENERGY,
         CARD_REVERSAL_ENERGY,
@@ -535,6 +542,15 @@ pub fn query_incoming_damage(
         }
     }
 
+    // Bench protectors: Poltchageist / Misty's Magikarp prevent all attack
+    // damage while on the Bench.
+    if matches!(target_slot, SlotRef::Bench(_))
+        && (def.id == CARD_POLTCHAGEIST_TWM || def.id == CARD_MISTYS_MAGIKARP_DRI)
+        && !query_ability_locked(state, target_owner, target_slot)
+    {
+        return None;
+    }
+
     // Damage-only prevention abilities (no effect prevention needed).
     if attacker != target_owner {
         if let Some(atk) = state.players[attacker as usize]
@@ -660,6 +676,40 @@ pub fn on_after_damage(
             .active
             .damage
             .saturating_add(spiky_count * 20);
+    }
+
+    // Team Rocket's Koffing: search up to 2 "Koffing" Pokémon onto the Bench.
+    if get_slot(state, target_owner, target_slot)
+        .top_card()
+        .map(|c| state.cards[c as usize].def_id == CARD_ROCKETS_KOFFING_DRI)
+        .unwrap_or(false)
+    {
+        let mut placed = 0u8;
+        let mut i = 0usize;
+        while i < state.players[target_owner as usize].deck.len() && placed < 2 {
+            let c = state.players[target_owner as usize].deck.get(i).unwrap();
+            let name_id = card_def(state.cards[c as usize].def_id).name_id;
+            if name_id == 128 || name_id == 1120 {
+                let Some(b) = state.players[target_owner as usize].first_empty_bench() else {
+                    break;
+                };
+                let card = state.players[target_owner as usize].deck.remove_at(i).unwrap();
+                let def_id = state.cards[card as usize].def_id;
+                let slot = &mut state.players[target_owner as usize].bench[b];
+                slot.pokemon_stack.push(card);
+                slot.played_turn = state.turn;
+                on_bench_placed(state, target_owner, SlotRef::Bench(b as u8), def_id);
+                placed += 1;
+            } else {
+                i += 1;
+            }
+        }
+        if placed > 0 {
+            state
+                .rng
+                .shuffle(state.players[target_owner as usize].deck.as_mut_slice());
+            state.pending.push(PendingStep::RunCheckState);
+        }
     }
 
     // Zamazenta: reflect the damage dealt to it onto the Attacker.
@@ -1490,6 +1540,34 @@ pub fn query_can_use_attack(
         }
     }
     true
+}
+
+/// Prevent damage counters from being placed on a slot (Bench protectors and
+/// Battle Cage).
+pub fn query_prevent_counter_placement(
+    state: &GameState,
+    owner: PlayerId,
+    slot: SlotRef,
+) -> bool {
+    if !matches!(slot, SlotRef::Bench(_)) {
+        return false;
+    }
+    if matches!(
+        state.stadium,
+        Some((_, st)) if state.cards[st as usize].def_id == CARD_BATTLE_CAGE
+    ) {
+        return true;
+    }
+    let Some(top) = get_slot(state, owner, slot).top_card() else {
+        return false;
+    };
+    let id = state.cards[top as usize].def_id;
+    if (id == CARD_POLTCHAGEIST_TWM || id == CARD_MISTYS_MAGIKARP_DRI)
+        && !query_ability_locked(state, owner, slot)
+    {
+        return true;
+    }
+    false
 }
 
 /// Effective Weakness: Protective Goggles nullify it on Basics; Oranguru

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:27:05.669Z",
+  "generated_at": "2026-12-01T05:41:19.884Z",
   "snapshot_date": "2026-12-01T03:28:07.909Z",
   "inputs": {
     "gap": "../../../../../../tmp/gap.json",
@@ -8,11 +8,11 @@
   },
   "summary": {
     "total_cards": 3210,
-    "implemented": 3159,
-    "missing": 51,
+    "implemented": 3163,
+    "missing": 47,
     "by_kind": {
-      "Trainer": 13,
-      "Pokemon": 38
+      "Trainer": 12,
+      "Pokemon": 35
     },
     "by_set": {
       "OBF": {
@@ -55,7 +55,7 @@
         "set": "TWM",
         "name": "Twilight Masquerade",
         "release": "2024-05-24",
-        "cards": 9,
+        "cards": 8,
         "seen": 4,
         "copies": 49,
         "days_before_snapshot": 921
@@ -109,9 +109,9 @@
         "set": "DRI",
         "name": "Destined Rivals",
         "release": "2025-05-30",
-        "cards": 7,
-        "seen": 4,
-        "copies": 46,
+        "cards": 5,
+        "seen": 3,
+        "copies": 38,
         "days_before_snapshot": 550
       },
       "BLK": {
@@ -145,9 +145,9 @@
         "set": "PFL",
         "name": "Phantasmal Flames",
         "release": "2025-11-14",
-        "cards": 2,
-        "seen": 1,
-        "copies": 466,
+        "cards": 1,
+        "seen": 0,
+        "copies": 0,
         "days_before_snapshot": 382
       },
       "CHR": {
@@ -178,13 +178,13 @@
         "days_before_snapshot": 25
       }
     },
-    "matched_set_number": 38,
+    "matched_set_number": 34,
     "matched_name": 9,
     "twinleaf_missing": 4,
     "text_missing": 0,
     "portable": 5,
-    "needs_core_primitive": 42,
-    "seen_in_limitless": 19,
+    "needs_core_primitive": 38,
+    "seen_in_limitless": 17,
     "sets": 18
   },
   "primitives": [
@@ -443,19 +443,6 @@
       ]
     },
     {
-      "id": "query-damage-prevention",
-      "title": "Full damage + effect prevention query",
-      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
-      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
-      "card_count": 4,
-      "cards": [
-        955,
-        1176,
-        1252,
-        1973
-      ]
-    },
-    {
       "id": "move-energy",
       "title": "Move / attach Energy between slots",
       "core": "core/src/pending.rs new PendingStep + engine handler",
@@ -481,14 +468,14 @@
       ]
     },
     {
-      "id": "on-damaged-trigger",
-      "title": "On-damaged reactive hook",
-      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
-      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
+      "id": "query-damage-prevention",
+      "title": "Full damage + effect prevention query",
+      "core": "core/src/effect.rs / core/src/engine.rs attack resolution",
+      "desc": "Prevent all damage and effects under a condition (Armor Tail, Safeguard, Storehouse Hideaway, Milotic ex).",
       "card_count": 2,
       "cards": [
-        1252,
-        2050
+        955,
+        1252
       ]
     },
     {
@@ -545,6 +532,16 @@
       ]
     },
     {
+      "id": "on-damaged-trigger",
+      "title": "On-damaged reactive hook",
+      "core": "core/src/cards.rs on_after_damage / on_before_ko + engine call sites",
+      "desc": "Needs bench defenders, \"even if Knocked Out\", attacker energy/type and opponent-attack source context.",
+      "card_count": 1,
+      "cards": [
+        1252
+      ]
+    },
+    {
       "id": "move-damage-counters",
       "title": "Move arbitrary damage counters",
       "core": "core/src/pending.rs MoveDamageTarget extension",
@@ -562,16 +559,6 @@
       "card_count": 1,
       "cards": [
         1838
-      ]
-    },
-    {
-      "id": "counter-placement-prevention",
-      "title": "PutCounters interception",
-      "core": "core/src/engine.rs PutCounters layer",
-      "desc": "Battle Cage prevents counters on benched Pokémon.",
-      "card_count": 1,
-      "cards": [
-        2582
       ]
     },
     {
@@ -1095,48 +1082,6 @@
         "prefabs": [
           "MOVE_CARDS",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 1176,
-      "name": "Poltchageist",
-      "kind": "Pokemon",
-      "set": "TWM",
-      "set_name": "Twilight Masquerade",
-      "set_release_date": "2024-05-24",
-      "days_before_snapshot": 921,
-      "number": "20",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "H",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is on your Bench, prevent all damage from and effects of attacks from your opponent's Pokémon done to this Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-twilight-masquerade/poltchageist.ts",
-        "class": "Poltchageist",
-        "set": "TWM",
-        "number": "20",
-        "name": "Poltchageist",
-        "regulation_mark": "H",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutCountersEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
         ]
       }
     },
@@ -2101,48 +2046,6 @@
       "twinleaf": null
     },
     {
-      "id": 1973,
-      "name": "Misty's Magikarp",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "48",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 8,
-      "our_text": "",
-      "card_text": "As long as this Pokémon is on your Bench, prevent all damage from and effects of attacks from your opponent's Pokémon done to this Pokémon.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "query-damage-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/mistys-magikarp.ts",
-        "class": "MistysMagikarp",
-        "set": "DRI",
-        "number": "48",
-        "name": "Misty's Magikarp",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "PutCountersEffect",
-          "PutDamageEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_ABILITY_BLOCKED"
-        ]
-      }
-    },
-    {
       "id": 1999,
       "name": "Team Rocket's Ampharos",
       "kind": "Pokemon",
@@ -2267,52 +2170,6 @@
           "COIN_FLIP_PROMPT",
           "COPY_OPPONENT_ACTIVE_ATTACK_WITH_RETRY",
           "WAS_ATTACK_USED"
-        ]
-      }
-    },
-    {
-      "id": 2050,
-      "name": "Team Rocket's Koffing",
-      "kind": "Pokemon",
-      "set": "DRI",
-      "set_name": "Destined Rivals",
-      "set_release_date": "2025-05-30",
-      "days_before_snapshot": 550,
-      "number": "125",
-      "trainer_kind": null,
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 0,
-      "our_text": "",
-      "card_text": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), search your deck for up to 2 Pokémon that have \"Koffing\" in their name and put them onto your Bench. Then, shuffle your deck.",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "on-damaged-trigger"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/10-scarlet-and-violet/set-destined-rivals/team-rockets-koffing.ts",
-        "class": "TeamRocketsKoffing",
-        "set": "DRI",
-        "number": "125",
-        "name": "Team Rocket's Koffing",
-        "regulation_mark": "I",
-        "text": "",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "AfterDamageEffect",
-          "PlayPokemonFromDeckEffect"
-        ],
-        "prompts": [
-          "ChooseCardsPrompt"
-        ],
-        "prefabs": [
-          "CONFIRMATION_PROMPT",
-          "IS_ABILITY_BLOCKED",
-          "SHUFFLE_DECK"
         ]
       }
     },
@@ -2565,49 +2422,6 @@
         "effects": [],
         "prompts": [],
         "prefabs": []
-      }
-    },
-    {
-      "id": 2582,
-      "name": "Battle Cage",
-      "kind": "Trainer",
-      "set": "PFL",
-      "set_name": "Phantasmal Flames",
-      "set_release_date": "2025-11-14",
-      "days_before_snapshot": 382,
-      "number": "85",
-      "trainer_kind": "Stadium",
-      "stage": "Basic",
-      "regulation_mark": "I",
-      "limitless_copies": 466,
-      "our_text": "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon. (Damage from attacks is still taken.)",
-      "card_text": "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon. (Damage from attacks is still taken.)",
-      "classification": "needs_core_primitive",
-      "text_missing": false,
-      "text_source": "tcgdex",
-      "primitives": [
-        "counter-placement-prevention"
-      ],
-      "note": null,
-      "twinleaf": {
-        "file": ".cache/twinleafgg/ptcg-server/src/sets/11-mega-evolution/set-phantasmal-flames/battle-colosseum.ts",
-        "class": "BattleColosseum",
-        "set": "PFL",
-        "number": "85",
-        "name": "Battle Cage",
-        "regulation_mark": "I",
-        "text": "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon. (Damage from attacks is still taken.)",
-        "match": "set+number",
-        "has_reduce_effect": true,
-        "effects": [
-          "MoveDamageCountersEffect",
-          "PlaceDamageCountersEffect",
-          "PutCountersEffect"
-        ],
-        "prompts": [],
-        "prefabs": [
-          "IS_STADIUM_EFFECT_BLOCKED"
-        ]
       }
     },
     {

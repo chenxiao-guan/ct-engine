@@ -133,6 +133,10 @@ const CARD_FESTIVAL_GROUNDS: CardDefId = 1305;
 const CARD_PROTECTIVE_GOGGLES: CardDefId = 182;
 const CARD_ORANGURU: CardDefId = 1681;
 const CARD_ZAMAZENTA: CardDefId = 2071;
+const CARD_POLTCHAGEIST: CardDefId = 1176;
+const CARD_ROCKETS_KOFFING: CardDefId = 2050;
+const CARD_BATTLE_CAGE: CardDefId = 2582;
+
 const CARD_MISTYS_MAGIKARP: CardDefId = 1973;
 
 fn setup_turn2_p0() -> GameState {
@@ -1551,4 +1555,40 @@ fn weakness_override_and_reflect() {
     assert!(!g.players[0].active.modifiers.as_slice().iter().any(|m| {
         m.kind == ct_core::state::ModifierKind::ReflectDamageNextTurn
     }));
+}
+
+
+#[test]
+fn bench_protection_and_counter_prevention() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Poltchageist / Misty's Magikarp: no attack damage or counters on the Bench.
+    for def in [CARD_POLTCHAGEIST, CARD_MISTYS_MAGIKARP] {
+        let mut g = setup_turn2_p0();
+        give_to_bench(&mut g, 0, 0, def);
+        assert_eq!(
+            (hooks.query_incoming_damage)(&g, 1, 0, SlotRef::Bench(0), 100),
+            None
+        );
+        assert!((hooks.query_prevent_counter_placement)(&g, 0, SlotRef::Bench(0)));
+    }
+
+    // Battle Cage: counters are blocked on Benched Pokémon only.
+    let mut g = setup_turn2_p0();
+    put_stadium(&mut g, CARD_BATTLE_CAGE);
+    assert!((hooks.query_prevent_counter_placement)(&g, 0, SlotRef::Bench(0)));
+    assert!(!(hooks.query_prevent_counter_placement)(&g, 0, SlotRef::Active));
+
+    // Team Rocket's Koffing: search up to 2 "Koffing" onto the Bench.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_ROCKETS_KOFFING);
+    let k1 = g.players[0].deck.pop().unwrap();
+    let k2 = g.players[0].deck.pop().unwrap();
+    for c in [k1, k2] {
+        g.cards[c as usize].def_id = 127; // Koffing (name_id 128)
+        g.players[0].deck.push(c);
+    }
+    (hooks.on_after_damage)(&mut g, 1, 0, SlotRef::Active, 30);
+    assert_eq!(g.players[0].bench_count(), 2);
 }
