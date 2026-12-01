@@ -567,13 +567,12 @@ impl GameState {
                     }
                 }
                 PendingStep::ReorderTopDeck { owner, count, .. } => {
+                    let remaining =
+                        count.saturating_sub(self.step_ctx.top_deck_selected.len() as u8) as usize;
                     let len = self.players[owner as usize].deck.len();
-                    let start = len.saturating_sub(count as usize);
+                    let start = len.saturating_sub(remaining);
                     for i in start..len {
-                        let c = self.players[owner as usize].deck.get(i).unwrap();
-                        if !self.step_ctx.selected.as_slice().contains(&c) {
-                            mask[Action::SelectDeck(i as u8).encode()] = true;
-                        }
+                        mask[Action::SelectDeck(i as u8).encode()] = true;
                     }
                 }
                 PendingStep::TopCardToBottom { .. } => {
@@ -1020,29 +1019,28 @@ impl GameState {
             }
             (
                 PendingStep::ReorderTopDeck {
-                    owner, count, ..
+                    player,
+                    owner,
+                    count,
                 },
                 Action::SelectDeck(d_idx),
             ) => {
                 let card = self.players[owner as usize]
                     .deck
-                    .get(d_idx as usize)
+                    .remove_at(d_idx as usize)
                     .ok_or("bad deck idx")?;
-                self.step_ctx.push_selected(card);
-                if self.step_ctx.selected.len() == count as usize {
+                self.step_ctx.top_deck_selected.push(card);
+                if self.step_ctx.top_deck_selected.len() == count as usize {
                     self.pending.pop();
-                    let n = self.step_ctx.selected.len();
+                    let n = self.step_ctx.top_deck_selected.len();
                     let mut picked = [0u8; 16];
-                    picked[..n].copy_from_slice(self.step_ctx.selected.as_slice());
-                    // Remove every picked card (they all still sit in the deck),
-                    // then push them back so the first pick ends up on top.
-                    for k in 0..n {
-                        self.players[owner as usize].deck.remove_item(picked[k]);
-                    }
+                    picked[..n].copy_from_slice(self.step_ctx.top_deck_selected.as_slice());
+                    // The picked cards are in the transit stack; put the first
+                    // pick back last so it ends up on top.
                     for k in (0..n).rev() {
                         self.players[owner as usize].deck.push(picked[k]);
                     }
-                    self.step_ctx.selected.clear();
+                    self.step_ctx.top_deck_selected.clear();
                 }
                 Ok(())
             }

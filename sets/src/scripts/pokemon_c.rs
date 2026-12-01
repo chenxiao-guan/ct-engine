@@ -3821,6 +3821,7 @@ pub fn execute_attack(
             let opp = opponent(attacker);
             let len = state.players[opp as usize].deck.len();
             if len > 0 {
+                state.step_ctx.top_deck_selected.clear();
                 state.pending.push(PendingStep::ReorderTopDeck {
                     player: attacker,
                     owner: opp,
@@ -3843,6 +3844,7 @@ pub fn execute_attack(
         // top of the deck in any order.
         (DIALGA_SSP, 0) => {
             if !state.players[attacker as usize].deck.is_empty() {
+                state.step_ctx.top_deck_selected.clear();
                 state.pending.push(PendingStep::SearchDeck {
                     player: attacker,
                     filter: CardFilter::Any,
