@@ -30,6 +30,8 @@ pub enum CardFilter {
     SupporterOrStadium,
     /// Pokémon of a given energy type.
     PokemonOfType(EnergyType),
+    /// Any Pokémon of a given energy type with printed HP <= `max_hp`.
+    PokemonOfTypeMaxHp(EnergyType, u16),
     /// A card that evolves from the card with this `name_id`.
     EvolvesFrom(u16),
     /// Any Pokémon with the `ex` rule box (`CardFlags::IS_EX`).

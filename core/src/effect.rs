@@ -64,6 +64,9 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
                     || def.trainer_kind == Some(TrainerKind::Stadium))
         }
         CardFilter::PokemonOfType(et) => def.kind == CardKind::Pokemon && def.energy_type == et,
+        CardFilter::PokemonOfTypeMaxHp(et, max_hp) => {
+            def.kind == CardKind::Pokemon && def.energy_type == et && def.hp <= max_hp
+        }
         CardFilter::PokemonEx => {
             def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_EX)
         }

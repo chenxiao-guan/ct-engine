@@ -1053,9 +1053,15 @@ pub fn use_ability(
             true
         }
         1501 => {
-            // Fan Rotom — Fan Call
+            // Fan Rotom — Fan Call: up to 3 Colorless Pokémon with 100 HP or less
             state.players[player as usize].once_per_turn_flags |= FLAG_FAN_CALL;
-            primitives::search_deck_to_hand(state, player, CardFilter::BasicPokemonMaxHp(100), 3, true);
+            primitives::search_deck_to_hand(
+                state,
+                player,
+                CardFilter::PokemonOfTypeMaxHp(EnergyType::Colorless, 100),
+                3,
+                true,
+            );
             true
         }
         1534 => {

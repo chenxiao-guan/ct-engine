@@ -2353,3 +2353,43 @@ fn relicanth_patrol_cap_and_backtrack_badge() {
     let expected = if second { 70 } else { 0 };
     assert_eq!(g.players[1].active.damage, expected);
 }
+
+#[test]
+fn fan_rotom_fan_call_filters_colorless_pokemon_up_to_100_hp() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    const CARD_FAN_ROTOM: u16 = 1501; // Basic, Colorless, 70 HP
+    const CARD_HOOTHOOT: u16 = 1497; // Basic, Colorless, 70 HP (valid)
+    const CARD_NOCTOWL_100: u16 = 1498; // Stage 1, Colorless, 100 HP (valid)
+    const CARD_NOCTOWL_110: u16 = 1123; // Stage 1, Colorless, 110 HP (HP > 100)
+    const CARD_BOUFFALANT_120: u16 = 749; // Basic, Colorless, 120 HP (HP > 100)
+    const CARD_VAROOM_70: u16 = 1366; // Basic, Metal, 70 HP (non-Colorless)
+
+    let mut g = setup_turn2_p0();
+    g.turn = 1;
+    set_active(&mut g, 0, CARD_FAN_ROTOM);
+
+    assert!((hooks.can_use_ability)(&g, 0, SlotRef::Active, CARD_FAN_ROTOM));
+    (hooks.use_ability)(&mut g, 0, SlotRef::Active, CARD_FAN_ROTOM);
+
+    let filter = match g.pending.top() {
+        Some(PendingStep::SearchDeck {
+            filter, remaining, ..
+        }) => {
+            assert_eq!(
+                filter,
+                CardFilter::PokemonOfTypeMaxHp(ct_core::types::EnergyType::Colorless, 100)
+            );
+            assert_eq!(remaining, 3);
+            filter
+        }
+        other => panic!("expected Fan Call SearchDeck pending step, got {other:?}"),
+    };
+
+    assert!(ct_core::effect::matches_card_filter(CARD_HOOTHOOT, filter));
+    assert!(ct_core::effect::matches_card_filter(CARD_NOCTOWL_100, filter));
+    assert!(!ct_core::effect::matches_card_filter(CARD_NOCTOWL_110, filter));
+    assert!(!ct_core::effect::matches_card_filter(CARD_BOUFFALANT_120, filter));
+    assert!(!ct_core::effect::matches_card_filter(CARD_VAROOM_70, filter));
+}
