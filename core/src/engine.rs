@@ -2306,9 +2306,25 @@ impl GameState {
     }
 
     fn start_turn_one(&mut self) {
-        self.phase = GamePhase::PlayerTurn;
         self.turn = 1;
         self.active_player = self.first_player;
+        self.players[self.first_player as usize].once_per_turn_flags = 0;
+        if let Some(c) = self.pop_deck_card(self.first_player) {
+            self.players[self.first_player as usize].hand.push(c);
+            self.phase = GamePhase::PlayerTurn;
+            self.emit_event(
+                self.first_player,
+                EventKind::TurnStarted,
+                0,
+                self.turn,
+                0xFF,
+                EventVisibility::Public,
+            );
+        } else {
+            self.phase = GamePhase::Finished;
+            self.winner = Some(GameOutcome::Winner(opponent(self.first_player)));
+            self.pending.clear();
+        }
     }
 
     fn apply_turn_action(&mut self, action: Action) -> Result<(), &'static str> {
