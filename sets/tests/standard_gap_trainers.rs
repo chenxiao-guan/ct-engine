@@ -170,3 +170,30 @@ fn legendary_summit_reduces_prize_for_colorless_ko_only() {
     );
     assert_eq!(card_def(CARD_LEGENDARY_SUMMIT).name, "Legendary Summit");
 }
+
+#[test]
+fn spikemuth_gym_is_activatable_via_use_stadium() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    const CARD_SPIKEMUTH_GYM: CardDefId = 2093;
+    const CARD_MARNIES_PURRLOIN: CardDefId = 2055;
+
+    // Place a Marnie's Pokémon in P0's deck and put Spikemuth Gym into play.
+    let target = g.players[0].deck.as_slice()[0];
+    g.cards[target as usize].def_id = CARD_MARNIES_PURRLOIN;
+    put_stadium(&mut g, CARD_SPIKEMUTH_GYM);
+
+    let mask = g.legal_mask();
+    assert!(
+        mask[Action::UseStadium.encode()],
+        "Spikemuth Gym (script=0 hook-based stadium) must expose Action::UseStadium"
+    );
+
+    let hand_before = g.players[0].hand.len();
+    g.step(Action::UseStadium).unwrap();
+    assert_eq!(g.players[0].hand.len(), hand_before + 1);
+    assert!(
+        !g.legal_mask()[Action::UseStadium.encode()],
+        "Spikemuth Gym cannot be used twice in the same turn"
+    );
+}
