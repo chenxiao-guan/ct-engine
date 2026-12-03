@@ -833,8 +833,7 @@ impl GameState {
             // 4. Activatable Stadium once-per-turn effect
             if let Some((_, stad_inst)) = self.stadium {
                 let s_def = card_def(self.cards[stad_inst as usize].def_id);
-                if s_def.script != 0
-                    && pl.stadium_used_turn != self.turn
+                if pl.stadium_used_turn != self.turn
                     && (hooks.can_use_stadium)(self, p, s_def.id)
                 {
                     mask[Action::UseStadium.encode()] = true;
