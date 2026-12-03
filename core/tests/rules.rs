@@ -97,6 +97,18 @@ fn test_turn1_restrictions_and_mask_totality() {
     let p0 = g.active_player;
     assert_eq!(p0, g.first_player);
 
+    // First player must draw 1 card at the start of Turn 1 (60 - 7 hand - 6 prizes = 47,
+    // minus 1 Active = 6 in hand, plus 1 Turn-1 draw = 7 in hand and 46 in deck).
+    assert_eq!(g.players[p0 as usize].hand.len(), 7, "first player should draw at start of turn 1");
+    assert_eq!(g.players[p0 as usize].deck.len(), 46, "first player deck should decrease by 1 on turn 1 draw");
+    assert!(
+        g.event_log
+            .visible_events(p0)
+            .iter()
+            .any(|e| e.kind == ct_core::knowledge::EventKind::TurnStarted && e.turn == 1 && e.actor == p0),
+        "Turn 1 should emit a TurnStarted event for first_player"
+    );
+
     // Attach energy so attack would otherwise be affordable, verify Attack is STILL illegal on T1.
     let e_idx = tutor_to_hand(&mut g, p0, CARD_FIRE_ENERGY);
     g.step(Action::PlayHandOnSlot {
