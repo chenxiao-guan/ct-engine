@@ -21,7 +21,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef,
@@ -1009,25 +1009,6 @@ fn heal_all_own(state: &mut GameState, p: PlayerId, amt: u16) {
     }
 }
 
-fn heal_most_damaged(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, p, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = s;
-        }
-        s += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    heal_slot(state, p, SlotRef::from_index(best).unwrap(), amt);
-    true
-}
-
 /// Heal the first Benched Pokémon of the given type.
 fn heal_bench_typed(state: &mut GameState, p: PlayerId, et: EnergyType, amt: u16) -> bool {
     let mut b = 0u8;
@@ -1853,32 +1834,6 @@ fn ko_exact_counters(state: &mut GameState, attacker: PlayerId, counters: u16) -
     false
 }
 
-fn evolve_from_deck(state: &mut GameState, p: PlayerId, slot: SlotRef) -> bool {
-    let Some(top) = get_slot(state, p, slot).top_card() else {
-        return false;
-    };
-    let cur_name = card_def(state.cards[top as usize].def_id).name_id;
-    let mut idx = None;
-    for (i, &c) in state.players[p as usize].deck.as_slice().iter().enumerate() {
-        if card_def(state.cards[c as usize].def_id).evolves_from == Some(cur_name) {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let card = state.players[p as usize].deck.remove_at(i).unwrap();
-    state
-        .rng
-        .shuffle(state.players[p as usize].deck.as_mut_slice());
-    let cur_turn = state.turn;
-    let s = get_slot_mut(state, p, slot);
-    s.pokemon_stack.push(card);
-    s.played_turn = cur_turn;
-    s.clear_on_leave_active_or_evolve();
-    state.pending.push(PendingStep::RunCheckState);
-    true
-}
-
 fn bench_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n: u8) -> u8 {
     let mut placed = 0u8;
     while placed < n {
@@ -2221,21 +2176,25 @@ pub fn use_ability(
             if !ability_available(state, player, slot) {
                 return false;
             }
-            let ok = heal_most_damaged(state, player, 30);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 30);
+            true
         }
         LUNATONE => {
             if !ability_available(state, player, slot)
                 || !in_play_has_name(state, player, &[SOLROCK_NAME_ID])
-                || discard_hand_basic_energy(state, player, Some(EnergyType::Fighting), 1) == 0
             {
                 return false;
             }
             get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
+            // Discard a Basic {F} Energy (player choice), then draw 3.
             primitives::draw_cards(state, player, 3);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
         MEGA_KANGASKHAN_EX => {
@@ -2272,11 +2231,9 @@ pub fn use_ability(
             {
                 return false;
             }
-            let ok = heal_most_damaged(state, player, 60);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 60);
+            true
         }
         ORICORIO_EX => {
             if !in_play_mega_ex_of_type(state, player, EnergyType::Fire) {
@@ -3000,7 +2957,7 @@ pub fn execute_attack(
             let a = state.rng.flip_coin();
             let b = state.rng.flip_coin();
             if a && b {
-                heal_most_damaged(state, attacker, u16::MAX);
+                primitives::heal_choice(state, attacker, SlotFilter::HasDamage, u16::MAX);
             }
             true
         }
@@ -3300,7 +3257,18 @@ pub fn execute_attack(
         }
         (DURALUDON, 0) => {
             hit(state, attacker, 70);
-            discard_opp_energy(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (ARCHALUDON, 0) => {
@@ -3481,12 +3449,31 @@ pub fn execute_attack(
         }
         (FROSMOTH_1, 0) => {
             hit(state, attacker, 90);
-            move_energy_typed_active_to_bench(state, attacker, EnergyType::Water);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                Some(EnergyType::Water),
+            );
             true
         }
         (RAICHU, 1) => {
             hit(state, attacker, 150);
-            discard_typed_energy_n(state, attacker, SlotRef::Active, EnergyType::Lightning, 1);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                Some(EnergyType::Lightning),
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (VOLTORB_EX, 0) => {
@@ -3566,7 +3553,7 @@ pub fn execute_attack(
             true
         }
         (MISDREAVUS, 0) => {
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
         (MISMAGIUS, 0) => {
@@ -4022,7 +4009,7 @@ pub fn execute_attack(
             true
         }
         (SPRITZEE, 0) => {
-            heal_most_damaged(state, attacker, 30);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         (HIPPOPOTAS, 0) => {
@@ -4127,6 +4114,13 @@ pub fn execute_attack(
         }
         (KLEFKI, 0) => {
             hit(state, attacker, 30);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
             true
         }
         (RATICATE, 0) => {

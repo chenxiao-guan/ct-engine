@@ -1,0 +1,179 @@
+# 卡牌语义验证体系
+
+`implemented == 100%` 只回答“这张卡有没有代码”，不回答“代码是否符合卡面”。本文件描述
+引擎用来独立判定语义正确性的几层 oracle（判定器），以及把一次人工发现的 bug 变成
+全池扫描规则的流程。
+
+## 1. 为什么要语义门禁
+
+现有门禁覆盖的是不同性质的问题：
+
+| 门禁 | 能抓到 | 抓不到 |
+| :--- | :--- | :--- |
+| `fuzz_all_pool`（10 万局） | panic、死锁、合法动作不完整、120 张牌守恒、状态不变量 | 效果是否与卡面一致 |
+| `ct-bench` 黄金局面 | 特定终局分数回归 | 绝大多数单卡/交互语义 |
+| twinleaf 逐卡对拍 | 固定盘面下的单卡效果差异 | 多卡交互、边界盘面 |
+| `meta_report` | 是否有脚本 | 脚本是否正确 |
+
+因此“最基本的 bug”通常落在最后一行：语义没有被任何自动 oracle 断言。下面的层次就是
+用来补这个空洞的。
+
+## 2. 已落地的自动 oracle
+
+### 2.1 文本契约审计（generated）
+
+思路与 `sets/tests/prompt_contract.rs` 相同：从卡库文本推导出“这类卡必须表现成什么”，
+自动跑全池，用显式债务表管理尚未修复的例外。新增卡进入名单、出现新的不一致或债务
+过期都会让测试失败。
+
+| 文件 | 名单来源 | 断言 | 当前规模 |
+| :--- | :--- | :--- | :--- |
+| `sets/tests/prompt_contract.rs` | `gen_prompt_contract.mjs` | 牌库检索/看顶必须产生玩家选择 | 既有 |
+| `sets/tests/trainer_contract.rs` | `gen_trainer_contract.mjs` | 手牌弃牌子句必须让玩家选；固定抽牌数量必须一致 | 9 张弃牌 + 13 张抽牌 |
+| `sets/tests/attack_contract.rs` | `gen_attack_contract.mjs` | 状态异常施加到正确一方；无伤害修正的招式伤害等于印刷值；封锁招式必须弹出选择 | 61 个状态招式 + 228 个固定伤害招式 + 5 个攻击封锁招式 |
+
+生成器只读 `tools/gen_carddb/manifest.json`，输出确定性 Rust 模块：
+
+```bash
+make contracts          # 重新生成全部名单/报告
+node tools/gen_carddb/gen_trainer_contract.mjs --check
+node tools/gen_carddb/gen_attack_contract.mjs --check
+node tools/gen_carddb/card_text_clusters.mjs --check
+```
+
+审计规则有意保守：文本条件无法无歧义断言时，宁可不收入名单；确实存在但暂时无法
+修复的缺陷进入 `HAND_DISCARD_DEBT` / `BASE_DAMAGE_DEBT` 这类债务表，并写明原因。
+修复后必须删除对应条目，否则测试会报“债务过期”。
+
+### 2.2 场景矩阵与脚本激活覆盖
+
+- `sets/tests/scenario_matrix.rs`：对全部 2,158 张脚本卡在多个边界盘面（目标为空/
+  满后备区/牌库很短/主动区已受伤等）上尝试自然动作并解析提示，逐步检查状态不变量。
+  当前：2,038 张动作卡、25,496 个场景/合法动作/不变量检查全部通过；其余 120 张为
+  被动型脚本（Tool / 特殊能量 / 化石 / 被动竞技场），由显式台账列出并验证仍可上场。
+- `sets/examples/card_activation.rs`：跑确定性全卡池随机对局并统计六个脚本入口
+  （trainer / ability / stadium / evolve / bench / attack）的实际调用。当前 1,000 局
+  覆盖 1,062 / 2,158 张（49.2%）；CI 以 45% 为下限防止回退。这个数字衡量的是随机
+  对局能触达多少脚本，不是正确率。
+- 计数器在 `coverage` Cargo feature 下启用，默认构建为零开销空操作。
+
+```bash
+make matrix
+cargo run --release -p ct-sets --features coverage --example card_activation -- 1000
+```
+
+### 2.3 差分对拍
+
+- 单卡：`tools/diff_twinleaf/card_oracle.ts --check`，对照 `baseline.json`。
+- 整局：`tools/diff_twinleaf/diff_test.ts 500`，同一 seed/卡组/动作驱动两个引擎，
+  每回合比对状态；任何分歧直接失败。该门禁已在 nightly `oracle` workflow 中运行。
+
+单卡基线里的已知 mismatch 仍是技术债：它让“参考引擎不一致”长期存在，但至少新
+增分歧会被拦截。下一步应逐条定性（ct 错 / 参考错 / 规则模糊）并把基线清零。
+
+两个数字的含义：
+
+- **mismatch（28 条、去重后 26 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
+  这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
+  “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
+  盘面语义不同，需要逐条定性。
+- **interaction shape（基线 182 条，当前 121 条）**：两边最终状态可能相同，但一边停下来要求玩家做
+  选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
+  对应选择原语或脚本还在贪心自动选牌。
+
+`baseline.json` 是**允许清单**而不是“通过标准”：nightly 只对新增 id 失败；清单
+里的条目依然是不一致的。要达到“全卡无 bug”，必须把这些 id 逐条修掉并用
+`--update-baseline` 收缩清单。
+
+### 2.4 文本模板统计
+
+`tools/gen_carddb/card_text_clusters.mjs` 把印刷文本归一化为模板，用于评估可声明式
+化的比例，指导 DSL 优先级。当前 2,531 条非空文本落入 1,360 个模板；59.2% 的文本
+属于出现 ≥2 次的模板，其中 40.1% 是真正的槽位参数化。完整报告见
+[`CARD_TEXT_TEMPLATES.md`](CARD_TEXT_TEMPLATES.md)。
+
+## 3. 把一次人工 bug 变成全池规则
+
+1. 得到最小复现（seed/快照/动作序列或一个 `ct-scenario`）。
+2. 判定它属于哪类错误模式：选牌被静默代选、过滤条件错、伤害/状态漏算、时序错、
+   生命期错、提示缺失……
+3. 在对应生成器里增加文本特征与名单；在契约测试里加入断言。如果这是新类别，就新增
+   一个契约测试，而不是只给这一张卡补断言。
+4. 修复脚本/核心规则，删除债务表条目，运行 `make contracts` 与全量门禁。
+5. 如果同类文本无法被现有规则覆盖，把它加入已知债务并写清原因，防止遗忘。
+
+本规则在仓库中的实际产出：
+
+- 牌库交互静默代选：25 张债务清零。
+- Canari：弃牌代价不再 `hand.pop()`，改为玩家选择后检索。
+- Emolga “Sky Return”、Combee “Fade Out”：补上漏掉的 30 / 10 点伤害。
+- Medicham / Oranguru / Team Rocket's Murkrow / Klefki：补上“选择对手 Active 的一个
+  招式并封锁”的交互（原先只有 Pangoro 实现，且已为该文本新增 `ATTACK_LOCK_ATTACKS`
+  契约）。
+- 新增 `PendingStep::DiscardHandFiltered`：可按 `CardFilter` 让玩家选择要弃掉的手牌
+  （支持必须弃和“至多”两种语义），并迁移了 Meowscarada ex、Tinkaton、Delphox、
+  Mega Greninja ex、Lunatone 的弃牌代价。
+- 新增 `PendingStep::MoveDamageAny`：可在对手场上任意搬运伤害计数器，Alakazam
+  “Strange Hacking” 的可选计数器搬运已实现。
+- 新增己方暗置奖赏查看状态与观测字段 `my_revealed_prizes`；Daisy's Help 现在会真正
+  让使用者看到自己的暗置奖赏，且不会泄露给对手。
+- 新增 `PendingStep::ChooseOpponentDiscardTarget` / `ChooseOpponentDiscardCard`：
+  让玩家选择对手某只宝可梦上的 Tool / 基本或特殊能量，或选择弃掉 Stadium。
+  Blowtorch、Crushing Hammer、Enhanced Hammer 已迁移；`HAND_DISCARD_DEBT` 已清零。
+- 新增 `SlotPurpose::Heal`、`SlotFilter::BenchHasDamage` 与
+  `SlotFilter::DamagedRemainingHpAtMost`：所有“从己方 1 只宝可梦回复伤害”的效果改为玩家
+  选择目标。Potion、Poké Vital A、Bianca's Devotion、Fighting Au Lait 以及一批治疗
+  招式/特性已迁移（原先自动选择受伤最重的宝可梦）。
+- 新增 `SlotPurpose::ReturnToHand` 与 `SlotFilter::BasicPokemon`：Penny、
+  Scoop Up Cyclone、Professor Turo's Scenario 改为玩家选择己方宝可梦，并按卡面处理
+  附着卡（回手或弃掉）；同时接入“不能回到手牌”的规则钩子。
+- 新增 `PendingStep::MoveEnergyChoice`：显式选择来源宝可梦、目标宝可梦以及具体附着
+  能量，支持 Basic/Special 过滤、移动次数上限和提前结束。Energy Switch 与 Poppy
+  已迁移。
+- 新增 `SlotPurpose::SwitchSelfThenMoveEnergy`：Scramble Switch 与 Zinnia's Trust
+  先选择要换上场的后备宝可梦，再选择从旧 Active 移动任意数量或恰好 1 张能量到新 Active。
+- `ChooseOpponentDiscardCard` 泛化为 `ChooseAttachedCard`，支持 Discard / Hand /
+  TopDeck 三种去向；新增 `SlotPurpose::HealThenDiscardEnergy`。Super Potion 与
+  Team Star Grunt 已迁移。
+- `ChooseAttachedCard` 支持按能量属性过滤；Marnie's Scraggy、Scream Tail ex、
+  Duraludon、Shieldon 等“弃掉对手 Active 能量”的招式改为玩家选择具体能量。
+- 新增 `search_deck_evolve`；Dwebble、Team Rocket's Pupitar、Misdreavus、Glimmet
+  的进化检索改为交互式牌库搜索。牌库非空时即使没有可进化目标也保留搜索失败路径，
+  与参考引擎/实际规则一致。
+- `ChooseAttachedCard` 支持 `allow_done` 与“无可选卡也弹出尝试/失败提示”；Dipplin、
+  Crocalor、Meowscarada、Eiscue ex、Reshiram ex、Raichu、Ducklett 的附着能量处理
+  改为玩家选择。
+- `MoveEnergyChoice` 支持按能量属性过滤；Yanmega ex、Volcanion ex、Togekiss、
+  Tropius、Morpeko、Iron Thorns ex、Blissey、Frosmoth 的“Active 能量移到后备”
+  改为玩家选择目标与具体能量。补上 Iron Thorns ex 先前缺失的招式实现。
+- Pidgey、Lampent、Surskit 的进场检索改为 `SearchDeck`；Reuniclus、Tatsugiri ex
+  的牌库顶放入后备改为 `SearchTopDeck` 玩家任意选择，不再自动放入所有符合条件的宝可梦。
+- 新增 `SearchDest::AttachToSlot` 与 `search_deck_and_attach_slot`；Capsakid、
+  Growlithe、Raikou ex、Darkrai 的牌库能量附着改为玩家选择具体能量。
+- 新增 `SnipeChooseTarget::bench_only` 与 `snipe_bench_target`；Mew ex（复制对手
+  Active 招式）、Fezandipiti ex、Froslass ex、Orthworm、Decidueye ex、Palafin、
+  Farigiraf ex、Marnie's Grimmsnarl ex 的狙击/复制效果改为玩家选择目标。
+
+仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 121 个
+交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
+这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
+出牌/攻击效果，并逐条定性剩余 mismatch。
+
+## 4. 门禁清单
+
+PR CI 当前会运行：
+
+```bash
+cargo test --release
+cargo test --release -p ct-sets --features coverage --test scenario_matrix -- --nocapture
+cargo run --release --example fuzz_all_pool -- 100000
+cargo run --release -p ct-sets --features coverage --example card_activation -- 1000 --threshold 45
+cargo run --release --example meta_report
+node tools/gen_carddb/gen_prompt_contract.mjs          # git diff 检查
+node tools/gen_carddb/gen_trainer_contract.mjs --check
+node tools/gen_carddb/gen_attack_contract.mjs --check
+node tools/gen_carddb/card_text_clusters.mjs --check
+```
+
+nightly `oracle` 另外运行逐卡对拍与整局差分。全部验证命令也可以从 `Makefile`
+（`contracts` / `matrix` / `activation`）调用。

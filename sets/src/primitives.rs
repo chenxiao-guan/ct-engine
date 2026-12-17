@@ -3,9 +3,129 @@
 //! Zero closures, zero heap allocations, 100% Clone & Serialize.
 //! Inspired by `twinleafgg/ptcg-server/src/game/store/prefabs/`.
 
-use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
+use ct_core::cards::{card_def};
+use ct_core::effect::{get_slot, matches_slot_filter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
-use ct_core::types::{CardDefId, PlayerId, opponent};
+use ct_core::types::{CardDefId, EnergyType, MAX_SLOTS, PlayerId, SlotRef, opponent};
+
+/// Push `ChooseAttachedCard` when `slot` has any attached card, even if the
+/// filter leaves no legal choice. Matching the reference engine (and the
+/// physical rules), the player still gets to attempt the effect and fail.
+/// Returns `true` when a prompt was pushed.
+#[allow(clippy::too_many_arguments)]
+#[inline]
+pub fn choose_attached_card(
+    state: &mut GameState,
+    chooser: PlayerId,
+    target_player: PlayerId,
+    slot: SlotRef,
+    include_tools: bool,
+    include_basic_energy: bool,
+    include_special_energy: bool,
+    energy_type: Option<EnergyType>,
+    allow_done: bool,
+    dest: AttachedCardDest,
+) -> bool {
+    let s = get_slot(state, target_player, slot);
+    let any = !s.tools.is_empty() || !s.energies.is_empty();
+    if any {
+        state.pending.push(PendingStep::ChooseAttachedCard {
+            chooser,
+            target_player,
+            slot,
+            include_tools,
+            include_basic_energy,
+            include_special_energy,
+            energy_type,
+            allow_done,
+            dest,
+        });
+    }
+    any
+}
+
+/// Search the player's deck for a card that evolves from the Pokemon in `slot`
+/// and evolve it. This is the interactive form of Ascension-style attacks.
+#[inline]
+pub fn search_deck_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef) -> bool {
+    let Some(top) = get_slot(state, player, slot).top_card() else {
+        return false;
+    };
+    let name_id = card_def(state.cards[top as usize].def_id).name_id;
+    if state.players[player as usize].deck.is_empty() {
+        return false;
+    }
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter: CardFilter::EvolvesFrom(name_id),
+        remaining: 1,
+        dest: SearchDest::EvolveOnto { slot },
+        allow_fail_to_find: true,
+        shuffle_after: true,
+    });
+    true
+}
+
+/// Push `MoveEnergyChoice` for an Energy-moving attack/effect. If the source
+/// has no attached Energy at all, no prompt is pushed.
+#[inline]
+pub fn move_energy_choice(
+    state: &mut GameState,
+    player: PlayerId,
+    source: Option<SlotRef>,
+    destination: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    energy_type: Option<EnergyType>,
+) -> bool {
+    let has_energy = match source {
+        Some(slot) => !get_slot(state, player, slot).energies.is_empty(),
+        None => (0..MAX_SLOTS).any(|i| {
+            let sref = SlotRef::from_index(i).unwrap();
+            !get_slot(state, player, sref).energies.is_empty()
+        }),
+    };
+    if !has_energy {
+        return false;
+    }
+    state.pending.push(PendingStep::MoveEnergyChoice {
+        player,
+        source,
+        destination,
+        remaining,
+        allow_done,
+        include_basic_energy: true,
+        include_special_energy: true,
+        energy_type,
+    });
+    true
+}
+
+/// Push a `ChooseOwnSlot` heal prompt if at least one slot matches `filter`.
+/// Returns `true` when the prompt was pushed, so callers can keep their
+/// "did this effect do anything" branching correct.
+#[inline]
+pub fn heal_choice(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: SlotFilter,
+    amount: u16,
+) -> bool {
+    let any = (0..MAX_SLOTS).any(|s| {
+        matches_slot_filter(state, player, SlotRef::from_index(s).unwrap(), filter)
+    });
+    if any {
+        state.pending.push(PendingStep::ChooseOwnSlot {
+            player,
+            filter,
+            purpose: SlotPurpose::Heal { amount },
+        });
+    }
+    any
+}
 
 /// Primitive 1: Search `player`'s deck for up to `count` cards matching `filter`, put in hand, shuffle.
 #[inline]
@@ -60,6 +180,27 @@ pub fn search_deck_and_attach(
         filter,
         remaining: count,
         dest: SearchDest::AttachToOwnPokemon { slot_filter },
+        allow_fail_to_find,
+        shuffle_after: true,
+    });
+}
+
+/// Search the deck for up to `count` cards matching `filter` and attach them
+/// directly to a fixed `slot` (for "attach it to this Pokémon" effects).
+#[inline]
+pub fn search_deck_and_attach_slot(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    slot: SlotRef,
+    count: u8,
+    allow_fail_to_find: bool,
+) {
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter,
+        remaining: count,
+        dest: SearchDest::AttachToSlot { slot },
         allow_fail_to_find,
         shuffle_after: true,
     });
@@ -328,5 +469,18 @@ pub fn snipe_any_target(state: &mut GameState, attacker: PlayerId, damage: u16) 
         attacker,
         target_player: opponent(attacker),
         damage,
+        bench_only: false,
+    });
+}
+
+/// Interactive bench-only snipe (for "also does X damage to 1 of your
+/// opponent's Benched Pokémon").
+#[inline]
+pub fn snipe_bench_target(state: &mut GameState, attacker: PlayerId, damage: u16) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage,
+        bench_only: true,
     });
 }

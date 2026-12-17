@@ -110,6 +110,7 @@
 - [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md)：`ct-ui/1` 协议、Python API 与 `ct-arena` 的任务边界。
 - [`docs/CT_BENCH.md`](docs/CT_BENCH.md)：回放 / 快照 / 评分协议与外部 AI 接入方式。
 - [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md)：卡库生成、轮替配置、Overlay、赛事快照与贡献门禁。
+- [`docs/CARD_VERIFICATION.md`](docs/CARD_VERIFICATION.md)：语义契约审计、激活覆盖、场景矩阵与差分对拍。
 - [`docs/RELEASE.md`](docs/RELEASE.md)：构建、版本来源、契约 fixture 与 tag 发布流程。
 
 ---
@@ -140,6 +141,14 @@ node tools/gen_carddb/rotation_drill.mjs
 # CT-Bench 黄金残局 / 回放验证
 cargo run --release --example ctbench -- run bench/cases
 cargo run --release --example ctbench -- score bench/cases/dragapult-midgame.json
+
+# 文本推导的语义契约（训练家抽牌/弃牌、招式状态/伤害/封锁）
+make contracts
+cargo test --release --test prompt_contract --test trainer_contract --test attack_contract
+
+# 每卡边界盘面矩阵 + 脚本激活覆盖
+cargo test --release -p ct-sets --features coverage --test scenario_matrix -- --nocapture
+cargo run --release -p ct-sets --features coverage --example card_activation -- 1000
 ```
 
 ### Python 绑定与 `BatchEnv` 吞吐测试

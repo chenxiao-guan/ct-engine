@@ -18,7 +18,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, has_outgoing_attack_bonus, matches_card_filter,
     query_max_hp as core_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT,
@@ -1485,27 +1485,6 @@ fn heal_all_both(state: &mut GameState, amt: u16) {
     heal_all_own(state, 1, amt);
 }
 
-/// Heal the most damaged own Pokémon by `amt` (deterministic choice for "1 of your Pokémon").
-fn heal_most_damaged(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, p, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = s;
-        }
-        s += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    let sref = SlotRef::from_index(best).unwrap();
-    heal_slot(state, p, sref, amt);
-    true
-}
-
 /// Heal the most damaged own Benched Pokémon to full HP.
 fn heal_bench_most_full(state: &mut GameState, p: PlayerId) -> bool {
     let mut best = usize::MAX;
@@ -2289,39 +2268,6 @@ fn move_bench_damage_to_opp_active(state: &mut GameState, p: PlayerId) -> bool {
 // ---------------------------------------------------------------------------
 
 
-fn bench_from_deck_by_name(state: &mut GameState, p: PlayerId, name_id: u16, n: u8) -> u8 {
-    let mut placed = 0u8;
-    while placed < n {
-        let mut idx = None;
-        {
-            let deck = state.players[p as usize].deck.as_slice();
-            let mut i = 0usize;
-            while i < deck.len() {
-                if card_def(state.cards[deck[i] as usize].def_id).name_id == name_id {
-                    idx = Some(i);
-                    break;
-                }
-                i += 1;
-            }
-        }
-        let Some(i) = idx else { break };
-        let Some(b) = state.players[p as usize].first_empty_bench() else {
-            break;
-        };
-        let card = state.players[p as usize].deck.remove_at(i).unwrap();
-        let slot = &mut state.players[p as usize].bench[b];
-        slot.pokemon_stack.push(card);
-        slot.played_turn = state.turn;
-        placed += 1;
-    }
-    if placed > 0 {
-        state
-            .rng
-            .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    placed
-}
-
 fn take_deck_by_def(state: &mut GameState, p: PlayerId, id: CardDefId, n: u8) -> u8 {
     let mut taken = 0u8;
     while taken < n {
@@ -2351,26 +2297,6 @@ fn take_deck_by_def(state: &mut GameState, p: PlayerId, id: CardDefId, n: u8) ->
             .shuffle(state.players[p as usize].deck.as_mut_slice());
     }
     taken
-}
-
-/// Heal the most damaged own Benched Pokémon by `amt`.
-fn heal_bench_most_amt(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut b = 0usize;
-    while b < MAX_BENCH {
-        let slot = get_slot(state, p, SlotRef::Bench(b as u8));
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = b;
-        }
-        b += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    heal_slot(state, p, SlotRef::Bench(best as u8), amt);
-    true
 }
 
 /// Discard the top three cards of the deck, then put one of them into hand.
@@ -2755,21 +2681,30 @@ pub fn use_ability(
     let turn = state.turn;
     match def_id {
         DELPHOX_CHR_13 => {
-            if discard_hand_basic_energy(state, player, Some(EnergyType::Fire), 1) == 0 {
-                return false;
-            }
             get_slot_mut(state, player, slot).ability_used_turn = turn;
+            // Discard a Basic {R} Energy (player choice), then draw until 7.
             primitives::draw_up_to(state, player, 7);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
         MEGA_GRENINJA_EX_CHR_22 => {
-            if !matches!(slot, SlotRef::Active)
-                || discard_hand_basic_energy(state, player, Some(EnergyType::Water), 1) == 0
-            {
+            if !matches!(slot, SlotRef::Active) {
                 return false;
             }
             get_slot_mut(state, player, slot).ability_used_turn = turn;
+            // Discard a Basic {W} Energy (player choice), then 6 counters anywhere.
             primitives::place_damage_counters(state, player, opponent(player), 6, false);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Water),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
         PHANTUMP_CHR_38 => {
@@ -2971,11 +2906,9 @@ pub fn use_ability(
             ok
         }
         NIDORINA_30TH_88 => {
-            let ok = heal_most_damaged(state, player, 30);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 30);
+            true
         }
         SOLGALEO_30TH_105 => {
             if !matches!(slot, SlotRef::Bench(_)) {
@@ -3153,6 +3086,7 @@ pub fn execute_attack(
             true
         }
         (EMOLGA_CHR_30, 1) => {
+            hit(state, attacker, 30);
             return_self_to_hand(state, attacker, SlotRef::Active);
             true
         }
@@ -3517,7 +3451,7 @@ pub fn execute_attack(
         }
         (LAMPENT_PBL_37, 0) => {
             let name = card_def(LAMPENT_PBL_37).name_id;
-            bench_from_deck_by_name(state, attacker, name, 3);
+            primitives::search_deck_to_bench(state, attacker, CardFilter::NameId(name), 3, true);
             true
         }
         (MEGA_CHANDELURE_EX_PBL_38, 0) => {
@@ -3637,7 +3571,18 @@ pub fn execute_attack(
         }
         (SHIELDON_PBL_61, 0) => {
             hit(state, attacker, 50);
-            discard_opp_energy(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (BRONZOR_PBL_63, 0) => {
@@ -3680,7 +3625,7 @@ pub fn execute_attack(
         }
         (SURSKIT_DLR_2, 0) => {
             let name = card_def(SURSKIT_DLR_2).name_id;
-            bench_from_deck_by_name(state, attacker, name, 2);
+            primitives::search_deck_to_bench(state, attacker, CardFilter::NameId(name), 2, true);
             true
         }
         (MASQUERAIN_DLR_3, 0) => {
@@ -3703,6 +3648,7 @@ pub fn execute_attack(
             true
         }
         (COMBEE_DLR_6, 0) => {
+            hit(state, attacker, 10);
             return_self_to_hand(state, attacker, SlotRef::Active);
             true
         }
@@ -3785,7 +3731,14 @@ pub fn execute_attack(
             true
         }
         (RAIKOU_EX_DLR_33, 0) => {
-            attach_basic_from_deck(state, attacker, SlotRef::Active, None, 1);
+            primitives::search_deck_and_attach_slot(
+                state,
+                attacker,
+                CardFilter::Energy,
+                SlotRef::Active,
+                1,
+                true,
+            );
             true
         }
         (RAIKOU_EX_DLR_33, 1) => {
@@ -3888,7 +3841,14 @@ pub fn execute_attack(
             true
         }
         (DARKRAI_DLR_63, 0) => {
-            attach_basic_from_deck(state, attacker, SlotRef::Active, Some(EnergyType::Darkness), 2);
+            primitives::search_deck_and_attach_slot(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Darkness),
+                SlotRef::Active,
+                2,
+                true,
+            );
             true
         }
         (ZOROARK_EX_DLR_67, 0) => {
@@ -4191,7 +4151,7 @@ pub fn execute_attack(
             true
         }
         (COMFEY_30TH_77, 0) => {
-            heal_bench_most_amt(state, attacker, 80);
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 80);
             true
         }
         (LUNALA_30TH_80, 0) => {

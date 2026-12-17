@@ -9,3 +9,8 @@ description = "Standard format card database, pure-data effect primitives, and m
 ct-core = { path = "../core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[features]
+# Enables the atomic script-activation counters used by `examples/card_activation.rs`.
+# Off by default so normal builds keep the engine's zero-overhead hot paths.
+coverage = []

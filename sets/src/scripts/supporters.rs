@@ -9,7 +9,8 @@ use ct_core::effect::{get_slot, get_slot_mut, matches_card_filter, matches_slot_
 use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::GameState;
 use ct_core::types::{
-    CardDefId, CardFlags, CardKind, EnergyType, MAX_SLOTS, PlayerId, SlotRef, SpecialConditions, opponent,
+    CardDefId, CardFlags, CardKind, EnergyType, MAX_SLOTS, PRIZE_COUNT, PlayerId, SlotRef,
+    SpecialConditions, opponent,
 };
 
 use crate::generated_cards::NUM_STANDARD_CARDS;
@@ -343,6 +344,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
     match def_id {
         CARD_DAISYS_HELP => {
             primitives::draw_cards(state, player, 2);
+            for i in 0..PRIZE_COUNT {
+                let Some(cid) = state.players[player as usize].prizes[i].card else {
+                    continue;
+                };
+                let def_id = state.cards[cid as usize].def_id;
+                state.players[player as usize].own_prizes_seen[i] = Some(def_id);
+            }
             true
         }
         CARD_TYME => {
