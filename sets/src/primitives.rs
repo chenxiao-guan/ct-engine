@@ -186,6 +186,61 @@ pub fn discard_energy_for_damage(
     base: u16,
     per_count: u16,
 ) -> bool {
+    push_discard_energy_for_effect(
+        state,
+        player,
+        filter,
+        fixed_source,
+        remaining,
+        allow_done,
+        base,
+        per_count,
+        0,
+        0,
+    )
+}
+
+/// Push `DiscardEnergyForDamage` with an optional follow-up: Paralyze the
+/// opponent's Active after discarding at least `then_paralyze_at` Energy, and/or
+/// snipe an opponent Bench target for `then_snipe_damage`.
+#[inline]
+pub fn discard_energy_for_effect(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    fixed_source: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    then_paralyze_at: u8,
+    then_snipe_damage: u16,
+) -> bool {
+    push_discard_energy_for_effect(
+        state,
+        player,
+        filter,
+        fixed_source,
+        remaining,
+        allow_done,
+        0,
+        0,
+        then_paralyze_at,
+        then_snipe_damage,
+    )
+}
+
+#[inline]
+fn push_discard_energy_for_effect(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    fixed_source: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    base: u16,
+    per_count: u16,
+    then_paralyze_at: u8,
+    then_snipe_damage: u16,
+) -> bool {
     let has = match fixed_source {
         Some(src) => get_slot(state, player, src)
             .energies
@@ -214,6 +269,8 @@ pub fn discard_energy_for_damage(
         base,
         per_count,
         discarded: 0,
+        then_paralyze_at,
+        then_snipe_damage,
     });
     true
 }

@@ -3477,13 +3477,16 @@ pub fn execute_attack(
         }
         (BELLIBOLT_EX_PAL_79, 1) => {
             state.deal_active_damage(attacker, base);
-            if energy_type_len(state, attacker, SlotRef::Active, EnergyType::Lightning) >= 2 {
-                discard_n_energy_from(state, attacker, SlotRef::Active, 2);
-                state.players[defender as usize]
-                    .active
-                    .conditions
-                    .apply(SC::PARALYZED);
-            }
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                Some(SlotRef::Active),
+                2,
+                true,
+                2,
+                0,
+            );
             true
         }
         (WATTREL_PAL_80, 1) => {

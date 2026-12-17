@@ -2466,12 +2466,21 @@ impl GameState {
                     base,
                     per_count,
                     discarded,
+                    then_paralyze_at,
+                    then_snipe_damage,
                     ..
                 },
                 Action::EndOrDone,
             ) => {
                 self.pending.pop();
-                self.finish_discard_energy_for_damage(player, base, per_count, discarded);
+                self.finish_discard_energy_for_damage(
+                    player,
+                    base,
+                    per_count,
+                    discarded,
+                    then_paralyze_at,
+                    then_snipe_damage,
+                );
                 Ok(())
             }
             (
@@ -2509,6 +2518,8 @@ impl GameState {
                     base,
                     per_count,
                     discarded,
+                    then_paralyze_at,
+                    then_snipe_damage,
                     ..
                 },
                 Action::SelectActiveEnergy(e_idx),
@@ -2551,7 +2562,12 @@ impl GameState {
                 if next_remaining == 0 || !more {
                     self.pending.pop();
                     self.finish_discard_energy_for_damage(
-                        player, base, per_count, discarded,
+                        player,
+                        base,
+                        per_count,
+                        discarded,
+                        then_paralyze_at,
+                        then_snipe_damage,
                     );
                 } else if let Some(PendingStep::DiscardEnergyForDamage {
                     remaining,
@@ -4264,10 +4280,33 @@ impl GameState {
         base: u16,
         per_count: u16,
         discarded: u8,
+        then_paralyze_at: u8,
+        then_snipe_damage: u16,
     ) {
         let total = base.saturating_add(per_count.saturating_mul(discarded as u16));
         if total > 0 {
             self.deal_active_damage(player, total);
+        }
+        if then_paralyze_at > 0 && discarded >= then_paralyze_at {
+            let active = &mut self.players[opponent(player) as usize].active;
+            if !active.is_empty() {
+                active.conditions.apply(SC::PARALYZED);
+            }
+        }
+        if then_snipe_damage > 0 {
+            let target_player = opponent(player);
+            let has_bench = (1..MAX_SLOTS).any(|s| {
+                !get_slot(self, target_player, SlotRef::from_index(s).unwrap()).is_empty()
+            });
+            if has_bench {
+                self.pending.push(PendingStep::SnipeChooseTarget {
+                    attacker: player,
+                    target_player,
+                    damage: then_snipe_damage,
+                    bench_only: true,
+                    per_damage_counter: 0,
+                });
+            }
         }
     }
 

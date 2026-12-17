@@ -4146,26 +4146,16 @@ pub fn execute_attack(
             true
         }
         (1328, 1) => {
-            let mut found = None;
-            for (i, &c) in state.players[attacker as usize]
-                .hand
-                .as_slice()
-                .iter()
-                .enumerate()
-            {
-                if matches_card_filter(
-                    state.cards[c as usize].def_id,
-                    CardFilter::BasicEnergyOfType(EnergyType::Grass),
-                ) {
-                    found = Some(i);
-                    break;
-                }
-            }
-            if let Some(idx) = found {
-                let c = state.players[attacker as usize].hand.remove_at(idx).unwrap();
-                state.players[attacker as usize].discard.push(c);
-                state.deal_active_damage(attacker, 170);
-            }
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                remaining: 1,
+                allow_done: true,
+                base: 0,
+                per_count: 170,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         // 1331 Houndoom — 100 + -100 on opp Active next turn

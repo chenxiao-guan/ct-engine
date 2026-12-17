@@ -1181,30 +1181,6 @@ fn discard_all_attached(state: &mut GameState, owner: PlayerId, slot: SlotRef) -
     discard_attached_n(state, owner, slot, n)
 }
 
-fn discard_typed_energy_n(
-    state: &mut GameState,
-    owner: PlayerId,
-    slot: SlotRef,
-    et: EnergyType,
-    max: u8,
-) -> u8 {
-    let mut k = 0u8;
-    while k < max {
-        let mut idx = None;
-        for (i, &e) in get_slot(state, owner, slot).energies.as_slice().iter().enumerate() {
-            if card_def(state.cards[e as usize].def_id).energy_type == et {
-                idx = Some(i);
-                break;
-            }
-        }
-        let Some(i) = idx else { break };
-        let e = get_slot_mut(state, owner, slot).energies.remove_at(i).unwrap();
-        state.players[owner as usize].discard.push(e);
-        k += 1;
-    }
-    k
-}
-
 fn discard_opp_energy(state: &mut GameState, chooser: PlayerId) -> bool {
     let opp = opponent(chooser);
     if let Some(e) = get_slot_mut(state, opp, SlotRef::Active).energies.pop() {
@@ -3341,9 +3317,18 @@ pub fn execute_attack(
             true
         }
         (REGICE_EX, 1) => {
-            discard_attached_n(state, attacker, SlotRef::Active, 2);
             hit(state, attacker, 140);
             status(state, defender, SC::PARALYZED);
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::Energy,
+                Some(SlotRef::Active),
+                2,
+                false,
+                0,
+                0,
+            );
             true
         }
         (N_S_VANILLITE, 0) => {
@@ -3429,10 +3414,16 @@ pub fn execute_attack(
         }
         (MEGA_EELEKTROSS_EX, 1) => {
             hit(state, attacker, 190);
-            if n_energy_typed(state, attacker, SlotRef::Active, EnergyType::Lightning) >= 2 {
-                discard_typed_energy_n(state, attacker, SlotRef::Active, EnergyType::Lightning, 2);
-                status(state, defender, SC::PARALYZED);
-            }
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                Some(SlotRef::Active),
+                2,
+                true,
+                2,
+                0,
+            );
             true
         }
         (STUNFISK, 0) => {
@@ -3754,8 +3745,16 @@ pub fn execute_attack(
         }
         (LARRY_S_STARAPTOR, 1) => {
             hit(state, attacker, 150);
-            discard_attached_n(state, attacker, SlotRef::Active, 2);
-            damage_first_bench(state, attacker, 50);
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::Energy,
+                Some(SlotRef::Active),
+                2,
+                false,
+                0,
+                50,
+            );
             true
         }
         (MEGA_AUDINO_EX, 0) => {

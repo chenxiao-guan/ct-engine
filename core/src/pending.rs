@@ -221,6 +221,14 @@ pub enum PendingStep {
         base: u16,
         per_count: u16,
         discarded: u8,
+        /// If nonzero and at least this many Energy were discarded, Paralyze
+        /// the opponent's Active Pokémon.
+        #[serde(default)]
+        then_paralyze_at: u8,
+        /// If nonzero, after discarding, choose an opponent Benched Pokémon and
+        /// deal this much damage to it.
+        #[serde(default)]
+        then_snipe_damage: u16,
     },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
