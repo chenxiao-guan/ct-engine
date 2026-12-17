@@ -11,7 +11,9 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{first_occupied_bench, get_slot, get_slot_mut};
-use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter, SlotPurpose};
+use ct_core::pending::{
+    CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef,
@@ -1262,9 +1264,14 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
 
         // ---------------- POR ----------------
         CARD_ENERGY_SWATTER => {
-            if let Some(card) = hand_take_random(state, opp, is_any_energy) {
-                state.push_to_deck_bottom(opp, &[card]);
-            }
+            state.players[player as usize].revealed_opp_hand_turn = state.turn;
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::Energy,
+                remaining: 1,
+                dest: OpponentHandDest::BottomDeck,
+                allow_done: false,
+            });
             true
         }
         CARD_HOLE_DIGGING_SHOVEL => {

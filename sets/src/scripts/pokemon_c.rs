@@ -5082,7 +5082,16 @@ pub fn execute_attack(
         }
         (NS_PURRLOIN_JTG, 0) => {
             hit(state, attacker, 30);
-            shuffle_random_opp_hand_to_deck(state, attacker);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::BottomDeck,
+                    allow_done: false,
+                });
+            }
             true
         }
         (BOMBIRDIER_JTG, 1) => {

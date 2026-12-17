@@ -10,7 +10,9 @@ use ct_core::effect::{
     has_outgoing_attack_bonus, matches_card_filter, matches_slot_filter,
     query_max_hp as core_query_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, PlayerId,
@@ -3542,10 +3544,15 @@ pub fn execute_attack(
         // 1224 Luxray ex — 120 + discard 1 from opp hand; 250 + discard all Energy
         (1224, 0) => {
             state.deal_active_damage(attacker, 120);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
             if !state.players[defender as usize].hand.is_empty() {
-                let r = state.rng.gen_range(state.players[defender as usize].hand.len());
-                let c = state.players[defender as usize].hand.remove_at(r).unwrap();
-                state.players[defender as usize].discard.push(c);
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
             }
             true
         }

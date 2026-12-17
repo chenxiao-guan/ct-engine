@@ -21,7 +21,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SlotFilter,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef,
@@ -2798,7 +2800,16 @@ pub fn execute_attack(
         }
         (MEGA_ABSOL_EX, 1) => {
             hit(state, attacker, 200);
-            discard_random_opp(state, attacker);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
+            }
             true
         }
         (THIEVUL, 0) => {

@@ -1429,6 +1429,9 @@ impl GameState {
                         let def = self.cards[card as usize].def_id;
                         self.notify_bench_placed(opp, SlotRef::Bench(b as u8), def);
                     }
+                    OpponentHandDest::BottomDeck => {
+                        self.push_to_deck_bottom(opp, &[card]);
+                    }
                 }
                 if remaining <= 1 {
                     self.pending.pop();

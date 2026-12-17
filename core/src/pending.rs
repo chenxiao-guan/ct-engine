@@ -68,6 +68,7 @@ pub enum OpponentHandDest {
     Discard,
     ShuffleIntoDeck,
     Bench,
+    BottomDeck,
 }
 
 /// Pure-data destination for cards selected via `SearchDeck`.

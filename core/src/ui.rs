@@ -21,7 +21,7 @@ use crate::action::{Action, N_ACTIONS};
 use crate::cards::card_def;
 use crate::effect::get_slot;
 use crate::obs::ObserverView;
-use crate::pending::{PendingStep, SlotPurpose};
+use crate::pending::{OpponentHandDest, PendingStep, SlotPurpose};
 use crate::state::{GamePhase, GameState};
 use crate::types::{CardDefId, CardKind, PlayerId, SlotRef, opponent};
 
@@ -362,7 +362,11 @@ impl UiAction {
             }
             Action::SelectHand(h) => {
                 out.hand_index = Some(h);
-                out.card_def = hand_def(state, actor, h);
+                let hand_owner = pending_target_player(state, actor);
+                out.card_def = hand_def(state, hand_owner, h);
+                if hand_owner != actor {
+                    out.target_player = Some(hand_owner);
+                }
                 let name = card_name(out.card_def);
                 out.label = match state.pending.top() {
                     Some(PendingStep::SetupChooseActive { .. }) => {
@@ -374,6 +378,16 @@ impl UiAction {
                     Some(PendingStep::DiscardHandForDamage { .. }) => {
                         format!("Discard {name}")
                     }
+                    Some(PendingStep::ChooseOpponentHandCard { dest, .. }) => match dest {
+                        OpponentHandDest::Discard => format!("Discard {name}"),
+                        OpponentHandDest::ShuffleIntoDeck => {
+                            format!("Shuffle {name} into deck")
+                        }
+                        OpponentHandDest::Bench => format!("Bench {name}"),
+                        OpponentHandDest::BottomDeck => {
+                            format!("Put {name} on bottom of deck")
+                        }
+                    },
                     Some(PendingStep::RareCandyChooseStage2 { .. }) => {
                         format!("Evolve into {name} with Rare Candy")
                     }
@@ -748,6 +762,7 @@ fn hand_def(state: &GameState, player: PlayerId, index: u8) -> Option<CardDefId>
 fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
     match state.pending.top() {
         Some(PendingStep::GustSwitch { target_player, .. }) => target_player,
+        Some(PendingStep::ChooseOpponentHandCard { .. }) => opponent(actor),
         Some(PendingStep::PlaceDamageCounters { target_player, .. }) => target_player,
         Some(PendingStep::SnipeChooseTarget { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
