@@ -20,7 +20,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_query_max_hp,
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage,
@@ -638,29 +638,6 @@ fn add_damage(state: &mut GameState, owner: PlayerId, slot: SlotRef, dmg: u16) {
 #[inline]
 fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
     ct_core::effect::heal_slot(state, owner, slot, amount)
-}
-
-/// Heal `amount` from the most-damaged Pokémon in play (Active first on ties).
-fn heal_most_damaged(state: &mut GameState, owner: PlayerId, amount: u16) -> bool {
-    let mut best: Option<usize> = None;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, owner, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = Some(s);
-        }
-        s += 1;
-    }
-    match best {
-        Some(idx) => {
-            let sref = SlotRef::from_index(idx).unwrap();
-            heal_slot(state, owner, sref, amount);
-            true
-        }
-        None => false,
-    }
 }
 
 fn heal_all_in_play(state: &mut GameState, owner: PlayerId, amount: u16) {
@@ -1365,7 +1342,7 @@ pub fn use_ability(
     match def_id {
         VENUSAUR_EX_MEW_3 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
-            heal_most_damaged(state, player, 60);
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 60);
         }
         DODRIO_MEW_85 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
@@ -1542,24 +1519,15 @@ pub fn use_ability(
         }
         MEOWSCARADA_EX_PAL_15 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
-            // Discard one Basic {G} Energy from hand (cost) ...
-            let mut idx: Option<usize> = None;
-            for (i, &c) in state.players[player as usize].hand.as_slice().iter().enumerate() {
-                if matches_card_filter(
-                    state.cards[c as usize].def_id,
-                    CardFilter::BasicEnergyOfType(EnergyType::Grass),
-                ) {
-                    idx = Some(i);
-                    break;
-                }
-            }
-            if let Some(i) = idx {
-                if let Some(c) = state.players[player as usize].hand.remove_at(i) {
-                    state.players[player as usize].discard.push(c);
-                }
-            }
-            // ... then 3 damage counters on 1 of the opponent's Benched Pokémon.
+            // Discard one Basic {G} Energy from hand (player choice), then
+            // place 3 damage counters on 1 of the opponent's Benched Pokémon.
             primitives::place_damage_counters(state, player, opponent(player), 3, true);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                remaining: 1,
+                allow_done: false,
+            });
         }
         ORICORIO_PAL_33 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
@@ -1601,11 +1569,12 @@ pub fn use_ability(
         }
         TINKATON_PAL_105 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
-            // Discard a card from hand (cost), then draw 3.
-            if let Some(c) = state.players[player as usize].hand.pop() {
-                state.players[player as usize].discard.push(c);
-            }
+            // Discard a card from hand (player choice), then draw 3.
             primitives::draw_cards(state, player, 3);
+            state.pending.push(PendingStep::DiscardHand {
+                player,
+                remaining: 1,
+            });
         }
         PALDEAN_CLODSIRE_EX_PAL_130 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
@@ -2001,6 +1970,61 @@ pub fn execute_attack(
     let defender = opponent(attacker);
     let base = card_def(def_id).attacks[attack_idx].damage;
     match (def_id, attack_idx) {
+        (GLIMMET_PAL_124, 0) => {
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
+            true
+        }
+        (PIDGEY_MEW_16, 0) => {
+            primitives::search_deck_to_bench(state, attacker, CardFilter::BasicPokemon, 2, true);
+            true
+        }
+        (MEW_EX_MEW_151, 0) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttack {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
+        (FROSLASS_EX_PAR_3, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 20);
+            true
+        }
+        (ORTHWORM_PAL_151, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        (DECIDUEYE_EX_OBF_15, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        (PALAFIN_OBF_62, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        (1104, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        // Attack-lock text: choose one of the Defending Pokémon's attacks.
+        (MEDICHAM_SVI_111, 0) | (ORANGURU_PAL_94, 0) => {
+            state.deal_active_damage(attacker, base);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
         // ------------------------------------------------------------------
         // MEW (151)
         // ------------------------------------------------------------------
@@ -2633,9 +2657,7 @@ pub fn execute_attack(
             true
         }
         (TROPIUS_SVI_7, 0) => {
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                heal_slot(state, attacker, sref, 60);
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 60);
             true
         }
         (VIVILLON_SVI_10, 0) => {
@@ -2647,7 +2669,18 @@ pub fn execute_attack(
         }
         (MEOWSCARADA_SVI_15, 0) => {
             state.deal_active_damage(attacker, base);
-            bounce_energy_to_hand(state, defender, SlotRef::Active);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                defender,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                true,
+                AttachedCardDest::Hand,
+            );
             true
         }
         (TAROUNTULA_SVI_16, 0) => {
@@ -2662,7 +2695,7 @@ pub fn execute_attack(
             true
         }
         (SMOLIV_SVI_21, 0) => {
-            heal_most_damaged(state, attacker, 30);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         (TOEDSCRUEL_SVI_26, 0) => {
@@ -2671,12 +2704,13 @@ pub fn execute_attack(
             true
         }
         (CAPSAKID_SVI_28, 0) => {
-            attach_from_deck_to_slot(
+            primitives::search_deck_and_attach_slot(
                 state,
                 attacker,
                 CardFilter::BasicEnergyOfType(EnergyType::Fire),
                 SlotRef::Active,
                 1,
+                true,
             );
             true
         }
@@ -2691,12 +2725,13 @@ pub fn execute_attack(
             true
         }
         (GROWLITHE_SVI_31, 0) => {
-            attach_from_deck_to_slot(
+            primitives::search_deck_and_attach_slot(
                 state,
                 attacker,
                 CardFilter::BasicEnergyOfType(EnergyType::Fire),
                 SlotRef::Active,
                 2,
+                true,
             );
             true
         }
@@ -3119,7 +3154,16 @@ pub fn execute_attack(
         }
         (BLISSEY_SVI_145, 0) => {
             state.deal_active_damage(attacker, base);
-            move_all_active_energy_to_bench(state, attacker);
+            let n = get_slot(state, attacker, SlotRef::Active).energies.len() as u8;
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                n,
+                false,
+                None,
+            );
             true
         }
         (ZANGOOSE_SVI_147, 0) => {
@@ -3186,7 +3230,16 @@ pub fn execute_attack(
         }
         (TROPIUS_PAL_7, 1) => {
             state.deal_active_damage(attacker, base);
-            move_all_active_energy_to_bench(state, attacker);
+            let n = get_slot(state, attacker, SlotRef::Active).energies.len() as u8;
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                n,
+                false,
+                None,
+            );
             true
         }
         (VESPIQUEN_PAL_9, 1) => {
@@ -3558,7 +3611,7 @@ pub fn execute_attack(
             true
         }
         (NACLI_PAL_121, 0) => {
-            heal_most_damaged(state, attacker, 20);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 20);
             true
         }
         (GLIMMORA_PAL_126, 0) => {
@@ -3795,9 +3848,7 @@ pub fn execute_attack(
             true
         }
         (COMBEE_OBF_8, 0) => {
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                heal_slot(state, attacker, sref, 20);
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 20);
             true
         }
         (FOONGUS_OBF_9, 0) => {
@@ -3912,7 +3963,18 @@ pub fn execute_attack(
         }
         (EISCUE_EX_OBF_42, 0) => {
             state.deal_active_damage(attacker, base);
-            discard_energy_from(state, attacker, SlotRef::Active);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             cannot_attack_defender_next(state, attacker, def_id);
             true
         }
@@ -4082,13 +4144,15 @@ pub fn execute_attack(
         }
         (TOGEKISS_OBF_85, 0) => {
             state.deal_active_damage(attacker, base);
-            if let Some(b) = bench_first_occupied(state, attacker) {
-                if let Some(e) = get_slot_mut(state, attacker, SlotRef::Active).energies.pop() {
-                    if !get_slot_mut(state, attacker, SlotRef::Bench(b)).energies.push(e) {
-                        state.players[attacker as usize].discard.push(e);
-                    }
-                }
-            }
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                None,
+            );
             true
         }
         (MAWILE_OBF_89, 0) => {
@@ -4133,7 +4197,7 @@ pub fn execute_attack(
             true
         }
         (VESPIQUEN_EX_OBF_96, 0) => {
-            heal_most_damaged(state, attacker, 60);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 60);
             true
         }
         (VESPIQUEN_EX_OBF_96, 1) => {
@@ -4583,7 +4647,18 @@ pub fn execute_attack(
         }
         (CROCALOR_PAR_24, 0) => {
             state.deal_active_damage(attacker, base);
-            bounce_energy_to_hand(state, attacker, SlotRef::Active);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Hand,
+            );
             true
         }
         (CHARCADET_PAR_25, 0) => {
@@ -4701,9 +4776,7 @@ pub fn execute_attack(
             true
         }
         (MANTYKE_PAR_39, 0) => {
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                heal_slot(state, attacker, sref, 120);
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 120);
             true
         }
         (PALKIA_PAR_40, 0) => {

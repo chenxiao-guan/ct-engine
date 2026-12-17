@@ -176,21 +176,28 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
 2. **实现**：在 `sets/src/scripts/` 对应分片添加 `id` 与钩子逻辑，`patch()` 中设置 `cards[id].script = id`；
 3. **注册**：如为持续效果，在 `standard.rs` / `scripts/mod.rs` 的查询总线接入；
 4. **边界单测**：`sets/tests/` 增加至少一个机制边界测试；
+   同时检查卡面文本是否命中已有文本契约类别（牌库检索、手牌弃牌、固定抽牌、
+   状态异常、固定伤害、攻击封锁……）。命中时由生成器自动收进名单；当前无法自动断言的语义
+   登记到对应债务表。验证体系总览见 [`CARD_VERIFICATION.md`](CARD_VERIFICATION.md)；
 5. **交互契约**：如果卡面文本要求玩家从牌库选牌（"search your deck" / "look at the top N"），
    `sets/tests/prompt_contract.rs` 会自动审计它（名单由
    `node tools/gen_carddb/gen_prompt_contract.mjs` 从卡库生成，CI 校验是否同步）。
    还没有做成交互的卡必须登记进 `KNOWN_AUTO` 债务表，改一张删一条；
-6. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）。
+6. **场景矩阵与激活覆盖**：`cargo test --release -p ct-sets --features coverage --test scenario_matrix`
+   会在边界盘面上尝试每张脚本卡并检查不变量；改动脚本后确认对应卡被真正激活。
+7. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）。
    `npx tsx card_oracle.ts --check` 会与 `baseline.json` 比较：新增 mismatch、
    或新增「一边弹提示一边静默」的交互形状差异都会失败；确认是修好之后用
-   `--update-baseline` 收缩基线。nightly `oracle` workflow 自动跑这一步；
-7. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
-8. **覆盖率**：`cargo run --release --example meta_report`（必须 `unimplemented == 0`）；
-9. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
-9. **提交**：`cargo test --release` 全绿后提交 PR。
+   `--update-baseline` 收缩基线。整局差分 `npx tsx diff_test.ts 500` 由 nightly
+   `oracle` workflow 运行；
+8. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；
+9. **覆盖率**：`cargo run --release --example meta_report`（必须 `unimplemented == 0`）；
+10. **卡库一致性**：`node tools/gen_carddb/rotation_drill.mjs`；
+11. **提交**：`cargo test --release` 全绿后提交 PR。
 
-CI 会跑：Rust 全量测试 + CT-Bench 黄金用例 + 10 万局全卡池 Fuzz + 轮替演练 + Python Wheel；
-nightly `oracle` workflow 另外跑 twinleaf 逐卡对拍（带 baseline 阈值）。
+CI 会跑：Rust 全量测试 + 文本契约/场景矩阵/激活覆盖 + CT-Bench 黄金用例 +
+10 万局全卡池 Fuzz + 生成文件漂移检查 + 轮替演练 + Python Wheel；
+nightly `oracle` workflow 另外跑 twinleaf 逐卡对拍（带 baseline 阈值）与整局差分。
 
 ---
 

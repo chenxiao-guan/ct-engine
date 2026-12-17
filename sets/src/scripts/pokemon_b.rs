@@ -10,7 +10,7 @@ use ct_core::effect::{
     has_outgoing_attack_bonus, matches_card_filter, matches_slot_filter,
     query_max_hp as core_query_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, PlayerId,
@@ -1318,6 +1318,25 @@ pub fn execute_attack(
     let defender = opponent(attacker);
 
     match (def_id, attack_idx) {
+        // 1233 Iron Thorns ex — Volt Cyclone
+        (1233, 0) => {
+            state.deal_active_damage(attacker, 140);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                None,
+            );
+            true
+        }
+        // 1361 Fezandipiti ex — Cruel Arrow
+        (1361, 0) => {
+            primitives::snipe_any_target(state, attacker, 100);
+            true
+        }
         // 825 Dondozo — Supplemental Swallow-Up
         (825, 0) => {
             let look = state.players[attacker as usize].deck.len().min(5);
@@ -1782,39 +1801,15 @@ pub fn execute_attack(
         // 891 Morpeko — 70, move 2 {D} Energy to 1 bench
         (891, 0) => {
             state.deal_active_damage(attacker, 70);
-            if let Some(b) = first_occupied_bench(state, attacker) {
-                let mut moved = 0u8;
-                while moved < 2 {
-                    let mut found = None;
-                    for (i, &e) in state.players[attacker as usize]
-                        .active
-                        .energies
-                        .as_slice()
-                        .iter()
-                        .enumerate()
-                    {
-                        if card_def(state.cards[e as usize].def_id).energy_type
-                            == EnergyType::Darkness
-                        {
-                            found = Some(i);
-                            break;
-                        }
-                    }
-                    if let Some(idx) = found {
-                        let e = state.players[attacker as usize]
-                            .active
-                            .energies
-                            .remove_at(idx)
-                            .unwrap();
-                        state.players[attacker as usize].bench[b as usize]
-                            .energies
-                            .push(e);
-                        moved += 1;
-                    } else {
-                        break;
-                    }
-                }
-            }
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                2,
+                false,
+                Some(EnergyType::Darkness),
+            );
             true
         }
         // 894 Roaring Moon ex — Frenzied Gouging & Calamity Storm
@@ -2028,13 +2023,7 @@ pub fn execute_attack(
         }
         // 922 Swablu — heal 30 from 1 own Pokémon
         (922, 1) => {
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                if get_slot(state, attacker, sref).damage > 0 {
-                    heal_slot(state, attacker, sref, 30);
-                    break;
-                }
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         // 926 Bombirdier ex — Fast Carrier (turn 1 search up to 3 Basic to bench) & Shadowy Wind
@@ -2737,29 +2726,16 @@ pub fn execute_attack(
         }
         // 1068 Reuniclus — look top 8, put any Pokémon onto bench, shuffle others
         (1068, 0) => {
-            let look = state.players[attacker as usize].deck.len().min(8);
-            let mut others = [0u8; 8];
-            let mut o_len = 0usize;
-            for _ in 0..look {
-                if let Some(c) = state.players[attacker as usize].deck.pop() {
-                    if card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon {
-                        if let Some(b) = state.players[attacker as usize].first_empty_bench() {
-                            state.players[attacker as usize].bench[b].pokemon_stack.push(c);
-                            state.players[attacker as usize].bench[b].played_turn = state.turn;
-                        } else {
-                            others[o_len] = c;
-                            o_len += 1;
-                        }
-                    } else {
-                        others[o_len] = c;
-                        o_len += 1;
-                    }
-                }
-            }
-            for i in 0..o_len {
-                state.players[attacker as usize].deck.push(others[i]);
-            }
-            state.pending.push(PendingStep::ShuffleDeck { player: attacker });
+            state.pending.push(PendingStep::SearchTopDeck {
+                player: attacker,
+                look_count: 8,
+                filter: CardFilter::AnyPokemon,
+                remaining: 8,
+                dest: SearchDest::Bench,
+                shuffle_remainder: true,
+                discard_remainder: false,
+                then_filter: None,
+            });
             true
         }
         // 1069 Elgyem — coin flip prevent damage/effects
@@ -3631,12 +3607,18 @@ pub fn execute_attack(
             state.deal_active_damage(attacker, 10u16.saturating_add(n.saturating_mul(30)));
             true
         }
-        // 1238 Alakazam — Confused; 10 + 50 per opp Active Energy
+        // 1238 Alakazam — Confused; optional arbitrary damage-counter move;
+        // 10 + 50 per opp Active Energy.
         (1238, 0) => {
             state.players[defender as usize]
                 .active
                 .conditions
                 .apply(SpecialConditions::CONFUSED);
+            state.pending.push(PendingStep::MoveDamageAny {
+                player: attacker,
+                target_player: defender,
+                source: None,
+            });
             true
         }
         (1238, 1) => {
@@ -3675,13 +3657,7 @@ pub fn execute_attack(
         }
         // 1242 Flabébé — heal 30 from 1 own Pokémon
         (1242, 0) => {
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                if get_slot(state, attacker, sref).damage > 0 {
-                    heal_slot(state, attacker, sref, 30);
-                    break;
-                }
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         // 1243 Floette — search up to 3 Basic Energy to hand
@@ -3739,7 +3715,18 @@ pub fn execute_attack(
         }
         (1250, 1) => {
             state.deal_active_damage(attacker, 120);
-            discard_n_energy_from_slot(state, defender, SlotRef::Active, 1);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         // 1254 Sandslash — 120 + 10 to all own bench

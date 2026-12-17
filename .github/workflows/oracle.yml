@@ -50,3 +50,11 @@ jobs:
       - name: Check against the committed baseline
         working-directory: tools/diff_twinleaf
         run: npx tsx card_oracle.ts --check
+
+      # Per-card oracle checks use one fixed board per card. This second gate
+      # drives full seeded games through both engines with identical actions and
+      # compares every turn, so card/engine interactions are covered as well.
+      # It fails on the first divergence (no baseline: any mismatch is a bug).
+      - name: Full-game differential (seeded, 500 games)
+        working-directory: tools/diff_twinleaf
+        run: npx tsx diff_test.ts 500

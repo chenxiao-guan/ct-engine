@@ -81,6 +81,8 @@ pub enum SearchDest {
     AttachToOwnPokemon { slot_filter: SlotFilter },
     /// Put the selected card onto the target slot to evolve it.
     EvolveOnto { slot: SlotRef },
+    /// Attach the selected card directly to a fixed slot.
+    AttachToSlot { slot: SlotRef },
     /// Discard the selected card.
     Discard,
     /// Put the selected Basic Energy into hand, one per distinct type.
@@ -104,6 +106,11 @@ pub enum SlotFilter {
     Any,
     BenchOnly,
     HasDamage,
+    BasicPokemon,
+    /// A Benched Pokémon with at least one damage counter.
+    BenchHasDamage,
+    /// A damaged Pokémon whose remaining HP is at most the given value.
+    DamagedRemainingHpAtMost(u16),
     IsType(EnergyType),
     HasFlag(CardFlags),
     HasBasicEnergy,
@@ -116,6 +123,25 @@ pub enum SlotPurpose {
     AttachFromStepCtx { damage_counters_after: u8 },
     RareCandySelectBasic,
     MoveDamageSource,
+    /// Heal up to `amount` damage from the selected slot (u16::MAX = all).
+    Heal { amount: u16 },
+    /// Heal up to `amount`, then (if any damage was healed) discard one Energy
+    /// attached to that Pokémon (Super Potion).
+    HealThenDiscardEnergy { amount: u16 },
+    /// Return the selected Pokémon to hand. With `discard_attachments`, Energy
+    /// and Tools are discarded instead of returned (Professor Turo's Scenario).
+    ReturnToHand { discard_attachments: bool },
+    /// Switch the Active with the selected Benched Pokémon, then move any amount
+    /// (or exactly one) Energy from the old Active to the new Active.
+    SwitchSelfThenMoveEnergy { move_all: bool },
+}
+
+/// Where a selected attached card is moved by `ChooseAttachedCard`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AttachedCardDest {
+    Discard,
+    Hand,
+    TopDeck,
 }
 
 /// Which modal choice a `ChooseOption` step asks about.
@@ -144,6 +170,14 @@ pub enum PendingStep {
     DiscardHand {
         player: PlayerId,
         remaining: u8,
+    },
+    /// Player must discard `remaining` cards from hand matching `filter` (one per step).
+    /// `allow_done` permits stopping before `remaining` reaches zero (e.g. "up to").
+    DiscardHandFiltered {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        allow_done: bool,
     },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
@@ -260,6 +294,10 @@ pub enum PendingStep {
         attacker: PlayerId,
         target_player: PlayerId,
         damage: u16,
+        /// Restrict the target to the opponent's Bench ("1 of your opponent's
+        /// Benched Pokémon") instead of any of their Pokémon.
+        #[serde(default)]
+        bench_only: bool,
     },
     /// Player must discard `remaining` attached energies from Active to pay retreat cost,
     /// then swap Active with `bench_idx`.
@@ -345,6 +383,53 @@ pub enum PendingStep {
         player: PlayerId,
         source: Option<SlotRef>,
     },
+    /// Move up to `remaining` own Energy cards from one own slot to another.
+    /// Phases: source slot -> destination slot -> specific attached Energy.
+    MoveEnergyChoice {
+        player: PlayerId,
+        source: Option<SlotRef>,
+        destination: Option<SlotRef>,
+        remaining: u8,
+        allow_done: bool,
+        include_basic_energy: bool,
+        include_special_energy: bool,
+        /// Optional Energy-type filter; affects both source and selected Energy.
+        #[serde(default)]
+        energy_type: Option<EnergyType>,
+    },
+    /// Alakazam: move any number of damage counters between `target_player`'s
+    /// Pokémon, one counter at a time. `source == None` selects the source slot.
+    MoveDamageAny {
+        player: PlayerId,
+        target_player: PlayerId,
+        source: Option<SlotRef>,
+    },
+    /// Choose an opponent Pokémon (or optionally the Stadium) to discard an
+    /// attached Tool / Energy from.
+    ChooseOpponentDiscardTarget {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        include_tools: bool,
+        include_basic_energy: bool,
+        include_special_energy: bool,
+        include_stadium: bool,
+    },
+    /// Choose the specific Tool or attached Energy from `slot` and move it.
+    ChooseAttachedCard {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        slot: SlotRef,
+        include_tools: bool,
+        include_basic_energy: bool,
+        include_special_energy: bool,
+        /// Optional attached-Energy type filter ({R}, {W}, ...).
+        #[serde(default)]
+        energy_type: Option<EnergyType>,
+        /// Optional effect: the chooser may decline to move any card.
+        #[serde(default)]
+        allow_done: bool,
+        dest: AttachedCardDest,
+    },
     /// Look at one of the opponent's face-down Prize cards.
     LookAtOpponentPrize {
         player: PlayerId,
@@ -399,6 +484,7 @@ impl PendingStep {
             | PendingStep::SetupChooseBench { player }
             | PendingStep::SetupMulliganDraw { player, .. }
             | PendingStep::DiscardHand { player, .. }
+            | PendingStep::DiscardHandFiltered { player, .. }
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }
@@ -422,12 +508,16 @@ impl PendingStep {
             | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::MoveEnergyAny { player, .. }
+            | PendingStep::MoveEnergyChoice { player, .. }
+            | PendingStep::MoveDamageAny { player, .. }
             | PendingStep::LookAtOpponentPrize { player }
             | PendingStep::ChooseRevealedAttack { player }
             | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
-            | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),
+            | PendingStep::PlaceDamageCounters { chooser, .. }
+            | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
+            | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),
             PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
             | PendingStep::DrawUpTo { .. }

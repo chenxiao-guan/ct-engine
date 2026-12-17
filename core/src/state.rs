@@ -302,6 +302,10 @@ pub struct PlayerState {
     /// Turn of that Prize reveal (`u16::MAX` = never).
     #[serde(default = "default_never_turn")]
     pub revealed_opp_prize_turn: u16,
+    /// Own face-down Prize cards this player has legally looked at (per slot).
+    /// Observation only exposes a slot while it still holds the same card.
+    #[serde(default)]
+    pub own_prizes_seen: [Option<CardDefId>; PRIZE_COUNT],
 }
 
 impl Default for PlayerState {
@@ -346,6 +350,7 @@ impl PlayerState {
             revealed_opp_hand_turn: u16::MAX,
             revealed_opp_prize: 0xFF,
             revealed_opp_prize_turn: u16::MAX,
+            own_prizes_seen: [None; PRIZE_COUNT],
         }
     }
 

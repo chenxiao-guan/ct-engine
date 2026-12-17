@@ -19,6 +19,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --release
+      - name: Script-activation scenario matrix
+        run: cargo test --release -p ct-sets --features coverage --test scenario_matrix -- --nocapture
       - name: CT-Bench golden suite
         run: cargo run --release --example ctbench -- run bench/cases
       - name: Standard coverage gate (unimplemented == 0)
@@ -33,6 +35,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo run --release --example fuzz_all_pool -- 100000
+      - name: Script activation coverage (1000 random games)
+        run: cargo run --release -p ct-sets --features coverage --example card_activation -- 1000 --threshold 45
 
   card-pipeline:
     name: Card DB reproducibility + rotation drill
@@ -60,6 +64,11 @@ jobs:
         run: |
           node tools/gen_carddb/gen_prompt_contract.mjs
           git diff --exit-code -- sets/src/prompt_contract_generated.rs
+      - name: Text-derived verification modules are in sync with the card DB
+        run: |
+          node tools/gen_carddb/gen_trainer_contract.mjs --check
+          node tools/gen_carddb/gen_attack_contract.mjs --check
+          node tools/gen_carddb/card_text_clusters.mjs --check
 
   python-wheel:
     name: Python wheel + pytest

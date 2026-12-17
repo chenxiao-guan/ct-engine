@@ -135,6 +135,14 @@ pub fn matches_slot_filter(
         SlotFilter::Any => true,
         SlotFilter::BenchOnly => matches!(slot_ref, SlotRef::Bench(_)),
         SlotFilter::HasDamage => slot.damage > 0,
+        SlotFilter::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
+        SlotFilter::BenchHasDamage => {
+            matches!(slot_ref, SlotRef::Bench(_)) && slot.damage > 0
+        }
+        SlotFilter::DamagedRemainingHpAtMost(max) => {
+            slot.damage > 0
+                && query_max_hp(state, owner, slot_ref).saturating_sub(slot.damage) <= max
+        }
         SlotFilter::IsType(et) => def.energy_type == et,
         SlotFilter::HasFlag(f) => def.flags.contains(f),
         SlotFilter::HasBasicEnergy => slot.energies.as_slice().iter().any(|&e| {

@@ -47,10 +47,222 @@ fn basic_energy_for_type(t: EnergyType) -> CardDefId {
     }
 }
 
-struct EvoLine {
-    basic: CardDefId,
-    stage1: CardDefId,
-    stage2: Option<CardDefId>,
+pub struct EvoLine {
+    pub basic: CardDefId,
+    pub stage1: CardDefId,
+    pub stage2: Option<CardDefId>,
+}
+
+/// The full Standard pool (G+H+I+J), partitioned by card role, plus every
+/// legal Basic -> Stage 1 -> Stage 2 evolution line.
+///
+/// Reused by `examples/card_activation.rs` (via `#[path]` module inclusion) so
+/// the activation run plays the exact same deck shapes as the fuzzer.
+pub struct Pool {
+    pub basics: Vec<CardDefId>,
+    pub stage1s: Vec<CardDefId>,
+    pub stage2s: Vec<CardDefId>,
+    pub trainers: Vec<CardDefId>,
+    pub special_energies: Vec<CardDefId>,
+    pub scripted_count: usize,
+    pub lines_2: Vec<EvoLine>,
+    pub lines_3: Vec<EvoLine>,
+}
+
+impl Pool {
+    /// Scan the registered Standard card database. Requires `init_standard()`.
+    pub fn build() -> Self {
+        let mut basics = Vec::new();
+        let mut stage1s = Vec::new();
+        let mut stage2s = Vec::new();
+        let mut trainers = Vec::new();
+        let mut special_energies = Vec::new();
+        let mut scripted_count = 0usize;
+
+        let mut basics_by_name: HashMap<u16, Vec<CardDefId>> = HashMap::new();
+        let mut stage1_by_name: HashMap<u16, Vec<CardDefId>> = HashMap::new();
+
+        for id in 19..(NUM_STANDARD_CARDS as u16) {
+            let def = card_def(id);
+            if def.script != 0 {
+                scripted_count += 1;
+            }
+            match def.kind {
+                CardKind::Pokemon => match def.stage {
+                    Stage::Basic => {
+                        basics.push(id);
+                        basics_by_name.entry(def.name_id).or_default().push(id);
+                    }
+                    Stage::Stage1 => {
+                        stage1s.push(id);
+                        stage1_by_name.entry(def.name_id).or_default().push(id);
+                    }
+                    Stage::Stage2 => {
+                        stage2s.push(id);
+                    }
+                },
+                CardKind::Trainer => {
+                    trainers.push(id);
+                    if def.flags.contains(CardFlags::IS_FOSSIL_DOLL) {
+                        basics_by_name.entry(def.name_id).or_default().push(id);
+                    }
+                }
+                CardKind::Energy => {
+                    if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                        special_energies.push(id);
+                    }
+                }
+            }
+        }
+
+        // Build all legal 2-stage and 3-stage evolution lines
+        let mut lines_2: Vec<EvoLine> = Vec::new();
+        let mut lines_3: Vec<EvoLine> = Vec::new();
+        for &s1 in &stage1s {
+            let s1_def = card_def(s1);
+            if let Some(from_name) = s1_def.evolves_from {
+                if let Some(bs) = basics_by_name.get(&from_name) {
+                    for &b in bs {
+                        lines_2.push(EvoLine {
+                            basic: b,
+                            stage1: s1,
+                            stage2: None,
+                        });
+                    }
+                }
+            }
+        }
+        for &s2 in &stage2s {
+            let s2_def = card_def(s2);
+            if let Some(from_s1) = s2_def.evolves_from {
+                if let Some(s1_list) = stage1_by_name.get(&from_s1) {
+                    for &s1 in s1_list {
+                        if let Some(from_b) = card_def(s1).evolves_from {
+                            if let Some(b_list) = basics_by_name.get(&from_b) {
+                                for &b in b_list {
+                                    lines_3.push(EvoLine {
+                                        basic: b,
+                                        stage1: s1,
+                                        stage2: Some(s2),
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Self {
+            basics,
+            stage1s,
+            stage2s,
+            trainers,
+            special_energies,
+            scripted_count,
+            lines_2,
+            lines_3,
+        }
+    }
+
+    /// Build a random legal 60-card deck from the pool.
+    pub fn build_deck(&self, rng: &mut Rng) -> [CardDefId; DECK_SIZE] {
+        let basics = &self.basics;
+        let trainers = &self.trainers;
+        let special_energies = &self.special_energies;
+        let lines_2 = &self.lines_2;
+        let lines_3 = &self.lines_3;
+
+        let mut deck = Vec::with_capacity(DECK_SIZE);
+        let mut name_counts: HashMap<u16, u8> = HashMap::new();
+        let mut has_ace_spec = false;
+        let mut deck_energy_types: Vec<CardDefId> = Vec::new();
+
+        let mut try_push = |id: CardDefId, deck: &mut Vec<CardDefId>| -> bool {
+            let def = card_def(id);
+            if def.flags.contains(CardFlags::IS_ACE_SPEC) && has_ace_spec {
+                return false;
+            }
+            if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
+                let c = name_counts.entry(def.name_id).or_insert(0);
+                if *c >= 4 {
+                    return false;
+                }
+                *c += 1;
+            }
+            if def.flags.contains(CardFlags::IS_ACE_SPEC) {
+                has_ace_spec = true;
+            }
+            if def.kind == CardKind::Pokemon {
+                deck_energy_types.push(basic_energy_for_type(def.energy_type));
+            }
+            deck.push(id);
+            true
+        };
+
+        // 1) Guarantee at least 6 true Basic Pokémon first (fast mulligan-free setup)
+        for _ in 0..6 {
+            let b = basics[rng.gen_range(basics.len())];
+            try_push(b, &mut deck);
+        }
+
+        // 2) Add 2 three-stage evolution lines (2x Basic + 1x Stage1 + 2x Stage2)
+        if !lines_3.is_empty() {
+            for _ in 0..2 {
+                let line = &lines_3[rng.gen_range(lines_3.len())];
+                let _ = try_push(line.basic, &mut deck);
+                let _ = try_push(line.basic, &mut deck);
+                let _ = try_push(line.stage1, &mut deck);
+                if let Some(s2) = line.stage2 {
+                    let _ = try_push(s2, &mut deck);
+                    let _ = try_push(s2, &mut deck);
+                }
+            }
+            let _ = try_push(CARD_RARE_CANDY, &mut deck);
+            let _ = try_push(CARD_RARE_CANDY, &mut deck);
+        }
+
+        // 3) Add 2 two-stage evolution lines (2x Basic/Fossil + 2x Stage1)
+        if !lines_2.is_empty() {
+            for _ in 0..2 {
+                let line = &lines_2[rng.gen_range(lines_2.len())];
+                let _ = try_push(line.basic, &mut deck);
+                let _ = try_push(line.basic, &mut deck);
+                let _ = try_push(line.stage1, &mut deck);
+                let _ = try_push(line.stage1, &mut deck);
+            }
+        }
+
+        // 4) Add 4 Special Energies (exercises all 22 SV + Mega Special Energies)
+        if !special_energies.is_empty() {
+            for _ in 0..4 {
+                let se = special_energies[rng.gen_range(special_energies.len())];
+                let _ = try_push(se, &mut deck);
+            }
+        }
+
+        // 5) Fill up to 44 cards with random Trainers
+        let mut guard = 0;
+        while deck.len() < 44 && guard < 200 {
+            guard += 1;
+            let t = trainers[rng.gen_range(trainers.len())];
+            let _ = try_push(t, &mut deck);
+        }
+
+        // 6) Fill remaining 16 slots with Basic Energies (biased to deck's Pokémon types)
+        while deck.len() < DECK_SIZE {
+            let e = if !deck_energy_types.is_empty() && rng.gen_range(4) < 3 {
+                deck_energy_types[rng.gen_range(deck_energy_types.len())]
+            } else {
+                BASIC_ENERGIES[rng.gen_range(BASIC_ENERGIES.len())]
+            };
+            deck.push(e);
+        }
+
+        let mut arr = [CARD_FIRE_ENERGY; DECK_SIZE];
+        arr.copy_from_slice(&deck[..DECK_SIZE]);
+        arr
+    }
 }
 
 fn main() {
@@ -61,86 +273,15 @@ fn main() {
         .and_then(|s| s.parse().ok())
         .unwrap_or(10_000);
 
-    let mut basics = Vec::new();
-    let mut stage1s = Vec::new();
-    let mut stage2s = Vec::new();
-    let mut trainers = Vec::new();
-    let mut special_energies = Vec::new();
-    let mut scripted_count = 0usize;
-
-    let mut basics_by_name: HashMap<u16, Vec<CardDefId>> = HashMap::new();
-    let mut stage1_by_name: HashMap<u16, Vec<CardDefId>> = HashMap::new();
-
-    for id in 19..(NUM_STANDARD_CARDS as u16) {
-        let def = card_def(id);
-        if def.script != 0 {
-            scripted_count += 1;
-        }
-        match def.kind {
-            CardKind::Pokemon => match def.stage {
-                Stage::Basic => {
-                    basics.push(id);
-                    basics_by_name.entry(def.name_id).or_default().push(id);
-                }
-                Stage::Stage1 => {
-                    stage1s.push(id);
-                    stage1_by_name.entry(def.name_id).or_default().push(id);
-                }
-                Stage::Stage2 => {
-                    stage2s.push(id);
-                }
-            },
-            CardKind::Trainer => {
-                trainers.push(id);
-                if def.flags.contains(CardFlags::IS_FOSSIL_DOLL) {
-                    basics_by_name.entry(def.name_id).or_default().push(id);
-                }
-            }
-            CardKind::Energy => {
-                if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
-                    special_energies.push(id);
-                }
-            }
-        }
-    }
-
-    // Build all legal 2-stage and 3-stage evolution lines
-    let mut lines_2: Vec<EvoLine> = Vec::new();
-    let mut lines_3: Vec<EvoLine> = Vec::new();
-    for &s1 in &stage1s {
-        let s1_def = card_def(s1);
-        if let Some(from_name) = s1_def.evolves_from {
-            if let Some(bs) = basics_by_name.get(&from_name) {
-                for &b in bs {
-                    lines_2.push(EvoLine {
-                        basic: b,
-                        stage1: s1,
-                        stage2: None,
-                    });
-                }
-            }
-        }
-    }
-    for &s2 in &stage2s {
-        let s2_def = card_def(s2);
-        if let Some(from_s1) = s2_def.evolves_from {
-            if let Some(s1_list) = stage1_by_name.get(&from_s1) {
-                for &s1 in s1_list {
-                    if let Some(from_b) = card_def(s1).evolves_from {
-                        if let Some(b_list) = basics_by_name.get(&from_b) {
-                            for &b in b_list {
-                                lines_3.push(EvoLine {
-                                    basic: b,
-                                    stage1: s1,
-                                    stage2: Some(s2),
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    let pool = Pool::build();
+    let basics = &pool.basics;
+    let stage1s = &pool.stage1s;
+    let stage2s = &pool.stage2s;
+    let trainers = &pool.trainers;
+    let special_energies = &pool.special_energies;
+    let scripted_count = pool.scripted_count;
+    let lines_2 = &pool.lines_2;
+    let lines_3 = &pool.lines_3;
 
     println!(
         "Standard pool: {} total | {} scripted | {} Basics, {} Stage1, {} Stage2 | {} Trainers, {} SpecialE | {} 2-stage & {} 3-stage lines",
@@ -170,100 +311,8 @@ fn main() {
         let seed = 200_000 + g_idx as u64;
         let mut rng = Rng::from_seed(seed);
 
-        let build_deck = |rng: &mut Rng| -> [CardDefId; DECK_SIZE] {
-            let mut deck = Vec::with_capacity(DECK_SIZE);
-            let mut name_counts: HashMap<u16, u8> = HashMap::new();
-            let mut has_ace_spec = false;
-            let mut deck_energy_types: Vec<CardDefId> = Vec::new();
-
-            let mut try_push = |id: CardDefId, deck: &mut Vec<CardDefId>| -> bool {
-                let def = card_def(id);
-                if def.flags.contains(CardFlags::IS_ACE_SPEC) && has_ace_spec {
-                    return false;
-                }
-                if !def.flags.contains(CardFlags::IS_BASIC_ENERGY) {
-                    let c = name_counts.entry(def.name_id).or_insert(0);
-                    if *c >= 4 {
-                        return false;
-                    }
-                    *c += 1;
-                }
-                if def.flags.contains(CardFlags::IS_ACE_SPEC) {
-                    has_ace_spec = true;
-                }
-                if def.kind == CardKind::Pokemon {
-                    deck_energy_types.push(basic_energy_for_type(def.energy_type));
-                }
-                deck.push(id);
-                true
-            };
-
-            // 1) Guarantee at least 6 true Basic Pokémon first (fast mulligan-free setup)
-            for _ in 0..6 {
-                let b = basics[rng.gen_range(basics.len())];
-                try_push(b, &mut deck);
-            }
-
-            // 2) Add 2 three-stage evolution lines (2x Basic + 1x Stage1 + 2x Stage2)
-            if !lines_3.is_empty() {
-                for _ in 0..2 {
-                    let line = &lines_3[rng.gen_range(lines_3.len())];
-                    let _ = try_push(line.basic, &mut deck);
-                    let _ = try_push(line.basic, &mut deck);
-                    let _ = try_push(line.stage1, &mut deck);
-                    if let Some(s2) = line.stage2 {
-                        let _ = try_push(s2, &mut deck);
-                        let _ = try_push(s2, &mut deck);
-                    }
-                }
-                let _ = try_push(CARD_RARE_CANDY, &mut deck);
-                let _ = try_push(CARD_RARE_CANDY, &mut deck);
-            }
-
-            // 3) Add 2 two-stage evolution lines (2x Basic/Fossil + 2x Stage1)
-            if !lines_2.is_empty() {
-                for _ in 0..2 {
-                    let line = &lines_2[rng.gen_range(lines_2.len())];
-                    let _ = try_push(line.basic, &mut deck);
-                    let _ = try_push(line.basic, &mut deck);
-                    let _ = try_push(line.stage1, &mut deck);
-                    let _ = try_push(line.stage1, &mut deck);
-                }
-            }
-
-            // 4) Add 4 Special Energies (exercises all 22 SV + Mega Special Energies)
-            if !special_energies.is_empty() {
-                for _ in 0..4 {
-                    let se = special_energies[rng.gen_range(special_energies.len())];
-                    let _ = try_push(se, &mut deck);
-                }
-            }
-
-            // 5) Fill up to 44 cards with random Trainers
-            let mut guard = 0;
-            while deck.len() < 44 && guard < 200 {
-                guard += 1;
-                let t = trainers[rng.gen_range(trainers.len())];
-                let _ = try_push(t, &mut deck);
-            }
-
-            // 6) Fill remaining 16 slots with Basic Energies (biased to deck's Pokémon types)
-            while deck.len() < DECK_SIZE {
-                let e = if !deck_energy_types.is_empty() && rng.gen_range(4) < 3 {
-                    deck_energy_types[rng.gen_range(deck_energy_types.len())]
-                } else {
-                    BASIC_ENERGIES[rng.gen_range(BASIC_ENERGIES.len())]
-                };
-                deck.push(e);
-            }
-
-            let mut arr = [CARD_FIRE_ENERGY; DECK_SIZE];
-            arr.copy_from_slice(&deck[..DECK_SIZE]);
-            arr
-        };
-
-        let d0 = build_deck(&mut rng);
-        let d1 = build_deck(&mut rng);
+        let d0 = pool.build_deck(&mut rng);
+        let d1 = pool.build_deck(&mut rng);
         for &id in d0.iter().chain(d1.iter()) {
             unique_defs_seen.insert(id);
         }
