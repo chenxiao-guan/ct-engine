@@ -640,29 +640,6 @@ fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16)
     ct_core::effect::heal_slot(state, owner, slot, amount)
 }
 
-/// Heal `amount` from the most-damaged Pokémon in play (Active first on ties).
-fn heal_most_damaged(state: &mut GameState, owner: PlayerId, amount: u16) -> bool {
-    let mut best: Option<usize> = None;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, owner, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = Some(s);
-        }
-        s += 1;
-    }
-    match best {
-        Some(idx) => {
-            let sref = SlotRef::from_index(idx).unwrap();
-            heal_slot(state, owner, sref, amount);
-            true
-        }
-        None => false,
-    }
-}
-
 fn heal_all_in_play(state: &mut GameState, owner: PlayerId, amount: u16) {
     let mut s = 0usize;
     while s < MAX_SLOTS {
@@ -1365,7 +1342,7 @@ pub fn use_ability(
     match def_id {
         VENUSAUR_EX_MEW_3 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
-            heal_most_damaged(state, player, 60);
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 60);
         }
         DODRIO_MEW_85 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
@@ -2637,9 +2614,7 @@ pub fn execute_attack(
             true
         }
         (TROPIUS_SVI_7, 0) => {
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                heal_slot(state, attacker, sref, 60);
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 60);
             true
         }
         (VIVILLON_SVI_10, 0) => {
@@ -2666,7 +2641,7 @@ pub fn execute_attack(
             true
         }
         (SMOLIV_SVI_21, 0) => {
-            heal_most_damaged(state, attacker, 30);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         (TOEDSCRUEL_SVI_26, 0) => {
@@ -3562,7 +3537,7 @@ pub fn execute_attack(
             true
         }
         (NACLI_PAL_121, 0) => {
-            heal_most_damaged(state, attacker, 20);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 20);
             true
         }
         (GLIMMORA_PAL_126, 0) => {
@@ -3799,9 +3774,7 @@ pub fn execute_attack(
             true
         }
         (COMBEE_OBF_8, 0) => {
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                heal_slot(state, attacker, sref, 20);
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 20);
             true
         }
         (FOONGUS_OBF_9, 0) => {
@@ -4137,7 +4110,7 @@ pub fn execute_attack(
             true
         }
         (VESPIQUEN_EX_OBF_96, 0) => {
-            heal_most_damaged(state, attacker, 60);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 60);
             true
         }
         (VESPIQUEN_EX_OBF_96, 1) => {
@@ -4705,9 +4678,7 @@ pub fn execute_attack(
             true
         }
         (MANTYKE_PAR_39, 0) => {
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                heal_slot(state, attacker, sref, 120);
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 120);
             true
         }
         (PALKIA_PAR_40, 0) => {

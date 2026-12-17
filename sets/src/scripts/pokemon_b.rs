@@ -2028,13 +2028,7 @@ pub fn execute_attack(
         }
         // 922 Swablu — heal 30 from 1 own Pokémon
         (922, 1) => {
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                if get_slot(state, attacker, sref).damage > 0 {
-                    heal_slot(state, attacker, sref, 30);
-                    break;
-                }
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         // 926 Bombirdier ex — Fast Carrier (turn 1 search up to 3 Basic to bench) & Shadowy Wind
@@ -3681,13 +3675,7 @@ pub fn execute_attack(
         }
         // 1242 Flabébé — heal 30 from 1 own Pokémon
         (1242, 0) => {
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                if get_slot(state, attacker, sref).damage > 0 {
-                    heal_slot(state, attacker, sref, 30);
-                    break;
-                }
-            }
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         // 1243 Floette — search up to 3 Basic Energy to hand

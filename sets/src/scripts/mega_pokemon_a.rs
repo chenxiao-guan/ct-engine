@@ -1009,25 +1009,6 @@ fn heal_all_own(state: &mut GameState, p: PlayerId, amt: u16) {
     }
 }
 
-fn heal_most_damaged(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, p, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = s;
-        }
-        s += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    heal_slot(state, p, SlotRef::from_index(best).unwrap(), amt);
-    true
-}
-
 /// Heal the first Benched Pokémon of the given type.
 fn heal_bench_typed(state: &mut GameState, p: PlayerId, et: EnergyType, amt: u16) -> bool {
     let mut b = 0u8;
@@ -2221,11 +2202,9 @@ pub fn use_ability(
             if !ability_available(state, player, slot) {
                 return false;
             }
-            let ok = heal_most_damaged(state, player, 30);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 30);
+            true
         }
         LUNATONE => {
             if !ability_available(state, player, slot)
@@ -2278,11 +2257,9 @@ pub fn use_ability(
             {
                 return false;
             }
-            let ok = heal_most_damaged(state, player, 60);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 60);
+            true
         }
         ORICORIO_EX => {
             if !in_play_mega_ex_of_type(state, player, EnergyType::Fire) {
@@ -3006,7 +2983,7 @@ pub fn execute_attack(
             let a = state.rng.flip_coin();
             let b = state.rng.flip_coin();
             if a && b {
-                heal_most_damaged(state, attacker, u16::MAX);
+                primitives::heal_choice(state, attacker, SlotFilter::HasDamage, u16::MAX);
             }
             true
         }
@@ -4028,7 +4005,7 @@ pub fn execute_attack(
             true
         }
         (SPRITZEE, 0) => {
-            heal_most_damaged(state, attacker, 30);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         (HIPPOPOTAS, 0) => {

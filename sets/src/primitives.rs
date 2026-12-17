@@ -4,8 +4,32 @@
 //! Inspired by `twinleafgg/ptcg-server/src/game/store/prefabs/`.
 
 use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose};
+use ct_core::effect::matches_slot_filter;
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
-use ct_core::types::{CardDefId, PlayerId, opponent};
+use ct_core::types::{CardDefId, MAX_SLOTS, PlayerId, SlotRef, opponent};
+
+/// Push a `ChooseOwnSlot` heal prompt if at least one slot matches `filter`.
+/// Returns `true` when the prompt was pushed, so callers can keep their
+/// "did this effect do anything" branching correct.
+#[inline]
+pub fn heal_choice(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: SlotFilter,
+    amount: u16,
+) -> bool {
+    let any = (0..MAX_SLOTS).any(|s| {
+        matches_slot_filter(state, player, SlotRef::from_index(s).unwrap(), filter)
+    });
+    if any {
+        state.pending.push(PendingStep::ChooseOwnSlot {
+            player,
+            filter,
+            purpose: SlotPurpose::Heal { amount },
+        });
+    }
+    any
+}
 
 /// Primitive 1: Search `player`'s deck for up to `count` cards matching `filter`, put in hand, shuffle.
 #[inline]

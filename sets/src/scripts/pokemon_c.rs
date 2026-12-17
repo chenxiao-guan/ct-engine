@@ -1824,27 +1824,6 @@ fn heal_own_bench(state: &mut GameState, p: PlayerId, amt: u16) {
     }
 }
 
-/// Heal `amt` from the most damaged own Pokémon (used for "heal from 1 of your Pokémon").
-fn heal_most_damaged(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, p, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = s;
-        }
-        s += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    let sref = SlotRef::from_index(best).unwrap();
-    heal_slot(state, p, sref, amt);
-    true
-}
-
 // ---------------------------------------------------------------------------
 // Status conditions / modifiers
 // ---------------------------------------------------------------------------
@@ -3556,11 +3535,9 @@ pub fn use_ability(
             true
         }
         ALCREMIE_EX_JTG => {
-            let ok = heal_most_damaged(state, player, 30);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = state.turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 30);
+            true
         }
         MAMOSWINE_EX_JTG => {
             get_slot_mut(state, player, slot).ability_used_turn = state.turn;
@@ -4729,7 +4706,7 @@ pub fn execute_attack(
             true
         }
         (APPLIN_SSP, 0) => {
-            heal_most_damaged(state, attacker, 30);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         (APPLETUN_SSP, 0) => {
@@ -5253,7 +5230,7 @@ pub fn execute_attack(
             true
         }
         (DOLLIV_DRI, 0) => {
-            heal_most_damaged(state, attacker, 40);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 40);
             true
         }
         (ARBOLIVA_EX_DRI, 0) => {

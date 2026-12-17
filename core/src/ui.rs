@@ -21,7 +21,7 @@ use crate::action::{Action, N_ACTIONS};
 use crate::cards::card_def;
 use crate::effect::get_slot;
 use crate::obs::ObserverView;
-use crate::pending::PendingStep;
+use crate::pending::{PendingStep, SlotPurpose};
 use crate::state::{GamePhase, GameState};
 use crate::types::{CardDefId, CardKind, PlayerId, SlotRef, opponent};
 
@@ -405,6 +405,10 @@ impl UiAction {
                     Some(PendingStep::ChooseOpponentDiscardTarget { .. }) => {
                         format!("Discard attached card from {name}")
                     }
+                    Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::Heal { .. },
+                        ..
+                    }) => format!("Heal {name}"),
                     Some(PendingStep::DiscardBasicEnergyFromPlay { .. }) => {
                         format!("Discard energy from {name}")
                     }

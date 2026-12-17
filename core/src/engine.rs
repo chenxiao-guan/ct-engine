@@ -2,8 +2,9 @@ use crate::action::{Action, MAX_ENERGY_SELECT, MAX_MULLIGAN_DRAW_SELECT, N_ACTIO
 use crate::cards::{AttackDef, AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
     apply_weakness_resistance, can_pay_attack_cost, can_play_trainer,
-    first_occupied_bench, get_slot, get_slot_mut, has_outgoing_attack_bonus, is_slot_cannot_attack,
-    is_slot_cannot_retreat, matches_card_filter, matches_slot_filter, query_ability_locked,
+    first_occupied_bench, get_slot, get_slot_mut, has_outgoing_attack_bonus, heal_slot,
+    is_slot_cannot_attack, is_slot_cannot_retreat, matches_card_filter, matches_slot_filter,
+    query_ability_locked,
     query_bench_limit, query_max_hp, query_provided_energy_ext,
     query_retreat_cost, resolve_put_damage_hooks,
 };
@@ -2362,6 +2363,9 @@ impl GameState {
                             player,
                             remaining: rem,
                         });
+                    }
+                    SlotPurpose::Heal { amount } => {
+                        heal_slot(self, player, sref, amount);
                     }
                 }
                 Ok(())

@@ -104,6 +104,10 @@ pub enum SlotFilter {
     Any,
     BenchOnly,
     HasDamage,
+    /// A Benched Pokémon with at least one damage counter.
+    BenchHasDamage,
+    /// A damaged Pokémon whose remaining HP is at most the given value.
+    DamagedRemainingHpAtMost(u16),
     IsType(EnergyType),
     HasFlag(CardFlags),
     HasBasicEnergy,
@@ -116,6 +120,8 @@ pub enum SlotPurpose {
     AttachFromStepCtx { damage_counters_after: u8 },
     RareCandySelectBasic,
     MoveDamageSource,
+    /// Heal up to `amount` damage from the selected slot (u16::MAX = all).
+    Heal { amount: u16 },
 }
 
 /// Which modal choice a `ChooseOption` step asks about.

@@ -1485,27 +1485,6 @@ fn heal_all_both(state: &mut GameState, amt: u16) {
     heal_all_own(state, 1, amt);
 }
 
-/// Heal the most damaged own Pokémon by `amt` (deterministic choice for "1 of your Pokémon").
-fn heal_most_damaged(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, p, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = s;
-        }
-        s += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    let sref = SlotRef::from_index(best).unwrap();
-    heal_slot(state, p, sref, amt);
-    true
-}
-
 /// Heal the most damaged own Benched Pokémon to full HP.
 fn heal_bench_most_full(state: &mut GameState, p: PlayerId) -> bool {
     let mut best = usize::MAX;
@@ -2353,26 +2332,6 @@ fn take_deck_by_def(state: &mut GameState, p: PlayerId, id: CardDefId, n: u8) ->
     taken
 }
 
-/// Heal the most damaged own Benched Pokémon by `amt`.
-fn heal_bench_most_amt(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut b = 0usize;
-    while b < MAX_BENCH {
-        let slot = get_slot(state, p, SlotRef::Bench(b as u8));
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = b;
-        }
-        b += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    heal_slot(state, p, SlotRef::Bench(best as u8), amt);
-    true
-}
-
 /// Discard the top three cards of the deck, then put one of them into hand.
 fn mill_three_keep_one(state: &mut GameState, p: PlayerId) -> bool {
     let mut kept = None;
@@ -2980,11 +2939,9 @@ pub fn use_ability(
             ok
         }
         NIDORINA_30TH_88 => {
-            let ok = heal_most_damaged(state, player, 30);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 30);
+            true
         }
         SOLGALEO_30TH_105 => {
             if !matches!(slot, SlotRef::Bench(_)) {
@@ -4202,7 +4159,7 @@ pub fn execute_attack(
             true
         }
         (COMFEY_30TH_77, 0) => {
-            heal_bench_most_amt(state, attacker, 80);
+            primitives::heal_choice(state, attacker, SlotFilter::BenchHasDamage, 80);
             true
         }
         (LUNALA_30TH_80, 0) => {

@@ -15,7 +15,9 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, matches_slot_filter, query_max_hp};
-use ct_core::pending::{CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardInstId, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId,
@@ -1199,17 +1201,19 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             }
             true
         }
-        CARD_POTION | CARD_POKE_VITAL_A | CARD_SUPER_POTION => {
-            let amount = match def_id {
-                CARD_POTION => 30,
-                CARD_POKE_VITAL_A => 150,
-                _ => 60,
-            };
+        CARD_POTION | CARD_POKE_VITAL_A => {
+            let amount = if def_id == CARD_POTION { 30 } else { 150 };
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::HasDamage,
+                purpose: SlotPurpose::Heal { amount },
+            });
+            true
+        }
+        CARD_SUPER_POTION => {
             if let Some(sref) = most_damaged_slot(state, player) {
-                heal_slot(state, player, sref, amount);
-                if def_id == CARD_SUPER_POTION
-                    && !get_slot(state, player, sref).energies.is_empty()
-                {
+                heal_slot(state, player, sref, 60);
+                if !get_slot(state, player, sref).energies.is_empty() {
                     if let Some(card) = get_slot_mut(state, player, sref).energies.remove_at(0) {
                         state.players[player as usize].discard.push(card);
                     }
@@ -1656,9 +1660,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_FIGHTING_AU_LAIT => {
-            if let Some(sref) = most_damaged_slot(state, player) {
-                heal_slot(state, player, sref, 60);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::HasDamage,
+                purpose: SlotPurpose::Heal { amount: 60 },
+            });
             true
         }
         CARD_SAGUARO => {
@@ -1793,9 +1799,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_BIANCAS_DEVOTION => {
-            if let Some(sref) = bianca_target(state, player) {
-                get_slot_mut(state, player, sref).damage = 0;
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::DamagedRemainingHpAtMost(30),
+                purpose: SlotPurpose::Heal { amount: u16::MAX },
+            });
             true
         }
         CARD_ERI => {
