@@ -12,6 +12,7 @@ use ct_core::effect::{
 };
 use ct_core::pending::{
     AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+    SlotPurpose,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
@@ -3626,8 +3627,12 @@ pub fn execute_attack(
         // 1239 Girafarig — 30 + 10 to 1 own bench
         (1239, 0) => {
             state.deal_active_damage(attacker, 30);
-            if let Some(b) = first_occupied_bench(state, attacker) {
-                snipe_slot_put_damage(state, attacker, attacker, SlotRef::Bench(b), 10);
+            if first_occupied_bench(state, attacker).is_some() {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::DamageOwnBench { amount: 10 },
+                });
             }
             true
         }

@@ -2948,6 +2948,12 @@ impl GameState {
                             }
                         }
                     }
+                    SlotPurpose::DamageOwnBench { amount } => {
+                        let slot = get_slot_mut(self, player, sref);
+                        if !slot.is_empty() {
+                            slot.damage = slot.damage.saturating_add(amount);
+                        }
+                    }
                 }
                 Ok(())
             }

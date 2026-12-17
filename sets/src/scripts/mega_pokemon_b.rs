@@ -18,7 +18,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, has_outgoing_attack_bonus, matches_card_filter,
     query_max_hp as core_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT,
@@ -1360,18 +1362,6 @@ fn counters_active_to_remaining(state: &mut GameState, attacker: PlayerId, leave
         if get_slot(state, opp, SlotRef::Active).damage < want {
             add_damage(state, opp, SlotRef::Active, want - get_slot(state, opp, SlotRef::Active).damage);
         }
-    }
-}
-
-fn damage_own_bench_first(state: &mut GameState, p: PlayerId, dmg: u16) {
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        let s = get_slot_mut(state, p, SlotRef::Bench(b));
-        if !s.is_empty() {
-            s.damage = s.damage.saturating_add(dmg);
-            return;
-        }
-        b += 1;
     }
 }
 
@@ -3432,7 +3422,12 @@ pub fn execute_attack(
         }
         (CRANIDOS_PBL_44, 0) => {
             hit(state, attacker, 70);
-            switch_opp_active_direct(state, attacker);
+            if first_bench_idx(state, defender).is_some() {
+                state.pending.push(PendingStep::GustSwitch {
+                    chooser: defender,
+                    target_player: defender,
+                });
+            }
             true
         }
         (RAMPARDOS_EX_PBL_45, 0) => {
@@ -3494,7 +3489,13 @@ pub fn execute_attack(
         }
         (ZARUDE_PBL_56, 0) => {
             hit(state, attacker, 30);
-            damage_own_bench_first(state, attacker, 30);
+            if bench_n(state, attacker) > 0 {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::DamageOwnBench { amount: 30 },
+                });
+            }
             true
         }
         (ZARUDE_PBL_56, 1) => {
@@ -3634,7 +3635,12 @@ pub fn execute_attack(
             true
         }
         (GROWLITHE_DLR_18, 0) => {
-            switch_opp_active_direct(state, attacker);
+            if first_bench_idx(state, defender).is_some() {
+                state.pending.push(PendingStep::GustSwitch {
+                    chooser: defender,
+                    target_player: defender,
+                });
+            }
             true
         }
         (ARCANINE_DLR_19, 0) => {
@@ -3833,8 +3839,16 @@ pub fn execute_attack(
             true
         }
         (DRUDDIGON_DLR_72, 0) => {
-            if switch_opp_active_direct(state, attacker) {
-                add_damage(state, defender, SlotRef::Active, 40);
+            if first_bench_idx(state, defender).is_some() {
+                state.pending.push(PendingStep::DealAccumulatedDamage {
+                    attacker,
+                    base: 40,
+                    per_count: 0,
+                });
+                state.pending.push(PendingStep::GustSwitch {
+                    chooser: attacker,
+                    target_player: defender,
+                });
             }
             true
         }

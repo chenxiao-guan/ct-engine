@@ -137,6 +137,9 @@ pub enum SlotPurpose {
     /// Switch the Active with the selected Benched Pokémon, then move any amount
     /// (or exactly one) Energy from the old Active to the new Active.
     SwitchSelfThenMoveEnergy { move_all: bool },
+    /// Deal `amount` damage to the selected own Benched Pokémon (attack text:
+    /// "also does X damage to 1 of your Benched Pokémon").
+    DamageOwnBench { amount: u16 },
 }
 
 /// Where a selected attached card is moved by `ChooseAttachedCard`.

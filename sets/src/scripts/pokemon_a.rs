@@ -20,7 +20,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_query_max_hp,
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, DiscardDest, PendingStep, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, DiscardDest, PendingStep, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage,
@@ -4262,8 +4264,12 @@ pub fn execute_attack(
         }
         (PUPITAR_OBF_106, 1) => {
             state.deal_active_damage(attacker, base);
-            if let Some(b) = bench_first_occupied(state, attacker) {
-                add_damage(state, attacker, SlotRef::Bench(b), 20);
+            if bench_first_occupied(state, attacker).is_some() {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::DamageOwnBench { amount: 20 },
+                });
             }
             true
         }

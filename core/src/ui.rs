@@ -506,6 +506,10 @@ impl UiAction {
                         purpose: SlotPurpose::SwitchSelfThenMoveEnergy { .. },
                         ..
                     }) => format!("Switch to {name}"),
+                    Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::DamageOwnBench { .. },
+                        ..
+                    }) => format!("Damage {name}"),
                     Some(PendingStep::DiscardBasicEnergyFromPlay { .. }) => {
                         format!("Discard energy from {name}")
                     }
