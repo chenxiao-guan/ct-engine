@@ -3290,9 +3290,10 @@ pub fn execute_attack(
         }
         (WO_CHIEN_EX_PAL_27, 0) => {
             let taken = (6usize).saturating_sub(state.players[defender as usize].prizes_left());
-            let counters = (6 * taken).min(60) as u8;
-            if counters > 0 {
-                primitives::place_damage_counters(state, attacker, defender, counters, true);
+            if (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b].is_empty())
+            {
+                primitives::snipe_bench_target(state, attacker, (60 * taken) as u16);
             }
             true
         }

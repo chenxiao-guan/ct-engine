@@ -3252,6 +3252,7 @@ impl GameState {
                     target_player,
                     damage,
                     bench_only,
+                    per_damage_counter,
                 },
                 Action::SelectSlot(s_idx),
             ) => {
@@ -3260,6 +3261,10 @@ impl GameState {
                 if bench_only && sref == SlotRef::Active {
                     return Err("snipe target must be on the Bench");
                 }
+                let damage = damage.saturating_add(
+                    (get_slot(self, target_player, sref).damage / 10)
+                        .saturating_mul(per_damage_counter),
+                );
                 if let Some(final_dmg) =
                     resolve_put_damage_hooks(self, attacker, target_player, sref, damage, true)
                 {
@@ -3977,6 +3982,7 @@ impl GameState {
                         target_player: defender,
                         damage: dmg,
                         bench_only: true,
+                        per_damage_counter: 0,
                     });
                 }
             }

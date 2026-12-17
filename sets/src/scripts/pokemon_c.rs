@@ -2730,24 +2730,6 @@ fn damage_own_bench_all(state: &mut GameState, p: PlayerId, dmg: u16) {
 }
 
 /// Deal `20 * counters` to the opponent Bench slot holding the most damage counters.
-fn damage_bench_by_its_counters(state: &mut GameState, attacker: PlayerId, per_counter: u16) {
-    let opp = opponent(attacker);
-    let mut best = 0u8;
-    let mut best_dmg = 0u16;
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        let d = get_slot(state, opp, SlotRef::Bench(b)).damage;
-        if d > best_dmg {
-            best_dmg = d;
-            best = b;
-        }
-        b += 1;
-    }
-    if best_dmg > 0 {
-        damage_bench_slot(state, attacker, best, per_counter * (best_dmg / 10));
-    }
-}
-
 /// Deal `dmg` to each Benched Pokémon (both players) that already has damage counters.
 fn damage_damaged_bench_both(state: &mut GameState, attacker: PlayerId, dmg: u16) {
     for owner in 0..2u8 {
@@ -5580,7 +5562,11 @@ pub fn execute_attack(
             true
         }
         (TEAM_ROCKETS_SNEASEL_DRI, 1) => {
-            damage_bench_by_its_counters(state, attacker, 20);
+            if (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b as usize].is_empty())
+            {
+                primitives::snipe_bench_per_counter(state, attacker, 20);
+            }
             true
         }
         (CYNTHIAS_SPIRITOMB_DRI, 0) => {

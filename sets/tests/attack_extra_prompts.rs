@@ -73,8 +73,12 @@ fn snipe_bench_damage_prompts_and_restricts_target_to_bench() {
             target_player,
             damage,
             bench_only,
+            per_damage_counter,
         }) => {
-            assert_eq!((attacker, target_player, damage, bench_only), (0, 1, 30, true));
+            assert_eq!(
+                (attacker, target_player, damage, bench_only, per_damage_counter),
+                (0, 1, 30, true, 0)
+            );
         }
         other => panic!("expected bench-only snipe prompt, got {other:?}"),
     }

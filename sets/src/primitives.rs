@@ -584,6 +584,7 @@ pub fn snipe_any_target(state: &mut GameState, attacker: PlayerId, damage: u16) 
         target_player: opponent(attacker),
         damage,
         bench_only: false,
+        per_damage_counter: 0,
     });
 }
 
@@ -596,5 +597,19 @@ pub fn snipe_bench_target(state: &mut GameState, attacker: PlayerId, damage: u16
         target_player: opponent(attacker),
         damage,
         bench_only: true,
+        per_damage_counter: 0,
+    });
+}
+
+/// Interactive bench-only snipe whose damage is `per_counter` for each damage
+/// counter already on the chosen Benched Pokémon.
+#[inline]
+pub fn snipe_bench_per_counter(state: &mut GameState, attacker: PlayerId, per_counter: u16) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage: 0,
+        bench_only: true,
+        per_damage_counter: per_counter,
     });
 }

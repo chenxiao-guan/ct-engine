@@ -341,6 +341,9 @@ pub enum PendingStep {
         /// Benched Pokémon") instead of any of their Pokémon.
         #[serde(default)]
         bench_only: bool,
+        /// Additional damage per damage counter already on the chosen target.
+        #[serde(default)]
+        per_damage_counter: u16,
     },
     /// Player must discard `remaining` attached energies from Active to pay retreat cost,
     /// then swap Active with `bench_idx`.

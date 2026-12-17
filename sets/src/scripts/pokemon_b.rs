@@ -4135,16 +4135,8 @@ pub fn execute_attack(
                     cnt += 1;
                 }
             }
-            if cnt > 0 {
-                if let Some(b) = first_occupied_bench(state, defender) {
-                    snipe_slot_put_damage(
-                        state,
-                        attacker,
-                        defender,
-                        SlotRef::Bench(b),
-                        cnt.saturating_mul(10),
-                    );
-                }
+            if first_occupied_bench(state, defender).is_some() {
+                primitives::snipe_bench_target(state, attacker, cnt.saturating_mul(10));
             }
             true
         }
