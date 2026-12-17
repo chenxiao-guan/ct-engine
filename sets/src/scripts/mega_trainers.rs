@@ -1228,11 +1228,15 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_CANARI => {
-            // Cost: discard another card from hand (auto-pick).
-            if let Some(c) = state.players[player as usize].hand.pop() {
-                state.players[player as usize].discard.push(c);
-            }
-            search_deck_to_hand_manual(state, player, is_lightning_pokemon, 4);
+            // Cost: discard another card from hand (player choice, then search).
+            primitives::discard_hand_then_search_deck(
+                state,
+                player,
+                1,
+                CardFilter::PokemonOfType(EnergyType::Lightning),
+                4,
+                true,
+            );
             true
         }
         CARD_POKE_PAD => {

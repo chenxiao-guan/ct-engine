@@ -4127,6 +4127,13 @@ pub fn execute_attack(
         }
         (KLEFKI, 0) => {
             hit(state, attacker, 30);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
             true
         }
         (RATICATE, 0) => {

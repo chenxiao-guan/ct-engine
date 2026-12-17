@@ -110,6 +110,7 @@ Documentation:
 - [`docs/UI_PROTOCOL.md`](docs/UI_PROTOCOL.md) — `ct-ui/1` protocol, Python API, and the ownership boundary with `ct-arena`.
 - [`docs/CT_BENCH.md`](docs/CT_BENCH.md) — replay / scenario / scoring protocol and external-agent integration.
 - [`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md) — card generation, rotation profiles, overlays, tournament snapshots, and contribution gates.
+- [`docs/CARD_VERIFICATION.md`](docs/CARD_VERIFICATION.md) — semantic contract audits, activation coverage, scenario matrix, and differential testing.
 - [`docs/RELEASE.md`](docs/RELEASE.md) — build, version source, fixtures, and tag release flow.
 
 ---
@@ -140,6 +141,14 @@ node tools/gen_carddb/rotation_drill.mjs
 # CT-Bench golden endgame suite / replay verification
 cargo run --release --example ctbench -- run bench/cases
 cargo run --release --example ctbench -- score bench/cases/dragapult-midgame.json
+
+# Text-derived semantic contracts (trainer draw/discard, attack status/damage/lock)
+make contracts
+cargo test --release --test prompt_contract --test trainer_contract --test attack_contract
+
+# Per-card edge-board matrix + script-activation coverage
+cargo test --release -p ct-sets --features coverage --test scenario_matrix -- --nocapture
+cargo run --release -p ct-sets --features coverage --example card_activation -- 1000
 ```
 
 ### Python bindings and `BatchEnv`

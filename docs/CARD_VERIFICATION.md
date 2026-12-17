@@ -1,0 +1,119 @@
+# 卡牌语义验证体系
+
+`implemented == 100%` 只回答“这张卡有没有代码”，不回答“代码是否符合卡面”。本文件描述
+引擎用来独立判定语义正确性的几层 oracle（判定器），以及把一次人工发现的 bug 变成
+全池扫描规则的流程。
+
+## 1. 为什么要语义门禁
+
+现有门禁覆盖的是不同性质的问题：
+
+| 门禁 | 能抓到 | 抓不到 |
+| :--- | :--- | :--- |
+| `fuzz_all_pool`（10 万局） | panic、死锁、合法动作不完整、120 张牌守恒、状态不变量 | 效果是否与卡面一致 |
+| `ct-bench` 黄金局面 | 特定终局分数回归 | 绝大多数单卡/交互语义 |
+| twinleaf 逐卡对拍 | 固定盘面下的单卡效果差异 | 多卡交互、边界盘面 |
+| `meta_report` | 是否有脚本 | 脚本是否正确 |
+
+因此“最基本的 bug”通常落在最后一行：语义没有被任何自动 oracle 断言。下面的层次就是
+用来补这个空洞的。
+
+## 2. 已落地的自动 oracle
+
+### 2.1 文本契约审计（generated）
+
+思路与 `sets/tests/prompt_contract.rs` 相同：从卡库文本推导出“这类卡必须表现成什么”，
+自动跑全池，用显式债务表管理尚未修复的例外。新增卡进入名单、出现新的不一致或债务
+过期都会让测试失败。
+
+| 文件 | 名单来源 | 断言 | 当前规模 |
+| :--- | :--- | :--- | :--- |
+| `sets/tests/prompt_contract.rs` | `gen_prompt_contract.mjs` | 牌库检索/看顶必须产生玩家选择 | 既有 |
+| `sets/tests/trainer_contract.rs` | `gen_trainer_contract.mjs` | 手牌弃牌子句必须让玩家选；固定抽牌数量必须一致 | 9 张弃牌 + 13 张抽牌 |
+| `sets/tests/attack_contract.rs` | `gen_attack_contract.mjs` | 状态异常施加到正确一方；无伤害修正的招式伤害等于印刷值；封锁招式必须弹出选择 | 61 个状态招式 + 228 个固定伤害招式 + 5 个攻击封锁招式 |
+
+生成器只读 `tools/gen_carddb/manifest.json`，输出确定性 Rust 模块：
+
+```bash
+make contracts          # 重新生成全部名单/报告
+node tools/gen_carddb/gen_trainer_contract.mjs --check
+node tools/gen_carddb/gen_attack_contract.mjs --check
+node tools/gen_carddb/card_text_clusters.mjs --check
+```
+
+审计规则有意保守：文本条件无法无歧义断言时，宁可不收入名单；确实存在但暂时无法
+修复的缺陷进入 `HAND_DISCARD_DEBT` / `BASE_DAMAGE_DEBT` 这类债务表，并写明原因。
+修复后必须删除对应条目，否则测试会报“债务过期”。
+
+### 2.2 场景矩阵与脚本激活覆盖
+
+- `sets/tests/scenario_matrix.rs`：对全部 2,158 张脚本卡在多个边界盘面（目标为空/
+  满后备区/牌库很短/主动区已受伤等）上尝试自然动作并解析提示，逐步检查状态不变量。
+  当前：2,038 张动作卡、25,496 个场景/合法动作/不变量检查全部通过；其余 120 张为
+  被动型脚本（Tool / 特殊能量 / 化石 / 被动竞技场），由显式台账列出并验证仍可上场。
+- `sets/examples/card_activation.rs`：跑确定性全卡池随机对局并统计六个脚本入口
+  （trainer / ability / stadium / evolve / bench / attack）的实际调用。当前 1,000 局
+  覆盖 1,062 / 2,158 张（49.2%）；CI 以 45% 为下限防止回退。这个数字衡量的是随机
+  对局能触达多少脚本，不是正确率。
+- 计数器在 `coverage` Cargo feature 下启用，默认构建为零开销空操作。
+
+```bash
+make matrix
+cargo run --release -p ct-sets --features coverage --example card_activation -- 1000
+```
+
+### 2.3 差分对拍
+
+- 单卡：`tools/diff_twinleaf/card_oracle.ts --check`，对照 `baseline.json`。
+- 整局：`tools/diff_twinleaf/diff_test.ts 500`，同一 seed/卡组/动作驱动两个引擎，
+  每回合比对状态；任何分歧直接失败。该门禁已在 nightly `oracle` workflow 中运行。
+
+单卡基线里的已知 mismatch 仍是技术债：它让“参考引擎不一致”长期存在，但至少新
+增分歧会被拦截。下一步应逐条定性（ct 错 / 参考错 / 规则模糊）并把基线清零。
+
+### 2.4 文本模板统计
+
+`tools/gen_carddb/card_text_clusters.mjs` 把印刷文本归一化为模板，用于评估可声明式
+化的比例，指导 DSL 优先级。当前 2,531 条非空文本落入 1,360 个模板；59.2% 的文本
+属于出现 ≥2 次的模板，其中 40.1% 是真正的槽位参数化。完整报告见
+[`CARD_TEXT_TEMPLATES.md`](CARD_TEXT_TEMPLATES.md)。
+
+## 3. 把一次人工 bug 变成全池规则
+
+1. 得到最小复现（seed/快照/动作序列或一个 `ct-scenario`）。
+2. 判定它属于哪类错误模式：选牌被静默代选、过滤条件错、伤害/状态漏算、时序错、
+   生命期错、提示缺失……
+3. 在对应生成器里增加文本特征与名单；在契约测试里加入断言。如果这是新类别，就新增
+   一个契约测试，而不是只给这一张卡补断言。
+4. 修复脚本/核心规则，删除债务表条目，运行 `make contracts` 与全量门禁。
+5. 如果同类文本无法被现有规则覆盖，把它加入已知债务并写清原因，防止遗忘。
+
+本规则在仓库中的实际产出：
+
+- 牌库交互静默代选：25 张债务清零。
+- Canari：弃牌代价不再 `hand.pop()`，改为玩家选择后检索。
+- Emolga “Sky Return”、Combee “Fade Out”：补上漏掉的 30 / 10 点伤害。
+- Medicham / Oranguru / Team Rocket's Murkrow / Klefki：补上“选择对手 Active 的一个
+  招式并封锁”的交互（原先只有 Pangoro 实现，且已为该文本新增 `ATTACK_LOCK_ATTACKS`
+  契约）。
+- Blowtorch：仍登记在 `HAND_DISCARD_DEBT`，原因是引擎尚无“带过滤条件的手牌弃牌
+  提示”，不能静默随机选。
+
+## 4. 门禁清单
+
+PR CI 当前会运行：
+
+```bash
+cargo test --release
+cargo test --release -p ct-sets --features coverage --test scenario_matrix -- --nocapture
+cargo run --release --example fuzz_all_pool -- 100000
+cargo run --release -p ct-sets --features coverage --example card_activation -- 1000 --threshold 45
+cargo run --release --example meta_report
+node tools/gen_carddb/gen_prompt_contract.mjs          # git diff 检查
+node tools/gen_carddb/gen_trainer_contract.mjs --check
+node tools/gen_carddb/gen_attack_contract.mjs --check
+node tools/gen_carddb/card_text_clusters.mjs --check
+```
+
+nightly `oracle` 另外运行逐卡对拍与整局差分。全部验证命令也可以从 `Makefile`
+（`contracts` / `matrix` / `activation`）调用。

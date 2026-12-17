@@ -3153,6 +3153,7 @@ pub fn execute_attack(
             true
         }
         (EMOLGA_CHR_30, 1) => {
+            hit(state, attacker, 30);
             return_self_to_hand(state, attacker, SlotRef::Active);
             true
         }
@@ -3703,6 +3704,7 @@ pub fn execute_attack(
             true
         }
         (COMBEE_DLR_6, 0) => {
+            hit(state, attacker, 10);
             return_self_to_hand(state, attacker, SlotRef::Active);
             true
         }

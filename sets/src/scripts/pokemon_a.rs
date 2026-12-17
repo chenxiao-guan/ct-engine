@@ -2001,6 +2001,18 @@ pub fn execute_attack(
     let defender = opponent(attacker);
     let base = card_def(def_id).attacks[attack_idx].damage;
     match (def_id, attack_idx) {
+        // Attack-lock text: choose one of the Defending Pokémon's attacks.
+        (MEDICHAM_SVI_111, 0) | (ORANGURU_PAL_94, 0) => {
+            state.deal_active_damage(attacker, base);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
         // ------------------------------------------------------------------
         // MEW (151)
         // ------------------------------------------------------------------
