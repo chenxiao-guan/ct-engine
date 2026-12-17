@@ -59,12 +59,7 @@ pub fn search_deck_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef
         return false;
     };
     let name_id = card_def(state.cards[top as usize].def_id).name_id;
-    let has_evolution = state.players[player as usize]
-        .deck
-        .as_slice()
-        .iter()
-        .any(|&c| card_def(state.cards[c as usize].def_id).evolves_from == Some(name_id));
-    if !has_evolution {
+    if state.players[player as usize].deck.is_empty() {
         return false;
     }
     state.pending.push(PendingStep::SearchDeck {
