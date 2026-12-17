@@ -3613,6 +3613,7 @@ pub fn execute_attack(
                 true,
                 true,
                 None,
+                false,
                 AttachedCardDest::Discard,
             );
             true
