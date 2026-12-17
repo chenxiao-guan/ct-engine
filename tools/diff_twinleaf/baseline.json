@@ -2,7 +2,7 @@
   "engine": "0.2.1",
   "tested": 2457,
   "mismatchCount": 27,
-  "interactionShape": 75,
+  "interactionShape": 73,
   "mismatchIds": [
     "attack:1058",
     "attack:1196",
@@ -100,11 +100,9 @@
     "attack:965",
     "trainer:1298",
     "trainer:1310",
-    "trainer:1311",
     "trainer:1521",
     "trainer:1704",
     "trainer:1715",
-    "trainer:179",
-    "trainer:2791"
+    "trainer:179"
   ]
 }
