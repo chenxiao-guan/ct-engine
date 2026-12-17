@@ -2669,12 +2669,13 @@ pub fn execute_attack(
             true
         }
         (CAPSAKID_SVI_28, 0) => {
-            attach_from_deck_to_slot(
+            primitives::search_deck_and_attach_slot(
                 state,
                 attacker,
                 CardFilter::BasicEnergyOfType(EnergyType::Fire),
                 SlotRef::Active,
                 1,
+                true,
             );
             true
         }
@@ -2689,12 +2690,13 @@ pub fn execute_attack(
             true
         }
         (GROWLITHE_SVI_31, 0) => {
-            attach_from_deck_to_slot(
+            primitives::search_deck_and_attach_slot(
                 state,
                 attacker,
                 CardFilter::BasicEnergyOfType(EnergyType::Fire),
                 SlotRef::Active,
                 2,
+                true,
             );
             true
         }

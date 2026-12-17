@@ -81,6 +81,8 @@ pub enum SearchDest {
     AttachToOwnPokemon { slot_filter: SlotFilter },
     /// Put the selected card onto the target slot to evolve it.
     EvolveOnto { slot: SlotRef },
+    /// Attach the selected card directly to a fixed slot.
+    AttachToSlot { slot: SlotRef },
     /// Discard the selected card.
     Discard,
     /// Put the selected Basic Energy into hand, one per distinct type.

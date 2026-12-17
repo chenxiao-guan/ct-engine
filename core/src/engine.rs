@@ -330,6 +330,9 @@ impl GameState {
                         SearchDest::EvolveOnto { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
+                        SearchDest::AttachToSlot { slot } => {
+                            get_slot(self, player, slot).top_card().is_some()
+                        }
                     };
                     let mut any_match = false;
                     if can_dest {
@@ -433,6 +436,9 @@ impl GameState {
                             )
                         }),
                         SearchDest::EvolveOnto { .. } => false,
+                        SearchDest::AttachToSlot { slot } => {
+                            get_slot(self, player, slot).top_card().is_some()
+                        }
                     };
                     if can_dest && !pl.deck.is_empty() {
                         let len = pl.deck.len();
@@ -2145,6 +2151,9 @@ impl GameState {
                         self.pending.push(PendingStep::RunCheckState);
                         self.trigger_on_evolve(player, slot, evo_def_id);
                     }
+                    SearchDest::AttachToSlot { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
+                    }
                 }
                 if done {
                     self.pending.pop();
@@ -2388,6 +2397,9 @@ impl GameState {
                         }
                     }
                     SearchDest::EvolveOnto { .. } => {}
+                    SearchDest::AttachToSlot { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
+                    }
                     SearchDest::Discard => {
                         self.players[player as usize].discard.push(card);
                     }

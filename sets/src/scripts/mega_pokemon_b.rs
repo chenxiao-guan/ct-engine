@@ -3731,7 +3731,14 @@ pub fn execute_attack(
             true
         }
         (RAIKOU_EX_DLR_33, 0) => {
-            attach_basic_from_deck(state, attacker, SlotRef::Active, None, 1);
+            primitives::search_deck_and_attach_slot(
+                state,
+                attacker,
+                CardFilter::Energy,
+                SlotRef::Active,
+                1,
+                true,
+            );
             true
         }
         (RAIKOU_EX_DLR_33, 1) => {
@@ -3834,7 +3841,14 @@ pub fn execute_attack(
             true
         }
         (DARKRAI_DLR_63, 0) => {
-            attach_basic_from_deck(state, attacker, SlotRef::Active, Some(EnergyType::Darkness), 2);
+            primitives::search_deck_and_attach_slot(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Darkness),
+                SlotRef::Active,
+                2,
+                true,
+            );
             true
         }
         (ZOROARK_EX_DLR_67, 0) => {

@@ -185,6 +185,27 @@ pub fn search_deck_and_attach(
     });
 }
 
+/// Search the deck for up to `count` cards matching `filter` and attach them
+/// directly to a fixed `slot` (for "attach it to this Pokémon" effects).
+#[inline]
+pub fn search_deck_and_attach_slot(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    slot: SlotRef,
+    count: u8,
+    allow_fail_to_find: bool,
+) {
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter,
+        remaining: count,
+        dest: SearchDest::AttachToSlot { slot },
+        allow_fail_to_find,
+        shuffle_after: true,
+    });
+}
+
 /// Primitive 4: Discard `discard_count` cards from hand, then search deck for `search_count` cards (Ultra Ball / Earthen Vessel).
 #[inline]
 pub fn discard_hand_then_search_deck(
