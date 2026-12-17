@@ -77,7 +77,7 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
   “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
   盘面语义不同，需要逐条定性。
-- **interaction shape（基线 182 条，当前 24 条）**：两边最终状态可能相同，但一边停下来要求玩家做
+- **interaction shape（基线 182 条，当前 18 条）**：两边最终状态可能相同，但一边停下来要求玩家做
   选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
   对应选择原语或脚本还在贪心自动选牌。
 
@@ -204,8 +204,13 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 - 新增 `ShuffleBenchToDeck`（Illumise、Sylveon ex 选择对手后备宝可梦并洗回牌库）
   与 `MultiTargetDamage`（Iron Crown ex、Iron Jugulis 选择多个对手目标并结算
   伤害）。基线 28 → 24。
+- Reuniclus、Team Rocket's Nidorina 改用交互式 `EvolveFromDeckChoose`；
+  Gorebyss 改为先选择手中基本水能量附着到 Active 再按水能量数量结算伤害；
+  Giovanni's Charisma 改为选择对手 Active 能量并交互式附着己方手牌能量；
+  Okidogi ex 新增 `SearchDest::AttachToSlotPoisonSelf` 支持从牌库附着并自身中毒。
+  基线 24 → 18。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 27 个 mismatch（去重后 25 个 id）与 24 个
+仍未清零的全局债务：twinleaf 逐卡基线的 27 个 mismatch（去重后 25 个 id）与 18 个
 交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
 这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
 出牌/攻击效果，并逐条定性剩余 mismatch。
