@@ -326,6 +326,37 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::AttachHandEnergy {
+                    player,
+                    filter,
+                    remaining,
+                    slot_filter,
+                    allow_done,
+                } => {
+                    let mut any = false;
+                    if self.step_ctx.in_flight.is_some() {
+                        for s in 0..MAX_SLOTS {
+                            let sref = SlotRef::from_index(s).unwrap();
+                            if !get_slot(self, player, sref).is_empty()
+                                && matches_slot_filter(self, player, sref, slot_filter)
+                            {
+                                mask[Action::SelectSlot(s as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    } else if remaining > 0 {
+                        let pl = &self.players[player as usize];
+                        for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::SearchDeck {
                     player,
                     filter,
@@ -2213,6 +2244,84 @@ impl GameState {
                 {
                     *r -= 1;
                     *d = discarded;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::AttachHandEnergy {
+                    player, ..
+                },
+                Action::EndOrDone,
+            ) => {
+                if let Some(card) = self.step_ctx.in_flight.take() {
+                    let pl = &mut self.players[player as usize];
+                    if !pl.hand.push(card) {
+                        pl.discard.push(card);
+                    }
+                }
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::AttachHandEnergy {
+                    player,
+                    filter,
+                    ..
+                },
+                Action::SelectHand(h),
+            ) => {
+                if self.step_ctx.in_flight.is_some() {
+                    return Err("cannot choose another hand card before attaching");
+                }
+                let hand = self.players[player as usize].hand.as_slice();
+                let card = *hand.get(h as usize).ok_or("bad hand idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match attach filter");
+                }
+                let card = self.players[player as usize]
+                    .hand
+                    .remove_at(h as usize)
+                    .ok_or("bad hand idx")?;
+                self.step_ctx.in_flight = Some(card);
+                Ok(())
+            }
+            (
+                PendingStep::AttachHandEnergy {
+                    player,
+                    filter,
+                    remaining,
+                    slot_filter,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if get_slot(self, player, sref).is_empty()
+                    || !matches_slot_filter(self, player, sref, slot_filter)
+                {
+                    return Err("slot does not match attach filter");
+                }
+                let card = self
+                    .step_ctx
+                    .in_flight
+                    .take()
+                    .ok_or("missing in-flight energy")?;
+                get_slot_mut(self, player, sref).energies.push(card);
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && self.players[player as usize]
+                        .hand
+                        .as_slice()
+                        .iter()
+                        .any(|&c| matches_card_filter(self.cards[c as usize].def_id, filter));
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::AttachHandEnergy {
+                    remaining,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
                 }
                 Ok(())
             }

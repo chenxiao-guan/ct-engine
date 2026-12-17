@@ -7,7 +7,7 @@ use ct_core::pending::{
     AttachedCardDest, CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
 };
 use ct_core::cards::{card_def};
-use ct_core::effect::{get_slot, matches_slot_filter};
+use ct_core::effect::{get_slot, matches_card_filter, matches_slot_filter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{CardDefId, EnergyType, MAX_SLOTS, PlayerId, SlotRef, opponent};
 
@@ -133,6 +133,40 @@ pub fn move_opponent_energy_choice(
         source,
         destination,
         remaining,
+        allow_done,
+    });
+    true
+}
+
+/// Push `AttachHandEnergy` when there is at least one matching card in hand and
+/// one matching own slot. Returns `true` when the prompt was pushed.
+#[inline]
+pub fn attach_hand_energy(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    remaining: u8,
+    slot_filter: SlotFilter,
+    allow_done: bool,
+) -> bool {
+    let has_card = state.players[player as usize]
+        .hand
+        .as_slice()
+        .iter()
+        .any(|&c| matches_card_filter(state.cards[c as usize].def_id, filter));
+    let has_slot = (0..MAX_SLOTS).any(|i| {
+        let sref = SlotRef::from_index(i).unwrap();
+        !get_slot(state, player, sref).is_empty()
+            && matches_slot_filter(state, player, sref, slot_filter)
+    });
+    if !has_card || !has_slot {
+        return false;
+    }
+    state.pending.push(PendingStep::AttachHandEnergy {
+        player,
+        filter,
+        remaining,
+        slot_filter,
         allow_done,
     });
     true

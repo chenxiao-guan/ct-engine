@@ -391,6 +391,9 @@ impl UiAction {
                     Some(PendingStep::DiscardHandForDamage { .. }) => {
                         format!("Discard {name}")
                     }
+                    Some(PendingStep::AttachHandEnergy { .. }) => {
+                        format!("Attach {name}")
+                    }
                     Some(PendingStep::ChooseOpponentHandCard { dest, .. }) => match dest {
                         OpponentHandDest::Discard => format!("Discard {name}"),
                         OpponentHandDest::ShuffleIntoDeck => {
@@ -484,6 +487,9 @@ impl UiAction {
                             format!("Move energy to {name}")
                         }
                     }
+                    Some(PendingStep::AttachHandEnergy { .. }) => {
+                        format!("Attach Energy to {name}")
+                    }
                     Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::Heal { .. },
                         ..
@@ -550,6 +556,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::DiscardHand { .. } => "discard_hand",
         PendingStep::DiscardHandFiltered { .. } => "discard_hand_filtered",
         PendingStep::DiscardHandForDamage { .. } => "discard_hand_for_damage",
+        PendingStep::AttachHandEnergy { .. } => "attach_hand_energy",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -635,6 +642,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::DiscardHand { remaining, .. } => (Some(remaining), None),
         PendingStep::DiscardHandFiltered { remaining, .. } => (Some(remaining), None),
         PendingStep::DiscardHandForDamage { remaining, .. } => (Some(remaining), None),
+        PendingStep::AttachHandEnergy { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),

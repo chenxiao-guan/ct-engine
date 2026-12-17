@@ -852,6 +852,7 @@ fn is_optional_prompt(step: PendingStep) -> bool {
             | PendingStep::SearchTopDeck { .. }
             | PendingStep::DiscardHandFiltered { allow_done: true, .. }
             | PendingStep::DiscardHandForDamage { allow_done: true, .. }
+            | PendingStep::AttachHandEnergy { allow_done: true, .. }
             | PendingStep::MoveDamageTarget { .. }
             | PendingStep::DiscardBasicEnergyFromPlay { .. }
             | PendingStep::ChooseOpponentHandCard { allow_done: true, .. }

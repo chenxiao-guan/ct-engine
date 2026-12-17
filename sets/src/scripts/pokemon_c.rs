@@ -1679,16 +1679,6 @@ fn slot_has_tool(state: &GameState, p: PlayerId, slot: SlotRef) -> bool {
 }
 
 #[inline]
-fn hand_basic_energy_n(state: &GameState, p: PlayerId) -> u16 {
-    state.players[p as usize]
-        .hand
-        .as_slice()
-        .iter()
-        .filter(|&&c| matches_card_filter(state.cards[c as usize].def_id, CardFilter::BasicEnergy))
-        .count() as u16
-}
-
-#[inline]
 fn hand_basic_energy_n_typed(state: &GameState, p: PlayerId, et: EnergyType) -> u16 {
     state.players[p as usize]
         .hand
@@ -4621,8 +4611,14 @@ pub fn execute_attack(
         }
         (ALOLAN_EXEGGUTOR_EX_SSP, 0) => {
             hit(state, attacker, 150);
-            let n = hand_basic_energy_n(state, attacker) as u8;
-            attach_basic_from_hand(state, attacker, SlotRef::Active, None, n);
+            primitives::attach_hand_energy(
+                state,
+                attacker,
+                CardFilter::BasicEnergy,
+                60,
+                SlotFilter::Any,
+                true,
+            );
             true
         }
         (ALOLAN_EXEGGUTOR_EX_SSP, 1) => {

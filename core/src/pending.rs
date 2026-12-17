@@ -195,6 +195,16 @@ pub enum PendingStep {
         draw_per: u8,
         discarded: u8,
     },
+    /// Attach up to `remaining` cards from hand matching `filter` to own
+    /// Pokémon matching `slot_filter`. Choosing a card moves to a slot-choice
+    /// phase; `allow_done` permits stopping before selecting the next card.
+    AttachHandEnergy {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        slot_filter: SlotFilter,
+        allow_done: bool,
+    },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
         player: PlayerId,
@@ -512,6 +522,7 @@ impl PendingStep {
             | PendingStep::DiscardHand { player, .. }
             | PendingStep::DiscardHandFiltered { player, .. }
             | PendingStep::DiscardHandForDamage { player, .. }
+            | PendingStep::AttachHandEnergy { player, .. }
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }

@@ -1779,35 +1779,6 @@ fn attach_basic_from_hand(
     k
 }
 
-fn attach_all_basic_from_hand(state: &mut GameState, p: PlayerId, slot: SlotRef) -> u8 {
-    let mut k = 0u8;
-    loop {
-        let mut idx = None;
-        {
-            let hand = state.players[p as usize].hand.as_slice();
-            let mut i = 0usize;
-            while i < hand.len() {
-                if card_def(state.cards[hand[i] as usize].def_id)
-                    .flags
-                    .contains(CardFlags::IS_BASIC_ENERGY)
-                {
-                    idx = Some(i);
-                    break;
-                }
-                i += 1;
-            }
-        }
-        let Some(i) = idx else { break };
-        let card = state.players[p as usize].hand.remove_at(i).unwrap();
-        get_slot_mut(state, p, slot).energies.push(card);
-        if k == 200 {
-            break;
-        }
-        k += 1;
-    }
-    k
-}
-
 fn attach_basic_from_deck(
     state: &mut GameState,
     p: PlayerId,
@@ -4048,7 +4019,14 @@ pub fn execute_attack(
             true
         }
         (PIKACHU_EX_30TH_54, 0) => {
-            attach_all_basic_from_hand(state, attacker, SlotRef::Active);
+            primitives::attach_hand_energy(
+                state,
+                attacker,
+                CardFilter::BasicEnergy,
+                60,
+                SlotFilter::Any,
+                true,
+            );
             true
         }
         (ZEKROM_30TH_56, 1) => {

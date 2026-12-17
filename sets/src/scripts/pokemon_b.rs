@@ -4030,11 +4030,13 @@ pub fn execute_attack(
         }
         // 1289 Chansey — attach Basic Energy from hand
         (1289, 0) => {
-            attach_first_basic_energy_from_hand(
+            primitives::attach_hand_energy(
                 state,
                 attacker,
                 CardFilter::BasicEnergy,
-                SlotRef::Active,
+                1,
+                SlotFilter::Any,
+                false,
             );
             true
         }
