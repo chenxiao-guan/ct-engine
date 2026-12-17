@@ -458,11 +458,17 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
-                PendingStep::ChooseOwnSlot { player, filter, .. } => {
+                PendingStep::ChooseOwnSlot { player, filter, purpose } => {
                     let mut any = false;
                     for s in 0..MAX_SLOTS {
                         let sref = SlotRef::from_index(s).unwrap();
-                        if matches_slot_filter(self, player, sref, filter) {
+                        let return_blocked = matches!(purpose, SlotPurpose::ReturnToHand { .. })
+                            && script_hooks()
+                                .map(|h| {
+                                    (h.query_cannot_return_pokemon_to_hand)(self, player, sref)
+                                })
+                                .unwrap_or(false);
+                        if matches_slot_filter(self, player, sref, filter) && !return_blocked {
                             mask[Action::SelectSlot(s as u8).encode()] = true;
                             any = true;
                         }
@@ -2366,6 +2372,42 @@ impl GameState {
                     }
                     SlotPurpose::Heal { amount } => {
                         heal_slot(self, player, sref, amount);
+                    }
+                    SlotPurpose::ReturnToHand {
+                        discard_attachments,
+                    } => {
+                        let blocked = script_hooks()
+                            .map(|h| {
+                                (h.query_cannot_return_pokemon_to_hand)(self, player, sref)
+                            })
+                            .unwrap_or(false);
+                        if !blocked {
+                            let mut taken = *get_slot(self, player, sref);
+                            get_slot_mut(self, player, sref).reset_empty();
+                            let pl = &mut self.players[player as usize];
+                            while let Some(c) = taken.tools.pop() {
+                                if discard_attachments {
+                                    pl.discard.push(c);
+                                } else if !pl.hand.push(c) {
+                                    pl.discard.push(c);
+                                }
+                            }
+                            while let Some(c) = taken.energies.pop() {
+                                if discard_attachments {
+                                    pl.discard.push(c);
+                                } else if !pl.hand.push(c) {
+                                    pl.discard.push(c);
+                                }
+                            }
+                            while let Some(c) = taken.pokemon_stack.pop() {
+                                if !pl.hand.push(c) {
+                                    pl.discard.push(c);
+                                }
+                            }
+                            if sref == SlotRef::Active {
+                                self.pending.push(PendingStep::RunCheckState);
+                            }
+                        }
                     }
                 }
                 Ok(())

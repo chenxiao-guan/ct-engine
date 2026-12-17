@@ -135,6 +135,7 @@ pub fn matches_slot_filter(
         SlotFilter::Any => true,
         SlotFilter::BenchOnly => matches!(slot_ref, SlotRef::Bench(_)),
         SlotFilter::HasDamage => slot.damage > 0,
+        SlotFilter::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
         SlotFilter::BenchHasDamage => {
             matches!(slot_ref, SlotRef::Bench(_)) && slot.damage > 0
         }

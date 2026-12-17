@@ -409,6 +409,10 @@ impl UiAction {
                         purpose: SlotPurpose::Heal { .. },
                         ..
                     }) => format!("Heal {name}"),
+                    Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::ReturnToHand { .. },
+                        ..
+                    }) => format!("Return {name} to hand"),
                     Some(PendingStep::DiscardBasicEnergyFromPlay { .. }) => {
                         format!("Discard energy from {name}")
                     }

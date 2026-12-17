@@ -622,34 +622,6 @@ fn scoop_slot(state: &GameState, player: PlayerId, basic_only: bool) -> Option<S
 
 /// Put a Pokémon in play back into `player`'s hand (the whole evolution stack), routing the
 /// attached cards to hand (Penny / Scoop Up Cyclone) or discard (Professor Turo's Scenario).
-fn return_pokemon(state: &mut GameState, player: PlayerId, sref: SlotRef, keep_attachments: bool) {
-    let mut taken = *get_slot(state, player, sref);
-    get_slot_mut(state, player, sref).reset_empty();
-    {
-        let pl = &mut state.players[player as usize];
-        while let Some(c) = taken.tools.pop() {
-            if keep_attachments {
-                pl.hand.push(c);
-            } else {
-                pl.discard.push(c);
-            }
-        }
-        while let Some(c) = taken.energies.pop() {
-            if keep_attachments {
-                pl.hand.push(c);
-            } else {
-                pl.discard.push(c);
-            }
-        }
-        while let Some(c) = taken.pokemon_stack.pop() {
-            pl.hand.push(c);
-        }
-    }
-    if sref == SlotRef::Active {
-        state.pending.push(PendingStep::RunCheckState);
-    }
-}
-
 /// Evolve the Pokémon in `sref` with deck card `card` (Salvatore / Grand Tree).
 fn evolve_from_deck(state: &mut GameState, player: PlayerId, sref: SlotRef, card: CardInstId) -> bool {
     if !state.players[player as usize].deck.remove_item(card) {
@@ -1327,9 +1299,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_SCOOP_UP_CYCLONE => {
-            if let Some(sref) = scoop_slot(state, player, false) {
-                return_pokemon(state, player, sref, true);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::Any,
+                purpose: SlotPurpose::ReturnToHand {
+                    discard_attachments: false,
+                },
+            });
             true
         }
         CARD_GLASS_TRUMPET => {
@@ -1631,9 +1607,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_PENNY => {
-            if let Some(sref) = scoop_slot(state, player, true) {
-                return_pokemon(state, player, sref, true);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::BasicPokemon,
+                purpose: SlotPurpose::ReturnToHand {
+                    discard_attachments: false,
+                },
+            });
             true
         }
         CARD_TEAM_STAR_GRUNT => {
@@ -1760,9 +1740,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_PROFESSOR_TUROS_SCENARIO => {
-            if let Some(sref) = scoop_slot(state, player, false) {
-                return_pokemon(state, player, sref, false);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::Any,
+                purpose: SlotPurpose::ReturnToHand {
+                    discard_attachments: true,
+                },
+            });
             true
         }
         CARD_RIKA => {

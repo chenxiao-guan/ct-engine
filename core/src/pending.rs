@@ -104,6 +104,7 @@ pub enum SlotFilter {
     Any,
     BenchOnly,
     HasDamage,
+    BasicPokemon,
     /// A Benched Pokémon with at least one damage counter.
     BenchHasDamage,
     /// A damaged Pokémon whose remaining HP is at most the given value.
@@ -122,6 +123,9 @@ pub enum SlotPurpose {
     MoveDamageSource,
     /// Heal up to `amount` damage from the selected slot (u16::MAX = all).
     Heal { amount: u16 },
+    /// Return the selected Pokémon to hand. With `discard_attachments`, Energy
+    /// and Tools are discarded instead of returned (Professor Turo's Scenario).
+    ReturnToHand { discard_attachments: bool },
 }
 
 /// Which modal choice a `ChooseOption` step asks about.
