@@ -1993,6 +1993,26 @@ pub fn execute_attack(
             primitives::snipe_bench_target(state, attacker, 20);
             true
         }
+        (ORTHWORM_PAL_151, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        (DECIDUEYE_EX_OBF_15, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        (PALAFIN_OBF_62, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
+        (1104, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
         // Attack-lock text: choose one of the Defending Pokémon's attacks.
         (MEDICHAM_SVI_111, 0) | (ORANGURU_PAL_94, 0) => {
             state.deal_active_damage(attacker, base);

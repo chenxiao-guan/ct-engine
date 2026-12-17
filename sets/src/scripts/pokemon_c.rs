@@ -3823,6 +3823,11 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        (MARNIES_GRIMMSNARL_EX_DRI, 0) => {
+            hit(state, attacker, 180);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
         // Team Rocket's Persian ex (DRI 116) Haughty Order: reveal the top 10 of
         // the opponent's deck, choose a Pokémon's attack there and use it, then
         // shuffle those cards back.
