@@ -2952,13 +2952,15 @@ pub fn execute_attack(
         // 1100 Gengar ex — 160 + move 1 Energy from opp Active to opp Bench
         (1100, 0) => {
             state.deal_active_damage(attacker, 160);
-            if let Some(b) = first_occupied_bench(state, defender) {
-                if let Some(e) = state.players[defender as usize].active.energies.pop() {
-                    state.players[defender as usize].bench[b as usize]
-                        .energies
-                        .push(e);
-                }
-            }
+            primitives::move_opponent_energy_choice(
+                state,
+                attacker,
+                defender,
+                Some(SlotRef::Active),
+                None,
+                1,
+                true,
+            );
             true
         }
         // 1102 Mightyena — 50 + opp switches

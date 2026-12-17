@@ -413,6 +413,16 @@ pub enum PendingStep {
         #[serde(default)]
         energy_type: Option<EnergyType>,
     },
+    /// Move one or more Energy cards on `target_player`'s side, chosen by
+    /// `chooser`. Phases: source slot -> destination slot -> attached Energy.
+    MoveOpponentEnergyChoice {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        source: Option<SlotRef>,
+        destination: Option<SlotRef>,
+        remaining: u8,
+        allow_done: bool,
+    },
     /// Alakazam: move any number of damage counters between `target_player`'s
     /// Pokémon, one counter at a time. `source == None` selects the source slot.
     MoveDamageAny {
@@ -526,6 +536,7 @@ impl PendingStep {
             | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::MoveEnergyAny { player, .. }
             | PendingStep::MoveEnergyChoice { player, .. }
+            | PendingStep::MoveOpponentEnergyChoice { chooser: player, .. }
             | PendingStep::MoveDamageAny { player, .. }
             | PendingStep::LookAtOpponentPrize { player }
             | PendingStep::ChooseRevealedAttack { player }

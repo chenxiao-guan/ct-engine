@@ -809,6 +809,50 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::MoveOpponentEnergyChoice {
+                    target_player,
+                    source,
+                    destination,
+                    remaining,
+                    allow_done,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        match (source, destination) {
+                            (None, _) => {
+                                for i in 0..MAX_SLOTS {
+                                    let sref = SlotRef::from_index(i).unwrap();
+                                    if !get_slot(self, target_player, sref).energies.is_empty() {
+                                        mask[Action::SelectSlot(i as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                            (Some(src), None) => {
+                                for i in 0..MAX_SLOTS {
+                                    let sref = SlotRef::from_index(i).unwrap();
+                                    if sref != src && !get_slot(self, target_player, sref).is_empty()
+                                    {
+                                        mask[Action::SelectSlot(i as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                            (Some(src), Some(_)) => {
+                                let energies =
+                                    get_slot(self, target_player, src).energies.as_slice();
+                                for i in 0..energies.len().min(MAX_ENERGY_SELECT) {
+                                    mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                                    any = true;
+                                }
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::MoveDamageAny {
                     target_player,
                     source,
@@ -1920,6 +1964,71 @@ impl GameState {
                 if next_remaining == 0 || !more {
                     self.pending.pop();
                 } else if let Some(PendingStep::MoveEnergyChoice { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                }
+                Ok(())
+            }
+            (PendingStep::MoveOpponentEnergyChoice { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::MoveOpponentEnergyChoice {
+                    source: None, ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if let Some(PendingStep::MoveOpponentEnergyChoice { source, .. }) =
+                    self.pending.top_mut()
+                {
+                    *source = Some(sref);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::MoveOpponentEnergyChoice {
+                    source: Some(_),
+                    destination: None,
+                    ..
+                },
+                Action::SelectSlot(d_idx),
+            ) => {
+                let dest = SlotRef::from_index(d_idx as usize).ok_or("bad slot")?;
+                if let Some(PendingStep::MoveOpponentEnergyChoice { destination, .. }) =
+                    self.pending.top_mut()
+                {
+                    *destination = Some(dest);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::MoveOpponentEnergyChoice {
+                    target_player,
+                    source: Some(src),
+                    destination: Some(dst),
+                    remaining,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot(self, target_player, src)
+                    .energies
+                    .get(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                let card = get_slot_mut(self, target_player, src)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                get_slot_mut(self, target_player, dst).energies.push(card);
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && !get_slot(self, target_player, src).energies.is_empty();
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::MoveOpponentEnergyChoice { remaining, .. }) =
                     self.pending.top_mut()
                 {
                     *remaining = next_remaining;

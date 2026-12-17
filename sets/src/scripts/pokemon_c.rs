@@ -2691,23 +2691,6 @@ fn damage_first_bench(state: &mut GameState, attacker: PlayerId, dmg: u16) {
 }
 
 /// Move 1 Energy from the opponent's Active Pokémon to the first occupied slot of their Bench.
-fn move_opp_energy_to_bench(state: &mut GameState, chooser: PlayerId) -> bool {
-    let opp = opponent(chooser);
-    let Some(e) = get_slot_mut(state, opp, SlotRef::Active).energies.pop() else {
-        return false;
-    };
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        if !get_slot(state, opp, SlotRef::Bench(b)).is_empty() {
-            get_slot_mut(state, opp, SlotRef::Bench(b)).energies.push(e);
-            return true;
-        }
-        b += 1;
-    }
-    get_slot_mut(state, opp, SlotRef::Active).energies.push(e);
-    false
-}
-
 /// Draw `n` cards from the bottom of the deck.
 fn draw_bottom(state: &mut GameState, p: PlayerId, n: u8) {
     let mut k = 0u8;
@@ -5393,7 +5376,15 @@ pub fn execute_attack(
         }
         (TEAM_ROCKETS_ZAPDOS_DRI, 0) => {
             hit(state, attacker, 30);
-            move_opp_energy_to_bench(state, attacker);
+            primitives::move_opponent_energy_choice(
+                state,
+                attacker,
+                defender,
+                Some(SlotRef::Active),
+                None,
+                1,
+                true,
+            );
             true
         }
         (TEAM_ROCKETS_ZAPDOS_DRI, 1) => {
@@ -5763,7 +5754,9 @@ pub fn execute_attack(
             true
         }
         (ELGYEM_BLK, 0) => {
-            move_opp_energy_to_bench(state, attacker);
+            primitives::move_opponent_energy_choice(
+                state, attacker, defender, None, None, 1, false,
+            );
             true
         }
         (BEHEEYEM_BLK, 1) => {

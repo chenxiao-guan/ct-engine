@@ -2688,7 +2688,15 @@ pub fn execute_attack(
         }
         (TOEDSCRUEL_SVI_26, 0) => {
             state.deal_active_damage(attacker, base);
-            move_opp_active_energy_to_bench(state, defender);
+            primitives::move_opponent_energy_choice(
+                state,
+                attacker,
+                defender,
+                Some(SlotRef::Active),
+                None,
+                1,
+                true,
+            );
             true
         }
         (CAPSAKID_SVI_28, 0) => {

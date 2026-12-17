@@ -864,6 +864,7 @@ fn is_optional_prompt(step: PendingStep) -> bool {
             | PendingStep::ChooseRevealedAttackIndex { .. }
             | PendingStep::MoveEnergyAny { .. }
             | PendingStep::MoveEnergyChoice { allow_done: true, .. }
+            | PendingStep::MoveOpponentEnergyChoice { allow_done: true, .. }
             | PendingStep::MoveDamageAny { .. }
             | PendingStep::EvolveFromDeckChoose { .. }
     )
