@@ -1318,6 +1318,20 @@ pub fn execute_attack(
     let defender = opponent(attacker);
 
     match (def_id, attack_idx) {
+        // 1233 Iron Thorns ex — Volt Cyclone
+        (1233, 0) => {
+            state.deal_active_damage(attacker, 140);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                None,
+            );
+            true
+        }
         // 825 Dondozo — Supplemental Swallow-Up
         (825, 0) => {
             let look = state.players[attacker as usize].deck.len().min(5);
@@ -1782,39 +1796,15 @@ pub fn execute_attack(
         // 891 Morpeko — 70, move 2 {D} Energy to 1 bench
         (891, 0) => {
             state.deal_active_damage(attacker, 70);
-            if let Some(b) = first_occupied_bench(state, attacker) {
-                let mut moved = 0u8;
-                while moved < 2 {
-                    let mut found = None;
-                    for (i, &e) in state.players[attacker as usize]
-                        .active
-                        .energies
-                        .as_slice()
-                        .iter()
-                        .enumerate()
-                    {
-                        if card_def(state.cards[e as usize].def_id).energy_type
-                            == EnergyType::Darkness
-                        {
-                            found = Some(i);
-                            break;
-                        }
-                    }
-                    if let Some(idx) = found {
-                        let e = state.players[attacker as usize]
-                            .active
-                            .energies
-                            .remove_at(idx)
-                            .unwrap();
-                        state.players[attacker as usize].bench[b as usize]
-                            .energies
-                            .push(e);
-                        moved += 1;
-                    } else {
-                        break;
-                    }
-                }
-            }
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                2,
+                false,
+                Some(EnergyType::Darkness),
+            );
             true
         }
         // 894 Roaring Moon ex — Frenzied Gouging & Calamity Storm
@@ -3742,6 +3732,7 @@ pub fn execute_attack(
                 true,
                 true,
                 None,
+                false,
                 AttachedCardDest::Discard,
             );
             true

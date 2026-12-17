@@ -3449,7 +3449,15 @@ pub fn execute_attack(
         }
         (FROSMOTH_1, 0) => {
             hit(state, attacker, 90);
-            move_energy_typed_active_to_bench(state, attacker, EnergyType::Water);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                Some(EnergyType::Water),
+            );
             true
         }
         (RAICHU, 1) => {

@@ -69,6 +69,41 @@ pub fn search_deck_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef
     true
 }
 
+/// Push `MoveEnergyChoice` for an Energy-moving attack/effect. If the source
+/// has no attached Energy at all, no prompt is pushed.
+#[inline]
+pub fn move_energy_choice(
+    state: &mut GameState,
+    player: PlayerId,
+    source: Option<SlotRef>,
+    destination: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    energy_type: Option<EnergyType>,
+) -> bool {
+    let has_energy = match source {
+        Some(slot) => !get_slot(state, player, slot).energies.is_empty(),
+        None => (0..MAX_SLOTS).any(|i| {
+            let sref = SlotRef::from_index(i).unwrap();
+            !get_slot(state, player, sref).energies.is_empty()
+        }),
+    };
+    if !has_energy {
+        return false;
+    }
+    state.pending.push(PendingStep::MoveEnergyChoice {
+        player,
+        source,
+        destination,
+        remaining,
+        allow_done,
+        include_basic_energy: true,
+        include_special_energy: true,
+        energy_type,
+    });
+    true
+}
+
 /// Push a `ChooseOwnSlot` heal prompt if at least one slot matches `filter`.
 /// Returns `true` when the prompt was pushed, so callers can keep their
 /// "did this effect do anything" branching correct.

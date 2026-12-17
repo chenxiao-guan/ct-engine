@@ -722,6 +722,7 @@ impl GameState {
                     allow_done,
                     include_basic_energy,
                     include_special_energy,
+                    energy_type,
                 } => {
                     let mut any = false;
                     if remaining > 0 {
@@ -731,11 +732,13 @@ impl GameState {
                                     let sref = SlotRef::from_index(i).unwrap();
                                     let slot = get_slot(self, player, sref);
                                     let has_energy = slot.energies.as_slice().iter().any(|&e| {
-                                        let basic = card_def(self.cards[e as usize].def_id)
+                                        let def = card_def(self.cards[e as usize].def_id);
+                                        let basic = def
                                             .flags
                                             .contains(CardFlags::IS_BASIC_ENERGY);
-                                        (basic && include_basic_energy)
-                                            || (!basic && include_special_energy)
+                                        energy_type.map_or(true, |et| def.energy_type == et)
+                                            && ((basic && include_basic_energy)
+                                                || (!basic && include_special_energy))
                                     });
                                     if has_energy {
                                         mask[Action::SelectSlot(i as u8).encode()] = true;
@@ -755,11 +758,13 @@ impl GameState {
                             (Some(src), Some(_)) => {
                                 let energies = get_slot(self, player, src).energies.as_slice();
                                 for i in 0..energies.len().min(MAX_ENERGY_SELECT) {
-                                    let basic = card_def(self.cards[energies[i] as usize].def_id)
-                                        .flags
-                                        .contains(CardFlags::IS_BASIC_ENERGY);
-                                    if (basic && include_basic_energy)
-                                        || (!basic && include_special_energy)
+                                    let def =
+                                        card_def(self.cards[energies[i] as usize].def_id);
+                                    let basic =
+                                        def.flags.contains(CardFlags::IS_BASIC_ENERGY);
+                                    if energy_type.map_or(true, |et| def.energy_type == et)
+                                        && ((basic && include_basic_energy)
+                                            || (!basic && include_special_energy))
                                     {
                                         mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
                                         any = true;
@@ -1825,6 +1830,7 @@ impl GameState {
                     remaining,
                     include_basic_energy,
                     include_special_energy,
+                    energy_type,
                     ..
                 },
                 Action::SelectActiveEnergy(e_idx),
@@ -1833,11 +1839,11 @@ impl GameState {
                     .energies
                     .get(e_idx as usize)
                     .ok_or("bad energy idx")?;
-                let basic = card_def(self.cards[card as usize].def_id)
-                    .flags
-                    .contains(CardFlags::IS_BASIC_ENERGY);
-                if !((basic && include_basic_energy)
-                    || (!basic && include_special_energy))
+                let def = card_def(self.cards[card as usize].def_id);
+                let basic = def.flags.contains(CardFlags::IS_BASIC_ENERGY);
+                if !energy_type.map_or(true, |et| def.energy_type == et)
+                    || !((basic && include_basic_energy)
+                        || (!basic && include_special_energy))
                 {
                     return Err("energy does not match move filter");
                 }
@@ -1853,11 +1859,11 @@ impl GameState {
                         .as_slice()
                         .iter()
                         .any(|&e| {
-                            let basic = card_def(self.cards[e as usize].def_id)
-                                .flags
-                                .contains(CardFlags::IS_BASIC_ENERGY);
-                            (basic && include_basic_energy)
-                                || (!basic && include_special_energy)
+                            let def = card_def(self.cards[e as usize].def_id);
+                            let basic = def.flags.contains(CardFlags::IS_BASIC_ENERGY);
+                            energy_type.map_or(true, |et| def.energy_type == et)
+                                && ((basic && include_basic_energy)
+                                    || (!basic && include_special_energy))
                         });
                 if next_remaining == 0 || !more {
                     self.pending.pop();
@@ -2616,6 +2622,7 @@ impl GameState {
                                     allow_done: move_all,
                                     include_basic_energy: true,
                                     include_special_energy: true,
+                                    energy_type: None,
                                 });
                             }
                         }

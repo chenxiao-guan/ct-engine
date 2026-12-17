@@ -4943,7 +4943,15 @@ pub fn execute_attack(
         }
         (VOLCANION_EX_JTG, 0) => {
             hit(state, attacker, 160);
-            move_energy_active_to_bench(state, attacker);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                None,
+            );
             true
         }
         (ARTICUNO_JTG, 0) => {
@@ -5176,9 +5184,15 @@ pub fn execute_attack(
         }
         (YANMEGA_EX_DRI, 0) => {
             hit(state, attacker, 210);
-            move_energy_active_to_bench(state, attacker);
-            move_energy_active_to_bench(state, attacker);
-            move_energy_active_to_bench(state, attacker);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                3,
+                false,
+                None,
+            );
             true
         }
         (BRELOOM_DRI, 0) => {

@@ -3113,7 +3113,16 @@ pub fn execute_attack(
         }
         (BLISSEY_SVI_145, 0) => {
             state.deal_active_damage(attacker, base);
-            move_all_active_energy_to_bench(state, attacker);
+            let n = get_slot(state, attacker, SlotRef::Active).energies.len() as u8;
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                n,
+                false,
+                None,
+            );
             true
         }
         (ZANGOOSE_SVI_147, 0) => {
@@ -3180,7 +3189,16 @@ pub fn execute_attack(
         }
         (TROPIUS_PAL_7, 1) => {
             state.deal_active_damage(attacker, base);
-            move_all_active_energy_to_bench(state, attacker);
+            let n = get_slot(state, attacker, SlotRef::Active).energies.len() as u8;
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                n,
+                false,
+                None,
+            );
             true
         }
         (VESPIQUEN_PAL_9, 1) => {
@@ -4085,13 +4103,15 @@ pub fn execute_attack(
         }
         (TOGEKISS_OBF_85, 0) => {
             state.deal_active_damage(attacker, base);
-            if let Some(b) = bench_first_occupied(state, attacker) {
-                if let Some(e) = get_slot_mut(state, attacker, SlotRef::Active).energies.pop() {
-                    if !get_slot_mut(state, attacker, SlotRef::Bench(b)).energies.push(e) {
-                        state.players[attacker as usize].discard.push(e);
-                    }
-                }
-            }
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                None,
+            );
             true
         }
         (MAWILE_OBF_89, 0) => {

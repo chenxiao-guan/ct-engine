@@ -387,6 +387,9 @@ pub enum PendingStep {
         allow_done: bool,
         include_basic_energy: bool,
         include_special_energy: bool,
+        /// Optional Energy-type filter; affects both source and selected Energy.
+        #[serde(default)]
+        energy_type: Option<EnergyType>,
     },
     /// Alakazam: move any number of damage counters between `target_player`'s
     /// Pokémon, one counter at a time. `source == None` selects the source slot.

@@ -1142,6 +1142,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 allow_done: false,
                 include_basic_energy: true,
                 include_special_energy: false,
+                energy_type: None,
             });
             true
         }
@@ -1646,6 +1647,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 allow_done: true,
                 include_basic_energy: true,
                 include_special_energy: true,
+                energy_type: None,
             });
             true
         }
