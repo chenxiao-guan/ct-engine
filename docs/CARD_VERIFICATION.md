@@ -73,7 +73,7 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 
 两个数字的含义：
 
-- **mismatch（27 条、去重后 25 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
+- **mismatch（26 条、去重后 24 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
   这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
   “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
   盘面语义不同，需要逐条定性。
@@ -217,8 +217,10 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 - 新增 `ChooseAttachedEnergyToHand`（Unfezant）；Chi-Yu ex、Mega Gardevoir ex、
   Lapras ex 改用交互式 `SearchDeck` / `SearchTopDeck` 从牌库选择并附着能量。
   基线 14 → 10。
+- Iron Thorns `Destructo-Press` 补齐“展示牌库顶 5 张、按 Future 宝可梦数量结算
+  伤害、弃置 Future 宝可梦并洗回其余牌”的脚本；mismatch 27 → 26。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 27 个 mismatch（去重后 25 个 id）与 10 个
+仍未清零的全局债务：twinleaf 逐卡基线的 26 个 mismatch（去重后 24 个 id）与 10 个
 交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
 这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
 出牌/攻击效果，并逐条定性剩余 mismatch。

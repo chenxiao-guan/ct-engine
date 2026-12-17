@@ -5493,6 +5493,36 @@ pub fn execute_attack(
             state.deal_active_damage(attacker, 40u16.saturating_add(n.saturating_mul(40)));
             true
         }
+        // 1058 Iron Thorns — Destructo-Press: reveal top 5, 70 per Future card,
+        // discard Future cards, shuffle the rest.
+        (1058, 0) => {
+            let mut future = 0u16;
+            let mut keep = [0u8; 5];
+            let mut k = 0usize;
+            for _ in 0..5 {
+                let Some(card) = state.players[attacker as usize].deck.pop() else {
+                    break;
+                };
+                let def = card_def(state.cards[card as usize].def_id);
+                if def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_FUTURE) {
+                    state.players[attacker as usize].discard.push(card);
+                    future += 1;
+                } else {
+                    keep[k] = card;
+                    k += 1;
+                }
+            }
+            for &card in &keep[..k] {
+                state.players[attacker as usize].deck.push(card);
+            }
+            state
+                .rng
+                .shuffle(state.players[attacker as usize].deck.as_mut_slice());
+            if future > 0 {
+                state.deal_active_damage(attacker, future.saturating_mul(70));
+            }
+            true
+        }
         _ => false,
     }
 }
