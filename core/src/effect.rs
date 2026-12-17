@@ -139,6 +139,7 @@ pub fn matches_slot_filter(
     let def = card_def(state.cards[top_id as usize].def_id);
     match filter {
         SlotFilter::Any => true,
+        SlotFilter::ActiveOnly => matches!(slot_ref, SlotRef::Active),
         SlotFilter::BenchOnly => matches!(slot_ref, SlotRef::Bench(_)),
         SlotFilter::HasDamage => slot.damage > 0,
         SlotFilter::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,

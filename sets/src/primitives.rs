@@ -168,6 +168,7 @@ pub fn attach_hand_energy(
         remaining,
         slot_filter,
         allow_done,
+        count_into_last_count: false,
     });
     true
 }

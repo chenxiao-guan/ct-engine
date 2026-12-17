@@ -2934,33 +2934,6 @@ fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
     true
 }
 
-/// Evolve a slot using a card found in the deck (Ascension-style).
-fn evolve_from_deck(state: &mut GameState, p: PlayerId, slot: SlotRef) -> bool {
-    let Some(top) = get_slot(state, p, slot).top_card() else {
-        return false;
-    };
-    let cur_name = card_def(state.cards[top as usize].def_id).name_id;
-    let mut idx = None;
-    for (i, &c) in state.players[p as usize].deck.as_slice().iter().enumerate() {
-        if card_def(state.cards[c as usize].def_id).evolves_from == Some(cur_name) {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let card = state.players[p as usize].deck.remove_at(i).unwrap();
-    state
-        .rng
-        .shuffle(state.players[p as usize].deck.as_mut_slice());
-    let cur_turn = state.turn;
-    let s = get_slot_mut(state, p, slot);
-    s.pokemon_stack.push(card);
-    s.played_turn = cur_turn;
-    s.clear_on_leave_active_or_evolve();
-    state.pending.push(PendingStep::RunCheckState);
-    true
-}
-
 /// Count cards in a player's discard pile whose functional name id is in `names`.
 fn count_discard_by_names(state: &GameState, p: PlayerId, names: &[u16]) -> u16 {
     state.players[p as usize]
@@ -3014,36 +2987,6 @@ fn hand_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n:
     taken
 }
 
-/// Evolve every occupied Bench slot using a matching card from the deck (best effort).
-fn evolve_bench_from_deck(state: &mut GameState, p: PlayerId) -> u8 {
-    let mut n = 0u8;
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        if !get_slot(state, p, SlotRef::Bench(b)).is_empty() && evolve_from_deck(state, p, SlotRef::Bench(b)) {
-            n += 1;
-        }
-        b += 1;
-    }
-    n
-}
-
-/// Evolve up to `n` of the player's in-play Pokémon of one type using the deck (best effort).
-fn evolve_typed_from_deck(state: &mut GameState, p: PlayerId, et: EnergyType, n: u8) -> u8 {
-    let mut done = 0u8;
-    let mut s = 0usize;
-    while s < MAX_SLOTS && done < n {
-        let sref = SlotRef::from_index(s).unwrap();
-        if let Some(top) = get_slot(state, p, sref).top_card() {
-            if card_def(state.cards[top as usize].def_id).energy_type == et
-                && evolve_from_deck(state, p, sref)
-            {
-                done += 1;
-            }
-        }
-        s += 1;
-    }
-    done
-}
 pub fn can_use_ability(
     state: &GameState,
     player: PlayerId,
@@ -5240,9 +5183,33 @@ pub fn execute_attack(
             true
         }
         (GOREBYSS_DRI, 0) => {
-            let n = hand_basic_energy_n_typed(state, attacker, EnergyType::Water) as u8;
-            attach_basic_from_hand(state, attacker, SlotRef::Active, Some(EnergyType::Water), n);
-            hit(state, attacker, 30 * n_energy_typed(state, attacker, SlotRef::Active, EnergyType::Water));
+            let current = n_energy_typed(state, attacker, SlotRef::Active, EnergyType::Water) as u8;
+            state.step_ctx.last_count = current;
+            let has_hand_water = state.players[attacker as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .any(|&c| {
+                    matches_card_filter(
+                        state.cards[c as usize].def_id,
+                        CardFilter::BasicEnergyOfType(EnergyType::Water),
+                    )
+                });
+            state.pending.push(PendingStep::DealAccumulatedDamage {
+                attacker,
+                base: 0,
+                per_count: 30,
+            });
+            if has_hand_water {
+                state.pending.push(PendingStep::AttachHandEnergy {
+                    player: attacker,
+                    filter: CardFilter::BasicEnergyOfType(EnergyType::Water),
+                    remaining: 60,
+                    slot_filter: SlotFilter::ActiveOnly,
+                    allow_done: true,
+                    count_into_last_count: true,
+                });
+            }
             true
         }
         (FLOATZEL_DRI, 0) => {
@@ -6529,15 +6496,27 @@ pub fn execute_attack(
             true
         }
         (REUNICLUS_BLK, 0) => {
-            evolve_bench_from_deck(state, attacker);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 5,
+                include_active: false,
+            });
             true
         }
         (REUNICLUS_PRSV, 0) => {
-            evolve_bench_from_deck(state, attacker);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 5,
+                include_active: false,
+            });
             true
         }
         (TEAM_ROCKETS_NIDORINA_DRI, 0) => {
-            evolve_typed_from_deck(state, attacker, EnergyType::Darkness, 2);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 2,
+                include_active: true,
+            });
             true
         }
         _ => false,

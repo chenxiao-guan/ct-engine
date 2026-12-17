@@ -332,6 +332,7 @@ impl GameState {
                     remaining,
                     slot_filter,
                     allow_done,
+                    ..
                 } => {
                     let mut any = false;
                     if self.step_ctx.in_flight.is_some() {
@@ -430,7 +431,8 @@ impl GameState {
                         SearchDest::EvolveOnto { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
-                        SearchDest::AttachToSlot { slot } => {
+                        SearchDest::AttachToSlot { slot }
+                        | SearchDest::AttachToSlotPoisonSelf { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
                     };
@@ -536,7 +538,8 @@ impl GameState {
                             )
                         }),
                         SearchDest::EvolveOnto { .. } => false,
-                        SearchDest::AttachToSlot { slot } => {
+                        SearchDest::AttachToSlot { slot }
+                        | SearchDest::AttachToSlotPoisonSelf { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
                     };
@@ -2667,6 +2670,7 @@ impl GameState {
                     filter,
                     remaining,
                     slot_filter,
+                    count_into_last_count,
                     ..
                 },
                 Action::SelectSlot(s_idx),
@@ -2683,6 +2687,9 @@ impl GameState {
                     .take()
                     .ok_or("missing in-flight energy")?;
                 get_slot_mut(self, player, sref).energies.push(card);
+                if count_into_last_count {
+                    self.step_ctx.last_count = self.step_ctx.last_count.saturating_add(1);
+                }
                 let next_remaining = remaining.saturating_sub(1);
                 let more = next_remaining > 0
                     && self.players[player as usize]
@@ -2963,6 +2970,13 @@ impl GameState {
                     SearchDest::AttachToSlot { slot } => {
                         get_slot_mut(self, player, slot).energies.push(card);
                     }
+                    SearchDest::AttachToSlotPoisonSelf { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
+                        let active = &mut self.players[player as usize].active;
+                        if !active.is_empty() {
+                            active.conditions.apply(SC::POISONED);
+                        }
+                    }
                 }
                 if done {
                     self.pending.pop();
@@ -3208,6 +3222,13 @@ impl GameState {
                     SearchDest::EvolveOnto { .. } => {}
                     SearchDest::AttachToSlot { slot } => {
                         get_slot_mut(self, player, slot).energies.push(card);
+                    }
+                    SearchDest::AttachToSlotPoisonSelf { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
+                        let active = &mut self.players[player as usize].active;
+                        if !active.is_empty() {
+                            active.conditions.apply(SC::POISONED);
+                        }
                     }
                     SearchDest::Discard => {
                         self.players[player as usize].discard.push(card);

@@ -88,6 +88,9 @@ pub enum SearchDest {
     EvolveOnto { slot: SlotRef },
     /// Attach the selected card directly to a fixed slot.
     AttachToSlot { slot: SlotRef },
+    /// Attach to a fixed slot, then Poison the selecting player's Active
+    /// Pokémon if at least one card was attached (Okidogi ex).
+    AttachToSlotPoisonSelf { slot: SlotRef },
     /// Discard the selected card.
     Discard,
     /// Put the selected Basic Energy into hand, one per distinct type.
@@ -109,6 +112,7 @@ pub enum DiscardDest {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SlotFilter {
     Any,
+    ActiveOnly,
     BenchOnly,
     HasDamage,
     BasicPokemon,
@@ -215,6 +219,10 @@ pub enum PendingStep {
         remaining: u8,
         slot_filter: SlotFilter,
         allow_done: bool,
+        /// Increment `step_ctx.last_count` for each attached card (used by
+        /// `DealAccumulatedDamage` follow-ups such as Gorebyss).
+        #[serde(default)]
+        count_into_last_count: bool,
     },
     /// Discard up to `remaining` attached Energy cards matching `filter` from
     /// the player's own Pokémon (`fixed_source` limits to one slot), then deal

@@ -1496,28 +1496,38 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_GIOVANNIS_CHARISMA => {
-            let mut moved = false;
-            if let Some((sref, idx)) = slot_energy_index(state, opp, false) {
-                if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(idx) {
-                    state.players[opp as usize].hand.push(card);
-                    moved = true;
+            let has_opp_energy = !get_slot(state, opp, SlotRef::Active)
+                .energies
+                .is_empty();
+            if has_opp_energy {
+                let has_hand_energy = state.players[player as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| {
+                        card_def(state.cards[c as usize].def_id).kind == CardKind::Energy
+                    });
+                if has_hand_energy && !state.players[player as usize].active.is_empty() {
+                    state.pending.push(PendingStep::AttachHandEnergy {
+                        player,
+                        filter: CardFilter::Energy,
+                        remaining: 1,
+                        slot_filter: SlotFilter::ActiveOnly,
+                        allow_done: true,
+                        count_into_last_count: false,
+                    });
                 }
-            }
-            if moved && !state.players[player as usize].active.is_empty() {
-                let mut found = None;
-                for (i, &c) in state.players[player as usize].hand.as_slice().iter().enumerate() {
-                    if card_def(state.cards[c as usize].def_id).kind == CardKind::Energy {
-                        found = Some(i);
-                        break;
-                    }
-                }
-                if let Some(i) = found {
-                    if let Some(card) = state.players[player as usize].hand.remove_at(i) {
-                        get_slot_mut(state, player, SlotRef::Active)
-                            .energies
-                            .push(card);
-                    }
-                }
+                state.pending.push(PendingStep::ChooseAttachedCard {
+                    chooser: player,
+                    target_player: opp,
+                    slot: SlotRef::Active,
+                    include_tools: false,
+                    include_basic_energy: true,
+                    include_special_energy: true,
+                    energy_type: None,
+                    allow_done: false,
+                    dest: AttachedCardDest::Hand,
+                });
             }
             true
         }

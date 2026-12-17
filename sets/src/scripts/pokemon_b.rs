@@ -4393,38 +4393,16 @@ pub fn execute_attack(
         }
         // 1359 Okidogi ex — Poisonous Musculature & Chain-Crazed
         (1359, 0) => {
-            let mut attached = false;
-            for _ in 0..2 {
-                let mut found = None;
-                for (i, &c) in state.players[attacker as usize]
-                    .deck
-                    .as_slice()
-                    .iter()
-                    .enumerate()
-                {
-                    if matches_card_filter(
-                        state.cards[c as usize].def_id,
-                        CardFilter::BasicEnergyOfType(EnergyType::Darkness),
-                    ) {
-                        found = Some(i);
-                        break;
-                    }
-                }
-                if let Some(idx) = found {
-                    let c = state.players[attacker as usize].deck.remove_at(idx).unwrap();
-                    state.players[attacker as usize].active.energies.push(c);
-                    attached = true;
-                } else {
-                    break;
-                }
-            }
-            state.pending.push(PendingStep::ShuffleDeck { player: attacker });
-            if attached {
-                state.players[attacker as usize]
-                    .active
-                    .conditions
-                    .apply(SpecialConditions::POISONED);
-            }
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Darkness),
+                remaining: 2,
+                dest: SearchDest::AttachToSlotPoisonSelf {
+                    slot: SlotRef::Active,
+                },
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (1359, 1) => {
