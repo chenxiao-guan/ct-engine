@@ -1894,25 +1894,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_LISIAS_APPEAL => {
-            let mut target = None;
-            for b in 0..MAX_BENCH {
-                let sref = SlotRef::Bench(b as u8);
-                if let Some(top) = get_slot(state, opp, sref).top_card() {
-                    if card_def(state.cards[top as usize].def_id).stage == Stage::Basic {
-                        target = Some(b);
-                        break;
-                    }
-                }
-            }
-            if let Some(b) = target {
-                let po = &mut state.players[opp as usize];
-                let mut old = po.active;
-                old.clear_on_leave_active_or_evolve();
-                let new = po.bench[b];
-                po.active = new;
-                po.bench[b] = old;
-                po.active.conditions.apply(SC::CONFUSED);
-                state.pending.push(PendingStep::RunCheckState);
+            if opp_bench_has_basic(state, opp) {
+                state.pending.push(PendingStep::GustSwitchFiltered {
+                    chooser: player,
+                    target_player: opp,
+                    slot_filter: SlotFilter::BasicPokemon,
+                    confuse: true,
+                });
             }
             true
         }

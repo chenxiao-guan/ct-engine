@@ -3198,6 +3198,7 @@ pub fn use_ability(
             state.pending.push(PendingStep::MoveEnergyAny {
                 player,
                 source: None,
+                fixed_source: None,
             });
             true
         }

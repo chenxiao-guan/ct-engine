@@ -1487,12 +1487,14 @@ pub fn execute_attack(
         // 844 Deoxys — Psychokinesis: 120, move all Energy to bench
         (844, 1) => {
             state.deal_active_damage(attacker, 120);
-            if let Some(b) = first_occupied_bench(state, attacker) {
-                while let Some(e) = state.players[attacker as usize].active.energies.pop() {
-                    state.players[attacker as usize].bench[b as usize]
-                        .energies
-                        .push(e);
-                }
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[attacker as usize].bench[b].is_empty());
+            if has_bench && !state.players[attacker as usize].active.energies.is_empty() {
+                state.pending.push(PendingStep::MoveEnergyAny {
+                    player: attacker,
+                    source: Some(SlotRef::Active),
+                    fixed_source: Some(SlotRef::Active),
+                });
             }
             true
         }

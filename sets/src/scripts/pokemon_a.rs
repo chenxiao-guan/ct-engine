@@ -3774,14 +3774,27 @@ pub fn execute_attack(
         }
         (SQUAWKABILLY_EX_PAL_169, 0) => {
             state.deal_active_damage(attacker, base);
-            if let Some(b) = bench_first_occupied(state, attacker) {
-                attach_from_discard_to_slot(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergy,
-                    SlotRef::Bench(b),
-                    2,
-                );
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[attacker as usize].bench[b].is_empty());
+            let has_discard_energy = state.players[attacker as usize]
+                .discard
+                .as_slice()
+                .iter()
+                .any(|&c| {
+                    matches_card_filter(
+                        state.cards[c as usize].def_id,
+                        CardFilter::BasicEnergy,
+                    )
+                });
+            if has_bench && has_discard_energy {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::AttachDiscardEnergyToSlot {
+                        filter: CardFilter::BasicEnergy,
+                        remaining: 2,
+                    },
+                });
             }
             true
         }
@@ -4863,6 +4876,18 @@ pub fn execute_attack(
         (VELUZA_PAR_54, 0) => {
             let n = energy_type_len(state, attacker, SlotRef::Active, EnergyType::Water);
             state.deal_active_damage(attacker, base + 20 * n);
+            true
+        }
+        (FINIZEN_OBF_60, 0) => {
+            if (0..MAX_BENCH)
+                .any(|b| !state.players[attacker as usize].bench[b].is_empty())
+            {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::SwitchSelfThenEvolve,
+                });
+            }
             true
         }
         _ => false,

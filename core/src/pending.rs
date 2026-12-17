@@ -106,6 +106,8 @@ pub enum DiscardDest {
         slot_filter: SlotFilter,
         damage_counters_after: u8,
     },
+    /// Attach directly to a pre-selected slot (Squawkabilly ex).
+    AttachToFixedSlot { slot: SlotRef },
 }
 
 /// Pure-data board slot predicate.
@@ -143,6 +145,12 @@ pub enum SlotPurpose {
     /// Switch the Active with the selected Benched Pokémon, then move any amount
     /// (or exactly one) Energy from the old Active to the new Active.
     SwitchSelfThenMoveEnergy { move_all: bool },
+    /// Switch the Active with the selected Benched Pokémon, then search the
+    /// deck to evolve the Pokémon that moved to the Bench (Finizen).
+    SwitchSelfThenEvolve,
+    /// After choosing a Bench target, attach up to `remaining` cards matching
+    /// `filter` from the discard pile to that slot.
+    AttachDiscardEnergyToSlot { filter: CardFilter, remaining: u8 },
     /// Deal `amount` damage to the selected own Benched Pokémon (attack text:
     /// "also does X damage to 1 of your Benched Pokémon").
     DamageOwnBench { amount: u16 },
@@ -331,6 +339,14 @@ pub enum PendingStep {
     GustSwitch {
         chooser: PlayerId,
         target_player: PlayerId,
+    },
+    /// Filtered gust: `chooser` picks a Benched Pokémon of `target_player`
+    /// matching `slot_filter`, switches it in, then may Confuse it.
+    GustSwitchFiltered {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        slot_filter: SlotFilter,
+        confuse: bool,
     },
     /// Interactive selection of one of `player`'s own board slots.
     ChooseOwnSlot {
@@ -529,6 +545,10 @@ pub enum PendingStep {
     MoveEnergyAny {
         player: PlayerId,
         source: Option<SlotRef>,
+        /// When set, only Energy on this slot may be moved, and all of it must
+        /// be distributed before the step ends (Deoxys).
+        #[serde(default)]
+        fixed_source: Option<SlotRef>,
     },
     /// Move up to `remaining` own Energy cards from one own slot to another.
     /// Phases: source slot -> destination slot -> specific attached Energy.
@@ -679,6 +699,7 @@ impl PendingStep {
             | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
+            | PendingStep::GustSwitchFiltered { chooser, .. }
             | PendingStep::OpponentTopToBench { chooser, .. }
             | PendingStep::ShuffleBenchToDeck { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. }

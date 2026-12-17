@@ -249,6 +249,9 @@ impl UiAction {
                         format!("Discard {name} to bench limit")
                     }
                     Some(PendingStep::GustSwitch { .. }) => format!("Switch in {name}"),
+                    Some(PendingStep::GustSwitchFiltered { .. }) => {
+                        format!("Switch in {name}")
+                    }
                     Some(PendingStep::ShuffleBenchToDeck { .. }) => {
                         format!("Shuffle {name} into deck")
                     }
@@ -570,9 +573,17 @@ impl UiAction {
                         ..
                     }) => format!("Switch to {name}"),
                     Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::SwitchSelfThenEvolve,
+                        ..
+                    }) => format!("Switch to {name}"),
+                    Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::DamageOwnBench { .. },
                         ..
                     }) => format!("Damage {name}"),
+                    Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::AttachDiscardEnergyToSlot { .. },
+                        ..
+                    }) => format!("Attach energy to {name}"),
                     Some(PendingStep::DiscardBasicEnergyFromPlay { .. }) => {
                         format!("Discard energy from {name}")
                     }
@@ -644,6 +655,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::KnockOutExactCounters { .. } => "knock_out_exact_counters",
         PendingStep::ShuffleBenchToDeck { .. } => "shuffle_bench_to_deck",
         PendingStep::MultiTargetDamage { .. } => "multi_target_damage",
+        PendingStep::GustSwitchFiltered { .. } => "gust_switch_filtered",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -782,7 +794,8 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::ChooseRevealedAttack { .. }
         | PendingStep::ChooseRevealedAttackIndex { .. }
         | PendingStep::ExecuteCopiedAttack { .. }
-        | PendingStep::RevealHandPokemonForDamage { .. } => (None, None),
+        | PendingStep::RevealHandPokemonForDamage { .. }
+        | PendingStep::GustSwitchFiltered { .. } => (None, None),
         PendingStep::SetupChooseActive { .. }
         | PendingStep::SetupChooseBench { .. }
         | PendingStep::ShuffleDeck { .. }
@@ -892,6 +905,7 @@ fn hand_def(state: &GameState, player: PlayerId, index: u8) -> Option<CardDefId>
 fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
     match state.pending.top() {
         Some(PendingStep::GustSwitch { target_player, .. }) => target_player,
+        Some(PendingStep::GustSwitchFiltered { target_player, .. }) => target_player,
         Some(PendingStep::ChooseOpponentHandCard { .. }) => opponent(actor),
         Some(PendingStep::PlaceDamageCounters { target_player, .. }) => target_player,
         Some(PendingStep::SnipeChooseTarget { target_player, .. }) => target_player,
