@@ -2738,18 +2738,6 @@ fn bench_stage2_n(state: &GameState, p: PlayerId) -> u16 {
     n
 }
 
-/// Put 1 Energy attached to this player's Active Pokémon into their hand.
-fn energy_to_hand_self(state: &mut GameState, p: PlayerId) -> bool {
-    let Some(e) = get_slot_mut(state, p, SlotRef::Active).energies.pop() else {
-        return false;
-    };
-    let ok = state.players[p as usize].hand.push(e);
-    if !ok {
-        state.players[p as usize].discard.push(e);
-    }
-    true
-}
-
 /// Deal `dmg` to the first occupied own Bench slot.
 fn damage_own_bench_first(state: &mut GameState, p: PlayerId, dmg: u16) {
     let mut b = 0u8;
@@ -5222,7 +5210,18 @@ pub fn execute_attack(
         }
         (DIPPLIN_DRI, 0) => {
             hit(state, attacker, 50);
-            energy_to_hand_self(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Hand,
+            );
             true
         }
         (HYDRAPPLE_DRI, 0) => {
@@ -5629,6 +5628,7 @@ pub fn execute_attack(
                 true,
                 true,
                 None,
+                false,
                 AttachedCardDest::Discard,
             );
             true
@@ -5930,7 +5930,18 @@ pub fn execute_attack(
         }
         (RESHIRAM_EX_WHT, 1) => {
             hit(state, attacker, 130 + 50 * prizes_taken(state, defender));
-            discard_attached_n(state, attacker, SlotRef::Active, 1);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (BASCULIN_WHT, 1) => {
@@ -5949,6 +5960,7 @@ pub fn execute_attack(
                 true,
                 true,
                 Some(EnergyType::Fire),
+                false,
                 AttachedCardDest::Discard,
             );
             true

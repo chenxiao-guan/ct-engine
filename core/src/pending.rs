@@ -416,6 +416,9 @@ pub enum PendingStep {
         /// Optional attached-Energy type filter ({R}, {W}, ...).
         #[serde(default)]
         energy_type: Option<EnergyType>,
+        /// Optional effect: the chooser may decline to move any card.
+        #[serde(default)]
+        allow_done: bool,
         dest: AttachedCardDest,
     },
     /// Look at one of the opponent's face-down Prize cards.

@@ -841,6 +841,7 @@ impl GameState {
                     include_basic_energy,
                     include_special_energy,
                     energy_type,
+                    allow_done,
                     ..
                 } => {
                     let slot = get_slot(self, target_player, slot);
@@ -868,7 +869,7 @@ impl GameState {
                             any = true;
                         }
                     }
-                    if !any {
+                    if allow_done || !any {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
@@ -1692,6 +1693,7 @@ impl GameState {
                     include_basic_energy,
                     include_special_energy,
                     energy_type: None,
+                    allow_done: false,
                     dest: AttachedCardDest::Discard,
                 });
                 Ok(())
@@ -2544,6 +2546,7 @@ impl GameState {
                                 include_basic_energy: true,
                                 include_special_energy: true,
                                 energy_type: None,
+                                allow_done: false,
                                 dest: AttachedCardDest::Discard,
                             });
                         }

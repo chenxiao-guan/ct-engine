@@ -3266,6 +3266,7 @@ pub fn execute_attack(
                 true,
                 true,
                 None,
+                false,
                 AttachedCardDest::Discard,
             );
             true
@@ -3453,7 +3454,18 @@ pub fn execute_attack(
         }
         (RAICHU, 1) => {
             hit(state, attacker, 150);
-            discard_typed_energy_n(state, attacker, SlotRef::Active, EnergyType::Lightning, 1);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                Some(EnergyType::Lightning),
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (VOLTORB_EX, 0) => {

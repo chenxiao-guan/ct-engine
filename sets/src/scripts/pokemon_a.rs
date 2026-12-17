@@ -20,7 +20,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_query_max_hp,
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage,
@@ -2630,7 +2630,18 @@ pub fn execute_attack(
         }
         (MEOWSCARADA_SVI_15, 0) => {
             state.deal_active_damage(attacker, base);
-            bounce_energy_to_hand(state, defender, SlotRef::Active);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                defender,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                true,
+                AttachedCardDest::Hand,
+            );
             true
         }
         (TAROUNTULA_SVI_16, 0) => {
@@ -3893,7 +3904,18 @@ pub fn execute_attack(
         }
         (EISCUE_EX_OBF_42, 0) => {
             state.deal_active_damage(attacker, base);
-            discard_energy_from(state, attacker, SlotRef::Active);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             cannot_attack_defender_next(state, attacker, def_id);
             true
         }
@@ -4564,7 +4586,18 @@ pub fn execute_attack(
         }
         (CROCALOR_PAR_24, 0) => {
             state.deal_active_damage(attacker, base);
-            bounce_energy_to_hand(state, attacker, SlotRef::Active);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Hand,
+            );
             true
         }
         (CHARCADET_PAR_25, 0) => {

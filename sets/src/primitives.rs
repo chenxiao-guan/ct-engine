@@ -9,9 +9,11 @@ use ct_core::pending::{
 use ct_core::cards::{card_def};
 use ct_core::effect::{get_slot, matches_slot_filter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
-use ct_core::types::{CardDefId, CardFlags, EnergyType, MAX_SLOTS, PlayerId, SlotRef, opponent};
+use ct_core::types::{CardDefId, EnergyType, MAX_SLOTS, PlayerId, SlotRef, opponent};
 
-/// Push `ChooseAttachedCard` if `slot` actually contains an eligible card.
+/// Push `ChooseAttachedCard` when `slot` has any attached card, even if the
+/// filter leaves no legal choice. Matching the reference engine (and the
+/// physical rules), the player still gets to attempt the effect and fail.
 /// Returns `true` when a prompt was pushed.
 #[allow(clippy::too_many_arguments)]
 #[inline]
@@ -24,18 +26,11 @@ pub fn choose_attached_card(
     include_basic_energy: bool,
     include_special_energy: bool,
     energy_type: Option<EnergyType>,
+    allow_done: bool,
     dest: AttachedCardDest,
 ) -> bool {
     let s = get_slot(state, target_player, slot);
-    let mut any = include_tools && !s.tools.is_empty();
-    if !any {
-        any = s.energies.as_slice().iter().any(|&e| {
-            let def = card_def(state.cards[e as usize].def_id);
-            let basic = def.flags.contains(CardFlags::IS_BASIC_ENERGY);
-            energy_type.map_or(true, |et| def.energy_type == et)
-                && ((basic && include_basic_energy) || (!basic && include_special_energy))
-        });
-    }
+    let any = !s.tools.is_empty() || !s.energies.is_empty();
     if any {
         state.pending.push(PendingStep::ChooseAttachedCard {
             chooser,
@@ -45,6 +40,7 @@ pub fn choose_attached_card(
             include_basic_energy,
             include_special_energy,
             energy_type,
+            allow_done,
             dest,
         });
     }
