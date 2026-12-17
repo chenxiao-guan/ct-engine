@@ -1974,6 +1974,10 @@ pub fn execute_attack(
             primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
+        (PIDGEY_MEW_16, 0) => {
+            primitives::search_deck_to_bench(state, attacker, CardFilter::BasicPokemon, 2, true);
+            true
+        }
         // Attack-lock text: choose one of the Defending Pokémon's attacks.
         (MEDICHAM_SVI_111, 0) | (ORANGURU_PAL_94, 0) => {
             state.deal_active_damage(attacker, base);

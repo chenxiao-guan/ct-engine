@@ -2997,33 +2997,6 @@ fn recover_first_trainer_to_hand(state: &mut GameState, p: PlayerId) -> bool {
 }
 
 /// Put up to `max_bench` Pokémon from the top `look` cards of the deck onto the Bench.
-fn bench_pokemon_from_top_deck(state: &mut GameState, p: PlayerId, look: u8, max_bench: u8) -> u8 {
-    let mut placed = 0u8;
-    let mut scanned = 0u8;
-    let mut i = state.players[p as usize].deck.len();
-    while i > 0 && scanned < look && placed < max_bench {
-        i -= 1;
-        scanned += 1;
-        let c = state.players[p as usize].deck.get(i).unwrap();
-        if card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon {
-            let Some(b) = state.players[p as usize].first_empty_bench() else {
-                break;
-            };
-            let _ = state.players[p as usize].deck.remove_at(i);
-            let slot = &mut state.players[p as usize].bench[b];
-            slot.pokemon_stack.push(c);
-            slot.played_turn = state.turn;
-            placed += 1;
-        }
-    }
-    if placed > 0 {
-        state
-            .rng
-            .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    placed
-}
-
 /// Switch the opponent's Active Pokémon with their first Benched Pokémon (deterministic choice).
 fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
     let opp = opponent(attacker);
@@ -6467,11 +6440,16 @@ pub fn execute_attack(
             true
         }
         (TATSUGIRI_EX_SSP, 1) => {
-            let space = state.players[attacker as usize]
-                .first_empty_bench()
-                .map(|_| (state.players[attacker as usize].bench_limit as u8).saturating_sub(bench_n(state, attacker) as u8))
-                .unwrap_or(0);
-            bench_pokemon_from_top_deck(state, attacker, 10, space);
+            state.pending.push(PendingStep::SearchTopDeck {
+                player: attacker,
+                look_count: 10,
+                filter: CardFilter::AnyPokemon,
+                remaining: 10,
+                dest: SearchDest::Bench,
+                shuffle_remainder: true,
+                discard_remainder: false,
+                then_filter: None,
+            });
             true
         }
         (BRAVIARY_SSP, 0) => {

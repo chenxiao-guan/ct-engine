@@ -2268,39 +2268,6 @@ fn move_bench_damage_to_opp_active(state: &mut GameState, p: PlayerId) -> bool {
 // ---------------------------------------------------------------------------
 
 
-fn bench_from_deck_by_name(state: &mut GameState, p: PlayerId, name_id: u16, n: u8) -> u8 {
-    let mut placed = 0u8;
-    while placed < n {
-        let mut idx = None;
-        {
-            let deck = state.players[p as usize].deck.as_slice();
-            let mut i = 0usize;
-            while i < deck.len() {
-                if card_def(state.cards[deck[i] as usize].def_id).name_id == name_id {
-                    idx = Some(i);
-                    break;
-                }
-                i += 1;
-            }
-        }
-        let Some(i) = idx else { break };
-        let Some(b) = state.players[p as usize].first_empty_bench() else {
-            break;
-        };
-        let card = state.players[p as usize].deck.remove_at(i).unwrap();
-        let slot = &mut state.players[p as usize].bench[b];
-        slot.pokemon_stack.push(card);
-        slot.played_turn = state.turn;
-        placed += 1;
-    }
-    if placed > 0 {
-        state
-            .rng
-            .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    placed
-}
-
 fn take_deck_by_def(state: &mut GameState, p: PlayerId, id: CardDefId, n: u8) -> u8 {
     let mut taken = 0u8;
     while taken < n {
@@ -3484,7 +3451,7 @@ pub fn execute_attack(
         }
         (LAMPENT_PBL_37, 0) => {
             let name = card_def(LAMPENT_PBL_37).name_id;
-            bench_from_deck_by_name(state, attacker, name, 3);
+            primitives::search_deck_to_bench(state, attacker, CardFilter::NameId(name), 3, true);
             true
         }
         (MEGA_CHANDELURE_EX_PBL_38, 0) => {
@@ -3658,7 +3625,7 @@ pub fn execute_attack(
         }
         (SURSKIT_DLR_2, 0) => {
             let name = card_def(SURSKIT_DLR_2).name_id;
-            bench_from_deck_by_name(state, attacker, name, 2);
+            primitives::search_deck_to_bench(state, attacker, CardFilter::NameId(name), 2, true);
             true
         }
         (MASQUERAIN_DLR_3, 0) => {

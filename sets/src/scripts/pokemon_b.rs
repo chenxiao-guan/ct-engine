@@ -10,7 +10,7 @@ use ct_core::effect::{
     has_outgoing_attack_bonus, matches_card_filter, matches_slot_filter,
     query_max_hp as core_query_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, PlayerId,
@@ -2721,29 +2721,16 @@ pub fn execute_attack(
         }
         // 1068 Reuniclus — look top 8, put any Pokémon onto bench, shuffle others
         (1068, 0) => {
-            let look = state.players[attacker as usize].deck.len().min(8);
-            let mut others = [0u8; 8];
-            let mut o_len = 0usize;
-            for _ in 0..look {
-                if let Some(c) = state.players[attacker as usize].deck.pop() {
-                    if card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon {
-                        if let Some(b) = state.players[attacker as usize].first_empty_bench() {
-                            state.players[attacker as usize].bench[b].pokemon_stack.push(c);
-                            state.players[attacker as usize].bench[b].played_turn = state.turn;
-                        } else {
-                            others[o_len] = c;
-                            o_len += 1;
-                        }
-                    } else {
-                        others[o_len] = c;
-                        o_len += 1;
-                    }
-                }
-            }
-            for i in 0..o_len {
-                state.players[attacker as usize].deck.push(others[i]);
-            }
-            state.pending.push(PendingStep::ShuffleDeck { player: attacker });
+            state.pending.push(PendingStep::SearchTopDeck {
+                player: attacker,
+                look_count: 8,
+                filter: CardFilter::AnyPokemon,
+                remaining: 8,
+                dest: SearchDest::Bench,
+                shuffle_remainder: true,
+                discard_remainder: false,
+                then_filter: None,
+            });
             true
         }
         // 1069 Elgyem — coin flip prevent damage/effects
