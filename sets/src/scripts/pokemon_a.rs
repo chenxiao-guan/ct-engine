@@ -2069,28 +2069,16 @@ pub fn execute_attack(
             true
         }
         (BLASTOISE_EX_MEW_9, 0) => {
-            let mut n = 0u8;
-            loop {
-                if n >= 2 {
-                    break;
-                }
-                let mut idx: Option<usize> = None;
-                for (i, &c) in state.players[attacker as usize].hand.as_slice().iter().enumerate() {
-                    if matches_card_filter(
-                        state.cards[c as usize].def_id,
-                        CardFilter::BasicEnergyOfType(EnergyType::Water),
-                    ) {
-                        idx = Some(i);
-                        break;
-                    }
-                }
-                let Some(i) = idx else { break };
-                if let Some(c) = state.players[attacker as usize].hand.remove_at(i) {
-                    state.players[attacker as usize].discard.push(c);
-                    n += 1;
-                }
-            }
-            state.deal_active_damage(attacker, base * (n as u16));
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Water),
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 140,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (CATERPIE_MEW_10, 0) => {

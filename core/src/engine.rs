@@ -305,6 +305,27 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::DiscardHandForDamage {
+                    player,
+                    filter,
+                    remaining,
+                    allow_done,
+                    ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    let mut any = false;
+                    if remaining > 0 {
+                        for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::SearchDeck {
                     player,
                     filter,
@@ -1360,6 +1381,23 @@ impl GameState {
                 Ok(())
             }
             (
+                PendingStep::DiscardHandForDamage {
+                    player,
+                    base,
+                    per_count,
+                    draw_per,
+                    discarded,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.finish_discard_hand_for_damage(
+                    player, base, per_count, draw_per, discarded,
+                );
+                Ok(())
+            }
+            (
                 PendingStep::ChooseOpponentHandCard {
                     player,
                     remaining,
@@ -2018,6 +2056,51 @@ impl GameState {
                     self.pending.top_mut()
                 {
                     *r -= 1;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::DiscardHandForDamage {
+                    player,
+                    filter,
+                    remaining,
+                    base,
+                    per_count,
+                    draw_per,
+                    discarded,
+                    ..
+                },
+                Action::SelectHand(h),
+            ) => {
+                let hand = self.players[player as usize].hand.as_slice();
+                let card = *hand.get(h as usize).ok_or("bad hand idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match discard filter");
+                }
+                let card = self.players[player as usize]
+                    .hand
+                    .remove_at(h as usize)
+                    .ok_or("bad hand idx")?;
+                self.players[player as usize].discard.push(card);
+                let discarded = discarded.saturating_add(1);
+                let still_matching = self.players[player as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| matches_card_filter(self.cards[c as usize].def_id, filter));
+                if remaining <= 1 || !still_matching {
+                    self.pending.pop();
+                    self.finish_discard_hand_for_damage(
+                        player, base, per_count, draw_per, discarded,
+                    );
+                } else if let Some(PendingStep::DiscardHandForDamage {
+                    remaining: r,
+                    discarded: d,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *r -= 1;
+                    *d = discarded;
                 }
                 Ok(())
             }
@@ -3610,6 +3693,26 @@ impl GameState {
             AttachedCardDest::TopDeck => {
                 self.players[owner as usize].deck.push(card);
             }
+        }
+    }
+
+    fn finish_discard_hand_for_damage(
+        &mut self,
+        player: PlayerId,
+        base: u16,
+        per_count: u16,
+        draw_per: u8,
+        discarded: u8,
+    ) {
+        let total = base.saturating_add(per_count.saturating_mul(discarded as u16));
+        if total > 0 {
+            self.deal_active_damage(player, total);
+        }
+        if draw_per > 0 && discarded > 0 {
+            self.pending.push(PendingStep::DrawCards {
+                player,
+                count: draw_per.saturating_mul(discarded),
+            });
         }
     }
 

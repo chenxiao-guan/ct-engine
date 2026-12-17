@@ -303,7 +303,6 @@ const ROTOM_NAME_IDS: [u16; 7] = [227, 636, 840, 884, 1071, 1235, 1372];
 const BEEDRILL_NAME_IDS: [u16; 2] = [34, 1323];
 const HONEDGE_LINE_NAME_IDS: [u16; 3] = [614, 615, 616];
 const ERIKAS_NAME_IDS: [u16; 7] = [1245, 1246, 1247, 1248, 1249, 1250, 1251];
-const TEAM_ROCKET_SUPPORTER_NAME_IDS: [u16; 5] = [2094, 2095, 2098, 2100, 2101];
 const HOPS_NAME_IDS: [u16; 13] = [1006, 1007, 1017, 1018, 1019, 1025, 1031, 1032, 1033, 1034, 1269, 1273, 1274];
 const LARRYS_NAME_IDS: [u16; 8] = [1295, 1296, 1298, 1299, 1300, 1302, 1303, 1304];
 const ROSAS_ENCOURAGEMENT_NAME_ID: u16 = 2792;
@@ -1281,41 +1280,6 @@ fn move_energy_active_to_bench(state: &mut GameState, p: PlayerId) -> bool {
     false
 }
 
-/// Move 1 Energy of one type from the player's Active to the first occupied Bench slot.
-fn move_energy_typed_active_to_bench(
-    state: &mut GameState,
-    p: PlayerId,
-    et: EnergyType,
-) -> bool {
-    let mut idx = None;
-    for (i, &e) in get_slot(state, p, SlotRef::Active)
-        .energies
-        .as_slice()
-        .iter()
-        .enumerate()
-    {
-        if card_def(state.cards[e as usize].def_id).energy_type == et {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let e = get_slot_mut(state, p, SlotRef::Active)
-        .energies
-        .remove_at(i)
-        .unwrap();
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        if !get_slot(state, p, SlotRef::Bench(b)).is_empty() {
-            get_slot_mut(state, p, SlotRef::Bench(b)).energies.push(e);
-            return true;
-        }
-        b += 1;
-    }
-    get_slot_mut(state, p, SlotRef::Active).energies.push(e);
-    false
-}
-
 /// Move 1 Energy of one type from any non-Active own Pokémon to the Active (or vice versa).
 fn move_energy_to_active(state: &mut GameState, p: PlayerId, et: EnergyType) -> bool {
     let mut b = 0u8;
@@ -1530,24 +1494,6 @@ fn discard_hand_basic_energy(
             if d.flags.contains(CardFlags::IS_BASIC_ENERGY)
                 && (et.is_none() || Some(d.energy_type) == et)
             {
-                idx = Some(i);
-                break;
-            }
-        }
-        let Some(i) = idx else { break };
-        let card = state.players[p as usize].hand.remove_at(i).unwrap();
-        state.players[p as usize].discard.push(card);
-        k += 1;
-    }
-    k
-}
-
-fn discard_hand_energy(state: &mut GameState, p: PlayerId, n: u8) -> u8 {
-    let mut k = 0u8;
-    while k < n {
-        let mut idx = None;
-        for (i, &c) in state.players[p as usize].hand.as_slice().iter().enumerate() {
-            if card_def(state.cards[c as usize].def_id).kind == CardKind::Energy {
                 idx = Some(i);
                 break;
             }
@@ -3668,24 +3614,16 @@ pub fn execute_attack(
             true
         }
         (TEAM_ROCKET_S_HONCHKROW, 0) => {
-            let mut n = 0u8;
-            loop {
-                let mut idx = None;
-                for (i, &c) in state.players[attacker as usize].hand.as_slice().iter().enumerate()
-                {
-                    if TEAM_ROCKET_SUPPORTER_NAME_IDS
-                        .contains(&card_def(state.cards[c as usize].def_id).name_id)
-                    {
-                        idx = Some(i);
-                        break;
-                    }
-                }
-                let Some(i) = idx else { break };
-                let c = state.players[attacker as usize].hand.remove_at(i).unwrap();
-                state.players[attacker as usize].discard.push(c);
-                n += 1;
-            }
-            hit(state, attacker, 60 * n as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::TeamRocketsSupporter,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 60,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (SCRAGGY, 0) => {
@@ -3994,13 +3932,29 @@ pub fn execute_attack(
             true
         }
         (MEGA_CLEFABLE_EX, 0) => {
-            let k = discard_hand_energy(state, attacker, 4);
-            hit(state, attacker, 120 + 40 * k as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Energy,
+                remaining: 4,
+                allow_done: true,
+                base: 120,
+                per_count: 40,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (MAWILE_1, 0) => {
-            let k = discard_hand_energy(state, attacker, 2);
-            hit(state, attacker, 60 * k as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Energy,
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 60,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (MEOWSTIC, 1) => {

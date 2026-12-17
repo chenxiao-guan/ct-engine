@@ -371,6 +371,9 @@ impl UiAction {
                     Some(PendingStep::SetupChooseBench { .. }) => format!("Bench {name}"),
                     Some(PendingStep::DiscardHand { .. }) => format!("Discard {name}"),
                     Some(PendingStep::DiscardHandFiltered { .. }) => format!("Discard {name}"),
+                    Some(PendingStep::DiscardHandForDamage { .. }) => {
+                        format!("Discard {name}")
+                    }
                     Some(PendingStep::RareCandyChooseStage2 { .. }) => {
                         format!("Evolve into {name} with Rare Candy")
                     }
@@ -512,6 +515,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::SetupMulliganDraw { .. } => "setup_mulligan_draw",
         PendingStep::DiscardHand { .. } => "discard_hand",
         PendingStep::DiscardHandFiltered { .. } => "discard_hand_filtered",
+        PendingStep::DiscardHandForDamage { .. } => "discard_hand_for_damage",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -595,6 +599,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::SetupMulliganDraw { max_draw, .. } => (None, Some(max_draw)),
         PendingStep::DiscardHand { remaining, .. } => (Some(remaining), None),
         PendingStep::DiscardHandFiltered { remaining, .. } => (Some(remaining), None),
+        PendingStep::DiscardHandForDamage { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),

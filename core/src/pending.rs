@@ -179,6 +179,19 @@ pub enum PendingStep {
         remaining: u8,
         allow_done: bool,
     },
+    /// Discard up to `remaining` cards from hand matching `filter` (optionally
+    /// ending early), then deal `base + per_count * discarded` damage to the
+    /// opponent's Active and optionally draw `draw_per * discarded` cards.
+    DiscardHandForDamage {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        allow_done: bool,
+        base: u16,
+        per_count: u16,
+        draw_per: u8,
+        discarded: u8,
+    },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
         player: PlayerId,
@@ -485,6 +498,7 @@ impl PendingStep {
             | PendingStep::SetupMulliganDraw { player, .. }
             | PendingStep::DiscardHand { player, .. }
             | PendingStep::DiscardHandFiltered { player, .. }
+            | PendingStep::DiscardHandForDamage { player, .. }
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }

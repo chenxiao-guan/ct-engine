@@ -1845,37 +1845,6 @@ fn attach_basic_from_deck(
     k
 }
 
-fn discard_hand_basic_energy(
-    state: &mut GameState,
-    p: PlayerId,
-    et: Option<EnergyType>,
-    n: u8,
-) -> u8 {
-    let mut k = 0u8;
-    while k < n {
-        let mut idx = None;
-        {
-            let hand = state.players[p as usize].hand.as_slice();
-            let mut i = 0usize;
-            while i < hand.len() {
-                let d = card_def(state.cards[hand[i] as usize].def_id);
-                if d.flags.contains(CardFlags::IS_BASIC_ENERGY)
-                    && (et.is_none() || Some(d.energy_type) == et)
-                {
-                    idx = Some(i);
-                    break;
-                }
-                i += 1;
-            }
-        }
-        let Some(i) = idx else { break };
-        let card = state.players[p as usize].hand.remove_at(i).unwrap();
-        state.players[p as usize].discard.push(card);
-        k += 1;
-    }
-    k
-}
-
 fn discard_basic_energy_n(state: &mut GameState, owner: PlayerId, slot: SlotRef, max: u8) -> u8 {
     let mut k = 0u8;
     while k < max {
@@ -3420,6 +3389,16 @@ pub fn execute_attack(
         }
         (SLOWPOKE_PBL_29, 0) => {
             // "Discard any number" — choosing zero is always legal.
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Any,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 0,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (SLOWBRO_PBL_30, 0) => {
@@ -3565,8 +3544,16 @@ pub fn execute_attack(
             true
         }
         (SKARMORY_PBL_60, 0) => {
-            let k = discard_hand_basic_energy(state, attacker, Some(EnergyType::Metal), 2);
-            hit(state, attacker, 40 * k as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Metal),
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 40,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (SHIELDON_PBL_61, 0) => {

@@ -1398,18 +1398,16 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_GWYNN => {
-            let mut discarded = 0u8;
-            for _ in 0..2 {
-                if let Some(c) = hand_take_random(state, player, is_no_rule_box_pokemon) {
-                    state.players[player as usize].discard.push(c);
-                    discarded = discarded.saturating_add(1);
-                } else {
-                    break;
-                }
-            }
-            if discarded > 0 {
-                primitives::draw_cards(state, player, discarded.saturating_mul(3));
-            }
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player,
+                filter: CardFilter::NonRuleBoxPokemon,
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 0,
+                draw_per: 3,
+                discarded: 0,
+            });
             true
         }
         CARD_JETT => {

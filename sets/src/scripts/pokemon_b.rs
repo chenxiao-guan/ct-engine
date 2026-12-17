@@ -1767,19 +1767,16 @@ pub fn execute_attack(
         }
         // 887 Garbodor — discard up to all Tools from hand, 50x
         (887, 0) => {
-            let mut cnt = 0u16;
-            let mut i = 0;
-            while i < state.players[attacker as usize].hand.len() {
-                let c = state.players[attacker as usize].hand.as_slice()[i];
-                if matches_card_filter(state.cards[c as usize].def_id, CardFilter::Tool) {
-                    let rem = state.players[attacker as usize].hand.remove_at(i).unwrap();
-                    state.players[attacker as usize].discard.push(rem);
-                    cnt += 1;
-                } else {
-                    i += 1;
-                }
-            }
-            state.deal_active_damage(attacker, cnt.saturating_mul(50));
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Tool,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 50,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         // 888 Yveltal — 30 + 60 if opp Active is Evolution
@@ -1946,19 +1943,16 @@ pub fn execute_attack(
         }
         // 909 Gholdengo ex — Make It Rain: discard any Basic Energy from hand, 50x
         (909, 0) => {
-            let mut cnt = 0u16;
-            let mut i = 0;
-            while i < state.players[attacker as usize].hand.len() {
-                let c = state.players[attacker as usize].hand.as_slice()[i];
-                if matches_card_filter(state.cards[c as usize].def_id, CardFilter::BasicEnergy) {
-                    let rem = state.players[attacker as usize].hand.remove_at(i).unwrap();
-                    state.players[attacker as usize].discard.push(rem);
-                    cnt += 1;
-                } else {
-                    i += 1;
-                }
-            }
-            state.deal_active_damage(attacker, cnt.saturating_mul(50));
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergy,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 50,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         // 910 Altaria ex — Light Pulse: 140
