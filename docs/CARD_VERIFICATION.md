@@ -77,7 +77,7 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
   “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
   盘面语义不同，需要逐条定性。
-- **interaction shape（基线 182 条，当前 64 条）**：两边最终状态可能相同，但一边停下来要求玩家做
+- **interaction shape（基线 182 条，当前 58 条）**：两边最终状态可能相同，但一边停下来要求玩家做
   选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
   对应选择原语或脚本还在贪心自动选牌。
 
@@ -173,8 +173,12 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   并可连续附着或提前结束。基线 69 → 66。
 - Garchomp ex 与 Mewtwo ex 的弃牌堆附能改为交互式 `SearchDiscard` 选取能量与
   目标宝可梦（不再自动附到第一只后备）。基线 66 → 64。
+- 新增 `SlotPurpose::DamageOwnBench`；Pupitar、Girafarig、Zarude 的“对己方后备
+  宝可梦造成伤害”改为玩家选择目标。Cranidos、Growlithe 的对手主动换位改为由对手
+  选择新 Active；Druddigon 的 Drag Off 改为先选换上来的宝可梦再造成 40 伤害。
+  基线 64 → 58。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 27 个 mismatch（去重后 25 个 id）与 64 个
+仍未清零的全局债务：twinleaf 逐卡基线的 27 个 mismatch（去重后 25 个 id）与 58 个
 交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
 这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
 出牌/攻击效果，并逐条定性剩余 mismatch。
