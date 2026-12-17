@@ -1332,6 +1332,11 @@ pub fn execute_attack(
             );
             true
         }
+        // 1361 Fezandipiti ex — Cruel Arrow
+        (1361, 0) => {
+            primitives::snipe_any_target(state, attacker, 100);
+            true
+        }
         // 825 Dondozo — Supplemental Swallow-Up
         (825, 0) => {
             let look = state.players[attacker as usize].deck.len().min(5);

@@ -469,5 +469,18 @@ pub fn snipe_any_target(state: &mut GameState, attacker: PlayerId, damage: u16) 
         attacker,
         target_player: opponent(attacker),
         damage,
+        bench_only: false,
+    });
+}
+
+/// Interactive bench-only snipe (for "also does X damage to 1 of your
+/// opponent's Benched Pokémon").
+#[inline]
+pub fn snipe_bench_target(state: &mut GameState, attacker: PlayerId, damage: u16) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage,
+        bench_only: true,
     });
 }

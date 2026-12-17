@@ -1978,6 +1978,21 @@ pub fn execute_attack(
             primitives::search_deck_to_bench(state, attacker, CardFilter::BasicPokemon, 2, true);
             true
         }
+        (MEW_EX_MEW_151, 0) => {
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttack {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
+            true
+        }
+        (FROSLASS_EX_PAR_3, 0) => {
+            state.deal_active_damage(attacker, base);
+            primitives::snipe_bench_target(state, attacker, 20);
+            true
+        }
         // Attack-lock text: choose one of the Defending Pokémon's attacks.
         (MEDICHAM_SVI_111, 0) | (ORANGURU_PAL_94, 0) => {
             state.deal_active_damage(attacker, base);

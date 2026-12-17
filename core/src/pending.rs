@@ -294,6 +294,10 @@ pub enum PendingStep {
         attacker: PlayerId,
         target_player: PlayerId,
         damage: u16,
+        /// Restrict the target to the opponent's Bench ("1 of your opponent's
+        /// Benched Pokémon") instead of any of their Pokémon.
+        #[serde(default)]
+        bench_only: bool,
     },
     /// Player must discard `remaining` attached energies from Active to pay retreat cost,
     /// then swap Active with `bench_idx`.

@@ -555,9 +555,14 @@ impl GameState {
                         }
                     }
                 }
-                PendingStep::SnipeChooseTarget { target_player, .. } => {
+                PendingStep::SnipeChooseTarget {
+                    target_player,
+                    bench_only,
+                    ..
+                } => {
                     let mut any = false;
-                    for s in 0..MAX_SLOTS {
+                    let start = if bench_only { 1 } else { 0 };
+                    for s in start..MAX_SLOTS {
                         let sref = SlotRef::from_index(s).unwrap();
                         if !get_slot(self, target_player, sref).is_empty() {
                             mask[Action::SelectSlot(s as u8).encode()] = true;
@@ -2780,11 +2785,15 @@ impl GameState {
                     attacker,
                     target_player,
                     damage,
+                    bench_only,
                 },
                 Action::SelectSlot(s_idx),
             ) => {
                 self.pending.pop();
                 let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if bench_only && sref == SlotRef::Active {
+                    return Err("snipe target must be on the Bench");
+                }
                 if let Some(final_dmg) =
                     resolve_put_damage_hooks(self, attacker, target_player, sref, damage, true)
                 {
