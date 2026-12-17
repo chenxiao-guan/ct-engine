@@ -6475,12 +6475,12 @@ pub fn execute_attack(
             true
         }
         (DWEBBLE_DRI, 0) => {
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
         (TEAM_ROCKETS_PUPITAR_DRI, 0) => {
             hit(state, attacker, 30);
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
         (ETHANS_MAGCARGO_DRI, 0) => {

@@ -51,6 +51,33 @@ pub fn choose_attached_card(
     any
 }
 
+/// Search the player's deck for a card that evolves from the Pokemon in `slot`
+/// and evolve it. This is the interactive form of Ascension-style attacks.
+#[inline]
+pub fn search_deck_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef) -> bool {
+    let Some(top) = get_slot(state, player, slot).top_card() else {
+        return false;
+    };
+    let name_id = card_def(state.cards[top as usize].def_id).name_id;
+    let has_evolution = state.players[player as usize]
+        .deck
+        .as_slice()
+        .iter()
+        .any(|&c| card_def(state.cards[c as usize].def_id).evolves_from == Some(name_id));
+    if !has_evolution {
+        return false;
+    }
+    state.pending.push(PendingStep::SearchDeck {
+        player,
+        filter: CardFilter::EvolvesFrom(name_id),
+        remaining: 1,
+        dest: SearchDest::EvolveOnto { slot },
+        allow_fail_to_find: true,
+        shuffle_after: true,
+    });
+    true
+}
+
 /// Push a `ChooseOwnSlot` heal prompt if at least one slot matches `filter`.
 /// Returns `true` when the prompt was pushed, so callers can keep their
 /// "did this effect do anything" branching correct.

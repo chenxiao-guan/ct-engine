@@ -1834,32 +1834,6 @@ fn ko_exact_counters(state: &mut GameState, attacker: PlayerId, counters: u16) -
     false
 }
 
-fn evolve_from_deck(state: &mut GameState, p: PlayerId, slot: SlotRef) -> bool {
-    let Some(top) = get_slot(state, p, slot).top_card() else {
-        return false;
-    };
-    let cur_name = card_def(state.cards[top as usize].def_id).name_id;
-    let mut idx = None;
-    for (i, &c) in state.players[p as usize].deck.as_slice().iter().enumerate() {
-        if card_def(state.cards[c as usize].def_id).evolves_from == Some(cur_name) {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let card = state.players[p as usize].deck.remove_at(i).unwrap();
-    state
-        .rng
-        .shuffle(state.players[p as usize].deck.as_mut_slice());
-    let cur_turn = state.turn;
-    let s = get_slot_mut(state, p, slot);
-    s.pokemon_stack.push(card);
-    s.played_turn = cur_turn;
-    s.clear_on_leave_active_or_evolve();
-    state.pending.push(PendingStep::RunCheckState);
-    true
-}
-
 fn bench_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n: u8) -> u8 {
     let mut placed = 0u8;
     while placed < n {
@@ -3559,7 +3533,7 @@ pub fn execute_attack(
             true
         }
         (MISDREAVUS, 0) => {
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
         (MISMAGIUS, 0) => {

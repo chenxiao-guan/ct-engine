@@ -1970,6 +1970,10 @@ pub fn execute_attack(
     let defender = opponent(attacker);
     let base = card_def(def_id).attacks[attack_idx].damage;
     match (def_id, attack_idx) {
+        (GLIMMET_PAL_124, 0) => {
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
+            true
+        }
         // Attack-lock text: choose one of the Defending Pokémon's attacks.
         (MEDICHAM_SVI_111, 0) | (ORANGURU_PAL_94, 0) => {
             state.deal_active_damage(attacker, base);
