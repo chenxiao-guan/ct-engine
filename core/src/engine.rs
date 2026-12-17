@@ -3485,27 +3485,33 @@ impl GameState {
                 });
             }
             AttackExtra::DiscardSelfEnergy(cnt) => {
-                for _ in 0..cnt {
-                    if let Some(e) = self.players[attacker as usize].active.energies.pop() {
-                        self.players[attacker as usize].discard.push(e);
-                    }
+                let available = self.players[attacker as usize]
+                    .active
+                    .energies
+                    .len()
+                    .min(cnt as usize);
+                for _ in 0..available {
+                    self.pending.push(PendingStep::ChooseAttachedCard {
+                        chooser: attacker,
+                        target_player: attacker,
+                        slot: SlotRef::Active,
+                        include_tools: false,
+                        include_basic_energy: true,
+                        include_special_energy: true,
+                        energy_type: None,
+                        allow_done: false,
+                        dest: AttachedCardDest::Discard,
+                    });
                 }
             }
             AttackExtra::SnipeBenchDamage(dmg) => {
-                if let Some(b_idx) = first_occupied_bench(self, defender) {
-                    if let Some(final_dmg) = resolve_put_damage_hooks(
-                        self,
+                if first_occupied_bench(self, defender).is_some() {
+                    self.pending.push(PendingStep::SnipeChooseTarget {
                         attacker,
-                        defender,
-                        SlotRef::Bench(b_idx),
-                        dmg,
-                        true,
-                    ) {
-                        self.players[defender as usize].bench[b_idx as usize].damage =
-                            self.players[defender as usize].bench[b_idx as usize]
-                                .damage
-                                .saturating_add(final_dmg);
-                    }
+                        target_player: defender,
+                        damage: dmg,
+                        bench_only: true,
+                    });
                 }
             }
             AttackExtra::SnipeBenchCounters(counters) => {
