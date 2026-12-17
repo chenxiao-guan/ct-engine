@@ -123,8 +123,8 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 
 仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 179 个
 交互形状差异（本轮修复了 Alakazam、Team Rocket's Murkrow、Klefki 三处后从 182 收缩）。
-这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续按根因分类处理（先做对手
-目标选择/弃牌原语，再处理其余提示差异）。
+这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
+出牌/攻击效果，并逐条定性剩余 mismatch。
 
 ## 4. 门禁清单
 
