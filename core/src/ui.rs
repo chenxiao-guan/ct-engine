@@ -21,7 +21,7 @@ use crate::action::{Action, N_ACTIONS};
 use crate::cards::card_def;
 use crate::effect::get_slot;
 use crate::obs::ObserverView;
-use crate::pending::{OpponentHandDest, PendingStep, SlotPurpose};
+use crate::pending::{OptionPurpose, OpponentHandDest, PendingStep, SlotPurpose};
 use crate::state::{GamePhase, GameState};
 use crate::types::{CardDefId, CardKind, PlayerId, SlotRef, opponent};
 
@@ -381,6 +381,16 @@ impl UiAction {
                             }
                         };
                     }
+                    Some(PendingStep::ChooseOption {
+                        purpose: OptionPurpose::CrobatEchoingMadness,
+                        ..
+                    }) => {
+                        out.label = if n == 0 {
+                            "Choose Item cards".to_string()
+                        } else {
+                            "Choose Supporter cards".to_string()
+                        };
+                    }
                     _ => {
                         out.label = format!("Choose {n}");
                     }
@@ -409,6 +419,9 @@ impl UiAction {
                     }
                     Some(PendingStep::HandToBottom { .. }) => {
                         format!("Put {name} on bottom of deck")
+                    }
+                    Some(PendingStep::ShuffleHandToDeck { .. }) => {
+                        format!("Shuffle {name} into deck")
                     }
                     Some(PendingStep::ChooseOpponentHandCard { dest, .. }) => match dest {
                         OpponentHandDest::Discard => format!("Discard {name}"),
@@ -594,6 +607,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::DiscardEnergyForDamage { .. } => "discard_energy_for_damage",
         PendingStep::HandToBottom { .. } => "hand_to_bottom",
         PendingStep::OpponentTopToBench { .. } => "opponent_top_to_bench",
+        PendingStep::ShuffleHandToDeck { .. } => "shuffle_hand_to_deck",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -683,6 +697,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::DiscardEnergyForDamage { remaining, .. } => (Some(remaining), None),
         PendingStep::HandToBottom { remaining, .. } => (Some(remaining), None),
         PendingStep::OpponentTopToBench { remaining, .. } => (Some(remaining), None),
+        PendingStep::ShuffleHandToDeck { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),
@@ -838,6 +853,7 @@ fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
         Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
         Some(PendingStep::MoveOpponentEnergyChoice { target_player, .. }) => target_player,
         Some(PendingStep::OpponentTopToBench { owner, .. }) => owner,
+        Some(PendingStep::MoveCountersToActive { source_owner, .. }) => source_owner,
         Some(PendingStep::ChooseOpponentDiscardTarget { target_player, .. })
         | Some(PendingStep::ChooseAttachedCard { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageTarget { .. }) => opponent(actor),

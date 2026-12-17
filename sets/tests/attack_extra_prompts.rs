@@ -74,6 +74,7 @@ fn snipe_bench_damage_prompts_and_restricts_target_to_bench() {
             damage,
             bench_only,
             per_damage_counter,
+            ..
         }) => {
             assert_eq!(
                 (attacker, target_player, damage, bench_only, per_damage_counter),

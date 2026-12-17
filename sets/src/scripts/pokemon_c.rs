@@ -3922,6 +3922,8 @@ pub fn execute_attack(
         (SABLEYE_PAF, 1) => {
             state.pending.push(PendingStep::MoveCountersToActive {
                 player: attacker,
+                source_owner: defender,
+                move_all: false,
             });
             true
         }
@@ -4748,7 +4750,15 @@ pub fn execute_attack(
         }
         (TYRANITAR_EX_PRE, 1) => {
             hit(state, attacker, 150);
-            discard_random_opp(state, attacker);
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
+            }
             true
         }
         (LUGIA_EX_PRE, 0) => {
@@ -5374,15 +5384,22 @@ pub fn execute_attack(
         }
         (ZERAORA_DRI, 1) => {
             discard_attached_n(state, attacker, SlotRef::Active, 60);
-            let mut b = 0u8;
-            while b < MAX_BENCH as u8 {
-                if let Some(top) = get_slot(state, defender, SlotRef::Bench(b)).top_card() {
-                    if card_def(state.cards[top as usize].def_id).flags.contains(CardFlags::IS_EX) {
-                        damage_bench_slot(state, attacker, b, 210);
-                        break;
-                    }
-                }
-                b += 1;
+            let has_opp_ex = (0..MAX_SLOTS).any(|s| {
+                get_slot(state, defender, SlotRef::from_index(s).unwrap())
+                    .top_card()
+                    .map_or(false, |c| {
+                        card_def(state.cards[c as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_EX)
+                    })
+            });
+            if has_opp_ex {
+                primitives::snipe_bench_filtered(
+                    state,
+                    attacker,
+                    210,
+                    CardFilter::PokemonEx,
+                );
             }
             true
         }
@@ -6451,10 +6468,12 @@ pub fn execute_attack(
             true
         }
         (BANETTE_JTG, 0) => {
-            for _ in 0..3 {
-                if !shuffle_random_opp_hand_to_deck(state, attacker) {
-                    break;
-                }
+            let hand_len = state.players[defender as usize].hand.len();
+            if hand_len > 0 {
+                state.pending.push(PendingStep::ShuffleHandToDeck {
+                    player: defender,
+                    remaining: hand_len.min(3) as u8,
+                });
             }
             true
         }

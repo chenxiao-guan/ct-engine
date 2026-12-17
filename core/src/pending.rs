@@ -157,6 +157,8 @@ pub enum OptionPurpose {
     BrockScouting,
     /// Deduction Kit: keep the top cards in order, or shuffle them to the bottom.
     DeductionKit,
+    /// Crobat PAR: choose Item cards or Supporter cards to lock next turn.
+    CrobatEchoingMadness,
 }
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
@@ -362,6 +364,9 @@ pub enum PendingStep {
         /// Additional damage per damage counter already on the chosen target.
         #[serde(default)]
         per_damage_counter: u16,
+        /// Optional filter restricting which target Pokémon may be chosen.
+        #[serde(default)]
+        target_filter: Option<CardFilter>,
     },
     /// Player must discard `remaining` attached energies from Active to pay retreat cost,
     /// then swap Active with `bench_idx`.
@@ -414,6 +419,12 @@ pub enum PendingStep {
         remaining: u8,
         draw_after: u8,
     },
+    /// `player` chooses `remaining` cards from their own hand and shuffles
+    /// those cards into their deck (Banette).
+    ShuffleHandToDeck {
+        player: PlayerId,
+        remaining: u8,
+    },
     /// Look at the top `look_count` cards and discard any number of them; the rest
     /// stay on top (Raifort).
     DiscardFromTop {
@@ -438,6 +449,11 @@ pub enum PendingStep {
     /// Move damage counters from the opponent's Bench to their Active.
     MoveCountersToActive {
         player: PlayerId,
+        /// Whose Bench supplies the damage counters.
+        source_owner: PlayerId,
+        /// Move all counters from the chosen slot at once (otherwise one
+        /// counter per selection, repeatable).
+        move_all: bool,
     },
     /// Chooser picks one of `source_def`'s attacks; that attack is locked next turn.
     ChooseAttackLock {
@@ -588,11 +604,12 @@ impl PendingStep {
             | PendingStep::ChooseOption { player, .. }
             | PendingStep::HandToDeck { player, .. }
             | PendingStep::HandToBottom { player, .. }
+            | PendingStep::ShuffleHandToDeck { player, .. }
             | PendingStep::DiscardFromTop { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
             | PendingStep::ChooseAttack { player, .. }
-            | PendingStep::MoveCountersToActive { player }
+            | PendingStep::MoveCountersToActive { player, .. }
             | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::MoveEnergyAny { player, .. }

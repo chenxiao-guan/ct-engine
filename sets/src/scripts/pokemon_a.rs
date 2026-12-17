@@ -21,7 +21,8 @@ use ct_core::effect::{
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
 use ct_core::pending::{
-    AttachedCardDest, CardFilter, DiscardDest, PendingStep, SlotFilter, SlotPurpose,
+    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, PendingStep, SlotFilter,
+    SlotPurpose,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
@@ -3520,17 +3521,34 @@ pub fn execute_attack(
         }
         (GOTHITELLE_PAL_92, 0) => {
             state.deal_active_damage(attacker, base);
-            discard_random_from_hand(state, defender, 1);
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
+            }
             true
         }
         (DEDENNE_EX_PAL_93, 0) => {
             // Move all damage counters from 1 of your Benched Pokémon to the opponent's Active.
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                let dmg = get_slot(state, attacker, sref).damage;
-                if dmg > 0 {
-                    get_slot_mut(state, attacker, sref).damage = 0;
-                    add_damage(state, defender, SlotRef::Active, dmg);
-                }
+            let has_damaged_bench = (1..MAX_SLOTS).any(|s| {
+                get_slot(
+                    state,
+                    attacker,
+                    SlotRef::from_index(s).unwrap(),
+                )
+                .damage
+                    >= 10
+            });
+            if has_damaged_bench {
+                state.pending.push(PendingStep::MoveCountersToActive {
+                    player: attacker,
+                    source_owner: attacker,
+                    move_all: true,
+                });
             }
             true
         }

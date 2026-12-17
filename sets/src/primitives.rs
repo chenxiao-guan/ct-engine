@@ -642,6 +642,7 @@ pub fn snipe_any_target(state: &mut GameState, attacker: PlayerId, damage: u16) 
         damage,
         bench_only: false,
         per_damage_counter: 0,
+        target_filter: None,
     });
 }
 
@@ -655,6 +656,7 @@ pub fn snipe_bench_target(state: &mut GameState, attacker: PlayerId, damage: u16
         damage,
         bench_only: true,
         per_damage_counter: 0,
+        target_filter: None,
     });
 }
 
@@ -668,6 +670,25 @@ pub fn snipe_bench_per_counter(state: &mut GameState, attacker: PlayerId, per_co
         damage: 0,
         bench_only: true,
         per_damage_counter: per_counter,
+        target_filter: None,
+    });
+}
+
+/// Interactive bench-only snipe restricted to targets matching `filter`.
+#[inline]
+pub fn snipe_bench_filtered(
+    state: &mut GameState,
+    attacker: PlayerId,
+    damage: u16,
+    filter: CardFilter,
+) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage,
+        bench_only: true,
+        per_damage_counter: 0,
+        target_filter: Some(filter),
     });
 }
 

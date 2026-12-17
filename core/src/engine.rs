@@ -679,13 +679,20 @@ impl GameState {
                 PendingStep::SnipeChooseTarget {
                     target_player,
                     bench_only,
+                    target_filter,
                     ..
                 } => {
                     let mut any = false;
                     let start = if bench_only { 1 } else { 0 };
                     for s in start..MAX_SLOTS {
                         let sref = SlotRef::from_index(s).unwrap();
-                        if !get_slot(self, target_player, sref).is_empty() {
+                        let slot = get_slot(self, target_player, sref);
+                        let matches = target_filter.map_or(true, |f| {
+                            slot.top_card().map_or(false, |c| {
+                                matches_card_filter(self.cards[c as usize].def_id, f)
+                            })
+                        });
+                        if !slot.is_empty() && matches {
                             mask[Action::SelectSlot(s as u8).encode()] = true;
                             any = true;
                         }
@@ -787,6 +794,18 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::ShuffleHandToDeck {
+                    player, remaining, ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    if remaining > 0 && !pl.hand.is_empty() {
+                        for i in 0..pl.hand.len() {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
+                    } else {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::DiscardFromTop {
                     player, look_count, ..
                 } => {
@@ -805,12 +824,16 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     mask[Action::SelectNumber(1).encode()] = true;
                 }
-                PendingStep::MoveCountersToActive { player } => {
+                PendingStep::MoveCountersToActive {
+                    player,
+                    source_owner,
+                    ..
+                } => {
                     mask[Action::EndOrDone.encode()] = true;
-                    let opp = opponent(player);
+                    let _ = player;
                     for i in 1..MAX_SLOTS {
                         let sref = SlotRef::from_index(i).unwrap();
-                        if get_slot(self, opp, sref).damage >= 10 {
+                        if get_slot(self, source_owner, sref).damage >= 10 {
                             mask[Action::SelectSlot(i as u8).encode()] = true;
                         }
                     }
@@ -1677,6 +1700,22 @@ impl GameState {
                             self.push_to_deck_bottom(player, &buf[..n_cards]);
                         }
                     }
+                    OptionPurpose::CrobatEchoingMadness => {
+                        let opp = opponent(player);
+                        let kind = if n == 0 {
+                            ModifierKind::CannotPlayItems
+                        } else {
+                            ModifierKind::CannotPlaySupporters
+                        };
+                        self.players[opp as usize].modifiers.push(TimedModifier {
+                            kind,
+                            expiry: Expiry::EndOfTurn {
+                                player: opp,
+                                turns_remaining: 1,
+                            },
+                            source_card: 0,
+                        });
+                    }
                 }
                 Ok(())
             }
@@ -1755,6 +1794,37 @@ impl GameState {
                         });
                     }
                 } else if let Some(PendingStep::HandToBottom { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = left;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleHandToDeck { player, .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.shuffle_player_deck(player);
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleHandToDeck {
+                    player,
+                    remaining,
+                },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.remove_at(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                self.players[player as usize].deck.push(card);
+                let left = remaining.saturating_sub(1);
+                let hand_empty = self.players[player as usize].hand.is_empty();
+                if left == 0 || hand_empty {
+                    self.pending.pop();
+                    self.shuffle_player_deck(player);
+                } else if let Some(PendingStep::ShuffleHandToDeck { remaining, .. }) =
                     self.pending.top_mut()
                 {
                     *remaining = left;
@@ -2262,14 +2332,31 @@ impl GameState {
                 self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
-            (PendingStep::MoveCountersToActive { player }, Action::SelectSlot(s_idx)) => {
+            (
+                PendingStep::MoveCountersToActive {
+                    player,
+                    source_owner,
+                    move_all,
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
                 let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
                 let opp = opponent(player);
-                let src = get_slot_mut(self, opp, sref);
-                if src.damage >= 10 {
-                    src.damage -= 10;
+                let mut moved = 0u16;
+                {
+                    let src = get_slot_mut(self, source_owner, sref);
+                    if src.damage >= 10 {
+                        moved = if move_all { src.damage } else { 10 };
+                        src.damage -= moved;
+                    }
+                }
+                if moved > 0 {
                     let dst = get_slot_mut(self, opp, SlotRef::Active);
-                    dst.damage = dst.damage.saturating_add(10);
+                    dst.damage = dst.damage.saturating_add(moved);
+                    if move_all {
+                        self.pending.pop();
+                        self.pending.push(PendingStep::RunCheckState);
+                    }
                 }
                 Ok(())
             }
@@ -3422,6 +3509,7 @@ impl GameState {
                     damage,
                     bench_only,
                     per_damage_counter,
+                    target_filter,
                 },
                 Action::SelectSlot(s_idx),
             ) => {
@@ -3429,6 +3517,16 @@ impl GameState {
                 let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
                 if bench_only && sref == SlotRef::Active {
                     return Err("snipe target must be on the Bench");
+                }
+                if let Some(f) = target_filter {
+                    let ok = get_slot(self, target_player, sref)
+                        .top_card()
+                        .map_or(false, |c| {
+                            matches_card_filter(self.cards[c as usize].def_id, f)
+                        });
+                    if !ok {
+                        return Err("snipe target does not match filter");
+                    }
                 }
                 let damage = damage.saturating_add(
                     (get_slot(self, target_player, sref).damage / 10)
@@ -4152,6 +4250,7 @@ impl GameState {
                         damage: dmg,
                         bench_only: true,
                         per_damage_counter: 0,
+                        target_filter: None,
                     });
                 }
             }
@@ -4305,6 +4404,7 @@ impl GameState {
                     damage: then_snipe_damage,
                     bench_only: true,
                     per_damage_counter: 0,
+                    target_filter: None,
                 });
             }
         }

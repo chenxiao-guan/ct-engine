@@ -11,8 +11,8 @@ use ct_core::effect::{
     query_max_hp as core_query_max_hp, resolve_put_damage_hooks,
 };
 use ct_core::pending::{
-    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
-    SlotPurpose,
+    AttachedCardDest, CardFilter, OpponentHandDest, OptionPurpose, PendingStep, SearchDest,
+    SlotFilter, SlotPurpose,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
@@ -1722,13 +1722,10 @@ pub fn execute_attack(
         // 882 Crobat — 50, opp can't play Items (or Supporters) next turn
         (882, 0) => {
             state.deal_active_damage(attacker, 50);
-            state.players[defender as usize].modifiers.push(TimedModifier {
-                kind: ModifierKind::CannotPlayItems,
-                expiry: Expiry::EndOfTurn {
-                    player: defender,
-                    turns_remaining: 1,
-                },
-                source_card: def_id,
+            state.pending.push(PendingStep::ChooseOption {
+                player: attacker,
+                purpose: OptionPurpose::CrobatEchoingMadness,
+                count: 2,
             });
             true
         }
