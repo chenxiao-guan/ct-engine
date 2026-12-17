@@ -1061,20 +1061,6 @@ fn distinct_basic_energy_types(state: &GameState, p: PlayerId) -> u16 {
     mask.count_ones() as u16
 }
 
-fn distinct_pokemon_types_in_hand(state: &GameState, p: PlayerId) -> u16 {
-    let hand = state.players[p as usize].hand.as_slice();
-    let mut mask = 0u16;
-    let mut i = 0usize;
-    while i < hand.len() {
-        let d = card_def(state.cards[hand[i] as usize].def_id);
-        if d.kind == CardKind::Pokemon {
-            mask |= 1u16 << (d.energy_type as u8);
-        }
-        i += 1;
-    }
-    mask.count_ones() as u16
-}
-
 fn energy_in_discard(state: &GameState, p: PlayerId) -> u16 {
     let discard = state.players[p as usize].discard.as_slice();
     let mut i = 0usize;
@@ -3814,8 +3800,11 @@ pub fn execute_attack(
             true
         }
         (KECLEON_DLR_83, 0) => {
-            let d = 30u16.saturating_mul(distinct_pokemon_types_in_hand(state, attacker));
-            hit(state, attacker, d);
+            state.pending.push(PendingStep::RevealHandPokemonForDamage {
+                player: attacker,
+                seen_types: 0,
+                per_type_damage: 30,
+            });
             true
         }
         (MEGA_RAYQUAZA_EX_DLR_84, 0) => {

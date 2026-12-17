@@ -391,6 +391,22 @@ impl UiAction {
                             "Choose Supporter cards".to_string()
                         };
                     }
+                    Some(PendingStep::ChooseOption {
+                        purpose: OptionPurpose::AbsolFutureSight,
+                        ..
+                    }) => {
+                        out.label = if n == 0 {
+                            "Order your deck".to_string()
+                        } else {
+                            "Order opponent's deck".to_string()
+                        };
+                    }
+                    Some(PendingStep::ChooseOption {
+                        purpose: OptionPurpose::WalkingWakeUndulatingSlice,
+                        ..
+                    }) => {
+                        out.label = format!("Place {n} damage counters on self");
+                    }
                     _ => {
                         out.label = format!("Choose {n}");
                     }
@@ -422,6 +438,9 @@ impl UiAction {
                     }
                     Some(PendingStep::ShuffleHandToDeck { .. }) => {
                         format!("Shuffle {name} into deck")
+                    }
+                    Some(PendingStep::RevealHandPokemonForDamage { .. }) => {
+                        format!("Reveal {name}")
                     }
                     Some(PendingStep::ChooseOpponentHandCard { dest, .. }) => match dest {
                         OpponentHandDest::Discard => format!("Discard {name}"),
@@ -522,6 +541,12 @@ impl UiAction {
                     Some(PendingStep::DiscardEnergyForDamage { .. }) => {
                         format!("Discard energy from {name}")
                     }
+                    Some(PendingStep::PutCountersUntilRemainingHp { .. }) => {
+                        format!("Put counters on {name}")
+                    }
+                    Some(PendingStep::KnockOutExactCounters { .. }) => {
+                        format!("Knock out {name}")
+                    }
                     Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::Heal { .. },
                         ..
@@ -608,6 +633,9 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::HandToBottom { .. } => "hand_to_bottom",
         PendingStep::OpponentTopToBench { .. } => "opponent_top_to_bench",
         PendingStep::ShuffleHandToDeck { .. } => "shuffle_hand_to_deck",
+        PendingStep::RevealHandPokemonForDamage { .. } => "reveal_hand_pokemon_for_damage",
+        PendingStep::PutCountersUntilRemainingHp { .. } => "put_counters_until_remaining_hp",
+        PendingStep::KnockOutExactCounters { .. } => "knock_out_exact_counters",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -698,6 +726,12 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::HandToBottom { remaining, .. } => (Some(remaining), None),
         PendingStep::OpponentTopToBench { remaining, .. } => (Some(remaining), None),
         PendingStep::ShuffleHandToDeck { remaining, .. } => (Some(remaining), None),
+        PendingStep::PutCountersUntilRemainingHp { remaining_hp, .. } => {
+            (None, Some(remaining_hp.min(u8::MAX as u16) as u8))
+        }
+        PendingStep::KnockOutExactCounters {
+            required_damage, ..
+        } => (None, Some((required_damage / 10).min(u8::MAX as u16) as u8)),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),
@@ -737,7 +771,8 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::LookAtOpponentPrize { .. }
         | PendingStep::ChooseRevealedAttack { .. }
         | PendingStep::ChooseRevealedAttackIndex { .. }
-        | PendingStep::ExecuteCopiedAttack { .. } => (None, None),
+        | PendingStep::ExecuteCopiedAttack { .. }
+        | PendingStep::RevealHandPokemonForDamage { .. } => (None, None),
         PendingStep::SetupChooseActive { .. }
         | PendingStep::SetupChooseBench { .. }
         | PendingStep::ShuffleDeck { .. }
@@ -850,6 +885,10 @@ fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
         Some(PendingStep::ChooseOpponentHandCard { .. }) => opponent(actor),
         Some(PendingStep::PlaceDamageCounters { target_player, .. }) => target_player,
         Some(PendingStep::SnipeChooseTarget { target_player, .. }) => target_player,
+        Some(
+            PendingStep::PutCountersUntilRemainingHp { target_player, .. }
+            | PendingStep::KnockOutExactCounters { target_player, .. },
+        ) => target_player,
         Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
         Some(PendingStep::MoveOpponentEnergyChoice { target_player, .. }) => target_player,
         Some(PendingStep::OpponentTopToBench { owner, .. }) => owner,

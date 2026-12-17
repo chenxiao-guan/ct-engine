@@ -870,6 +870,7 @@ fn is_optional_prompt(step: PendingStep) -> bool {
             | PendingStep::MoveOpponentEnergyChoice { allow_done: true, .. }
             | PendingStep::MoveDamageAny { .. }
             | PendingStep::EvolveFromDeckChoose { .. }
+            | PendingStep::RevealHandPokemonForDamage { .. }
     )
 }
 

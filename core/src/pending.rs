@@ -24,6 +24,8 @@ pub enum CardFilter {
     Trainer,
     /// Any card whose `CardDef::name_id` equals this value (reprints share it).
     NameId(u16),
+    /// Any card matching either of two `name_id`s (e.g. Maushold / Maushold ex).
+    NameIdPair(u16, u16),
     /// Any Energy card (Basic or Special).
     Energy,
     /// Supporter or Stadium card.
@@ -159,6 +161,10 @@ pub enum OptionPurpose {
     DeductionKit,
     /// Crobat PAR: choose Item cards or Supporter cards to lock next turn.
     CrobatEchoingMadness,
+    /// Absol ex OBF: reorder the top 3 cards of either player's deck.
+    AbsolFutureSight,
+    /// Walking Wake TWM: choose 0..9 damage counters to place on self.
+    WalkingWakeUndulatingSlice,
 }
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
@@ -425,6 +431,27 @@ pub enum PendingStep {
         player: PlayerId,
         remaining: u8,
     },
+    /// Reveal any number of Pokémon from hand; the attack then deals
+    /// `per_type_damage` for each distinct Pokémon type revealed.
+    RevealHandPokemonForDamage {
+        player: PlayerId,
+        seen_types: u16,
+        per_type_damage: u16,
+    },
+    /// Choose one opponent Pokémon and place damage counters until its
+    /// remaining HP is `remaining_hp` (Tsareena ex Icicle Sole).
+    PutCountersUntilRemainingHp {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        remaining_hp: u16,
+    },
+    /// Choose one opponent Pokémon with exactly `required_damage` damage and
+    /// knock it out (Glaceon ex Euclase).
+    KnockOutExactCounters {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        required_damage: u16,
+    },
     /// Look at the top `look_count` cards and discard any number of them; the rest
     /// stay on top (Raifort).
     DiscardFromTop {
@@ -605,6 +632,7 @@ impl PendingStep {
             | PendingStep::HandToDeck { player, .. }
             | PendingStep::HandToBottom { player, .. }
             | PendingStep::ShuffleHandToDeck { player, .. }
+            | PendingStep::RevealHandPokemonForDamage { player, .. }
             | PendingStep::DiscardFromTop { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
@@ -626,6 +654,8 @@ impl PendingStep {
             | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
             | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),
             PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
+            PendingStep::PutCountersUntilRemainingHp { attacker, .. }
+            | PendingStep::KnockOutExactCounters { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
             | PendingStep::DrawUpTo { .. }
             | PendingStep::ShuffleDeck { .. }

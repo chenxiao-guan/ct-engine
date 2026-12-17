@@ -3501,14 +3501,11 @@ pub fn execute_attack(
         }
         // 1219 Walking Wake — put up to 9 counters on self without KO, 20x
         (1219, 1) => {
-            let max_hp = core_query_max_hp(state, attacker, SlotRef::Active);
-            let cur_dmg = state.players[attacker as usize].active.damage;
-            let safe_counters = (max_hp.saturating_sub(cur_dmg).saturating_sub(10) / 10).min(9);
-            if safe_counters > 0 {
-                state.players[attacker as usize].active.damage =
-                    cur_dmg.saturating_add(safe_counters * 10);
-                state.deal_active_damage(attacker, safe_counters.saturating_mul(20));
-            }
+            state.pending.push(PendingStep::ChooseOption {
+                player: attacker,
+                purpose: OptionPurpose::WalkingWakeUndulatingSlice,
+                count: 10,
+            });
             true
         }
         // 1220 Wellspring Mask Ogerpon ex — Torrential Pump: 100 + shuffle 3 Energy to deck for 120 bench

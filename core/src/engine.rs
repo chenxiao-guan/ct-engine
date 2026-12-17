@@ -701,6 +701,37 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::PutCountersUntilRemainingHp { target_player, .. } => {
+                    let mut any = false;
+                    for s in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        if !get_slot(self, target_player, sref).is_empty() {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::KnockOutExactCounters {
+                    target_player,
+                    required_damage,
+                    ..
+                } => {
+                    let mut any = false;
+                    for s in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        let slot = get_slot(self, target_player, sref);
+                        if !slot.is_empty() && slot.damage == required_damage {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::DiscardRetreatEnergy { player, .. } => {
                     let len = self.players[player as usize]
                         .active
@@ -804,6 +835,15 @@ impl GameState {
                         }
                     } else {
                         mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::RevealHandPokemonForDamage { player, .. } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let pl = &self.players[player as usize];
+                    for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                        if card_def(self.cards[c as usize].def_id).kind == CardKind::Pokemon {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
                     }
                 }
                 PendingStep::DiscardFromTop {
@@ -1716,6 +1756,26 @@ impl GameState {
                             source_card: 0,
                         });
                     }
+                    OptionPurpose::AbsolFutureSight => {
+                        let owner = if n == 0 { player } else { opponent(player) };
+                        let count = self.players[owner as usize].deck.len().min(3) as u8;
+                        if count > 0 {
+                            self.pending.push(PendingStep::ReorderTopDeck {
+                                player,
+                                owner,
+                                count,
+                            });
+                        }
+                    }
+                    OptionPurpose::WalkingWakeUndulatingSlice => {
+                        let counters = n.min(9) as u16;
+                        if counters > 0 {
+                            let cur = get_slot(self, player, SlotRef::Active).damage;
+                            get_slot_mut(self, player, SlotRef::Active).damage =
+                                cur.saturating_add(counters * 10);
+                            self.deal_active_damage(player, counters * 20);
+                        }
+                    }
                 }
                 Ok(())
             }
@@ -1828,6 +1888,40 @@ impl GameState {
                     self.pending.top_mut()
                 {
                     *remaining = left;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::RevealHandPokemonForDamage {
+                    player,
+                    seen_types,
+                    per_type_damage,
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                let total = seen_types.count_ones() as u16 * per_type_damage;
+                if total > 0 {
+                    self.deal_active_damage(player, total);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::RevealHandPokemonForDamage { player, .. },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.get(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                let def = card_def(self.cards[card as usize].def_id);
+                if def.kind != CardKind::Pokemon {
+                    return Err("only Pokemon can be revealed");
+                }
+                let bit = 1u16 << (def.energy_type as u8);
+                if let Some(PendingStep::RevealHandPokemonForDamage { seen_types, .. }) =
+                    self.pending.top_mut()
+                {
+                    *seen_types |= bit;
                 }
                 Ok(())
             }
@@ -3538,6 +3632,59 @@ impl GameState {
                     let slot = get_slot_mut(self, target_player, sref);
                     slot.damage = slot.damage.saturating_add(final_dmg);
                 }
+                Ok(())
+            }
+            (
+                PendingStep::PutCountersUntilRemainingHp { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::PutCountersUntilRemainingHp {
+                    target_player,
+                    remaining_hp,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if get_slot(self, target_player, sref).is_empty() {
+                    return Err("empty target slot");
+                }
+                let hp = query_max_hp(self, target_player, sref);
+                let want = hp.saturating_sub(remaining_hp);
+                let cur = get_slot(self, target_player, sref).damage;
+                if want > cur {
+                    get_slot_mut(self, target_player, sref).damage = want;
+                }
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::KnockOutExactCounters { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::KnockOutExactCounters {
+                    target_player,
+                    required_damage,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let slot = get_slot(self, target_player, sref);
+                if slot.is_empty() || slot.damage != required_damage {
+                    return Err("target does not have the required damage counters");
+                }
+                let new_damage = slot.damage.saturating_add(999);
+                get_slot_mut(self, target_player, sref).damage = new_damage;
+                self.pending.pop();
                 Ok(())
             }
             (

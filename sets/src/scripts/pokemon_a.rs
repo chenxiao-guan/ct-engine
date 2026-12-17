@@ -21,8 +21,8 @@ use ct_core::effect::{
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
 use ct_core::pending::{
-    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, PendingStep, SlotFilter,
-    SlotPurpose,
+    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, OptionPurpose, PendingStep,
+    SlotFilter, SlotPurpose,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
@@ -4141,7 +4141,15 @@ pub fn execute_attack(
             true
         }
         (TOGEPI_OBF_83, 0) => {
-            shuffle_random_from_hand(state, defender);
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::ShuffleIntoDeck,
+                    allow_done: false,
+                });
+            }
             true
         }
         (TOGETIC_OBF_84, 0) => {
@@ -4400,7 +4408,14 @@ pub fn execute_attack(
             }
             true
         }
-        (ABSOL_EX_OBF_135, 0) => true,
+        (ABSOL_EX_OBF_135, 0) => {
+            state.pending.push(PendingStep::ChooseOption {
+                player: attacker,
+                purpose: OptionPurpose::AbsolFutureSight,
+                count: 2,
+            });
+            true
+        }
         (ABSOL_EX_OBF_135, 1) => {
             let bonus = if state.players[defender as usize].hand.len() <= 3 {
                 120
@@ -4808,15 +4823,11 @@ pub fn execute_attack(
             true
         }
         (TSAREENA_EX_PAR_46, 0) => {
-            let hp = core_query_max_hp(state, defender, SlotRef::Active);
-            let dmg = state.players[defender as usize].active.damage;
-            let remaining = hp.saturating_sub(dmg);
-            if remaining > 30 {
-                let counters = ((remaining - 30) / 10) as u16;
-                if counters > 0 {
-                    add_damage(state, defender, SlotRef::Active, counters * 10);
-                }
-            }
+            state.pending.push(PendingStep::PutCountersUntilRemainingHp {
+                attacker,
+                target_player: defender,
+                remaining_hp: 30,
+            });
             true
         }
         (TSAREENA_EX_PAR_46, 1) => {

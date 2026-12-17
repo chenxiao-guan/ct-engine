@@ -2599,24 +2599,6 @@ fn damage_bench_to_remaining(state: &mut GameState, attacker: PlayerId, leave_hp
     }
 }
 
-/// Knock Out the first opponent Pokémon (Active first, then Bench) with exactly `counters`
-/// damage counters on it.
-fn ko_exact_counters(state: &mut GameState, attacker: PlayerId, counters: u16) -> bool {
-    let opp = opponent(attacker);
-    let want = counters.saturating_mul(10);
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let sref = SlotRef::from_index(s).unwrap();
-        let slot = get_slot(state, opp, sref);
-        if !slot.is_empty() && slot.damage == want {
-            ko_slot(state, opp, sref);
-            return true;
-        }
-        s += 1;
-    }
-    false
-}
-
 /// Knock Out the first opponent Benched Pokémon with `damage` > 0 (used with a filter flag).
 fn ko_bench_matching(state: &mut GameState, attacker: PlayerId, basic_only: bool) -> bool {
     let opp = opponent(attacker);
@@ -3003,35 +2985,6 @@ fn in_play_count_defs(state: &GameState, p: PlayerId, ids: &[CardDefId]) -> u16 
         s += 1;
     }
     n
-}
-
-/// Put up to `n` Pokémon from the deck whose functional name id is in `names` onto the Bench.
-fn bench_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n: u8) -> u8 {
-    let mut placed = 0u8;
-    while placed < n {
-        let mut idx = None;
-        for (i, &c) in state.players[p as usize].deck.as_slice().iter().enumerate() {
-            if names.contains(&card_def(state.cards[c as usize].def_id).name_id) {
-                idx = Some(i);
-                break;
-            }
-        }
-        let Some(i) = idx else { break };
-        let Some(b) = state.players[p as usize].first_empty_bench() else {
-            break;
-        };
-        let card = state.players[p as usize].deck.remove_at(i).unwrap();
-        let slot = &mut state.players[p as usize].bench[b];
-        slot.pokemon_stack.push(card);
-        slot.played_turn = state.turn;
-        placed += 1;
-    }
-    if placed > 0 {
-        state
-            .rng
-            .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    placed
 }
 
 /// Put up to `n` cards from the deck whose functional name id is in `names` into hand.
@@ -4717,7 +4670,11 @@ pub fn execute_attack(
             true
         }
         (GLACEON_EX_PRE, 1) => {
-            ko_exact_counters(state, attacker, 6);
+            state.pending.push(PendingStep::KnockOutExactCounters {
+                attacker,
+                target_player: defender,
+                required_damage: 60,
+            });
             true
         }
         (JOLTEON_EX_PRE, 0) => {
@@ -6532,7 +6489,14 @@ pub fn execute_attack(
             true
         }
         (MAUSHOLD_SSP, 0) => {
-            bench_from_deck_by_names(state, attacker, &[297, 630], 2);
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::NameIdPair(297, 630),
+                remaining: 2,
+                dest: SearchDest::Bench,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (TEAM_ROCKETS_PORYGON2_DRI, 0) => {
