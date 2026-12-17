@@ -172,6 +172,52 @@ pub fn attach_hand_energy(
     true
 }
 
+/// Push `DiscardEnergyForDamage` when at least one matching attached Energy is
+/// present on the allowed own Pokémon (`fixed_source == None` means any own
+/// Pokémon). Returns `true` when the prompt was pushed.
+#[inline]
+pub fn discard_energy_for_damage(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    fixed_source: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    base: u16,
+    per_count: u16,
+) -> bool {
+    let has = match fixed_source {
+        Some(src) => get_slot(state, player, src)
+            .energies
+            .as_slice()
+            .iter()
+            .any(|&e| matches_card_filter(state.cards[e as usize].def_id, filter)),
+        None => (0..MAX_SLOTS).any(|i| {
+            let sref = SlotRef::from_index(i).unwrap();
+            get_slot(state, player, sref)
+                .energies
+                .as_slice()
+                .iter()
+                .any(|&e| matches_card_filter(state.cards[e as usize].def_id, filter))
+        }),
+    };
+    if !has {
+        return false;
+    }
+    state.pending.push(PendingStep::DiscardEnergyForDamage {
+        player,
+        filter,
+        fixed_source,
+        source: fixed_source,
+        remaining,
+        allow_done,
+        base,
+        per_count,
+        discarded: 0,
+    });
+    true
+}
+
 /// Push a `ChooseOwnSlot` heal prompt if at least one slot matches `filter`.
 /// Returns `true` when the prompt was pushed, so callers can keep their
 /// "did this effect do anything" branching correct.

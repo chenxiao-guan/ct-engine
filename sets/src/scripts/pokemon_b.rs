@@ -3282,14 +3282,16 @@ pub fn execute_attack(
             true
         }
         (1178, 1) => {
-            let n = discard_n_energy_of_type_from_slot(
+            primitives::discard_energy_for_damage(
                 state,
                 attacker,
-                SlotRef::Active,
-                EnergyType::Grass,
+                CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                None,
                 3,
+                true,
+                0,
+                70,
             );
-            state.deal_active_damage(attacker, n.saturating_mul(70));
             true
         }
         // 1179 Sinistcha ex — Re-Brew (2 counters per Basic {G} in discard, shuffle into deck) & Matcha Splash (120 + heal 30 all)

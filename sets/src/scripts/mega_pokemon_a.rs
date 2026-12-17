@@ -1205,33 +1205,6 @@ fn discard_typed_energy_n(
     k
 }
 
-/// Discard every Basic Energy of one type from all of `p`'s Pokémon; returns the count.
-fn discard_basic_energy_typed_all(state: &mut GameState, p: PlayerId, et: EnergyType) -> u8 {
-    let mut k = 0u8;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let sref = SlotRef::from_index(s).unwrap();
-        loop {
-            let mut found = None;
-            for (i, &e) in get_slot(state, p, sref).energies.as_slice().iter().enumerate() {
-                if matches_card_filter(
-                    state.cards[e as usize].def_id,
-                    CardFilter::BasicEnergyOfType(et),
-                ) {
-                    found = Some(i);
-                    break;
-                }
-            }
-            let Some(i) = found else { break };
-            let e = get_slot_mut(state, p, sref).energies.remove_at(i).unwrap();
-            state.players[p as usize].discard.push(e);
-            k += 1;
-        }
-        s += 1;
-    }
-    k
-}
-
 fn discard_opp_energy(state: &mut GameState, chooser: PlayerId) -> bool {
     let opp = opponent(chooser);
     if let Some(e) = get_slot_mut(state, opp, SlotRef::Active).energies.pop() {
@@ -2967,8 +2940,16 @@ pub fn execute_attack(
             true
         }
         (MEGA_CHARIZARD_X_EX, 0) => {
-            let n = discard_basic_energy_typed_all(state, attacker, EnergyType::Fire);
-            hit(state, attacker, 90 * n as u16);
+            primitives::discard_energy_for_damage(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                None,
+                60,
+                true,
+                0,
+                90,
+            );
             true
         }
         (MOLTRES, 0) => {

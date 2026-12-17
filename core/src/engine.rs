@@ -357,6 +357,54 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    filter,
+                    source,
+                    remaining,
+                    allow_done,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        match source {
+                            Some(src) => {
+                                let energies = get_slot(self, player, src).energies.as_slice();
+                                for i in 0..energies.len().min(MAX_ENERGY_SELECT) {
+                                    if matches_card_filter(
+                                        self.cards[energies[i] as usize].def_id,
+                                        filter,
+                                    ) {
+                                        mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                            None => {
+                                for s in 0..MAX_SLOTS {
+                                    let sref = SlotRef::from_index(s).unwrap();
+                                    let has = get_slot(self, player, sref)
+                                        .energies
+                                        .as_slice()
+                                        .iter()
+                                        .any(|&e| {
+                                            matches_card_filter(
+                                                self.cards[e as usize].def_id,
+                                                filter,
+                                            )
+                                        });
+                                    if has {
+                                        mask[Action::SelectSlot(s as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::SearchDeck {
                     player,
                     filter,
@@ -2326,6 +2374,114 @@ impl GameState {
                 Ok(())
             }
             (
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    base,
+                    per_count,
+                    discarded,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.finish_discard_energy_for_damage(player, base, per_count, discarded);
+                Ok(())
+            }
+            (
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    filter,
+                    source: None,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let has = get_slot(self, player, sref)
+                    .energies
+                    .as_slice()
+                    .iter()
+                    .any(|&e| matches_card_filter(self.cards[e as usize].def_id, filter));
+                if !has {
+                    return Err("no matching energy on slot");
+                }
+                if let Some(PendingStep::DiscardEnergyForDamage { source, .. }) =
+                    self.pending.top_mut()
+                {
+                    *source = Some(sref);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    filter,
+                    fixed_source,
+                    source: Some(src),
+                    remaining,
+                    base,
+                    per_count,
+                    discarded,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot(self, player, src)
+                    .energies
+                    .get(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("energy does not match discard filter");
+                }
+                let card = get_slot_mut(self, player, src)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                self.players[player as usize].discard.push(card);
+                let discarded = discarded.saturating_add(1);
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && if fixed_source.is_some() {
+                        get_slot(self, player, src)
+                            .energies
+                            .as_slice()
+                            .iter()
+                            .any(|&e| {
+                                matches_card_filter(self.cards[e as usize].def_id, filter)
+                            })
+                    } else {
+                        (0..MAX_SLOTS).any(|i| {
+                            let sref = SlotRef::from_index(i).unwrap();
+                            get_slot(self, player, sref)
+                                .energies
+                                .as_slice()
+                                .iter()
+                                .any(|&e| {
+                                    matches_card_filter(self.cards[e as usize].def_id, filter)
+                                })
+                        })
+                    };
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                    self.finish_discard_energy_for_damage(
+                        player, base, per_count, discarded,
+                    );
+                } else if let Some(PendingStep::DiscardEnergyForDamage {
+                    remaining,
+                    source,
+                    discarded: d,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                    *d = discarded;
+                    if fixed_source.is_none() {
+                        *source = None;
+                    }
+                }
+                Ok(())
+            }
+            (
                 PendingStep::SearchDeck {
                     player,
                     shuffle_after,
@@ -3940,6 +4096,19 @@ impl GameState {
                 player,
                 count: draw_per.saturating_mul(discarded),
             });
+        }
+    }
+
+    fn finish_discard_energy_for_damage(
+        &mut self,
+        player: PlayerId,
+        base: u16,
+        per_count: u16,
+        discarded: u8,
+    ) {
+        let total = base.saturating_add(per_count.saturating_mul(discarded as u16));
+        if total > 0 {
+            self.deal_active_damage(player, total);
         }
     }
 

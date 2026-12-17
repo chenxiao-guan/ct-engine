@@ -320,6 +320,19 @@ impl UiAction {
                         .get(e as usize)
                         .map(|c| state.cards[c as usize].def_id);
                     out.label = format!("Move {}", card_name(out.card_def));
+                } else if let Some(PendingStep::DiscardEnergyForDamage {
+                    player,
+                    source: Some(src),
+                    ..
+                }) = state.pending.top()
+                {
+                    out.target_player = Some(player);
+                    out.slot_index = Some(src.to_index() as u8);
+                    out.card_def = get_slot(state, player, src)
+                        .energies
+                        .get(e as usize)
+                        .map(|c| state.cards[c as usize].def_id);
+                    out.label = format!("Discard {}", card_name(out.card_def));
                 } else {
                     out.card_def = state.players[actor as usize]
                         .active
@@ -490,6 +503,9 @@ impl UiAction {
                     Some(PendingStep::AttachHandEnergy { .. }) => {
                         format!("Attach Energy to {name}")
                     }
+                    Some(PendingStep::DiscardEnergyForDamage { .. }) => {
+                        format!("Discard energy from {name}")
+                    }
                     Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::Heal { .. },
                         ..
@@ -561,6 +577,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::DiscardHandFiltered { .. } => "discard_hand_filtered",
         PendingStep::DiscardHandForDamage { .. } => "discard_hand_for_damage",
         PendingStep::AttachHandEnergy { .. } => "attach_hand_energy",
+        PendingStep::DiscardEnergyForDamage { .. } => "discard_energy_for_damage",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -647,6 +664,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::DiscardHandFiltered { remaining, .. } => (Some(remaining), None),
         PendingStep::DiscardHandForDamage { remaining, .. } => (Some(remaining), None),
         PendingStep::AttachHandEnergy { remaining, .. } => (Some(remaining), None),
+        PendingStep::DiscardEnergyForDamage { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),

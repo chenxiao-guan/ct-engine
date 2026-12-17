@@ -3415,29 +3415,16 @@ pub fn execute_attack(
             true
         }
         (CHIEN_PAO_EX_PAL_61, 0) => {
-            let n = total_energy_of_type_in_play(state, attacker, EnergyType::Water);
-            let mut i = 0u16;
-            while i < n {
-                if !discard_energy_from(state, attacker, SlotRef::Active) {
-                    // Discard from any other slot.
-                    let mut done = false;
-                    let mut s = 1usize;
-                    while s < MAX_SLOTS {
-                        let sref = SlotRef::from_index(s).unwrap();
-                        if energy_type_len(state, attacker, sref, EnergyType::Water) > 0 {
-                            discard_energy_from(state, attacker, sref);
-                            done = true;
-                            break;
-                        }
-                        s += 1;
-                    }
-                    if !done {
-                        break;
-                    }
-                }
-                i += 1;
-            }
-            state.deal_active_damage(attacker, base * n);
+            primitives::discard_energy_for_damage(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Water),
+                None,
+                60,
+                true,
+                0,
+                60,
+            );
             true
         }
         (PIKACHU_PAL_62, 0) => {

@@ -208,6 +208,20 @@ pub enum PendingStep {
         slot_filter: SlotFilter,
         allow_done: bool,
     },
+    /// Discard up to `remaining` attached Energy cards matching `filter` from
+    /// the player's own Pokémon (`fixed_source` limits to one slot), then deal
+    /// `base + per_count * discarded` damage to the opponent's Active.
+    DiscardEnergyForDamage {
+        player: PlayerId,
+        filter: CardFilter,
+        fixed_source: Option<SlotRef>,
+        source: Option<SlotRef>,
+        remaining: u8,
+        allow_done: bool,
+        base: u16,
+        per_count: u16,
+        discarded: u8,
+    },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
         player: PlayerId,
@@ -526,6 +540,7 @@ impl PendingStep {
             | PendingStep::DiscardHandFiltered { player, .. }
             | PendingStep::DiscardHandForDamage { player, .. }
             | PendingStep::AttachHandEnergy { player, .. }
+            | PendingStep::DiscardEnergyForDamage { player, .. }
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }

@@ -6491,8 +6491,16 @@ pub fn execute_attack(
             true
         }
         (ETHANS_MAGCARGO_DRI, 0) => {
-            let k = discard_typed_energy_n(state, attacker, SlotRef::Active, EnergyType::Fire, 5);
-            hit(state, attacker, 70 * (k as u16));
+            primitives::discard_energy_for_damage(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                Some(SlotRef::Active),
+                5,
+                true,
+                0,
+                70,
+            );
             true
         }
         (TEAM_ROCKETS_ORBEETLE_DRI, 0) => {
