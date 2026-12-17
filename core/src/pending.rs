@@ -123,12 +123,23 @@ pub enum SlotPurpose {
     MoveDamageSource,
     /// Heal up to `amount` damage from the selected slot (u16::MAX = all).
     Heal { amount: u16 },
+    /// Heal up to `amount`, then (if any damage was healed) discard one Energy
+    /// attached to that Pokémon (Super Potion).
+    HealThenDiscardEnergy { amount: u16 },
     /// Return the selected Pokémon to hand. With `discard_attachments`, Energy
     /// and Tools are discarded instead of returned (Professor Turo's Scenario).
     ReturnToHand { discard_attachments: bool },
     /// Switch the Active with the selected Benched Pokémon, then move any amount
     /// (or exactly one) Energy from the old Active to the new Active.
     SwitchSelfThenMoveEnergy { move_all: bool },
+}
+
+/// Where a selected attached card is moved by `ChooseAttachedCard`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AttachedCardDest {
+    Discard,
+    Hand,
+    TopDeck,
 }
 
 /// Which modal choice a `ChooseOption` step asks about.
@@ -394,14 +405,15 @@ pub enum PendingStep {
         include_special_energy: bool,
         include_stadium: bool,
     },
-    /// Choose the specific Tool or attached Energy to discard from `slot`.
-    ChooseOpponentDiscardCard {
+    /// Choose the specific Tool or attached Energy from `slot` and move it.
+    ChooseAttachedCard {
         chooser: PlayerId,
         target_player: PlayerId,
         slot: SlotRef,
         include_tools: bool,
         include_basic_energy: bool,
         include_special_energy: bool,
+        dest: AttachedCardDest,
     },
     /// Look at one of the opponent's face-down Prize cards.
     LookAtOpponentPrize {
@@ -490,7 +502,7 @@ impl PendingStep {
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. }
             | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
-            | PendingStep::ChooseOpponentDiscardCard { chooser, .. } => Some(chooser),
+            | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),
             PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
             | PendingStep::DrawUpTo { .. }

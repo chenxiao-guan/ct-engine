@@ -305,7 +305,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::MoveEnergyChoice { .. }) => 49,
         Some(PendingStep::MoveDamageAny { .. }) => 46,
         Some(PendingStep::ChooseOpponentDiscardTarget { .. }) => 47,
-        Some(PendingStep::ChooseOpponentDiscardCard { .. }) => 48,
+        Some(PendingStep::ChooseAttachedCard { .. }) => 48,
         Some(PendingStep::LookAtOpponentPrize { .. }) => 38,
         Some(PendingStep::ChooseRevealedAttack { .. }) => 39,
         Some(PendingStep::ChooseRevealedAttackIndex { .. }) => 41,

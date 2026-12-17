@@ -16,7 +16,8 @@
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, matches_slot_filter, query_max_hp};
 use ct_core::pending::{
-    CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+    AttachedCardDest, CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter,
+    SlotPurpose,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
@@ -1154,14 +1155,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_SUPER_POTION => {
-            if let Some(sref) = most_damaged_slot(state, player) {
-                heal_slot(state, player, sref, 60);
-                if !get_slot(state, player, sref).energies.is_empty() {
-                    if let Some(card) = get_slot_mut(state, player, sref).energies.remove_at(0) {
-                        state.players[player as usize].discard.push(card);
-                    }
-                }
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::HasDamage,
+                purpose: SlotPurpose::HealThenDiscardEnergy { amount: 60 },
+            });
             true
         }
         CARD_ARVENS_SANDWICH => {
@@ -1563,16 +1561,15 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TEAM_STAR_GRUNT => {
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                if get_slot(state, opp, sref).energies.is_empty() {
-                    continue;
-                }
-                if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(0) {
-                    state.players[opp as usize].deck.push(card);
-                    break;
-                }
-            }
+            state.pending.push(PendingStep::ChooseAttachedCard {
+                chooser: player,
+                target_player: opp,
+                slot: SlotRef::Active,
+                include_tools: false,
+                include_basic_energy: true,
+                include_special_energy: true,
+                dest: AttachedCardDest::TopDeck,
+            });
             true
         }
         CARD_DENDRA => {

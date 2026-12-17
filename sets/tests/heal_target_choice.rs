@@ -4,7 +4,7 @@
 use ct_core::action::Action;
 use ct_core::cards::{CARD_FIRE_ENERGY, CARD_GRASS_ENERGY};
 use ct_core::invariants::check_invariants;
-use ct_core::pending::{PendingStep, SlotFilter, SlotPurpose};
+use ct_core::pending::{AttachedCardDest, PendingStep, SlotFilter, SlotPurpose};
 use ct_core::state::GameState;
 use ct_core::types::CardDefId;
 use ct_sets::generated_cards::{CARD_CHARMANDER_OBF, CARD_PIDGEY_OBF};
@@ -12,6 +12,7 @@ use ct_sets::init_standard;
 
 const CARD_POTION: CardDefId = 372;
 const CARD_COMBEE: CardDefId = 583;
+const CARD_SUPER_POTION: CardDefId = 1925;
 
 fn setup_turn2_p0() -> GameState {
     let mut d0 = [CARD_FIRE_ENERGY; 60];
@@ -119,5 +120,49 @@ fn bench_only_heal_attack_filters_to_the_bench() {
     g.step(Action::SelectSlot(1)).unwrap();
     assert_eq!(g.players[0].bench[0].damage, 0);
     assert_eq!(g.players[0].active.damage, 20);
+    check_invariants(&g).unwrap();
+}
+
+#[test]
+fn super_potion_heals_then_asks_which_energy_to_discard() {
+    init_standard();
+    let mut g = setup_turn2_p0();
+    put_bench_pokemon(&mut g, 0, CARD_PIDGEY_OBF);
+    g.players[0].bench[0].damage = 50;
+    let energy = g.players[0].deck.pop().unwrap();
+    g.cards[energy as usize].def_id = CARD_GRASS_ENERGY;
+    g.players[0].bench[0].energies.push(energy);
+    let potion = give(&mut g, 0, CARD_SUPER_POTION);
+
+    g.step(Action::SelectHand(potion)).unwrap();
+    match g.pending.top() {
+        Some(PendingStep::ChooseOwnSlot {
+            purpose: SlotPurpose::HealThenDiscardEnergy { amount: 60 },
+            ..
+        }) => {}
+        other => panic!("expected Super Potion heal prompt, got {other:?}"),
+    }
+    g.step(Action::SelectSlot(1)).unwrap();
+    match g.pending.top() {
+        Some(PendingStep::ChooseAttachedCard {
+            target_player,
+            slot,
+            dest: AttachedCardDest::Discard,
+            include_tools: false,
+            ..
+        }) => {
+            assert_eq!(target_player, 0);
+            assert_eq!(slot, ct_core::types::SlotRef::Bench(0));
+        }
+        other => panic!("expected energy-discard prompt after healing, got {other:?}"),
+    }
+    assert_eq!(g.players[0].bench[0].damage, 0);
+    g.step(Action::SelectActiveEnergy(0)).unwrap();
+    assert!(g.players[0].bench[0].energies.is_empty());
+    assert!(g.players[0]
+        .discard
+        .as_slice()
+        .iter()
+        .any(|&c| c == energy));
     check_invariants(&g).unwrap();
 }

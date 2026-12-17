@@ -270,9 +270,10 @@ impl UiAction {
             }
             Action::SelectActiveEnergy(e) => {
                 out.energy_index = Some(e);
-                if let Some(PendingStep::ChooseOpponentDiscardCard {
+                if let Some(PendingStep::ChooseAttachedCard {
                     target_player,
                     slot,
+                    dest,
                     ..
                 }) = state.pending.top()
                 {
@@ -282,7 +283,17 @@ impl UiAction {
                         .energies
                         .get(e as usize)
                         .map(|c| state.cards[c as usize].def_id);
-                    out.label = format!("Discard {}", card_name(out.card_def));
+                    out.label = match dest {
+                        crate::pending::AttachedCardDest::Discard => {
+                            format!("Discard {}", card_name(out.card_def))
+                        }
+                        crate::pending::AttachedCardDest::Hand => {
+                            format!("Put {} into hand", card_name(out.card_def))
+                        }
+                        crate::pending::AttachedCardDest::TopDeck => {
+                            format!("Put {} on top of deck", card_name(out.card_def))
+                        }
+                    };
                 } else if let Some(PendingStep::MoveEnergyChoice {
                     player,
                     source: Some(src),
@@ -319,9 +330,10 @@ impl UiAction {
                             .map(|(_, c)| state.cards[c as usize].def_id);
                         out.label = format!("Discard Stadium {}", card_name(out.card_def));
                     }
-                    Some(PendingStep::ChooseOpponentDiscardCard {
+                    Some(PendingStep::ChooseAttachedCard {
                         target_player,
                         slot,
+                        dest,
                         ..
                     }) => {
                         out.target_player = Some(target_player);
@@ -331,7 +343,17 @@ impl UiAction {
                             .as_slice()
                             .get(n as usize)
                             .map(|c| state.cards[*c as usize].def_id);
-                        out.label = format!("Discard {}", card_name(out.card_def));
+                        out.label = match dest {
+                            crate::pending::AttachedCardDest::Discard => {
+                                format!("Discard {}", card_name(out.card_def))
+                            }
+                            crate::pending::AttachedCardDest::Hand => {
+                                format!("Put {} into hand", card_name(out.card_def))
+                            }
+                            crate::pending::AttachedCardDest::TopDeck => {
+                                format!("Put {} on top of deck", card_name(out.card_def))
+                            }
+                        };
                     }
                     _ => {
                         out.label = format!("Choose {n}");
@@ -430,6 +452,10 @@ impl UiAction {
                         ..
                     }) => format!("Heal {name}"),
                     Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::HealThenDiscardEnergy { .. },
+                        ..
+                    }) => format!("Heal {name}"),
+                    Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::ReturnToHand { .. },
                         ..
                     }) => format!("Return {name} to hand"),
@@ -523,7 +549,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::MoveEnergyChoice { .. } => "move_energy_choice",
         PendingStep::MoveDamageAny { .. } => "move_damage_any",
         PendingStep::ChooseOpponentDiscardTarget { .. } => "choose_opponent_discard_target",
-        PendingStep::ChooseOpponentDiscardCard { .. } => "choose_opponent_discard_card",
+        PendingStep::ChooseAttachedCard { .. } => "choose_attached_card",
         PendingStep::LookAtOpponentPrize { .. } => "look_at_opponent_prize",
         PendingStep::ChooseRevealedAttack { .. } => "choose_revealed_attack",
         PendingStep::ChooseRevealedAttackIndex { .. } => "choose_revealed_attack_index",
@@ -603,7 +629,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::MoveEnergyChoice { .. }
         | PendingStep::MoveDamageAny { .. }
         | PendingStep::ChooseOpponentDiscardTarget { .. }
-        | PendingStep::ChooseOpponentDiscardCard { .. }
+        | PendingStep::ChooseAttachedCard { .. }
         | PendingStep::LookAtOpponentPrize { .. }
         | PendingStep::ChooseRevealedAttack { .. }
         | PendingStep::ChooseRevealedAttackIndex { .. }
@@ -721,7 +747,7 @@ fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
         Some(PendingStep::SnipeChooseTarget { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
         Some(PendingStep::ChooseOpponentDiscardTarget { target_player, .. })
-        | Some(PendingStep::ChooseOpponentDiscardCard { target_player, .. }) => target_player,
+        | Some(PendingStep::ChooseAttachedCard { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageTarget { .. }) => opponent(actor),
         Some(
             PendingStep::ChooseOwnSlot { player, .. }

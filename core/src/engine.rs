@@ -10,8 +10,8 @@ use crate::effect::{
 };
 use crate::knowledge::{EventKind, EventLog, EventVisibility, GameEvent};
 use crate::pending::{
-    CardFilter, DiscardDest, OpponentHandDest, OptionPurpose, PendingStack, PendingStep, SearchDest,
-    SlotFilter, SlotPurpose, StepCtx,
+    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, OptionPurpose, PendingStack,
+    PendingStep, SearchDest, SlotFilter, SlotPurpose, StepCtx,
 };
 use crate::rng::Rng;
 use crate::state::{
@@ -834,7 +834,7 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
-                PendingStep::ChooseOpponentDiscardCard {
+                PendingStep::ChooseAttachedCard {
                     target_player,
                     slot,
                     include_tools,
@@ -1677,27 +1677,29 @@ impl GameState {
             ) => {
                 let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
                 self.pending.pop();
-                self.pending.push(PendingStep::ChooseOpponentDiscardCard {
+                self.pending.push(PendingStep::ChooseAttachedCard {
                     chooser,
                     target_player,
                     slot: sref,
                     include_tools,
                     include_basic_energy,
                     include_special_energy,
+                    dest: AttachedCardDest::Discard,
                 });
                 Ok(())
             }
             (
-                PendingStep::ChooseOpponentDiscardCard { .. },
+                PendingStep::ChooseAttachedCard { .. },
                 Action::EndOrDone,
             ) => {
                 self.pending.pop();
                 Ok(())
             }
             (
-                PendingStep::ChooseOpponentDiscardCard {
+                PendingStep::ChooseAttachedCard {
                     target_player,
                     slot,
+                    dest,
                     ..
                 },
                 Action::SelectNumber(n),
@@ -1706,17 +1708,18 @@ impl GameState {
                     .tools
                     .remove_at(n as usize)
                     .ok_or("bad tool idx")?;
-                self.players[target_player as usize].discard.push(tool);
+                self.move_attached_card_to(target_player, tool, dest);
                 self.pending.pop();
                 self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
             (
-                PendingStep::ChooseOpponentDiscardCard {
+                PendingStep::ChooseAttachedCard {
                     target_player,
                     slot,
                     include_basic_energy,
                     include_special_energy,
+                    dest,
                     ..
                 },
                 Action::SelectActiveEnergy(e_idx),
@@ -1731,13 +1734,13 @@ impl GameState {
                 if !((basic && include_basic_energy)
                     || (!basic && include_special_energy))
                 {
-                    return Err("energy does not match discard filter");
+                    return Err("energy does not match attached-card filter");
                 }
                 let card = get_slot_mut(self, target_player, slot)
                     .energies
                     .remove_at(e_idx as usize)
                     .ok_or("bad energy idx")?;
-                self.players[target_player as usize].discard.push(card);
+                self.move_attached_card_to(target_player, card, dest);
                 self.pending.pop();
                 self.pending.push(PendingStep::RunCheckState);
                 Ok(())
@@ -2515,6 +2518,21 @@ impl GameState {
                     }
                     SlotPurpose::Heal { amount } => {
                         heal_slot(self, player, sref, amount);
+                    }
+                    SlotPurpose::HealThenDiscardEnergy { amount } => {
+                        if heal_slot(self, player, sref, amount) > 0
+                            && !get_slot(self, player, sref).energies.is_empty()
+                        {
+                            self.pending.push(PendingStep::ChooseAttachedCard {
+                                chooser: player,
+                                target_player: player,
+                                slot: sref,
+                                include_tools: false,
+                                include_basic_energy: true,
+                                include_special_energy: true,
+                                dest: AttachedCardDest::Discard,
+                            });
+                        }
                     }
                     SlotPurpose::ReturnToHand {
                         discard_attachments,
@@ -3523,6 +3541,27 @@ impl GameState {
     }
 
     /// Insert `cards` at the bottom (index 0) of `player`'s deck, preserving stack order.
+    fn move_attached_card_to(
+        &mut self,
+        owner: PlayerId,
+        card: CardInstId,
+        dest: AttachedCardDest,
+    ) {
+        match dest {
+            AttachedCardDest::Discard => {
+                self.players[owner as usize].discard.push(card);
+            }
+            AttachedCardDest::Hand => {
+                if !self.players[owner as usize].hand.push(card) {
+                    self.players[owner as usize].discard.push(card);
+                }
+            }
+            AttachedCardDest::TopDeck => {
+                self.players[owner as usize].deck.push(card);
+            }
+        }
+    }
+
     pub fn push_to_deck_bottom(&mut self, player: PlayerId, cards: &[CardInstId]) {
         self.push_to_deck_bottom_ext(player, cards, false);
     }

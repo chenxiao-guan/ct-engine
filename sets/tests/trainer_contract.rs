@@ -305,7 +305,7 @@ fn prompt_action(mask: &[bool; N_ACTIONS], step: PendingStep) -> Option<Action> 
             ],
         )
         .or_else(done),
-        PendingStep::ChooseOpponentDiscardCard { .. } => first_legal_ranges(
+        PendingStep::ChooseAttachedCard { .. } => first_legal_ranges(
             mask,
             &[
                 (A_SELECT_ENERGY, A_SELECT_NUMBER),

@@ -5,7 +5,7 @@
 use ct_core::action::Action;
 use ct_core::cards::CARD_FIRE_ENERGY;
 use ct_core::invariants::check_invariants;
-use ct_core::pending::PendingStep;
+use ct_core::pending::{AttachedCardDest, PendingStep};
 use ct_core::state::GameState;
 use ct_core::types::{CardDefId, SlotRef};
 use ct_sets::generated_cards::{
@@ -17,6 +17,7 @@ const CARD_BLOWTORCH: CardDefId = 2583;
 const CARD_ENHANCED_HAMMER: CardDefId = 1304;
 const CARD_JET_ENERGY: CardDefId = 570;
 const CARD_JAMMING_TOWER: CardDefId = 1309;
+const CARD_TEAM_STAR_GRUNT: CardDefId = 377;
 
 fn setup_turn2_p0_with_p1_bench() -> GameState {
     let mut d0 = [CARD_FIRE_ENERGY; 60];
@@ -52,7 +53,7 @@ fn give(g: &mut GameState, player: u8, def: CardDefId) -> u8 {
     (g.players[player as usize].hand.len() - 1) as u8
 }
 
-fn attach(g: &mut GameState, player: u8, slot: SlotRef, def: CardDefId, is_tool: bool) {
+fn attach(g: &mut GameState, player: u8, slot: SlotRef, def: CardDefId, is_tool: bool) -> u8 {
     let cid = g.players[player as usize].deck.pop().unwrap();
     g.cards[cid as usize].def_id = def;
     let slot = match slot {
@@ -64,6 +65,7 @@ fn attach(g: &mut GameState, player: u8, slot: SlotRef, def: CardDefId, is_tool:
     } else {
         slot.energies.push(cid);
     }
+    cid
 }
 
 fn put_stadium(g: &mut GameState, owner: u8, def: CardDefId) {
@@ -164,7 +166,7 @@ fn blowtorch_chooses_between_opponent_tool_and_special_energy_then_card() {
     g.step(Action::SelectSlot(0)).unwrap();
 
     match g.pending.top() {
-        Some(PendingStep::ChooseOpponentDiscardCard {
+        Some(PendingStep::ChooseAttachedCard {
             target_player,
             slot,
             include_tools,
@@ -195,7 +197,7 @@ fn blowtorch_chooses_between_opponent_tool_and_special_energy_then_card() {
         .any(|&c| g.cards[c as usize].def_id == CARD_DEFIANCE_BAND));
     assert!(!matches!(
         g.pending.top(),
-        Some(PendingStep::ChooseOpponentDiscardCard { .. })
+        Some(PendingStep::ChooseAttachedCard { .. })
     ));
     check_invariants(&g).unwrap();
 }
@@ -255,5 +257,44 @@ fn enhanced_hammer_prompts_for_slot_and_specific_special_energy() {
 
     assert_eq!(g.players[1].bench[0].energies.len(), 0);
     assert_eq!(g.players[1].active.energies.len(), 1);
+    check_invariants(&g).unwrap();
+}
+
+#[test]
+fn team_star_grunt_moves_the_chosen_opponent_energy_to_their_deck_top() {
+    init_standard();
+    let mut g = setup_turn2_p0_with_p1_bench();
+    let _basic = attach(&mut g, 1, SlotRef::Active, CARD_FIRE_ENERGY, false);
+    let special = attach(&mut g, 1, SlotRef::Active, CARD_JET_ENERGY, false);
+    give(&mut g, 0, CARD_TEAM_STAR_GRUNT);
+
+    play_trainer(&mut g, CARD_TEAM_STAR_GRUNT);
+    match g.pending.top() {
+        Some(PendingStep::ChooseAttachedCard {
+            target_player,
+            slot,
+            include_basic_energy,
+            include_special_energy,
+            dest: AttachedCardDest::TopDeck,
+            ..
+        }) => {
+            assert_eq!(target_player, 1);
+            assert_eq!(slot, SlotRef::Active);
+            assert!(include_basic_energy);
+            assert!(include_special_energy);
+        }
+        other => panic!("expected opponent energy prompt, got {other:?}"),
+    }
+    let legal = g.legal_mask();
+    assert!(legal[Action::SelectActiveEnergy(0).encode()]);
+    assert!(legal[Action::SelectActiveEnergy(1).encode()]);
+    g.step(Action::SelectActiveEnergy(1)).unwrap();
+
+    assert_eq!(g.players[1].active.energies.len(), 1);
+    assert_eq!(
+        g.players[1].deck.as_slice().last().copied(),
+        Some(special),
+        "the chosen Energy must be placed on top of the opponent's deck"
+    );
     check_invariants(&g).unwrap();
 }
