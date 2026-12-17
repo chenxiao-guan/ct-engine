@@ -77,7 +77,7 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
   “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
   盘面语义不同，需要逐条定性。
-- **interaction shape（基线 182 条，当前 129 条）**：两边最终状态可能相同，但一边停下来要求玩家做
+- **interaction shape（基线 182 条，当前 121 条）**：两边最终状态可能相同，但一边停下来要求玩家做
   选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
   对应选择原语或脚本还在贪心自动选牌。
 
@@ -150,8 +150,11 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   的牌库顶放入后备改为 `SearchTopDeck` 玩家任意选择，不再自动放入所有符合条件的宝可梦。
 - 新增 `SearchDest::AttachToSlot` 与 `search_deck_and_attach_slot`；Capsakid、
   Growlithe、Raikou ex、Darkrai 的牌库能量附着改为玩家选择具体能量。
+- 新增 `SnipeChooseTarget::bench_only` 与 `snipe_bench_target`；Mew ex（复制对手
+  Active 招式）、Fezandipiti ex、Froslass ex、Orthworm、Decidueye ex、Palafin、
+  Farigiraf ex、Marnie's Grimmsnarl ex 的狙击/复制效果改为玩家选择目标。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 129 个
+仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 121 个
 交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
 这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
 出牌/攻击效果，并逐条定性剩余 mismatch。
