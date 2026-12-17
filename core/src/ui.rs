@@ -283,6 +283,19 @@ impl UiAction {
                         .get(e as usize)
                         .map(|c| state.cards[c as usize].def_id);
                     out.label = format!("Discard {}", card_name(out.card_def));
+                } else if let Some(PendingStep::MoveEnergyChoice {
+                    player,
+                    source: Some(src),
+                    ..
+                }) = state.pending.top()
+                {
+                    out.target_player = Some(player);
+                    out.slot_index = Some(src.to_index() as u8);
+                    out.card_def = get_slot(state, player, src)
+                        .energies
+                        .get(e as usize)
+                        .map(|c| state.cards[c as usize].def_id);
+                    out.label = format!("Move {}", card_name(out.card_def));
                 } else {
                     out.card_def = state.players[actor as usize]
                         .active
@@ -405,6 +418,13 @@ impl UiAction {
                     Some(PendingStep::ChooseOpponentDiscardTarget { .. }) => {
                         format!("Discard attached card from {name}")
                     }
+                    Some(PendingStep::MoveEnergyChoice { source, .. }) => {
+                        if source.is_none() {
+                            format!("Move energy from {name}")
+                        } else {
+                            format!("Move energy to {name}")
+                        }
+                    }
                     Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::Heal { .. },
                         ..
@@ -496,6 +516,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::ChooseAttackLock { .. } => "choose_attack_lock",
         PendingStep::EvolveFromDeckChoose { .. } => "evolve_from_deck_choose",
         PendingStep::MoveEnergyAny { .. } => "move_energy_any",
+        PendingStep::MoveEnergyChoice { .. } => "move_energy_choice",
         PendingStep::MoveDamageAny { .. } => "move_damage_any",
         PendingStep::ChooseOpponentDiscardTarget { .. } => "choose_opponent_discard_target",
         PendingStep::ChooseOpponentDiscardCard { .. } => "choose_opponent_discard_card",
@@ -575,6 +596,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::MoveCountersToActive { .. }
         | PendingStep::ChooseAttackLock { .. }
         | PendingStep::MoveEnergyAny { .. }
+        | PendingStep::MoveEnergyChoice { .. }
         | PendingStep::MoveDamageAny { .. }
         | PendingStep::ChooseOpponentDiscardTarget { .. }
         | PendingStep::ChooseOpponentDiscardCard { .. }

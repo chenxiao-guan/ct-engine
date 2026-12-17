@@ -1133,44 +1133,15 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_ENERGY_SWITCH => {
-            let mut src: Option<(SlotRef, usize)> = None;
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                let slot = get_slot(state, player, sref);
-                if slot.is_empty() {
-                    continue;
-                }
-                for (i, &e) in slot.energies.as_slice().iter().enumerate() {
-                    if is_basic_energy(card_def(state.cards[e as usize].def_id)) {
-                        src = Some((sref, i));
-                        break;
-                    }
-                }
-                if src.is_some() {
-                    break;
-                }
-            }
-            if let Some((src_ref, idx)) = src {
-                let dest = if src_ref != SlotRef::Active
-                    && !state.players[player as usize].active.is_empty()
-                {
-                    Some(SlotRef::Active)
-                } else {
-                    (0..MAX_BENCH).find_map(|b| {
-                        let sref = SlotRef::Bench(b as u8);
-                        if sref != src_ref && !get_slot(state, player, sref).is_empty() {
-                            Some(sref)
-                        } else {
-                            None
-                        }
-                    })
-                };
-                if let Some(d) = dest {
-                    if let Some(card) = get_slot_mut(state, player, src_ref).energies.remove_at(idx) {
-                        get_slot_mut(state, player, d).energies.push(card);
-                    }
-                }
-            }
+            state.pending.push(PendingStep::MoveEnergyChoice {
+                player,
+                source: None,
+                destination: None,
+                remaining: 1,
+                allow_done: false,
+                include_basic_energy: true,
+                include_special_energy: false,
+            });
             true
         }
         CARD_POTION | CARD_POKE_VITAL_A => {
@@ -1693,50 +1664,15 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_POPPY => {
-            let active_ok = !state.players[player as usize].active.is_empty();
-            let mut src = None;
-            for b in 0..MAX_BENCH {
-                let sref = SlotRef::Bench(b as u8);
-                if !get_slot(state, player, sref).energies.is_empty() {
-                    src = Some(sref);
-                    break;
-                }
-            }
-            if let Some(s) = src {
-                if active_ok {
-                    for _ in 0..2 {
-                        if get_slot(state, player, s).energies.is_empty() {
-                            break;
-                        }
-                        if let Some(card) = get_slot_mut(state, player, s).energies.remove_at(0) {
-                            get_slot_mut(state, player, SlotRef::Active)
-                                .energies
-                                .push(card);
-                        }
-                    }
-                }
-            } else if active_ok {
-                let dest = (0..MAX_BENCH).find_map(|b| {
-                    let sref = SlotRef::Bench(b as u8);
-                    if !get_slot(state, player, sref).is_empty() {
-                        Some(sref)
-                    } else {
-                        None
-                    }
-                });
-                if let Some(d) = dest {
-                    for _ in 0..2 {
-                        if get_slot(state, player, SlotRef::Active).energies.is_empty() {
-                            break;
-                        }
-                        if let Some(card) =
-                            get_slot_mut(state, player, SlotRef::Active).energies.remove_at(0)
-                        {
-                            get_slot_mut(state, player, d).energies.push(card);
-                        }
-                    }
-                }
-            }
+            state.pending.push(PendingStep::MoveEnergyChoice {
+                player,
+                source: None,
+                destination: None,
+                remaining: 2,
+                allow_done: true,
+                include_basic_energy: true,
+                include_special_energy: true,
+            });
             true
         }
         CARD_PROFESSOR_TUROS_SCENARIO => {
