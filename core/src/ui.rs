@@ -249,6 +249,9 @@ impl UiAction {
                         format!("Discard {name} to bench limit")
                     }
                     Some(PendingStep::GustSwitch { .. }) => format!("Switch in {name}"),
+                    Some(PendingStep::ShuffleBenchToDeck { .. }) => {
+                        format!("Shuffle {name} into deck")
+                    }
                     _ => format!("Select {name}"),
                 };
             }
@@ -547,6 +550,9 @@ impl UiAction {
                     Some(PendingStep::KnockOutExactCounters { .. }) => {
                         format!("Knock out {name}")
                     }
+                    Some(PendingStep::MultiTargetDamage { .. }) => {
+                        format!("Damage {name}")
+                    }
                     Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::Heal { .. },
                         ..
@@ -636,6 +642,8 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::RevealHandPokemonForDamage { .. } => "reveal_hand_pokemon_for_damage",
         PendingStep::PutCountersUntilRemainingHp { .. } => "put_counters_until_remaining_hp",
         PendingStep::KnockOutExactCounters { .. } => "knock_out_exact_counters",
+        PendingStep::ShuffleBenchToDeck { .. } => "shuffle_bench_to_deck",
+        PendingStep::MultiTargetDamage { .. } => "multi_target_damage",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -732,6 +740,8 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         PendingStep::KnockOutExactCounters {
             required_damage, ..
         } => (None, Some((required_damage / 10).min(u8::MAX as u16) as u8)),
+        PendingStep::ShuffleBenchToDeck { remaining, .. } => (Some(remaining), None),
+        PendingStep::MultiTargetDamage { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),
@@ -889,6 +899,8 @@ fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
             PendingStep::PutCountersUntilRemainingHp { target_player, .. }
             | PendingStep::KnockOutExactCounters { target_player, .. },
         ) => target_player,
+        Some(PendingStep::ShuffleBenchToDeck { target_player, .. }) => target_player,
+        Some(PendingStep::MultiTargetDamage { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
         Some(PendingStep::MoveOpponentEnergyChoice { target_player, .. }) => target_player,
         Some(PendingStep::OpponentTopToBench { owner, .. }) => owner,

@@ -2056,17 +2056,22 @@ pub fn execute_attack(
         }
         // 928 Iron Jugulis — 50 to up to 3 damaged opp Pokémon
         (928, 0) => {
-            let mut hits = 0u8;
-            for s in 0..MAX_SLOTS {
-                if hits >= 3 {
-                    break;
-                }
-                let sref = SlotRef::from_index(s).unwrap();
-                let sl = get_slot(state, defender, sref);
-                if !sl.is_empty() && sl.damage > 0 {
-                    snipe_slot_put_damage(state, attacker, defender, sref, 50);
-                    hits += 1;
-                }
+            let any_damaged = (0..MAX_SLOTS).any(|s| {
+                let sl = get_slot(state, defender, SlotRef::from_index(s).unwrap());
+                !sl.is_empty() && sl.damage > 0
+            });
+            if any_damaged {
+                state.pending.push(PendingStep::MultiTargetDamage {
+                    attacker,
+                    target_player: defender,
+                    remaining: 3,
+                    damage: 50,
+                    bench_only: false,
+                    target_filter: None,
+                    require_damage: true,
+                    ignore_effects: false,
+                    chosen_mask: 0,
+                });
             }
             true
         }
@@ -2786,18 +2791,17 @@ pub fn execute_attack(
         }
         // 1077 Iron Crown ex — Twin Shotels: 50 to 2 opp Pokémon (PutCounters-like, ignores W/R & effects)
         (1077, 0) => {
-            let mut hits = 0u8;
-            for s in 0..MAX_SLOTS {
-                if hits >= 2 {
-                    break;
-                }
-                let sref = SlotRef::from_index(s).unwrap();
-                let sl = get_slot_mut(state, defender, sref);
-                if !sl.is_empty() {
-                    sl.damage = sl.damage.saturating_add(50);
-                    hits += 1;
-                }
-            }
+            state.pending.push(PendingStep::MultiTargetDamage {
+                attacker,
+                target_player: defender,
+                remaining: 2,
+                damage: 50,
+                bench_only: false,
+                target_filter: None,
+                require_damage: false,
+                ignore_effects: true,
+                chosen_mask: 0,
+            });
             true
         }
         // 1083 Golett / 1084 Golurk — coin flip prevent damage

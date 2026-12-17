@@ -871,6 +871,8 @@ fn is_optional_prompt(step: PendingStep) -> bool {
             | PendingStep::MoveDamageAny { .. }
             | PendingStep::EvolveFromDeckChoose { .. }
             | PendingStep::RevealHandPokemonForDamage { .. }
+            | PendingStep::ShuffleBenchToDeck { allow_done: true, .. }
+            | PendingStep::MultiTargetDamage { .. }
     )
 }
 

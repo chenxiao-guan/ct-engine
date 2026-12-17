@@ -452,6 +452,28 @@ pub enum PendingStep {
         target_player: PlayerId,
         required_damage: u16,
     },
+    /// Choose up to `remaining` of `target_player`'s Benched Pokémon and shuffle
+    /// them (with all attached cards) into their deck (Illumise, Sylveon ex).
+    ShuffleBenchToDeck {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        remaining: u8,
+        allow_done: bool,
+        chosen: u8,
+    },
+    /// Choose up to `remaining` opponent Pokémon and deal `damage` to each
+    /// (Iron Crown ex Twin Shotels, Iron Jugulis Homing Headbutt).
+    MultiTargetDamage {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        remaining: u8,
+        damage: u16,
+        bench_only: bool,
+        target_filter: Option<CardFilter>,
+        require_damage: bool,
+        ignore_effects: bool,
+        chosen_mask: u16,
+    },
     /// Look at the top `look_count` cards and discard any number of them; the rest
     /// stay on top (Raifort).
     DiscardFromTop {
@@ -650,12 +672,14 @@ impl PendingStep {
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
             | PendingStep::OpponentTopToBench { chooser, .. }
+            | PendingStep::ShuffleBenchToDeck { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. }
             | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
             | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),
             PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
             PendingStep::PutCountersUntilRemainingHp { attacker, .. }
-            | PendingStep::KnockOutExactCounters { attacker, .. } => Some(attacker),
+            | PendingStep::KnockOutExactCounters { attacker, .. }
+            | PendingStep::MultiTargetDamage { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
             | PendingStep::DrawUpTo { .. }
             | PendingStep::ShuffleDeck { .. }

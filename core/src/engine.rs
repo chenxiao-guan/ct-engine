@@ -572,6 +572,27 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::ShuffleBenchToDeck {
+                    target_player,
+                    remaining,
+                    allow_done,
+                    chosen,
+                    ..
+                } => {
+                    let pl = &self.players[target_player as usize];
+                    let mut any_bench = false;
+                    if remaining > 0 {
+                        for b in 0..MAX_BENCH {
+                            if !pl.bench[b].is_empty() {
+                                mask[Action::SelectBench(b as u8).encode()] = true;
+                                any_bench = true;
+                            }
+                        }
+                    }
+                    if remaining == 0 || !any_bench || (allow_done && chosen > 0) {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::GustSwitch { target_player, .. } => {
                     let pl = &self.players[target_player as usize];
                     let mut any = false;
@@ -729,6 +750,45 @@ impl GameState {
                         }
                     }
                     if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::MultiTargetDamage {
+                    target_player,
+                    remaining,
+                    bench_only,
+                    target_filter,
+                    require_damage,
+                    chosen_mask,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        let start = if bench_only { 1 } else { 0 };
+                        for s in start..MAX_SLOTS {
+                            if chosen_mask & (1u16 << s) != 0 {
+                                continue;
+                            }
+                            let sref = SlotRef::from_index(s).unwrap();
+                            let slot = get_slot(self, target_player, sref);
+                            if slot.is_empty() {
+                                continue;
+                            }
+                            if require_damage && slot.damage == 0 {
+                                continue;
+                            }
+                            let matches = target_filter.map_or(true, |f| {
+                                slot.top_card().map_or(false, |c| {
+                                    matches_card_filter(self.cards[c as usize].def_id, f)
+                                })
+                            });
+                            if matches {
+                                mask[Action::SelectSlot(s as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if chosen_mask != 0 || !any || remaining == 0 {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
@@ -3297,6 +3357,59 @@ impl GameState {
                 }
                 Ok(())
             }
+            (
+                PendingStep::ShuffleBenchToDeck { target_player, .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.shuffle_player_deck(target_player);
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleBenchToDeck {
+                    target_player,
+                    remaining,
+                    chosen,
+                    ..
+                },
+                Action::SelectBench(b_idx),
+            ) => {
+                let sref = SlotRef::Bench(b_idx);
+                if get_slot(self, target_player, sref).is_empty() {
+                    return Err("empty bench slot");
+                }
+                let mut taken = *get_slot(self, target_player, sref);
+                get_slot_mut(self, target_player, sref).reset_empty();
+                {
+                    let pl = &mut self.players[target_player as usize];
+                    while let Some(c) = taken.tools.pop() {
+                        pl.deck.push(c);
+                    }
+                    while let Some(c) = taken.energies.pop() {
+                        pl.deck.push(c);
+                    }
+                    while let Some(c) = taken.pokemon_stack.pop() {
+                        pl.deck.push(c);
+                    }
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let next_chosen = chosen.saturating_add(1);
+                let any_bench = (0..MAX_BENCH)
+                    .any(|i| !self.players[target_player as usize].bench[i].is_empty());
+                if next_remaining == 0 || !any_bench {
+                    self.pending.pop();
+                    self.shuffle_player_deck(target_player);
+                } else if let Some(PendingStep::ShuffleBenchToDeck {
+                    remaining,
+                    chosen,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                    *chosen = next_chosen;
+                }
+                Ok(())
+            }
             (PendingStep::GustSwitch { .. }, Action::EndOrDone) => {
                 self.pending.pop();
                 Ok(())
@@ -3685,6 +3798,105 @@ impl GameState {
                 let new_damage = slot.damage.saturating_add(999);
                 get_slot_mut(self, target_player, sref).damage = new_damage;
                 self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::MultiTargetDamage { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::MultiTargetDamage {
+                    attacker,
+                    target_player,
+                    remaining,
+                    damage,
+                    bench_only,
+                    target_filter,
+                    require_damage,
+                    ignore_effects,
+                    chosen_mask,
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let s = s_idx as usize;
+                let sref = SlotRef::from_index(s).ok_or("bad slot")?;
+                if bench_only && sref == SlotRef::Active {
+                    return Err("target must be on the Bench");
+                }
+                if chosen_mask & (1u16 << s) != 0 {
+                    return Err("target already chosen");
+                }
+                let slot = get_slot(self, target_player, sref);
+                if slot.is_empty() {
+                    return Err("empty target slot");
+                }
+                if require_damage && slot.damage == 0 {
+                    return Err("target has no damage counters");
+                }
+                if let Some(f) = target_filter {
+                    let ok = slot.top_card().map_or(false, |c| {
+                        matches_card_filter(self.cards[c as usize].def_id, f)
+                    });
+                    if !ok {
+                        return Err("target does not match filter");
+                    }
+                }
+                if ignore_effects {
+                    let cur = get_slot(self, target_player, sref).damage;
+                    get_slot_mut(self, target_player, sref).damage =
+                        cur.saturating_add(damage);
+                } else if let Some(final_dmg) =
+                    resolve_put_damage_hooks(self, attacker, target_player, sref, damage, true)
+                {
+                    let cur = get_slot(self, target_player, sref).damage;
+                    get_slot_mut(self, target_player, sref).damage =
+                        cur.saturating_add(final_dmg);
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let next_mask = chosen_mask | (1u16 << s);
+                let mut any_more = false;
+                if next_remaining > 0 {
+                    let start = if bench_only { 1 } else { 0 };
+                    for i in start..MAX_SLOTS {
+                        if next_mask & (1u16 << i) != 0 {
+                            continue;
+                        }
+                        let sl = get_slot(
+                            self,
+                            target_player,
+                            SlotRef::from_index(i).unwrap(),
+                        );
+                        if sl.is_empty() {
+                            continue;
+                        }
+                        if require_damage && sl.damage == 0 {
+                            continue;
+                        }
+                        let matches = target_filter.map_or(true, |f| {
+                            sl.top_card().map_or(false, |c| {
+                                matches_card_filter(self.cards[c as usize].def_id, f)
+                            })
+                        });
+                        if matches {
+                            any_more = true;
+                            break;
+                        }
+                    }
+                }
+                if next_remaining == 0 || !any_more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::MultiTargetDamage {
+                    remaining,
+                    chosen_mask,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                    *chosen_mask = next_mask;
+                }
                 Ok(())
             }
             (

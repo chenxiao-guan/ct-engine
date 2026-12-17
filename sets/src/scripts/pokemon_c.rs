@@ -22,7 +22,7 @@ use ct_core::pending::{
     AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, PendingStep, SearchDest,
     SlotFilter,
 };
-use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
+use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, opponent,
@@ -3823,34 +3823,16 @@ pub fn execute_attack(
         // Illumise (TWM 10) Slowing Perfume: bounce one of the opponent's
         // Benched Pokémon and all attached cards into their deck.
         (ILLUMISE_TWM, 0) => {
-            let opp = opponent(attacker);
-            let b = (1..MAX_SLOTS).find(|&i| {
-                !get_slot(state, opp, SlotRef::from_index(i).unwrap()).is_empty()
-            });
-            if let Some(i) = b {
-                let sref = SlotRef::from_index(i).unwrap();
-                let mut cards = [0u8; 32];
-                let mut n = 0usize;
-                {
-                    let slot = get_slot_mut(state, opp, sref);
-                    while let Some(c) = slot.pokemon_stack.pop() {
-                        cards[n] = c;
-                        n += 1;
-                    }
-                    while let Some(c) = slot.energies.pop() {
-                        cards[n] = c;
-                        n += 1;
-                    }
-                    while let Some(c) = slot.tools.pop() {
-                        cards[n] = c;
-                        n += 1;
-                    }
-                    *slot = PokemonSlot::empty();
-                }
-                for &c in &cards[..n] {
-                    state.players[opp as usize].deck.push(c);
-                }
-                state.rng.shuffle(state.players[opp as usize].deck.as_mut_slice());
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b].is_empty());
+            if has_bench {
+                state.pending.push(PendingStep::ShuffleBenchToDeck {
+                    chooser: attacker,
+                    target_player: defender,
+                    remaining: 1,
+                    allow_done: false,
+                    chosen: 0,
+                });
             }
             true
         }
@@ -4348,7 +4330,17 @@ pub fn execute_attack(
             true
         }
         (SYLVEON_EX_SSP, 1) => {
-            shuffle_opp_bench_to_deck(state, attacker, 2);
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b].is_empty());
+            if has_bench {
+                state.pending.push(PendingStep::ShuffleBenchToDeck {
+                    chooser: attacker,
+                    target_player: defender,
+                    remaining: 2,
+                    allow_done: true,
+                    chosen: 0,
+                });
+            }
             true
         }
         (ORICORIO_SSP, 0) => {

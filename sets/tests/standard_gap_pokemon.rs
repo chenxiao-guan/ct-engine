@@ -1953,6 +1953,11 @@ fn evolve_reactions_and_attack_lock() {
     g.players[1].bench[0].energies.push(e);
     let deck_before = g.players[1].deck.len();
     assert!((hooks.execute_attack)(&mut g, 0, CARD_ILLUMISE, 0));
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ShuffleBenchToDeck { .. })
+    ));
+    g.step(Action::SelectBench(0)).unwrap();
     assert!(g.players[1].bench[0].is_empty());
     assert_eq!(g.players[1].deck.len(), deck_before + 2);
 }
