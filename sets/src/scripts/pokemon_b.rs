@@ -3631,12 +3631,18 @@ pub fn execute_attack(
             state.deal_active_damage(attacker, 10u16.saturating_add(n.saturating_mul(30)));
             true
         }
-        // 1238 Alakazam — Confused; 10 + 50 per opp Active Energy
+        // 1238 Alakazam — Confused; optional arbitrary damage-counter move;
+        // 10 + 50 per opp Active Energy.
         (1238, 0) => {
             state.players[defender as usize]
                 .active
                 .conditions
                 .apply(SpecialConditions::CONFUSED);
+            state.pending.push(PendingStep::MoveDamageAny {
+                player: attacker,
+                target_player: defender,
+                source: None,
+            });
             true
         }
         (1238, 1) => {

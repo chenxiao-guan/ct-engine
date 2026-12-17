@@ -201,6 +201,9 @@ pub struct ObserverView {
     pub my_lost_zone: Vec<CardDefId>,
     pub my_prizes_left: u8,
     pub my_face_up_prizes: [Option<CardDefId>; PRIZE_COUNT],
+    /// Own face-down Prizes the viewer has legally looked at.
+    #[serde(default, skip_serializing_if = "prizes_unrevealed")]
+    pub my_revealed_prizes: [Option<CardDefId>; PRIZE_COUNT],
     pub my_active: SlotView,
     pub my_bench: Vec<SlotView>,
     pub my_bench_limit: u8,
@@ -264,6 +267,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::SetupChooseBench { .. }) => 2,
         Some(PendingStep::SetupMulliganDraw { .. }) => 3,
         Some(PendingStep::DiscardHand { .. }) => 4,
+        Some(PendingStep::DiscardHandFiltered { .. }) => 45,
         Some(PendingStep::DrawCards { .. }) => 5,
         Some(PendingStep::DrawUpTo { .. }) => 6,
         Some(PendingStep::ShuffleDeck { .. }) => 7,
@@ -298,6 +302,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::ChooseAttackLock { .. }) => 35,
         Some(PendingStep::EvolveFromDeckChoose { .. }) => 36,
         Some(PendingStep::MoveEnergyAny { .. }) => 37,
+        Some(PendingStep::MoveDamageAny { .. }) => 46,
         Some(PendingStep::LookAtOpponentPrize { .. }) => 38,
         Some(PendingStep::ChooseRevealedAttack { .. }) => 39,
         Some(PendingStep::ChooseRevealedAttackIndex { .. }) => 41,
@@ -316,10 +321,15 @@ impl GameState {
         let acting = self.acting_player();
 
         let mut my_face_up_prizes = [None; PRIZE_COUNT];
+        let mut my_revealed_prizes = [None; PRIZE_COUNT];
         for i in 0..PRIZE_COUNT {
             if let Some(c) = me.prizes[i].card {
                 if me.prizes[i].face_up {
                     my_face_up_prizes[i] = Some(self.cards[c as usize].def_id);
+                }
+                let def_id = self.cards[c as usize].def_id;
+                if me.own_prizes_seen[i] == Some(def_id) {
+                    my_revealed_prizes[i] = Some(def_id);
                 }
             }
         }
@@ -438,6 +448,7 @@ impl GameState {
                 .collect(),
             my_prizes_left: me.prizes_left() as u8,
             my_face_up_prizes,
+            my_revealed_prizes,
             my_active: SlotView::from_state(self, viewer, SlotRef::Active),
             my_bench,
             my_bench_limit: me.bench_limit,

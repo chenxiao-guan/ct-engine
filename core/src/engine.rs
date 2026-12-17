@@ -284,6 +284,26 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::DiscardHandFiltered {
+                    player,
+                    filter,
+                    remaining,
+                    allow_done,
+                } => {
+                    let pl = &self.players[player as usize];
+                    let mut any = false;
+                    if remaining > 0 {
+                        for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::SearchDeck {
                     player,
                     filter,
@@ -680,6 +700,29 @@ impl GameState {
                             }
                             Some(src) if sref != src => {
                                 if !get_slot(self, player, sref).is_empty() {
+                                    mask[Action::SelectSlot(i as u8).encode()] = true;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                PendingStep::MoveDamageAny {
+                    target_player,
+                    source,
+                    ..
+                } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    for i in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(i).unwrap();
+                        match source {
+                            None => {
+                                if get_slot(self, target_player, sref).damage >= 10 {
+                                    mask[Action::SelectSlot(i as u8).encode()] = true;
+                                }
+                            }
+                            Some(src) if sref != src => {
+                                if !get_slot(self, target_player, sref).is_empty() {
                                     mask[Action::SelectSlot(i as u8).encode()] = true;
                                 }
                             }
@@ -1153,6 +1196,10 @@ impl GameState {
                 self.pending.pop();
                 Ok(())
             }
+            (PendingStep::DiscardHandFiltered { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
             (
                 PendingStep::ChooseOpponentHandCard {
                     player,
@@ -1415,6 +1462,50 @@ impl GameState {
                 self.pending.pop();
                 Ok(())
             }
+            (PendingStep::MoveDamageAny { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                self.pending.push(PendingStep::RunCheckState);
+                Ok(())
+            }
+            (
+                PendingStep::MoveDamageAny {
+                    target_player,
+                    source: None,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if get_slot(self, target_player, sref).damage >= 10 {
+                    if let Some(PendingStep::MoveDamageAny { source, .. }) =
+                        self.pending.top_mut()
+                    {
+                        *source = Some(sref);
+                    }
+                }
+                Ok(())
+            }
+            (
+                PendingStep::MoveDamageAny {
+                    target_player,
+                    source: Some(src),
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let dst = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if dst == src || get_slot(self, target_player, src).damage < 10 {
+                    return Ok(());
+                }
+                get_slot_mut(self, target_player, src).damage -= 10;
+                let slot = get_slot_mut(self, target_player, dst);
+                slot.damage = slot.damage.saturating_add(10);
+                let still_has_counters = get_slot(self, target_player, src).damage >= 10;
+                if let Some(PendingStep::MoveDamageAny { source, .. }) = self.pending.top_mut() {
+                    *source = if still_has_counters { Some(src) } else { None };
+                }
+                Ok(())
+            }
             (PendingStep::MoveEnergyAny { source: None, .. }, Action::SelectSlot(s_idx)) => {
                 let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
                 if let Some(PendingStep::MoveEnergyAny { source, .. }) = self.pending.top_mut() {
@@ -1534,6 +1625,40 @@ impl GameState {
                 if remaining <= 1 || self.players[player as usize].hand.is_empty() {
                     self.pending.pop();
                 } else if let Some(PendingStep::DiscardHand { remaining: r, .. }) =
+                    self.pending.top_mut()
+                {
+                    *r -= 1;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::DiscardHandFiltered {
+                    player,
+                    filter,
+                    remaining,
+                    ..
+                },
+                Action::SelectHand(h),
+            ) => {
+                let hand = self.players[player as usize].hand.as_slice();
+                let card = *hand.get(h as usize).ok_or("bad hand idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match discard filter");
+                }
+                let card = self.players[player as usize]
+                    .hand
+                    .remove_at(h as usize)
+                    .unwrap();
+                self.players[player as usize].discard.push(card);
+                self.step_ctx.push_selected(card);
+                let still_matching = self.players[player as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| matches_card_filter(self.cards[c as usize].def_id, filter));
+                if remaining <= 1 || !still_matching {
+                    self.pending.pop();
+                } else if let Some(PendingStep::DiscardHandFiltered { remaining: r, .. }) =
                     self.pending.top_mut()
                 {
                     *r -= 1;

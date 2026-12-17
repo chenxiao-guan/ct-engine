@@ -1542,24 +1542,15 @@ pub fn use_ability(
         }
         MEOWSCARADA_EX_PAL_15 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
-            // Discard one Basic {G} Energy from hand (cost) ...
-            let mut idx: Option<usize> = None;
-            for (i, &c) in state.players[player as usize].hand.as_slice().iter().enumerate() {
-                if matches_card_filter(
-                    state.cards[c as usize].def_id,
-                    CardFilter::BasicEnergyOfType(EnergyType::Grass),
-                ) {
-                    idx = Some(i);
-                    break;
-                }
-            }
-            if let Some(i) = idx {
-                if let Some(c) = state.players[player as usize].hand.remove_at(i) {
-                    state.players[player as usize].discard.push(c);
-                }
-            }
-            // ... then 3 damage counters on 1 of the opponent's Benched Pokémon.
+            // Discard one Basic {G} Energy from hand (player choice), then
+            // place 3 damage counters on 1 of the opponent's Benched Pokémon.
             primitives::place_damage_counters(state, player, opponent(player), 3, true);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                remaining: 1,
+                allow_done: false,
+            });
         }
         ORICORIO_PAL_33 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
@@ -1601,11 +1592,12 @@ pub fn use_ability(
         }
         TINKATON_PAL_105 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;
-            // Discard a card from hand (cost), then draw 3.
-            if let Some(c) = state.players[player as usize].hand.pop() {
-                state.players[player as usize].discard.push(c);
-            }
+            // Discard a card from hand (player choice), then draw 3.
             primitives::draw_cards(state, player, 3);
+            state.pending.push(PendingStep::DiscardHand {
+                player,
+                remaining: 1,
+            });
         }
         PALDEAN_CLODSIRE_EX_PAL_130 => {
             get_slot_mut(state, player, slot).ability_used_turn = turn;

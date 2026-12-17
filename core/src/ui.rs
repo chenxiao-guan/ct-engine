@@ -292,6 +292,7 @@ impl UiAction {
                     }
                     Some(PendingStep::SetupChooseBench { .. }) => format!("Bench {name}"),
                     Some(PendingStep::DiscardHand { .. }) => format!("Discard {name}"),
+                    Some(PendingStep::DiscardHandFiltered { .. }) => format!("Discard {name}"),
                     Some(PendingStep::RareCandyChooseStage2 { .. }) => {
                         format!("Evolve into {name} with Rare Candy")
                     }
@@ -351,6 +352,13 @@ impl UiAction {
                     Some(PendingStep::MoveDamageTarget { .. }) => {
                         format!("Move damage counter to {name}")
                     }
+                    Some(PendingStep::MoveDamageAny { source, .. }) => {
+                        if source.is_none() {
+                            format!("Move damage counter from {name}")
+                        } else {
+                            format!("Move damage counter to {name}")
+                        }
+                    }
                     Some(PendingStep::DiscardBasicEnergyFromPlay { .. }) => {
                         format!("Discard energy from {name}")
                     }
@@ -399,6 +407,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::SetupChooseBench { .. } => "setup_choose_bench",
         PendingStep::SetupMulliganDraw { .. } => "setup_mulligan_draw",
         PendingStep::DiscardHand { .. } => "discard_hand",
+        PendingStep::DiscardHandFiltered { .. } => "discard_hand_filtered",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -433,6 +442,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::ChooseAttackLock { .. } => "choose_attack_lock",
         PendingStep::EvolveFromDeckChoose { .. } => "evolve_from_deck_choose",
         PendingStep::MoveEnergyAny { .. } => "move_energy_any",
+        PendingStep::MoveDamageAny { .. } => "move_damage_any",
         PendingStep::LookAtOpponentPrize { .. } => "look_at_opponent_prize",
         PendingStep::ChooseRevealedAttack { .. } => "choose_revealed_attack",
         PendingStep::ChooseRevealedAttackIndex { .. } => "choose_revealed_attack_index",
@@ -477,6 +487,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
     let (remaining, count) = match step {
         PendingStep::SetupMulliganDraw { max_draw, .. } => (None, Some(max_draw)),
         PendingStep::DiscardHand { remaining, .. } => (Some(remaining), None),
+        PendingStep::DiscardHandFiltered { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),
@@ -508,6 +519,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::MoveCountersToActive { .. }
         | PendingStep::ChooseAttackLock { .. }
         | PendingStep::MoveEnergyAny { .. }
+        | PendingStep::MoveDamageAny { .. }
         | PendingStep::LookAtOpponentPrize { .. }
         | PendingStep::ChooseRevealedAttack { .. }
         | PendingStep::ChooseRevealedAttackIndex { .. }
@@ -623,6 +635,7 @@ fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
         Some(PendingStep::GustSwitch { target_player, .. }) => target_player,
         Some(PendingStep::PlaceDamageCounters { target_player, .. }) => target_player,
         Some(PendingStep::SnipeChooseTarget { target_player, .. }) => target_player,
+        Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageTarget { .. }) => opponent(actor),
         Some(
             PendingStep::ChooseOwnSlot { player, .. }

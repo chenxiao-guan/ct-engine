@@ -2755,21 +2755,30 @@ pub fn use_ability(
     let turn = state.turn;
     match def_id {
         DELPHOX_CHR_13 => {
-            if discard_hand_basic_energy(state, player, Some(EnergyType::Fire), 1) == 0 {
-                return false;
-            }
             get_slot_mut(state, player, slot).ability_used_turn = turn;
+            // Discard a Basic {R} Energy (player choice), then draw until 7.
             primitives::draw_up_to(state, player, 7);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
         MEGA_GRENINJA_EX_CHR_22 => {
-            if !matches!(slot, SlotRef::Active)
-                || discard_hand_basic_energy(state, player, Some(EnergyType::Water), 1) == 0
-            {
+            if !matches!(slot, SlotRef::Active) {
                 return false;
             }
             get_slot_mut(state, player, slot).ability_used_turn = turn;
+            // Discard a Basic {W} Energy (player choice), then 6 counters anywhere.
             primitives::place_damage_counters(state, player, opponent(player), 6, false);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Water),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
         PHANTUMP_CHR_38 => {

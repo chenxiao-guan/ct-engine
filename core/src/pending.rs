@@ -145,6 +145,14 @@ pub enum PendingStep {
         player: PlayerId,
         remaining: u8,
     },
+    /// Player must discard `remaining` cards from hand matching `filter` (one per step).
+    /// `allow_done` permits stopping before `remaining` reaches zero (e.g. "up to").
+    DiscardHandFiltered {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        allow_done: bool,
+    },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
         player: PlayerId,
@@ -345,6 +353,13 @@ pub enum PendingStep {
         player: PlayerId,
         source: Option<SlotRef>,
     },
+    /// Alakazam: move any number of damage counters between `target_player`'s
+    /// Pokémon, one counter at a time. `source == None` selects the source slot.
+    MoveDamageAny {
+        player: PlayerId,
+        target_player: PlayerId,
+        source: Option<SlotRef>,
+    },
     /// Look at one of the opponent's face-down Prize cards.
     LookAtOpponentPrize {
         player: PlayerId,
@@ -399,6 +414,7 @@ impl PendingStep {
             | PendingStep::SetupChooseBench { player }
             | PendingStep::SetupMulliganDraw { player, .. }
             | PendingStep::DiscardHand { player, .. }
+            | PendingStep::DiscardHandFiltered { player, .. }
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }
@@ -422,6 +438,7 @@ impl PendingStep {
             | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::MoveEnergyAny { player, .. }
+            | PendingStep::MoveDamageAny { player, .. }
             | PendingStep::LookAtOpponentPrize { player }
             | PendingStep::ChooseRevealedAttack { player }
             | PendingStep::ChooseRevealedAttackIndex { player, .. }

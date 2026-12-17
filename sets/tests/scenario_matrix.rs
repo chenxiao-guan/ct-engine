@@ -850,6 +850,7 @@ fn is_optional_prompt(step: PendingStep) -> bool {
         PendingStep::SearchDeck { allow_fail_to_find: true, .. }
             | PendingStep::SearchDiscard { allow_done: true, .. }
             | PendingStep::SearchTopDeck { .. }
+            | PendingStep::DiscardHandFiltered { allow_done: true, .. }
             | PendingStep::MoveDamageTarget { .. }
             | PendingStep::DiscardBasicEnergyFromPlay { .. }
             | PendingStep::ChooseOpponentHandCard { allow_done: true, .. }
@@ -861,6 +862,7 @@ fn is_optional_prompt(step: PendingStep) -> bool {
             | PendingStep::ChooseRevealedAttack { .. }
             | PendingStep::ChooseRevealedAttackIndex { .. }
             | PendingStep::MoveEnergyAny { .. }
+            | PendingStep::MoveDamageAny { .. }
             | PendingStep::EvolveFromDeckChoose { .. }
     )
 }

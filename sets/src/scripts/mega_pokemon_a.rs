@@ -2230,12 +2230,18 @@ pub fn use_ability(
         LUNATONE => {
             if !ability_available(state, player, slot)
                 || !in_play_has_name(state, player, &[SOLROCK_NAME_ID])
-                || discard_hand_basic_energy(state, player, Some(EnergyType::Fighting), 1) == 0
             {
                 return false;
             }
             get_slot_mut(state, player, slot).ability_used_turn = cur_turn;
+            // Discard a Basic {F} Energy (player choice), then draw 3.
             primitives::draw_cards(state, player, 3);
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
         MEGA_KANGASKHAN_EX => {

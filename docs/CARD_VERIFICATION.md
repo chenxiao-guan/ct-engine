@@ -71,6 +71,20 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 单卡基线里的已知 mismatch 仍是技术债：它让“参考引擎不一致”长期存在，但至少新
 增分歧会被拦截。下一步应逐条定性（ct 错 / 参考错 / 规则模糊）并把基线清零。
 
+两个数字的含义：
+
+- **mismatch（28 条、去重后 26 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
+  这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
+  “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
+  盘面语义不同，需要逐条定性。
+- **interaction shape（182 条）**：两边最终状态可能相同，但一边停下来要求玩家做
+  选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
+  对应选择原语或脚本还在贪心自动选牌。
+
+`baseline.json` 是**允许清单**而不是“通过标准”：nightly 只对新增 id 失败；清单
+里的条目依然是不一致的。要达到“全卡无 bug”，必须把这些 id 逐条修掉并用
+`--update-baseline` 收缩清单。
+
 ### 2.4 文本模板统计
 
 `tools/gen_carddb/card_text_clusters.mjs` 把印刷文本归一化为模板，用于评估可声明式
@@ -96,8 +110,19 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 - Medicham / Oranguru / Team Rocket's Murkrow / Klefki：补上“选择对手 Active 的一个
   招式并封锁”的交互（原先只有 Pangoro 实现，且已为该文本新增 `ATTACK_LOCK_ATTACKS`
   契约）。
-- Blowtorch：仍登记在 `HAND_DISCARD_DEBT`，原因是引擎尚无“带过滤条件的手牌弃牌
-  提示”，不能静默随机选。
+- 新增 `PendingStep::DiscardHandFiltered`：可按 `CardFilter` 让玩家选择要弃掉的手牌
+  （支持必须弃和“至多”两种语义），并迁移了 Meowscarada ex、Tinkaton、Delphox、
+  Mega Greninja ex、Lunatone 的弃牌代价。
+- 新增 `PendingStep::MoveDamageAny`：可在对手场上任意搬运伤害计数器，Alakazam
+  “Strange Hacking” 的可选计数器搬运已实现。
+- 新增己方暗置奖赏查看状态与观测字段 `my_revealed_prizes`；Daisy's Help 现在会真正
+  让使用者看到自己的暗置奖赏，且不会泄露给对手。
+- Blowtorch：仍登记在 `HAND_DISCARD_DEBT`。带过滤的手牌弃牌原语已具备，但它的第二步
+  “选择对手场上的 Tool / 特殊能量或 Stadium”仍缺少可交互的对手目标选择原语。
+
+仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 182 个
+交互形状差异。这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续按根因分类
+处理（先做对手目标选择/弃牌原语，再处理其余提示差异）。
 
 ## 4. 门禁清单
 
