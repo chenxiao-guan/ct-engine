@@ -1294,8 +1294,17 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_NAVEEN => {
-            // Partial: the optional pre-draw discard ("any number") is not modelled.
             primitives::draw_up_to(state, player, 5);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player,
+                filter: CardFilter::Any,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 0,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         CARD_ROSAS_ENCOURAGEMENT => {

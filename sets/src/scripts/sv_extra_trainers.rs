@@ -1769,7 +1769,14 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_LANAS_AID => {
-            discard_take_hand(state, player, Sel::NonRuleBoxPokemonOrBasicEnergy, 3);
+            state.pending.push(PendingStep::SearchDiscard {
+                player,
+                filter: CardFilter::NonRuleBoxPokemonOrBasicEnergy,
+                remaining: 3,
+                dest: DiscardDest::Hand,
+                allow_done: true,
+                shuffle_after: false,
+            });
             true
         }
         CARD_PERRIN => {

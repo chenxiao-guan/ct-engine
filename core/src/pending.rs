@@ -60,6 +60,8 @@ pub enum CardFilter {
     EthanPokemonOrBasicFireEnergy,
     /// A Pokémon Tool whose name starts with "Technical Machine".
     TmTool,
+    /// A Pokémon without a Rule Box or a Basic Energy card.
+    NonRuleBoxPokemonOrBasicEnergy,
 }
 
 /// Where a card chosen from the opponent's hand goes.

@@ -115,6 +115,11 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
         CardFilter::TmTool => {
             def.kind == CardKind::Trainer && def.flags.contains(CardFlags::IS_TM_TOOL)
         }
+        CardFilter::NonRuleBoxPokemonOrBasicEnergy => {
+            (def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX))
+                || (def.kind == CardKind::Energy
+                    && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
+        }
         CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
     }
 }
