@@ -77,7 +77,7 @@ const HAND_DISCARD_DEBT: &[(CardDefId, &str, &str)] = &[
     (
         2583,
         "Blowtorch",
-        "the Basic {R} Energy cost is auto-picked by hand_take_random; the engine has no filtered hand-discard prompt, so the player never chooses which Energy to discard",
+        "the Basic {R} Energy cost is still auto-picked by hand_take_random; DiscardHandFiltered now exists, but the card's opponent attached-card/Stadium target choice must be migrated in the same change",
     ),
 ];
 
