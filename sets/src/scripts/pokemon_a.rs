@@ -22,7 +22,7 @@ use ct_core::effect::{
 };
 use ct_core::pending::{
     AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, OptionPurpose, PendingStep,
-    SlotFilter, SlotPurpose,
+    SearchDest, SlotFilter, SlotPurpose,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
@@ -3332,25 +3332,16 @@ pub fn execute_attack(
         }
         (CHI_YU_EX_PAL_40, 1) => {
             state.deal_active_damage(attacker, base);
-            let mut attached = 0u8;
-            for b in 0..MAX_BENCH {
-                if attached >= 3 {
-                    break;
-                }
-                if state.players[attacker as usize].bench[b].is_empty() {
-                    continue;
-                }
-                if attach_from_deck_to_slot(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergyOfType(EnergyType::Fire),
-                    SlotRef::Bench(b as u8),
-                    1,
-                ) > 0
-                {
-                    attached += 1;
-                }
-            }
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                remaining: 3,
+                dest: SearchDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::BenchOnly,
+                },
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (PALDEAN_TAUROS_PAL_41, 1) => {

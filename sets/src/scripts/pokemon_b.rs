@@ -3133,10 +3133,15 @@ pub fn execute_attack(
         // 1131 Unfezant — 70, put 2 Energy from opp Active into opp hand
         (1131, 0) => {
             state.deal_active_damage(attacker, 70);
-            for _ in 0..2 {
-                if let Some(e) = state.players[defender as usize].active.energies.pop() {
-                    state.players[defender as usize].hand.push(e);
-                }
+            if !state.players[defender as usize].active.energies.is_empty() {
+                state.pending.push(PendingStep::ChooseAttachedEnergyToHand {
+                    chooser: attacker,
+                    target_player: defender,
+                    slot: SlotRef::Active,
+                    remaining: 2,
+                    allow_done: true,
+                    chosen: 0,
+                });
             }
             true
         }
@@ -4633,23 +4638,21 @@ pub fn execute_attack(
         }
         // 1416 Lapras ex — Larimar Rain: look top 20, attach Energy, shuffle rest
         (1416, 1) => {
-            let look = state.players[attacker as usize].deck.len().min(20);
-            let mut others = [0u8; 20];
-            let mut o_len = 0usize;
-            for _ in 0..look {
-                if let Some(c) = state.players[attacker as usize].deck.pop() {
-                    if card_def(state.cards[c as usize].def_id).kind == CardKind::Energy {
-                        state.players[attacker as usize].active.energies.push(c);
-                    } else {
-                        others[o_len] = c;
-                        o_len += 1;
-                    }
-                }
+            let look = state.players[attacker as usize].deck.len().min(20) as u8;
+            if look > 0 {
+                state.pending.push(PendingStep::SearchTopDeck {
+                    player: attacker,
+                    look_count: look,
+                    filter: CardFilter::Energy,
+                    remaining: look,
+                    dest: SearchDest::AttachToOwnPokemon {
+                        slot_filter: SlotFilter::Any,
+                    },
+                    shuffle_remainder: true,
+                    discard_remainder: false,
+                    then_filter: None,
+                });
             }
-            for i in 0..o_len {
-                state.players[attacker as usize].deck.push(others[i]);
-            }
-            state.pending.push(PendingStep::ShuffleDeck { player: attacker });
             true
         }
         // 1420 Lumineon — 20 + draw up to 6

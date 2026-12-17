@@ -22,7 +22,7 @@ use ct_core::effect::{
     resolve_put_damage_hooks,
 };
 use ct_core::pending::{
-    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SlotFilter,
+    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
 };
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
@@ -2633,19 +2633,16 @@ pub fn execute_attack(
             true
         }
         (MEGA_GARDEVOIR_EX, 0) => {
-            let mut b = 0u8;
-            while b < MAX_BENCH as u8 {
-                if !get_slot(state, attacker, SlotRef::Bench(b)).is_empty() {
-                    attach_basic_from_deck(
-                        state,
-                        attacker,
-                        SlotRef::Bench(b),
-                        Some(EnergyType::Psychic),
-                        1,
-                    );
-                }
-                b += 1;
-            }
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Psychic),
+                remaining: 5,
+                dest: SearchDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::BenchOnly,
+                },
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (MEGA_GARDEVOIR_EX, 1) => {

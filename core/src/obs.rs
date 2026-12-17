@@ -316,6 +316,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::ShuffleBenchToDeck { .. }) => 60,
         Some(PendingStep::MultiTargetDamage { .. }) => 61,
         Some(PendingStep::GustSwitchFiltered { .. }) => 62,
+        Some(PendingStep::ChooseAttachedEnergyToHand { .. }) => 63,
         Some(PendingStep::MoveDamageAny { .. }) => 46,
         Some(PendingStep::ChooseOpponentDiscardTarget { .. }) => 47,
         Some(PendingStep::ChooseAttachedCard { .. }) => 48,

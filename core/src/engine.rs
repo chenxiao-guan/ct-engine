@@ -815,6 +815,29 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::ChooseAttachedEnergyToHand {
+                    target_player,
+                    slot,
+                    remaining,
+                    allow_done,
+                    chosen,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        let len = get_slot(self, target_player, slot)
+                            .energies
+                            .len()
+                            .min(crate::action::MAX_ENERGY_SELECT);
+                        for i in 0..len {
+                            mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if allow_done || chosen > 0 || !any || remaining == 0 {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::DiscardRetreatEnergy { player, .. } => {
                     let len = self.players[player as usize]
                         .active
@@ -4071,6 +4094,46 @@ impl GameState {
                 {
                     *remaining = next_remaining;
                     *chosen_mask = next_mask;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ChooseAttachedEnergyToHand { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ChooseAttachedEnergyToHand {
+                    target_player,
+                    slot,
+                    remaining,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot_mut(self, target_player, slot)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                {
+                    let pl = &mut self.players[target_player as usize];
+                    if !pl.hand.push(card) {
+                        pl.discard.push(card);
+                    }
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && !get_slot(self, target_player, slot).energies.is_empty();
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::ChooseAttachedEnergyToHand {
+                    remaining,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
                 }
                 Ok(())
             }

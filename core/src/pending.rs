@@ -498,6 +498,16 @@ pub enum PendingStep {
         ignore_effects: bool,
         chosen_mask: u16,
     },
+    /// Choose up to `remaining` attached Energy cards on `slot` and put them
+    /// into `target_player`'s hand (Unfezant Opposing Winds).
+    ChooseAttachedEnergyToHand {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        slot: SlotRef,
+        remaining: u8,
+        allow_done: bool,
+        chosen: u8,
+    },
     /// Look at the top `look_count` cards and discard any number of them; the rest
     /// stay on top (Raifort).
     DiscardFromTop {
@@ -702,6 +712,7 @@ impl PendingStep {
             | PendingStep::GustSwitchFiltered { chooser, .. }
             | PendingStep::OpponentTopToBench { chooser, .. }
             | PendingStep::ShuffleBenchToDeck { chooser, .. }
+            | PendingStep::ChooseAttachedEnergyToHand { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. }
             | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
             | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),

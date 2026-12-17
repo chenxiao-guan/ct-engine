@@ -339,6 +339,19 @@ impl UiAction {
                         .get(e as usize)
                         .map(|c| state.cards[c as usize].def_id);
                     out.label = format!("Discard {}", card_name(out.card_def));
+                } else if let Some(PendingStep::ChooseAttachedEnergyToHand {
+                    target_player,
+                    slot,
+                    ..
+                }) = state.pending.top()
+                {
+                    out.target_player = Some(target_player);
+                    out.slot_index = Some(slot.to_index() as u8);
+                    out.card_def = get_slot(state, target_player, slot)
+                        .energies
+                        .get(e as usize)
+                        .map(|c| state.cards[c as usize].def_id);
+                    out.label = format!("Put {} into hand", card_name(out.card_def));
                 } else {
                     out.card_def = state.players[actor as usize]
                         .active
@@ -656,6 +669,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::ShuffleBenchToDeck { .. } => "shuffle_bench_to_deck",
         PendingStep::MultiTargetDamage { .. } => "multi_target_damage",
         PendingStep::GustSwitchFiltered { .. } => "gust_switch_filtered",
+        PendingStep::ChooseAttachedEnergyToHand { .. } => "choose_attached_energy_to_hand",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -754,6 +768,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         } => (None, Some((required_damage / 10).min(u8::MAX as u16) as u8)),
         PendingStep::ShuffleBenchToDeck { remaining, .. } => (Some(remaining), None),
         PendingStep::MultiTargetDamage { remaining, .. } => (Some(remaining), None),
+        PendingStep::ChooseAttachedEnergyToHand { remaining, .. } => (Some(remaining), None),
         PendingStep::DrawCards { count, .. } => (None, Some(count)),
         PendingStep::DrawUpTo { target_hand_size, .. } => (None, Some(target_hand_size)),
         PendingStep::ShuffleHandAndDraw { count, .. } => (None, Some(count)),
@@ -915,6 +930,7 @@ fn pending_target_player(state: &GameState, actor: PlayerId) -> PlayerId {
         ) => target_player,
         Some(PendingStep::ShuffleBenchToDeck { target_player, .. }) => target_player,
         Some(PendingStep::MultiTargetDamage { target_player, .. }) => target_player,
+        Some(PendingStep::ChooseAttachedEnergyToHand { target_player, .. }) => target_player,
         Some(PendingStep::MoveDamageAny { target_player, .. }) => target_player,
         Some(PendingStep::MoveOpponentEnergyChoice { target_player, .. }) => target_player,
         Some(PendingStep::OpponentTopToBench { owner, .. }) => owner,
