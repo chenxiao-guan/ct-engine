@@ -2552,6 +2552,39 @@ impl GameState {
                             }
                         }
                     }
+                    SlotPurpose::SwitchSelfThenMoveEnergy { move_all } => {
+                        if let SlotRef::Bench(b) = sref {
+                            let pl = &mut self.players[player as usize];
+                            let mut old = pl.active;
+                            old.clear_on_leave_active_or_evolve();
+                            let new_active = pl.bench[b as usize];
+                            pl.active = new_active;
+                            pl.bench[b as usize] = old;
+                            if let Some(hooks) = script_hooks() {
+                                (hooks.on_switch)(
+                                    self,
+                                    player,
+                                    SlotRef::Bench(b),
+                                    SlotRef::Active,
+                                );
+                            }
+                            self.pending.push(PendingStep::RunCheckState);
+                            let energy_count =
+                                get_slot(self, player, SlotRef::Bench(b)).energies.len() as u8;
+                            if energy_count > 0 {
+                                let remaining = if move_all { energy_count } else { 1 };
+                                self.pending.push(PendingStep::MoveEnergyChoice {
+                                    player,
+                                    source: Some(SlotRef::Bench(b)),
+                                    destination: Some(SlotRef::Active),
+                                    remaining,
+                                    allow_done: move_all,
+                                    include_basic_energy: true,
+                                    include_special_energy: true,
+                                });
+                            }
+                        }
+                    }
                 }
                 Ok(())
             }

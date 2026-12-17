@@ -126,6 +126,9 @@ pub enum SlotPurpose {
     /// Return the selected Pokémon to hand. With `discard_attachments`, Energy
     /// and Tools are discarded instead of returned (Professor Turo's Scenario).
     ReturnToHand { discard_attachments: bool },
+    /// Switch the Active with the selected Benched Pokémon, then move any amount
+    /// (or exactly one) Energy from the old Active to the new Active.
+    SwitchSelfThenMoveEnergy { move_all: bool },
 }
 
 /// Which modal choice a `ChooseOption` step asks about.

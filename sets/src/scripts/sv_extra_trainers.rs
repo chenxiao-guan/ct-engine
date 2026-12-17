@@ -1354,36 +1354,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_SCRAMBLE_SWITCH => {
-            let mut target = None;
-            for b in 0..MAX_BENCH {
-                if !get_slot(state, player, SlotRef::Bench(b as u8)).is_empty() {
-                    target = Some(b);
-                    break;
-                }
-            }
-            if let Some(b) = target {
-                {
-                    let pl = &mut state.players[player as usize];
-                    let mut old = pl.active;
-                    old.clear_on_leave_active_or_evolve();
-                    let new = pl.bench[b as usize];
-                    pl.active = new;
-                    pl.bench[b as usize] = old;
-                }
-                // Move any amount of Energy from the Pokémon moved to the Bench to the new Active.
-                loop {
-                    let taken = get_slot_mut(state, player, SlotRef::Bench(b as u8))
-                        .energies
-                        .pop();
-                    match taken {
-                        Some(c) => {
-                            get_slot_mut(state, player, SlotRef::Active).energies.push(c);
-                        }
-                        None => break,
-                    }
-                }
-                state.pending.push(PendingStep::RunCheckState);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::BenchOnly,
+                purpose: SlotPurpose::SwitchSelfThenMoveEnergy { move_all: true },
+            });
             true
         }
         CARD_TERA_ORB => {

@@ -433,6 +433,10 @@ impl UiAction {
                         purpose: SlotPurpose::ReturnToHand { .. },
                         ..
                     }) => format!("Return {name} to hand"),
+                    Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::SwitchSelfThenMoveEnergy { .. },
+                        ..
+                    }) => format!("Switch to {name}"),
                     Some(PendingStep::DiscardBasicEnergyFromPlay { .. }) => {
                         format!("Discard energy from {name}")
                     }

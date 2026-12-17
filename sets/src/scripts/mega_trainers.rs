@@ -11,7 +11,7 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{first_occupied_bench, get_slot, get_slot_mut};
-use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter, SlotPurpose};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef,
@@ -1444,26 +1444,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
 
         // ---------------- DLR ----------------
         CARD_ZINNIAS_TRUST => {
-            let b = (0..5).find(|&i| !state.players[player as usize].bench[i].is_empty());
-            if let Some(b) = b {
-                let mut old = state.players[player as usize].active;
-                old.clear_on_leave_active_or_evolve();
-                let new_active = state.players[player as usize].bench[b];
-                state.players[player as usize].active = new_active;
-                state.players[player as usize].bench[b] = old;
-                if let Some(e) = state.players[player as usize].bench[b].energies.pop() {
-                    state.players[player as usize].active.energies.push(e);
-                }
-                if let Some(h) = ct_core::cards::script_hooks() {
-                    (h.on_switch)(
-                        state,
-                        player,
-                        SlotRef::Active,
-                        SlotRef::Bench(b as u8),
-                    );
-                }
-                state.pending.push(PendingStep::RunCheckState);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::BenchOnly,
+                purpose: SlotPurpose::SwitchSelfThenMoveEnergy { move_all: false },
+            });
             true
         }
         CARD_TATE_AND_LIZA => {
