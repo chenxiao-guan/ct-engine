@@ -2,7 +2,7 @@
   "engine": "0.2.1",
   "tested": 2457,
   "mismatchCount": 27,
-  "interactionShape": 88,
+  "interactionShape": 79,
   "mismatchIds": [
     "attack:1058",
     "attack:1196",
@@ -73,15 +73,9 @@
     "attack:2545",
     "attack:2623",
     "attack:2635",
-    "attack:2669",
-    "attack:27",
     "attack:2701",
-    "attack:2746",
-    "attack:2747",
-    "attack:2911",
     "attack:2926",
     "attack:2938",
-    "attack:2942",
     "attack:2984",
     "attack:3026",
     "attack:3038",
@@ -105,8 +99,6 @@
     "attack:828",
     "attack:844",
     "attack:882",
-    "attack:887",
-    "attack:909",
     "attack:928",
     "attack:965",
     "trainer:1298",
@@ -117,7 +109,6 @@
     "trainer:1715",
     "trainer:179",
     "trainer:2786",
-    "trainer:2791",
-    "trainer:2960"
+    "trainer:2791"
   ]
 }
