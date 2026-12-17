@@ -117,8 +117,9 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   “Strange Hacking” 的可选计数器搬运已实现。
 - 新增己方暗置奖赏查看状态与观测字段 `my_revealed_prizes`；Daisy's Help 现在会真正
   让使用者看到自己的暗置奖赏，且不会泄露给对手。
-- Blowtorch：仍登记在 `HAND_DISCARD_DEBT`。带过滤的手牌弃牌原语已具备，但它的第二步
-  “选择对手场上的 Tool / 特殊能量或 Stadium”仍缺少可交互的对手目标选择原语。
+- 新增 `PendingStep::ChooseOpponentDiscardTarget` / `ChooseOpponentDiscardCard`：
+  让玩家选择对手某只宝可梦上的 Tool / 基本或特殊能量，或选择弃掉 Stadium。
+  Blowtorch、Crushing Hammer、Enhanced Hammer 已迁移；`HAND_DISCARD_DEBT` 已清零。
 
 仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 179 个
 交互形状差异（本轮修复了 Alakazam、Team Rocket's Murkrow、Klefki 三处后从 182 收缩）。

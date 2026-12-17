@@ -1,4 +1,4 @@
-use crate::action::{Action, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
+use crate::action::{Action, MAX_ENERGY_SELECT, MAX_MULLIGAN_DRAW_SELECT, N_ACTIONS};
 use crate::cards::{AttackDef, AttackExtra, CARD_PROBE_DISCARD_DRAW, card_def, script_hooks};
 use crate::effect::{
     apply_weakness_resistance, can_pay_attack_cost, can_play_trainer,
@@ -728,6 +728,76 @@ impl GameState {
                             }
                             _ => {}
                         }
+                    }
+                }
+                PendingStep::ChooseOpponentDiscardTarget {
+                    target_player,
+                    include_tools,
+                    include_basic_energy,
+                    include_special_energy,
+                    include_stadium,
+                    ..
+                } => {
+                    let mut any = false;
+                    for i in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(i).unwrap();
+                        let slot = get_slot(self, target_player, sref);
+                        if slot.is_empty() {
+                            continue;
+                        }
+                        let has_tool = include_tools && !slot.tools.is_empty();
+                        let has_energy = slot.energies.as_slice().iter().any(|&e| {
+                            let basic = card_def(self.cards[e as usize].def_id)
+                                .flags
+                                .contains(CardFlags::IS_BASIC_ENERGY);
+                            if basic {
+                                include_basic_energy
+                            } else {
+                                include_special_energy
+                            }
+                        });
+                        if has_tool || has_energy {
+                            mask[Action::SelectSlot(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if include_stadium && self.stadium.is_some() {
+                        mask[Action::SelectNumber(0).encode()] = true;
+                        any = true;
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::ChooseOpponentDiscardCard {
+                    target_player,
+                    slot,
+                    include_tools,
+                    include_basic_energy,
+                    include_special_energy,
+                    ..
+                } => {
+                    let slot = get_slot(self, target_player, slot);
+                    let mut any = false;
+                    if include_tools {
+                        let tools = slot.tools.as_slice();
+                        for i in 0..tools.len().min(MAX_MULLIGAN_DRAW_SELECT) {
+                            mask[Action::SelectNumber(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    let energies = slot.energies.as_slice();
+                    for i in 0..energies.len().min(MAX_ENERGY_SELECT) {
+                        let basic = card_def(self.cards[energies[i] as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_BASIC_ENERGY);
+                        if (basic && include_basic_energy) || (!basic && include_special_energy) {
+                            mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
                     }
                 }
                 PendingStep::EvolveFromDeckChoose { player, remaining } => {
@@ -1504,6 +1574,107 @@ impl GameState {
                 if let Some(PendingStep::MoveDamageAny { source, .. }) = self.pending.top_mut() {
                     *source = if still_has_counters { Some(src) } else { None };
                 }
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentDiscardTarget { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentDiscardTarget {
+                    include_stadium,
+                    ..
+                },
+                Action::SelectNumber(0),
+            ) => {
+                self.pending.pop();
+                if include_stadium {
+                    if let Some((owner, stadium)) = self.stadium.take() {
+                        self.players[owner as usize].discard.push(stadium);
+                    }
+                    self.pending.push(PendingStep::RunCheckState);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentDiscardTarget {
+                    chooser,
+                    target_player,
+                    include_tools,
+                    include_basic_energy,
+                    include_special_energy,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                self.pending.pop();
+                self.pending.push(PendingStep::ChooseOpponentDiscardCard {
+                    chooser,
+                    target_player,
+                    slot: sref,
+                    include_tools,
+                    include_basic_energy,
+                    include_special_energy,
+                });
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentDiscardCard { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentDiscardCard {
+                    target_player,
+                    slot,
+                    ..
+                },
+                Action::SelectNumber(n),
+            ) => {
+                let tool = get_slot_mut(self, target_player, slot)
+                    .tools
+                    .remove_at(n as usize)
+                    .ok_or("bad tool idx")?;
+                self.players[target_player as usize].discard.push(tool);
+                self.pending.pop();
+                self.pending.push(PendingStep::RunCheckState);
+                Ok(())
+            }
+            (
+                PendingStep::ChooseOpponentDiscardCard {
+                    target_player,
+                    slot,
+                    include_basic_energy,
+                    include_special_energy,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot(self, target_player, slot)
+                    .energies
+                    .get(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                let basic = card_def(self.cards[card as usize].def_id)
+                    .flags
+                    .contains(CardFlags::IS_BASIC_ENERGY);
+                if !((basic && include_basic_energy)
+                    || (!basic && include_special_energy))
+                {
+                    return Err("energy does not match discard filter");
+                }
+                let card = get_slot_mut(self, target_player, slot)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                self.players[target_player as usize].discard.push(card);
+                self.pending.pop();
+                self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
             (PendingStep::MoveEnergyAny { source: None, .. }, Action::SelectSlot(s_idx)) => {

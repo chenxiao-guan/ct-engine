@@ -360,6 +360,25 @@ pub enum PendingStep {
         target_player: PlayerId,
         source: Option<SlotRef>,
     },
+    /// Choose an opponent Pokémon (or optionally the Stadium) to discard an
+    /// attached Tool / Energy from.
+    ChooseOpponentDiscardTarget {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        include_tools: bool,
+        include_basic_energy: bool,
+        include_special_energy: bool,
+        include_stadium: bool,
+    },
+    /// Choose the specific Tool or attached Energy to discard from `slot`.
+    ChooseOpponentDiscardCard {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        slot: SlotRef,
+        include_tools: bool,
+        include_basic_energy: bool,
+        include_special_energy: bool,
+    },
     /// Look at one of the opponent's face-down Prize cards.
     LookAtOpponentPrize {
         player: PlayerId,
@@ -444,7 +463,9 @@ impl PendingStep {
             | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
-            | PendingStep::PlaceDamageCounters { chooser, .. } => Some(chooser),
+            | PendingStep::PlaceDamageCounters { chooser, .. }
+            | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
+            | PendingStep::ChooseOpponentDiscardCard { chooser, .. } => Some(chooser),
             PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
             | PendingStep::DrawUpTo { .. }

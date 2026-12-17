@@ -73,13 +73,7 @@ const MIN_DRAW_EXERCISED: usize = 12;
 /// known debt with a reason — shrink this list, never grow it casually. The
 /// audit fails if a ledgered card starts prompting (stale entry) and if a card
 /// outside the ledger stops prompting.
-const HAND_DISCARD_DEBT: &[(CardDefId, &str, &str)] = &[
-    (
-        2583,
-        "Blowtorch",
-        "the Basic {R} Energy cost is still auto-picked by hand_take_random; DiscardHandFiltered now exists, but the card's opponent attached-card/Stadium target choice must be migrated in the same change",
-    ),
-];
+const HAND_DISCARD_DEBT: &[(CardDefId, &str, &str)] = &[];
 
 /// Draw cards whose observed deck shrink does not match the printed count.
 /// Empty: every generated fixed-draw card currently matches. Same stale-entry
@@ -277,6 +271,7 @@ fn prompt_action(mask: &[bool; N_ACTIONS], step: PendingStep) -> Option<Action> 
     let done = || mask[A_END_OR_DONE].then_some(Action::EndOrDone);
     match step {
         PendingStep::DiscardHand { .. }
+        | PendingStep::DiscardHandFiltered { .. }
         | PendingStep::HandToDeck { .. }
         | PendingStep::RareCandyChooseStage2 { .. }
         | PendingStep::ChooseOpponentHandCard { .. } => {
@@ -302,6 +297,22 @@ fn prompt_action(mask: &[bool; N_ACTIONS], step: PendingStep) -> Option<Action> 
         PendingStep::ChooseOption { .. } => {
             first_legal(mask, A_SELECT_NUMBER, A_SELECT_HAND).or_else(done)
         }
+        PendingStep::ChooseOpponentDiscardTarget { .. } => first_legal_ranges(
+            mask,
+            &[
+                (A_SELECT_SLOT, A_SELECT_DECK),
+                (A_SELECT_NUMBER, A_SELECT_HAND),
+            ],
+        )
+        .or_else(done),
+        PendingStep::ChooseOpponentDiscardCard { .. } => first_legal_ranges(
+            mask,
+            &[
+                (A_SELECT_ENERGY, A_SELECT_NUMBER),
+                (A_SELECT_NUMBER, A_SELECT_HAND),
+            ],
+        )
+        .or_else(done),
         PendingStep::ChoosePrizes { .. } => {
             first_legal(mask, A_SELECT_PRIZE, A_SELECT_ENERGY).or_else(done)
         }
@@ -491,6 +502,11 @@ fn hand_discard_trainers_must_prompt() {
                             PendingStep::DiscardHand {
                                 player: 0,
                                 remaining,
+                            }
+                            | PendingStep::DiscardHandFiltered {
+                                player: 0,
+                                remaining,
+                                ..
                             } => Some(*remaining),
                             _ => None,
                         })

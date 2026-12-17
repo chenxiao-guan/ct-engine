@@ -804,38 +804,6 @@ fn opp_board_has_tool_or_special(state: &GameState, opp: PlayerId) -> bool {
     false
 }
 
-fn discard_opp_tool_or_special(state: &mut GameState, opp: PlayerId) -> bool {
-    // Pokémon Tool first.
-    for s in 0..MAX_SLOTS {
-        let sref = SlotRef::from_index(s).unwrap();
-        if !get_slot(state, opp, sref).tools.is_empty() {
-            let tool = get_slot_mut(state, opp, sref).tools.pop().unwrap();
-            state.players[opp as usize].discard.push(tool);
-            return true;
-        }
-    }
-    // Otherwise a Special Energy.
-    for s in 0..MAX_SLOTS {
-        let sref = SlotRef::from_index(s).unwrap();
-        let mut found = None;
-        for (i, &e) in get_slot(state, opp, sref).energies.as_slice().iter().enumerate() {
-            if !card_def(state.cards[e as usize].def_id)
-                .flags
-                .contains(CardFlags::IS_BASIC_ENERGY)
-            {
-                found = Some(i);
-                break;
-            }
-        }
-        if let Some(i) = found {
-            let energy = get_slot_mut(state, opp, sref).energies.remove_at(i).unwrap();
-            state.players[opp as usize].discard.push(energy);
-            return true;
-        }
-    }
-    false
-}
-
 fn discard_tool_from_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, tool_def: CardDefId) {
     let mut idx = None;
     for (i, &t) in get_slot(state, owner, slot).tools.as_slice().iter().enumerate() {
@@ -1174,16 +1142,22 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_BLOWTORCH => {
-            // Cost: discard a Basic {R} Energy from hand.
-            if let Some(c) = hand_take_random(state, player, is_basic_fire_energy) {
-                state.players[player as usize].discard.push(c);
-            }
-            if !discard_opp_tool_or_special(state, opp) {
-                if let Some((owner, stad)) = state.stadium.take() {
-                    state.players[owner as usize].discard.push(stad);
-                    state.pending.push(PendingStep::RunCheckState);
-                }
-            }
+            // Cost: discard a Basic {R} Energy from hand (player choice), then
+            // discard a Tool/Special Energy from an opponent's Pokémon or a Stadium.
+            state.pending.push(PendingStep::ChooseOpponentDiscardTarget {
+                chooser: player,
+                target_player: opp,
+                include_tools: true,
+                include_basic_energy: false,
+                include_special_energy: true,
+                include_stadium: true,
+            });
+            state.pending.push(PendingStep::DiscardHandFiltered {
+                player,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                remaining: 1,
+                allow_done: false,
+            });
             true
         }
 

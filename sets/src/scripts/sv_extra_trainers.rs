@@ -1136,20 +1136,26 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         }
         CARD_CRUSHING_HAMMER => {
             if state.rng.flip_coin() {
-                if let Some((sref, idx)) = slot_energy_index(state, opp, false) {
-                    if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(idx) {
-                        state.players[opp as usize].discard.push(card);
-                    }
-                }
+                state.pending.push(PendingStep::ChooseOpponentDiscardTarget {
+                    chooser: player,
+                    target_player: opp,
+                    include_tools: false,
+                    include_basic_energy: true,
+                    include_special_energy: true,
+                    include_stadium: false,
+                });
             }
             true
         }
         CARD_ENHANCED_HAMMER => {
-            if let Some((sref, idx)) = slot_energy_index(state, opp, true) {
-                if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(idx) {
-                    state.players[opp as usize].discard.push(card);
-                }
-            }
+            state.pending.push(PendingStep::ChooseOpponentDiscardTarget {
+                chooser: player,
+                target_player: opp,
+                include_tools: false,
+                include_basic_energy: false,
+                include_special_energy: true,
+                include_stadium: false,
+            });
             true
         }
         CARD_ENERGY_SWITCH => {
