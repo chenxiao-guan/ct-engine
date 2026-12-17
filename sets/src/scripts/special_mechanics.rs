@@ -1391,6 +1391,7 @@ pub fn execute_tm_attack(state: &mut GameState, attacker: PlayerId) {
             state.pending.push(PendingStep::EvolveFromDeckChoose {
                 player: attacker,
                 remaining: 2,
+                include_active: false,
             });
         }
         CARD_TM_FLUORITE => {

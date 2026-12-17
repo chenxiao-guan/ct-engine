@@ -850,6 +850,7 @@ fn is_optional_prompt(step: PendingStep) -> bool {
         PendingStep::SearchDeck { allow_fail_to_find: true, .. }
             | PendingStep::SearchDiscard { allow_done: true, .. }
             | PendingStep::SearchTopDeck { .. }
+            | PendingStep::OpponentTopToBench { .. }
             | PendingStep::DiscardHandFiltered { allow_done: true, .. }
             | PendingStep::DiscardHandForDamage { allow_done: true, .. }
             | PendingStep::AttachHandEnergy { allow_done: true, .. }

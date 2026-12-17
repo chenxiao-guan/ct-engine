@@ -1225,34 +1225,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_ACCOMPANYING_FLUTE => {
-            let deck_len = state.players[opp as usize].deck.len();
-            let look = deck_len.min(5);
-            if look == 0 {
-                return true;
-            }
-            let start = deck_len - look;
-            let mut buf = [0u8; 5];
-            let mut n = 0usize;
-            for i in start..deck_len {
-                buf[n] = state.players[opp as usize].deck.get(i).unwrap();
-                n += 1;
-            }
-            for k in 0..n {
-                let c = buf[k];
-                let def = card_def(state.cards[c as usize].def_id);
-                if def.kind != CardKind::Pokemon || def.stage != Stage::Basic {
-                    continue;
-                }
-                if let Some(b) = state.players[opp as usize].first_empty_bench() {
-                    state.players[opp as usize].deck.remove_item(c);
-                    let slot = &mut state.players[opp as usize].bench[b];
-                    slot.pokemon_stack.push(c);
-                    slot.played_turn = state.turn;
-                } else {
-                    break;
-                }
-            }
-            shuffle_deck(state, opp);
+            let look = state.players[opp as usize].deck.len().min(5) as u8;
+            primitives::opponent_top_to_bench(state, player, look, CardFilter::BasicPokemon);
             true
         }
         CARD_HYPER_AROMA => {
@@ -1861,10 +1835,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_KOFU => {
-            let n = hand_to_bottom(state, player, 2);
-            if n >= 2 {
-                primitives::draw_cards(state, player, 4);
-            }
+            state.pending.push(PendingStep::HandToBottom {
+                player,
+                remaining: 2,
+                draw_after: 4,
+            });
             true
         }
         CARD_CYRANO => {

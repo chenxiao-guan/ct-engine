@@ -307,6 +307,8 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::MoveOpponentEnergyChoice { .. }) => 51,
         Some(PendingStep::AttachHandEnergy { .. }) => 52,
         Some(PendingStep::DiscardEnergyForDamage { .. }) => 53,
+        Some(PendingStep::HandToBottom { .. }) => 54,
+        Some(PendingStep::OpponentTopToBench { .. }) => 55,
         Some(PendingStep::MoveDamageAny { .. }) => 46,
         Some(PendingStep::ChooseOpponentDiscardTarget { .. }) => 47,
         Some(PendingStep::ChooseAttachedCard { .. }) => 48,

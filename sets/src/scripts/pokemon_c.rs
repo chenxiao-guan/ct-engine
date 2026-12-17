@@ -19,7 +19,8 @@ use ct_core::effect::{
     resolve_put_damage_hooks,
 };
 use ct_core::pending::{
-    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, PendingStep, SearchDest,
+    SlotFilter,
 };
 use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
@@ -2934,23 +2935,6 @@ fn opponent_has_bench(state: &GameState, p: PlayerId) -> bool {
 }
 
 /// Put the first Trainer card found in the discard pile into hand.
-fn recover_first_trainer_to_hand(state: &mut GameState, p: PlayerId) -> bool {
-    let mut idx = None;
-    for (i, &c) in state.players[p as usize].discard.as_slice().iter().enumerate() {
-        if card_def(state.cards[c as usize].def_id).kind == CardKind::Trainer {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let c = state.players[p as usize].discard.remove_at(i).unwrap();
-    let ok = state.players[p as usize].hand.push(c);
-    if !ok {
-        state.players[p as usize].discard.push(c);
-    }
-    true
-}
-
 /// Put up to `max_bench` Pokémon from the top `look` cards of the deck onto the Bench.
 /// Switch the opponent's Active Pokémon with their first Benched Pokémon (deterministic choice).
 fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
@@ -6425,7 +6409,14 @@ pub fn execute_attack(
             true
         }
         (DEDENNE_SSP, 0) => {
-            recover_first_trainer_to_hand(state, attacker);
+            state.pending.push(PendingStep::SearchDiscard {
+                player: attacker,
+                filter: CardFilter::Trainer,
+                remaining: 1,
+                dest: DiscardDest::Hand,
+                allow_done: false,
+                shuffle_after: false,
+            });
             true
         }
         (TATSUGIRI_EX_SSP, 1) => {
@@ -6555,7 +6546,11 @@ pub fn execute_attack(
             true
         }
         (DUOSION_BLK, 0) => {
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 1,
+                include_active: true,
+            });
             true
         }
         (REUNICLUS_BLK, 0) => {

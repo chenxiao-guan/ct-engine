@@ -613,3 +613,27 @@ pub fn snipe_bench_per_counter(state: &mut GameState, attacker: PlayerId, per_co
         per_damage_counter: per_counter,
     });
 }
+
+/// Reveal the top `look_count` cards of the opponent's deck and let the chooser
+/// put matching Basic Pokémon onto the opponent's Bench (Sableye / Accompanying
+/// Flute). Returns `true` when the prompt was pushed.
+#[inline]
+pub fn opponent_top_to_bench(
+    state: &mut GameState,
+    chooser: PlayerId,
+    look_count: u8,
+    filter: CardFilter,
+) -> bool {
+    let owner = opponent(chooser);
+    if state.players[owner as usize].deck.is_empty() {
+        return false;
+    }
+    state.pending.push(PendingStep::OpponentTopToBench {
+        chooser,
+        owner,
+        look_count,
+        remaining: look_count,
+        filter,
+    });
+    true
+}

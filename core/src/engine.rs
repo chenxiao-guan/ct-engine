@@ -551,6 +551,27 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::OpponentTopToBench {
+                    owner,
+                    look_count,
+                    remaining,
+                    filter,
+                    ..
+                } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let pl = &self.players[owner as usize];
+                    if remaining > 0 && pl.first_empty_bench().is_some() && !pl.deck.is_empty()
+                    {
+                        let len = pl.deck.len();
+                        let start = len.saturating_sub(look_count as usize);
+                        for i in start..len {
+                            let c = pl.deck.get(i).unwrap();
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectDeck(i as u8).encode()] = true;
+                            }
+                        }
+                    }
+                }
                 PendingStep::GustSwitch { target_player, .. } => {
                     let pl = &self.players[target_player as usize];
                     let mut any = false;
@@ -752,6 +773,18 @@ impl GameState {
                                 mask[Action::SelectHand(i as u8).encode()] = true;
                             }
                         }
+                    }
+                }
+                PendingStep::HandToBottom {
+                    player, remaining, ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    if remaining > 0 && !pl.hand.is_empty() {
+                        for i in 0..pl.hand.len() {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
+                    } else {
+                        mask[Action::EndOrDone.encode()] = true;
                     }
                 }
                 PendingStep::DiscardFromTop {
@@ -1033,10 +1066,15 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
-                PendingStep::EvolveFromDeckChoose { player, remaining } => {
+                PendingStep::EvolveFromDeckChoose {
+                    player,
+                    remaining,
+                    include_active,
+                } => {
                     mask[Action::EndOrDone.encode()] = true;
                     let deck = &self.players[player as usize].deck;
-                    for i in 1..MAX_SLOTS {
+                    let start = if include_active { 0 } else { 1 };
+                    for i in start..MAX_SLOTS {
                         let sref = SlotRef::from_index(i).unwrap();
                         let Some(top) = get_slot(self, player, sref).top_card() else {
                             continue;
@@ -1678,6 +1716,52 @@ impl GameState {
                 Ok(())
             }
             (
+                PendingStep::HandToBottom {
+                    player,
+                    draw_after,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                if draw_after > 0 {
+                    self.pending.push(PendingStep::DrawCards {
+                        player,
+                        count: draw_after,
+                    });
+                }
+                Ok(())
+            }
+            (
+                PendingStep::HandToBottom {
+                    player,
+                    remaining,
+                    draw_after,
+                },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.remove_at(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                self.push_to_deck_bottom(player, &[card]);
+                let left = remaining.saturating_sub(1);
+                let hand_empty = self.players[player as usize].hand.is_empty();
+                if left == 0 || hand_empty {
+                    self.pending.pop();
+                    if draw_after > 0 {
+                        self.pending.push(PendingStep::DrawCards {
+                            player,
+                            count: draw_after,
+                        });
+                    }
+                } else if let Some(PendingStep::HandToBottom { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = left;
+                }
+                Ok(())
+            }
+            (
                 PendingStep::DiscardFromTop {
                     player,
                     look_count,
@@ -2120,7 +2204,9 @@ impl GameState {
             }
             (
                 PendingStep::EvolveFromDeckChoose {
-                    player, remaining, ..
+                    player,
+                    remaining,
+                    include_active,
                 },
                 Action::SelectSlot(s_idx),
             ) => {
@@ -2134,6 +2220,7 @@ impl GameState {
                     self.pending.push(PendingStep::EvolveFromDeckChoose {
                         player,
                         remaining: remaining - 1,
+                        include_active,
                     });
                 }
                 self.pending.push(PendingStep::SearchDeck {
@@ -2944,6 +3031,72 @@ impl GameState {
                 {
                     *lc = next_look;
                     *r -= 1;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::OpponentTopToBench { owner, .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.shuffle_player_deck(owner);
+                Ok(())
+            }
+            (
+                PendingStep::OpponentTopToBench {
+                    owner,
+                    look_count,
+                    remaining,
+                    filter,
+                    ..
+                },
+                Action::SelectDeck(d_idx),
+            ) => {
+                let len = self.players[owner as usize].deck.len();
+                let start = len.saturating_sub(look_count as usize);
+                if (d_idx as usize) < start || (d_idx as usize) >= len {
+                    return Err("bad deck idx");
+                }
+                let card = self.players[owner as usize]
+                    .deck
+                    .get(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match filter");
+                }
+                let Some(b_idx) = self.players[owner as usize].first_empty_bench() else {
+                    return Err("bench full");
+                };
+                let card = self.players[owner as usize]
+                    .deck
+                    .remove_at(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                {
+                    let slot = &mut self.players[owner as usize].bench[b_idx];
+                    slot.pokemon_stack.push(card);
+                    slot.played_turn = self.turn;
+                }
+                self.notify_bench_placed(
+                    owner,
+                    SlotRef::Bench(b_idx as u8),
+                    self.cards[card as usize].def_id,
+                );
+                let next_look = look_count.saturating_sub(1);
+                let next_remaining = remaining.saturating_sub(1);
+                let done = next_remaining == 0
+                    || next_look == 0
+                    || self.players[owner as usize].first_empty_bench().is_none();
+                if done {
+                    self.pending.pop();
+                    self.shuffle_player_deck(owner);
+                } else if let Some(PendingStep::OpponentTopToBench {
+                    look_count,
+                    remaining,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *look_count = next_look;
+                    *remaining = next_remaining;
                 }
                 Ok(())
             }

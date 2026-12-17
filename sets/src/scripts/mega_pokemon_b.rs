@@ -2314,46 +2314,6 @@ fn evolve_active_from_deck(state: &mut GameState, p: PlayerId) -> bool {
     true
 }
 
-/// Reveal the top `look` cards of the opponent's deck and Bench any Basic Pokémon
-/// found there; the rest are shuffled back in.
-fn opp_top_to_bench(state: &mut GameState, attacker: PlayerId, look: u8) {
-    let opp = opponent(attacker);
-    let take = state.players[opp as usize].deck.len().min(look as usize);
-    let mut buf = [0u8; 8];
-    let mut k = 0usize;
-    let mut i = 0usize;
-    while i < take {
-        let Some(c) = state.players[opp as usize].deck.pop() else {
-            break;
-        };
-        let is_basic = matches_card_filter(state.cards[c as usize].def_id, CardFilter::BasicPokemon);
-        let Some(b) = state.players[opp as usize].first_empty_bench() else {
-            buf[k] = c;
-            k += 1;
-            i += 1;
-            continue;
-        };
-        if is_basic {
-            let slot = &mut state.players[opp as usize].bench[b];
-            slot.pokemon_stack.push(c);
-            slot.played_turn = state.turn;
-        } else {
-            buf[k] = c;
-            k += 1;
-        }
-        i += 1;
-    }
-    // Non-benched revealed cards go back into the deck, then shuffle.
-    let mut j = 0usize;
-    while j < k {
-        state.players[opp as usize].deck.push(buf[j]);
-        j += 1;
-    }
-    state
-        .rng
-        .shuffle(state.players[opp as usize].deck.as_mut_slice());
-}
-
 // ---------------------------------------------------------------------------
 // Ability helpers
 // ---------------------------------------------------------------------------
@@ -3790,7 +3750,8 @@ pub fn execute_attack(
             true
         }
         (SABLEYE_DLR_60, 0) => {
-            opp_top_to_bench(state, attacker, 5);
+            let look = state.players[defender as usize].deck.len().min(5) as u8;
+            primitives::opponent_top_to_bench(state, attacker, look, CardFilter::BasicPokemon);
             true
         }
         (SABLEYE_DLR_60, 1) => {

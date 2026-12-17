@@ -293,6 +293,16 @@ pub enum PendingStep {
         #[serde(default)]
         then_filter: Option<CardFilter>,
     },
+    /// Reveal the top `look_count` cards of `owner`'s deck; `chooser` may put
+    /// Basic Pokémon matching `filter` onto `owner`'s Bench. Remaining cards
+    /// are shuffled back into `owner`'s deck (Sableye, Accompanying Flute).
+    OpponentTopToBench {
+        chooser: PlayerId,
+        owner: PlayerId,
+        look_count: u8,
+        remaining: u8,
+        filter: CardFilter,
+    },
     /// Interactive Gust / Switch: `chooser` picks a benched Pokémon of `target_player` to swap to Active.
     GustSwitch {
         chooser: PlayerId,
@@ -389,6 +399,13 @@ pub enum PendingStep {
         max: u8,
         remaining: u8,
     },
+    /// Put exactly `remaining` cards from hand on the bottom of the deck, then
+    /// draw `draw_after` cards (Kofu).
+    HandToBottom {
+        player: PlayerId,
+        remaining: u8,
+        draw_after: u8,
+    },
     /// Look at the top `look_count` cards and discard any number of them; the rest
     /// stay on top (Raifort).
     DiscardFromTop {
@@ -423,6 +440,9 @@ pub enum PendingStep {
     EvolveFromDeckChoose {
         player: PlayerId,
         remaining: u8,
+        /// Also allow choosing the Active slot (not just Bench).
+        #[serde(default)]
+        include_active: bool,
     },
     /// Delcatty: move any amount of Energy between your Pokémon.
     MoveEnergyAny {
@@ -559,6 +579,7 @@ impl PendingStep {
             | PendingStep::ReorderTopDeck { player, .. }
             | PendingStep::ChooseOption { player, .. }
             | PendingStep::HandToDeck { player, .. }
+            | PendingStep::HandToBottom { player, .. }
             | PendingStep::DiscardFromTop { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
@@ -575,6 +596,7 @@ impl PendingStep {
             | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
+            | PendingStep::OpponentTopToBench { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. }
             | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
             | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),
