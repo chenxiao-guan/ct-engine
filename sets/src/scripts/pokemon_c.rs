@@ -18,7 +18,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+};
 use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
@@ -5618,7 +5620,17 @@ pub fn execute_attack(
         }
         (MARNIES_SCRAGGY_DRI, 0) => {
             hit(state, attacker, 50);
-            discard_opp_energy(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (MARNIES_MORPEKO_DRI, 0) => {
@@ -5928,7 +5940,17 @@ pub fn execute_attack(
             true
         }
         (DUCKLETT_WHT, 0) => {
-            discard_opp_energy_typed(state, attacker, EnergyType::Fire);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                Some(EnergyType::Fire),
+                AttachedCardDest::Discard,
+            );
             true
         }
         (VANILLUXE_WHT, 1) => {

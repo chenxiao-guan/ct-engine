@@ -10,7 +10,7 @@ use ct_core::effect::{
     has_outgoing_attack_bonus, matches_card_filter, matches_slot_filter,
     query_max_hp as core_query_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, PlayerId,
@@ -3733,7 +3733,17 @@ pub fn execute_attack(
         }
         (1250, 1) => {
             state.deal_active_damage(attacker, 120);
-            discard_n_energy_from_slot(state, defender, SlotRef::Active, 1);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                AttachedCardDest::Discard,
+            );
             true
         }
         // 1254 Sandslash — 120 + 10 to all own bench

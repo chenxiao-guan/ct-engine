@@ -840,6 +840,7 @@ impl GameState {
                     include_tools,
                     include_basic_energy,
                     include_special_energy,
+                    energy_type,
                     ..
                 } => {
                     let slot = get_slot(self, target_player, slot);
@@ -856,7 +857,13 @@ impl GameState {
                         let basic = card_def(self.cards[energies[i] as usize].def_id)
                             .flags
                             .contains(CardFlags::IS_BASIC_ENERGY);
-                        if (basic && include_basic_energy) || (!basic && include_special_energy) {
+                        let type_ok = energy_type.map_or(true, |et| {
+                            card_def(self.cards[energies[i] as usize].def_id).energy_type == et
+                        });
+                        if type_ok
+                            && ((basic && include_basic_energy)
+                                || (!basic && include_special_energy))
+                        {
                             mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
                             any = true;
                         }
@@ -1684,6 +1691,7 @@ impl GameState {
                     include_tools,
                     include_basic_energy,
                     include_special_energy,
+                    energy_type: None,
                     dest: AttachedCardDest::Discard,
                 });
                 Ok(())
@@ -1719,6 +1727,7 @@ impl GameState {
                     slot,
                     include_basic_energy,
                     include_special_energy,
+                    energy_type,
                     dest,
                     ..
                 },
@@ -1731,8 +1740,12 @@ impl GameState {
                 let basic = card_def(self.cards[card as usize].def_id)
                     .flags
                     .contains(CardFlags::IS_BASIC_ENERGY);
-                if !((basic && include_basic_energy)
-                    || (!basic && include_special_energy))
+                let type_ok = energy_type.map_or(true, |et| {
+                    card_def(self.cards[card as usize].def_id).energy_type == et
+                });
+                if !type_ok
+                    || !((basic && include_basic_energy)
+                        || (!basic && include_special_energy))
                 {
                     return Err("energy does not match attached-card filter");
                 }
@@ -2530,6 +2543,7 @@ impl GameState {
                                 include_tools: false,
                                 include_basic_energy: true,
                                 include_special_energy: true,
+                                energy_type: None,
                                 dest: AttachedCardDest::Discard,
                             });
                         }

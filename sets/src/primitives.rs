@@ -3,10 +3,53 @@
 //! Zero closures, zero heap allocations, 100% Clone & Serialize.
 //! Inspired by `twinleafgg/ptcg-server/src/game/store/prefabs/`.
 
-use ct_core::pending::{CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose};
-use ct_core::effect::matches_slot_filter;
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
+use ct_core::cards::{card_def};
+use ct_core::effect::{get_slot, matches_slot_filter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
-use ct_core::types::{CardDefId, MAX_SLOTS, PlayerId, SlotRef, opponent};
+use ct_core::types::{CardDefId, CardFlags, EnergyType, MAX_SLOTS, PlayerId, SlotRef, opponent};
+
+/// Push `ChooseAttachedCard` if `slot` actually contains an eligible card.
+/// Returns `true` when a prompt was pushed.
+#[allow(clippy::too_many_arguments)]
+#[inline]
+pub fn choose_attached_card(
+    state: &mut GameState,
+    chooser: PlayerId,
+    target_player: PlayerId,
+    slot: SlotRef,
+    include_tools: bool,
+    include_basic_energy: bool,
+    include_special_energy: bool,
+    energy_type: Option<EnergyType>,
+    dest: AttachedCardDest,
+) -> bool {
+    let s = get_slot(state, target_player, slot);
+    let mut any = include_tools && !s.tools.is_empty();
+    if !any {
+        any = s.energies.as_slice().iter().any(|&e| {
+            let def = card_def(state.cards[e as usize].def_id);
+            let basic = def.flags.contains(CardFlags::IS_BASIC_ENERGY);
+            energy_type.map_or(true, |et| def.energy_type == et)
+                && ((basic && include_basic_energy) || (!basic && include_special_energy))
+        });
+    }
+    if any {
+        state.pending.push(PendingStep::ChooseAttachedCard {
+            chooser,
+            target_player,
+            slot,
+            include_tools,
+            include_basic_energy,
+            include_special_energy,
+            energy_type,
+            dest,
+        });
+    }
+    any
+}
 
 /// Push a `ChooseOwnSlot` heal prompt if at least one slot matches `filter`.
 /// Returns `true` when the prompt was pushed, so callers can keep their

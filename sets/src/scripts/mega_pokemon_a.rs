@@ -21,7 +21,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef,
@@ -3283,7 +3283,17 @@ pub fn execute_attack(
         }
         (DURALUDON, 0) => {
             hit(state, attacker, 70);
-            discard_opp_energy(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (ARCHALUDON, 0) => {

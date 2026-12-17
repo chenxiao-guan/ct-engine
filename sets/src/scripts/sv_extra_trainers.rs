@@ -1568,6 +1568,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                 include_tools: false,
                 include_basic_energy: true,
                 include_special_energy: true,
+                energy_type: None,
                 dest: AttachedCardDest::TopDeck,
             });
             true

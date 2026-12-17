@@ -413,6 +413,9 @@ pub enum PendingStep {
         include_tools: bool,
         include_basic_energy: bool,
         include_special_energy: bool,
+        /// Optional attached-Energy type filter ({R}, {W}, ...).
+        #[serde(default)]
+        energy_type: Option<EnergyType>,
         dest: AttachedCardDest,
     },
     /// Look at one of the opponent's face-down Prize cards.
