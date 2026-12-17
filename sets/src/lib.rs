@@ -1,5 +1,7 @@
 pub mod decks;
+pub mod attack_contract_generated;
 pub mod bench;
+pub mod coverage;
 pub mod generated_cards;
 pub mod legality;
 pub mod meta;
@@ -9,6 +11,7 @@ pub mod primitives;
 pub mod replay;
 pub mod scripts;
 pub mod standard;
+pub mod trainer_contract_generated;
 pub mod version;
 
 pub use decks::{

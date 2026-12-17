@@ -18,7 +18,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+};
 use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
@@ -1824,27 +1826,6 @@ fn heal_own_bench(state: &mut GameState, p: PlayerId, amt: u16) {
     }
 }
 
-/// Heal `amt` from the most damaged own Pokémon (used for "heal from 1 of your Pokémon").
-fn heal_most_damaged(state: &mut GameState, p: PlayerId, amt: u16) -> bool {
-    let mut best = usize::MAX;
-    let mut best_dmg = 0u16;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let slot = get_slot(state, p, SlotRef::from_index(s).unwrap());
-        if !slot.is_empty() && slot.damage > best_dmg {
-            best_dmg = slot.damage;
-            best = s;
-        }
-        s += 1;
-    }
-    if best == usize::MAX {
-        return false;
-    }
-    let sref = SlotRef::from_index(best).unwrap();
-    heal_slot(state, p, sref, amt);
-    true
-}
-
 // ---------------------------------------------------------------------------
 // Status conditions / modifiers
 // ---------------------------------------------------------------------------
@@ -2757,18 +2738,6 @@ fn bench_stage2_n(state: &GameState, p: PlayerId) -> u16 {
     n
 }
 
-/// Put 1 Energy attached to this player's Active Pokémon into their hand.
-fn energy_to_hand_self(state: &mut GameState, p: PlayerId) -> bool {
-    let Some(e) = get_slot_mut(state, p, SlotRef::Active).energies.pop() else {
-        return false;
-    };
-    let ok = state.players[p as usize].hand.push(e);
-    if !ok {
-        state.players[p as usize].discard.push(e);
-    }
-    true
-}
-
 /// Deal `dmg` to the first occupied own Bench slot.
 fn damage_own_bench_first(state: &mut GameState, p: PlayerId, dmg: u16) {
     let mut b = 0u8;
@@ -3028,33 +2997,6 @@ fn recover_first_trainer_to_hand(state: &mut GameState, p: PlayerId) -> bool {
 }
 
 /// Put up to `max_bench` Pokémon from the top `look` cards of the deck onto the Bench.
-fn bench_pokemon_from_top_deck(state: &mut GameState, p: PlayerId, look: u8, max_bench: u8) -> u8 {
-    let mut placed = 0u8;
-    let mut scanned = 0u8;
-    let mut i = state.players[p as usize].deck.len();
-    while i > 0 && scanned < look && placed < max_bench {
-        i -= 1;
-        scanned += 1;
-        let c = state.players[p as usize].deck.get(i).unwrap();
-        if card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon {
-            let Some(b) = state.players[p as usize].first_empty_bench() else {
-                break;
-            };
-            let _ = state.players[p as usize].deck.remove_at(i);
-            let slot = &mut state.players[p as usize].bench[b];
-            slot.pokemon_stack.push(c);
-            slot.played_turn = state.turn;
-            placed += 1;
-        }
-    }
-    if placed > 0 {
-        state
-            .rng
-            .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    placed
-}
-
 /// Switch the opponent's Active Pokémon with their first Benched Pokémon (deterministic choice).
 fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
     let opp = opponent(attacker);
@@ -3556,11 +3498,9 @@ pub fn use_ability(
             true
         }
         ALCREMIE_EX_JTG => {
-            let ok = heal_most_damaged(state, player, 30);
-            if ok {
-                get_slot_mut(state, player, slot).ability_used_turn = state.turn;
-            }
-            ok
+            get_slot_mut(state, player, slot).ability_used_turn = state.turn;
+            primitives::heal_choice(state, player, SlotFilter::HasDamage, 30);
+            true
         }
         MAMOSWINE_EX_JTG => {
             get_slot_mut(state, player, slot).ability_used_turn = state.turn;
@@ -3883,6 +3823,11 @@ pub fn execute_attack(
 ) -> bool {
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
+        (MARNIES_GRIMMSNARL_EX_DRI, 0) => {
+            hit(state, attacker, 180);
+            primitives::snipe_bench_target(state, attacker, 30);
+            true
+        }
         // Team Rocket's Persian ex (DRI 116) Haughty Order: reveal the top 10 of
         // the opponent's deck, choose a Pokémon's attack there and use it, then
         // shuffle those cards back.
@@ -4729,7 +4674,7 @@ pub fn execute_attack(
             true
         }
         (APPLIN_SSP, 0) => {
-            heal_most_damaged(state, attacker, 30);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 30);
             true
         }
         (APPLETUN_SSP, 0) => {
@@ -4976,7 +4921,15 @@ pub fn execute_attack(
         }
         (VOLCANION_EX_JTG, 0) => {
             hit(state, attacker, 160);
-            move_energy_active_to_bench(state, attacker);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                1,
+                false,
+                None,
+            );
             true
         }
         (ARTICUNO_JTG, 0) => {
@@ -5209,9 +5162,15 @@ pub fn execute_attack(
         }
         (YANMEGA_EX_DRI, 0) => {
             hit(state, attacker, 210);
-            move_energy_active_to_bench(state, attacker);
-            move_energy_active_to_bench(state, attacker);
-            move_energy_active_to_bench(state, attacker);
+            primitives::move_energy_choice(
+                state,
+                attacker,
+                Some(SlotRef::Active),
+                None,
+                3,
+                false,
+                None,
+            );
             true
         }
         (BRELOOM_DRI, 0) => {
@@ -5243,7 +5202,18 @@ pub fn execute_attack(
         }
         (DIPPLIN_DRI, 0) => {
             hit(state, attacker, 50);
-            energy_to_hand_self(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Hand,
+            );
             true
         }
         (HYDRAPPLE_DRI, 0) => {
@@ -5253,7 +5223,7 @@ pub fn execute_attack(
             true
         }
         (DOLLIV_DRI, 0) => {
-            heal_most_damaged(state, attacker, 40);
+            primitives::heal_choice(state, attacker, SlotFilter::HasDamage, 40);
             true
         }
         (ARBOLIVA_EX_DRI, 0) => {
@@ -5604,6 +5574,13 @@ pub fn execute_attack(
         }
         (TEAM_ROCKETS_MURKROW_DRI, 1) => {
             hit(state, attacker, 30);
+            if let Some(top) = get_slot(state, defender, SlotRef::Active).top_card() {
+                let source = state.cards[top as usize].def_id;
+                state.pending.push(PendingStep::ChooseAttackLock {
+                    player: attacker,
+                    source_def: source,
+                });
+            }
             true
         }
         (TEAM_ROCKETS_SNEASEL_DRI, 1) => {
@@ -5634,7 +5611,18 @@ pub fn execute_attack(
         }
         (MARNIES_SCRAGGY_DRI, 0) => {
             hit(state, attacker, 50);
-            discard_opp_energy(state, attacker);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (MARNIES_MORPEKO_DRI, 0) => {
@@ -5934,7 +5922,18 @@ pub fn execute_attack(
         }
         (RESHIRAM_EX_WHT, 1) => {
             hit(state, attacker, 130 + 50 * prizes_taken(state, defender));
-            discard_attached_n(state, attacker, SlotRef::Active, 1);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                attacker,
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                None,
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (BASCULIN_WHT, 1) => {
@@ -5944,7 +5943,18 @@ pub fn execute_attack(
             true
         }
         (DUCKLETT_WHT, 0) => {
-            discard_opp_energy_typed(state, attacker, EnergyType::Fire);
+            primitives::choose_attached_card(
+                state,
+                attacker,
+                opponent(attacker),
+                SlotRef::Active,
+                false,
+                true,
+                true,
+                Some(EnergyType::Fire),
+                false,
+                AttachedCardDest::Discard,
+            );
             true
         }
         (VANILLUXE_WHT, 1) => {
@@ -6435,11 +6445,16 @@ pub fn execute_attack(
             true
         }
         (TATSUGIRI_EX_SSP, 1) => {
-            let space = state.players[attacker as usize]
-                .first_empty_bench()
-                .map(|_| (state.players[attacker as usize].bench_limit as u8).saturating_sub(bench_n(state, attacker) as u8))
-                .unwrap_or(0);
-            bench_pokemon_from_top_deck(state, attacker, 10, space);
+            state.pending.push(PendingStep::SearchTopDeck {
+                player: attacker,
+                look_count: 10,
+                filter: CardFilter::AnyPokemon,
+                remaining: 10,
+                dest: SearchDest::Bench,
+                shuffle_remainder: true,
+                discard_remainder: false,
+                then_filter: None,
+            });
             true
         }
         (BRAVIARY_SSP, 0) => {
@@ -6469,12 +6484,12 @@ pub fn execute_attack(
             true
         }
         (DWEBBLE_DRI, 0) => {
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
         (TEAM_ROCKETS_PUPITAR_DRI, 0) => {
             hit(state, attacker, 30);
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            primitives::search_deck_evolve(state, attacker, SlotRef::Active);
             true
         }
         (ETHANS_MAGCARGO_DRI, 0) => {

@@ -2,7 +2,9 @@
 
 Thanks for helping build a deterministic, headless Pokémon TCG research engine.
 This guide is the short version; the full card-pipeline details live in
-[`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md).
+[`docs/CARD_PIPELINE.md`](docs/CARD_PIPELINE.md), and the verification layers
+that check card semantics live in
+[`docs/CARD_VERIFICATION.md`](docs/CARD_VERIFICATION.md).
 
 The current support matrix — card categories, mechanics, card-pool coverage,
 Python APIs, replay and UI protocol — is maintained in
@@ -59,16 +61,28 @@ All three must be green. The repo targets stable Rust and Node 20+.
    - required energy / damage numbers;
    - KO / prize interaction;
    - an edge case (empty deck, full bench, ability lock, ...).
+   Also check whether the printed text hits an existing text-derived contract
+   (trainer hand-discard / fixed draw, attack status / fixed damage, deck
+   search). Update the generated lists with `make contracts`; if a contract
+   exposes a defect you cannot fix in the same change, add an explicit debt
+   entry with a reason instead of silently skipping it.
 5. Run the gates:
    ```bash
    cargo test --release
+   cargo test --release -p ct-sets --features coverage --test scenario_matrix
    cargo run --release --example fuzz_all_pool -- 10000
    cargo run --release --example meta_report
+   make contracts
    ```
+   CI additionally runs the 45% script-activation floor, checks that generated
+   contract modules are in sync with the card DB, and (nightly) runs the
+   twinleaf full-game differential.
 6. Differential check (needs a local twinleafgg checkout): `cd tools/diff_twinleaf && npx tsx card_oracle.ts --check`.
    The nightly `oracle` workflow runs the same check against the committed
    `tools/diff_twinleaf/baseline.json`; a new mismatch id or a new
-   "engines disagree about whether the card asks" id fails it.
+   "engines disagree about whether the card asks" id fails it, and
+   `npx tsx diff_test.ts 500` additionally compares full seeded games turn by
+   turn.
 
 If the card text has been lowered fully into pure-data `AttackExtra`, you may not
 need a script at all — only add one when behaviour cannot be expressed by the

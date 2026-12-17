@@ -1,4 +1,4 @@
-.PHONY: test fuzz fuzz-100k bench drill meta wheel py-test fmt clean version version-check ui-fixture
+.PHONY: test fuzz fuzz-100k bench drill meta wheel py-test fmt clean version version-check ui-fixture contracts matrix activation
 
 test:
 	cargo test --release
@@ -8,6 +8,18 @@ fuzz:
 
 fuzz-100k:
 	cargo run --release --example fuzz_all_pool -- 100000
+
+contracts:
+	node tools/gen_carddb/gen_prompt_contract.mjs
+	node tools/gen_carddb/gen_trainer_contract.mjs
+	node tools/gen_carddb/gen_attack_contract.mjs
+	node tools/gen_carddb/card_text_clusters.mjs
+
+matrix:
+	cargo test --release -p ct-sets --features coverage --test scenario_matrix -- --nocapture
+
+activation:
+	cargo run --release -p ct-sets --features coverage --example card_activation -- 1000
 
 bench:
 	cargo run --release --example ctbench -- run bench/cases

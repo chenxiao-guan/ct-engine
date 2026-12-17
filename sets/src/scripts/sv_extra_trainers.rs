@@ -15,7 +15,10 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{get_slot, get_slot_mut, matches_slot_filter, query_max_hp};
-use ct_core::pending::{CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, DiscardDest, OptionPurpose, PendingStep, SearchDest, SlotFilter,
+    SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardInstId, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId,
@@ -620,34 +623,6 @@ fn scoop_slot(state: &GameState, player: PlayerId, basic_only: bool) -> Option<S
 
 /// Put a Pokémon in play back into `player`'s hand (the whole evolution stack), routing the
 /// attached cards to hand (Penny / Scoop Up Cyclone) or discard (Professor Turo's Scenario).
-fn return_pokemon(state: &mut GameState, player: PlayerId, sref: SlotRef, keep_attachments: bool) {
-    let mut taken = *get_slot(state, player, sref);
-    get_slot_mut(state, player, sref).reset_empty();
-    {
-        let pl = &mut state.players[player as usize];
-        while let Some(c) = taken.tools.pop() {
-            if keep_attachments {
-                pl.hand.push(c);
-            } else {
-                pl.discard.push(c);
-            }
-        }
-        while let Some(c) = taken.energies.pop() {
-            if keep_attachments {
-                pl.hand.push(c);
-            } else {
-                pl.discard.push(c);
-            }
-        }
-        while let Some(c) = taken.pokemon_stack.pop() {
-            pl.hand.push(c);
-        }
-    }
-    if sref == SlotRef::Active {
-        state.pending.push(PendingStep::RunCheckState);
-    }
-}
-
 /// Evolve the Pokémon in `sref` with deck card `card` (Salvatore / Grand Tree).
 fn evolve_from_deck(state: &mut GameState, player: PlayerId, sref: SlotRef, card: CardInstId) -> bool {
     if !state.players[player as usize].deck.remove_item(card) {
@@ -1136,79 +1111,56 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
         }
         CARD_CRUSHING_HAMMER => {
             if state.rng.flip_coin() {
-                if let Some((sref, idx)) = slot_energy_index(state, opp, false) {
-                    if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(idx) {
-                        state.players[opp as usize].discard.push(card);
-                    }
-                }
+                state.pending.push(PendingStep::ChooseOpponentDiscardTarget {
+                    chooser: player,
+                    target_player: opp,
+                    include_tools: false,
+                    include_basic_energy: true,
+                    include_special_energy: true,
+                    include_stadium: false,
+                });
             }
             true
         }
         CARD_ENHANCED_HAMMER => {
-            if let Some((sref, idx)) = slot_energy_index(state, opp, true) {
-                if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(idx) {
-                    state.players[opp as usize].discard.push(card);
-                }
-            }
+            state.pending.push(PendingStep::ChooseOpponentDiscardTarget {
+                chooser: player,
+                target_player: opp,
+                include_tools: false,
+                include_basic_energy: false,
+                include_special_energy: true,
+                include_stadium: false,
+            });
             true
         }
         CARD_ENERGY_SWITCH => {
-            let mut src: Option<(SlotRef, usize)> = None;
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                let slot = get_slot(state, player, sref);
-                if slot.is_empty() {
-                    continue;
-                }
-                for (i, &e) in slot.energies.as_slice().iter().enumerate() {
-                    if is_basic_energy(card_def(state.cards[e as usize].def_id)) {
-                        src = Some((sref, i));
-                        break;
-                    }
-                }
-                if src.is_some() {
-                    break;
-                }
-            }
-            if let Some((src_ref, idx)) = src {
-                let dest = if src_ref != SlotRef::Active
-                    && !state.players[player as usize].active.is_empty()
-                {
-                    Some(SlotRef::Active)
-                } else {
-                    (0..MAX_BENCH).find_map(|b| {
-                        let sref = SlotRef::Bench(b as u8);
-                        if sref != src_ref && !get_slot(state, player, sref).is_empty() {
-                            Some(sref)
-                        } else {
-                            None
-                        }
-                    })
-                };
-                if let Some(d) = dest {
-                    if let Some(card) = get_slot_mut(state, player, src_ref).energies.remove_at(idx) {
-                        get_slot_mut(state, player, d).energies.push(card);
-                    }
-                }
-            }
+            state.pending.push(PendingStep::MoveEnergyChoice {
+                player,
+                source: None,
+                destination: None,
+                remaining: 1,
+                allow_done: false,
+                include_basic_energy: true,
+                include_special_energy: false,
+                energy_type: None,
+            });
             true
         }
-        CARD_POTION | CARD_POKE_VITAL_A | CARD_SUPER_POTION => {
-            let amount = match def_id {
-                CARD_POTION => 30,
-                CARD_POKE_VITAL_A => 150,
-                _ => 60,
-            };
-            if let Some(sref) = most_damaged_slot(state, player) {
-                heal_slot(state, player, sref, amount);
-                if def_id == CARD_SUPER_POTION
-                    && !get_slot(state, player, sref).energies.is_empty()
-                {
-                    if let Some(card) = get_slot_mut(state, player, sref).energies.remove_at(0) {
-                        state.players[player as usize].discard.push(card);
-                    }
-                }
-            }
+        CARD_POTION | CARD_POKE_VITAL_A => {
+            let amount = if def_id == CARD_POTION { 30 } else { 150 };
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::HasDamage,
+                purpose: SlotPurpose::Heal { amount },
+            });
+            true
+        }
+        CARD_SUPER_POTION => {
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::HasDamage,
+                purpose: SlotPurpose::HealThenDiscardEnergy { amount: 60 },
+            });
             true
         }
         CARD_ARVENS_SANDWICH => {
@@ -1317,9 +1269,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_SCOOP_UP_CYCLONE => {
-            if let Some(sref) = scoop_slot(state, player, false) {
-                return_pokemon(state, player, sref, true);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::Any,
+                purpose: SlotPurpose::ReturnToHand {
+                    discard_attachments: false,
+                },
+            });
             true
         }
         CARD_GLASS_TRUMPET => {
@@ -1397,36 +1353,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_SCRAMBLE_SWITCH => {
-            let mut target = None;
-            for b in 0..MAX_BENCH {
-                if !get_slot(state, player, SlotRef::Bench(b as u8)).is_empty() {
-                    target = Some(b);
-                    break;
-                }
-            }
-            if let Some(b) = target {
-                {
-                    let pl = &mut state.players[player as usize];
-                    let mut old = pl.active;
-                    old.clear_on_leave_active_or_evolve();
-                    let new = pl.bench[b as usize];
-                    pl.active = new;
-                    pl.bench[b as usize] = old;
-                }
-                // Move any amount of Energy from the Pokémon moved to the Bench to the new Active.
-                loop {
-                    let taken = get_slot_mut(state, player, SlotRef::Bench(b as u8))
-                        .energies
-                        .pop();
-                    match taken {
-                        Some(c) => {
-                            get_slot_mut(state, player, SlotRef::Active).energies.push(c);
-                        }
-                        None => break,
-                    }
-                }
-                state.pending.push(PendingStep::RunCheckState);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::BenchOnly,
+                purpose: SlotPurpose::SwitchSelfThenMoveEnergy { move_all: true },
+            });
             true
         }
         CARD_TERA_ORB => {
@@ -1621,22 +1552,27 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_PENNY => {
-            if let Some(sref) = scoop_slot(state, player, true) {
-                return_pokemon(state, player, sref, true);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::BasicPokemon,
+                purpose: SlotPurpose::ReturnToHand {
+                    discard_attachments: false,
+                },
+            });
             true
         }
         CARD_TEAM_STAR_GRUNT => {
-            for s in 0..MAX_SLOTS {
-                let sref = SlotRef::from_index(s).unwrap();
-                if get_slot(state, opp, sref).energies.is_empty() {
-                    continue;
-                }
-                if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(0) {
-                    state.players[opp as usize].deck.push(card);
-                    break;
-                }
-            }
+            state.pending.push(PendingStep::ChooseAttachedCard {
+                chooser: player,
+                target_player: opp,
+                slot: SlotRef::Active,
+                include_tools: false,
+                include_basic_energy: true,
+                include_special_energy: true,
+                energy_type: None,
+                allow_done: false,
+                dest: AttachedCardDest::TopDeck,
+            });
             true
         }
         CARD_DENDRA => {
@@ -1650,9 +1586,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_FIGHTING_AU_LAIT => {
-            if let Some(sref) = most_damaged_slot(state, player) {
-                heal_slot(state, player, sref, 60);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::HasDamage,
+                purpose: SlotPurpose::Heal { amount: 60 },
+            });
             true
         }
         CARD_SAGUARO => {
@@ -1701,56 +1639,26 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_POPPY => {
-            let active_ok = !state.players[player as usize].active.is_empty();
-            let mut src = None;
-            for b in 0..MAX_BENCH {
-                let sref = SlotRef::Bench(b as u8);
-                if !get_slot(state, player, sref).energies.is_empty() {
-                    src = Some(sref);
-                    break;
-                }
-            }
-            if let Some(s) = src {
-                if active_ok {
-                    for _ in 0..2 {
-                        if get_slot(state, player, s).energies.is_empty() {
-                            break;
-                        }
-                        if let Some(card) = get_slot_mut(state, player, s).energies.remove_at(0) {
-                            get_slot_mut(state, player, SlotRef::Active)
-                                .energies
-                                .push(card);
-                        }
-                    }
-                }
-            } else if active_ok {
-                let dest = (0..MAX_BENCH).find_map(|b| {
-                    let sref = SlotRef::Bench(b as u8);
-                    if !get_slot(state, player, sref).is_empty() {
-                        Some(sref)
-                    } else {
-                        None
-                    }
-                });
-                if let Some(d) = dest {
-                    for _ in 0..2 {
-                        if get_slot(state, player, SlotRef::Active).energies.is_empty() {
-                            break;
-                        }
-                        if let Some(card) =
-                            get_slot_mut(state, player, SlotRef::Active).energies.remove_at(0)
-                        {
-                            get_slot_mut(state, player, d).energies.push(card);
-                        }
-                    }
-                }
-            }
+            state.pending.push(PendingStep::MoveEnergyChoice {
+                player,
+                source: None,
+                destination: None,
+                remaining: 2,
+                allow_done: true,
+                include_basic_energy: true,
+                include_special_energy: true,
+                energy_type: None,
+            });
             true
         }
         CARD_PROFESSOR_TUROS_SCENARIO => {
-            if let Some(sref) = scoop_slot(state, player, false) {
-                return_pokemon(state, player, sref, false);
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::Any,
+                purpose: SlotPurpose::ReturnToHand {
+                    discard_attachments: true,
+                },
+            });
             true
         }
         CARD_RIKA => {
@@ -1787,9 +1695,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_BIANCAS_DEVOTION => {
-            if let Some(sref) = bianca_target(state, player) {
-                get_slot_mut(state, player, sref).damage = 0;
-            }
+            state.pending.push(PendingStep::ChooseOwnSlot {
+                player,
+                filter: SlotFilter::DamagedRemainingHpAtMost(30),
+                purpose: SlotPurpose::Heal { amount: u16::MAX },
+            });
             true
         }
         CARD_ERI => {

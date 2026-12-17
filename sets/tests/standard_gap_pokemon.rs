@@ -4,7 +4,9 @@
 use ct_core::action::Action;
 use ct_core::cards::{AttackCostModifier, CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::effect::can_play_trainer;
-use ct_core::pending::{CardFilter, OpponentHandDest, PendingStep, SearchDest};
+use ct_core::pending::{
+    CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
 use ct_sets::generated_cards::{
@@ -2098,6 +2100,24 @@ fn delcatty_and_zinnia_move_energy() {
     g.players[0].active.energies.push(e);
     let idx = give_to_hand(&mut g, 0, CARD_ZINNIAS_TRUST);
     g.step(Action::SelectHand(idx)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ChooseOwnSlot {
+            filter: SlotFilter::BenchOnly,
+            purpose: SlotPurpose::SwitchSelfThenMoveEnergy { move_all: false },
+            ..
+        })
+    ));
+    g.step(Action::SelectSlot(1)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::MoveEnergyChoice {
+            source: Some(SlotRef::Bench(0)),
+            destination: Some(SlotRef::Active),
+            ..
+        })
+    ));
+    g.step(Action::SelectActiveEnergy(0)).unwrap();
     assert_eq!(g.players[0].active.top_card().map(|c| g.cards[c as usize].def_id), Some(CARD_PIDGEY_OBF));
     assert_eq!(g.players[0].active.energies.len(), 1);
     assert_eq!(g.players[0].bench[0].energies.len(), 0);

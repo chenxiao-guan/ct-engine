@@ -255,6 +255,25 @@ pub fn init_standard() {
     register_card_db(&STANDARD_CARDS, Some(STANDARD_HOOKS));
 }
 
+/// Record a script-hook activation when the `coverage` feature is enabled.
+///
+/// Only cards with a real script (`card_def(def_id).script != 0`) are counted;
+/// the wrappers are also entered for script-less cards on some paths. With the
+/// feature off this inlines to nothing, so default builds pay no cost.
+#[inline]
+fn note_script_activation(kind: crate::coverage::HookKind, def_id: CardDefId) {
+    #[cfg(feature = "coverage")]
+    {
+        if card_def(def_id).script != 0 {
+            crate::coverage::record(kind, def_id);
+        }
+    }
+    #[cfg(not(feature = "coverage"))]
+    {
+        let _ = (kind, def_id);
+    }
+}
+
 #[inline]
 fn tools_blocked_by_stadium(state: &GameState) -> bool {
     if let Some((_, stad_inst)) = state.stadium {
@@ -378,6 +397,7 @@ fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) -> b
 }
 
 fn play_trainer(state: &mut GameState, player: PlayerId, def_id: CardDefId) {
+    note_script_activation(crate::coverage::HookKind::Trainer, def_id);
     match def_id {
         CARD_BUDDY_BUDDY_POFFIN => {
             primitives::search_deck_to_bench(
@@ -573,6 +593,7 @@ fn can_use_ability(state: &GameState, player: PlayerId, slot: SlotRef, def_id: C
 }
 
 fn use_ability(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+    note_script_activation(crate::coverage::HookKind::Ability, def_id);
     let cur_turn = state.turn;
     match def_id {
         CARD_PIDGEOT_EX_OBF => {
@@ -652,6 +673,7 @@ fn use_ability(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: C
 }
 
 fn on_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+    note_script_activation(crate::coverage::HookKind::Evolve, def_id);
     if def_id == CARD_CHARIZARD_EX_OBF && !state.players[player as usize].deck.is_empty() {
         primitives::search_deck_and_attach(
             state,
@@ -667,6 +689,7 @@ fn on_evolve(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: Car
 }
 
 fn on_bench(state: &mut GameState, player: PlayerId, slot: SlotRef, def_id: CardDefId) {
+    note_script_activation(crate::coverage::HookKind::Bench, def_id);
     if def_id == CARD_HAWLUCHA_SVI && state.players[opponent(player) as usize].bench_count() > 0 {
         primitives::place_damage_counters(state, player, opponent(player), 2, true);
         return;
@@ -683,6 +706,7 @@ fn can_use_stadium(state: &GameState, player: PlayerId, def_id: CardDefId) -> bo
 }
 
 fn use_stadium(state: &mut GameState, player: PlayerId, def_id: CardDefId) {
+    note_script_activation(crate::coverage::HookKind::Stadium, def_id);
     if def_id == CARD_ARTAZON {
         primitives::search_deck_to_bench(state, player, CardFilter::BasicNonRuleBox, 1, true);
         return;
@@ -696,6 +720,7 @@ fn execute_attack(
     def_id: CardDefId,
     attack_idx: usize,
 ) -> bool {
+    note_script_activation(crate::coverage::HookKind::Attack, def_id);
     let defender = opponent(attacker);
     match (def_id, attack_idx) {
         (CARD_CHARMANDER_OBF, 0) => {
