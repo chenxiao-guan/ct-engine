@@ -20,7 +20,7 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_query_max_hp,
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{AttachedCardDest, CardFilter, DiscardDest, PendingStep, SlotFilter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage,
@@ -4745,25 +4745,17 @@ pub fn execute_attack(
         }
         (GARCHOMP_EX_PAR_38, 0) => {
             state.deal_active_damage(attacker, base);
-            let mut attached = 0u8;
-            for b in 0..MAX_BENCH {
-                if attached >= 3 {
-                    break;
-                }
-                if state.players[attacker as usize].bench[b].is_empty() {
-                    continue;
-                }
-                if attach_from_discard_to_slot(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergyOfType(EnergyType::Fighting),
-                    SlotRef::Bench(b as u8),
-                    1,
-                ) > 0
-                {
-                    attached += 1;
-                }
-            }
+            state.pending.push(PendingStep::SearchDiscard {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+                remaining: 3,
+                dest: DiscardDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::BenchOnly,
+                    damage_counters_after: 0,
+                },
+                allow_done: true,
+                shuffle_after: false,
+            });
             true
         }
         (GARCHOMP_EX_PAR_38, 1) => {

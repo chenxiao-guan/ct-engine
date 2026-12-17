@@ -1403,22 +1403,16 @@ pub fn execute_attack(
         }
         // 828 Mewtwo ex — Transfer Charge & Photon Kinesis
         (828, 0) => {
-            if player_has_discard_match(
+            primitives::accelerate_energy_from_discard(
                 state,
                 attacker,
                 CardFilter::BasicEnergyOfType(EnergyType::Psychic),
-            ) {
-                primitives::accelerate_energy_from_discard(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergyOfType(EnergyType::Psychic),
-                    SlotFilter::Any,
-                    2,
-                    0,
-                    0,
-                    true,
-                );
-            }
+                SlotFilter::Any,
+                2,
+                0,
+                0,
+                true,
+            );
             true
         }
         (828, 1) => {
