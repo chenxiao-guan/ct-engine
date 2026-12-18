@@ -2011,6 +2011,18 @@ pub fn execute_attack(
             primitives::snipe_bench_target(state, attacker, 30);
             true
         }
+        // Justice Kick: does nothing unless this Pokémon moved from the Bench
+        // to the Active Spot this turn.
+        (PALAFIN_OBF_62, 1) => {
+            if state.players[attacker as usize]
+                .active
+                .moved_to_active_turn
+                == state.turn
+            {
+                state.deal_active_damage(attacker, base);
+            }
+            true
+        }
         (1104, 0) => {
             state.deal_active_damage(attacker, base);
             primitives::snipe_bench_target(state, attacker, 30);

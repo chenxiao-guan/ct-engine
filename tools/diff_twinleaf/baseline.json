@@ -1,7 +1,7 @@
 {
   "engine": "0.2.1",
   "tested": 2457,
-  "mismatchCount": 26,
+  "mismatchCount": 25,
   "interactionShape": 7,
   "mismatchIds": [
     "attack:1196",
@@ -24,7 +24,6 @@
     "attack:2991",
     "attack:3019",
     "attack:3196",
-    "attack:637",
     "attack:786",
     "attack:787",
     "attack:887"

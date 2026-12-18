@@ -1490,6 +1490,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                     let new = po.bench[b];
                     po.active = new;
                     po.bench[b] = old;
+                    state.players[opp as usize].active.moved_to_active_turn = state.turn;
                     state.pending.push(PendingStep::RunCheckState);
                 }
             }
@@ -1979,6 +1980,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                         pl.active = new;
                         pl.bench[b] = old;
                     }
+                    state.players[player as usize].active.moved_to_active_turn = state.turn;
                     let mut opp_target = None;
                     for b in 0..MAX_BENCH {
                         if !get_slot(state, opp, SlotRef::Bench(b as u8)).is_empty() {
@@ -1994,6 +1996,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                         po.active = new;
                         po.bench[ob] = old;
                     }
+                    state.players[opp as usize].active.moved_to_active_turn = state.turn;
                     state.pending.push(PendingStep::RunCheckState);
                 }
             }

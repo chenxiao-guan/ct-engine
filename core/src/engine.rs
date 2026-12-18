@@ -4328,6 +4328,7 @@ impl GameState {
                 let promoted = self.players[player as usize].bench[b_idx as usize];
                 self.players[player as usize].bench[b_idx as usize].reset_empty();
                 self.players[player as usize].active = promoted;
+                self.players[player as usize].active.moved_to_active_turn = self.turn;
                 Ok(())
             }
             _ => Err("action does not match pending step"),
@@ -4574,12 +4575,15 @@ impl GameState {
     }
 
     fn complete_retreat_swap(&mut self, player: PlayerId, bench_idx: u8) {
-        let pl = &mut self.players[player as usize];
-        let mut old_active = pl.active;
-        old_active.clear_on_leave_active_or_evolve();
-        let new_active = pl.bench[bench_idx as usize];
-        pl.active = new_active;
-        pl.bench[bench_idx as usize] = old_active;
+        {
+            let pl = &mut self.players[player as usize];
+            let mut old_active = pl.active;
+            old_active.clear_on_leave_active_or_evolve();
+            let new_active = pl.bench[bench_idx as usize];
+            pl.active = new_active;
+            pl.bench[bench_idx as usize] = old_active;
+        }
+        self.players[player as usize].active.moved_to_active_turn = self.turn;
         if let Some(hooks) = script_hooks() {
             (hooks.on_switch)(
                 self,

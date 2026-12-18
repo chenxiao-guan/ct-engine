@@ -832,6 +832,7 @@ fn swap_active_with_bench(state: &mut GameState, player: PlayerId, bench_idx: u8
     let new_active = pl.bench[bench_idx as usize];
     pl.active = new_active;
     pl.bench[bench_idx as usize] = old_active;
+    state.players[player as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
 }
 

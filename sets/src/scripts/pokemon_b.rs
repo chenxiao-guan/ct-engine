@@ -1028,6 +1028,7 @@ pub fn use_ability(
                 new_active.conditions.apply(SpecialConditions::POISONED);
                 state.players[player as usize].active = new_active;
                 state.players[player as usize].bench[b_idx] = old_active;
+                state.players[player as usize].active.moved_to_active_turn = state.turn;
             }
             true
         }
@@ -1181,6 +1182,7 @@ pub fn on_bench(
                     let new_active = state.players[player as usize].bench[b_idx as usize];
                     state.players[player as usize].active = new_active;
                     state.players[player as usize].bench[b_idx as usize] = old_active;
+                    state.players[player as usize].active.moved_to_active_turn = state.turn;
                 }
             }
             true

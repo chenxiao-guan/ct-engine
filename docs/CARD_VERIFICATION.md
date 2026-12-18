@@ -73,7 +73,7 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 
 两个数字的含义：
 
-- **mismatch（26 条、去重后 24 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
+- **mismatch（25 条、去重后 23 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
   这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
   “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
   盘面语义不同，需要逐条定性。
@@ -224,12 +224,14 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   HP 猜测 `TymeGuessGroup` / `TymeGuess`；Mr. Mime 新增
   `OpponentHandDest::UseSupporterEffect` 从对手手牌选择并发动支援者效果。
   基线 10 → 7。
+- 新增 `PokemonSlot::moved_to_active_turn` 并在切换/撤退/后备补位路径记录；
+  Palafin `Justice Kick` 仅在当回合从后备移动到 Active 时结算伤害，mismatch 26 → 25。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 26 个 mismatch（去重后 24 个 id）与 7 个
+仍未清零的全局债务：twinleaf 逐卡基线的 25 个 mismatch（去重后 23 个 id）与 7 个
 交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
 剩余 7 个交互形状均已对照 twinleaf 源码确认为参考引擎实现问题（601 Charmander、
 394 Floragato、112 Gengar、216 Arcanine ex、213 Scovillain、1188 Monferno、
-2545 Paldean Tauros，原因包括攻击索引错位、按错误基数计算伤害等）；26 条 mismatch
+2545 Paldean Tauros，原因包括攻击索引错位、按错误基数计算伤害等）；25 条 mismatch
 多数也来自 twinleaf 卡牌数据/实现差异或双方卡牌数据不一致，仍需逐条归档定性。
 这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
 出牌/攻击效果，并逐条定性剩余 mismatch。

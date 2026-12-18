@@ -929,6 +929,7 @@ pub fn on_energy_attached(
                 let new_active = pl.bench[b_idx as usize];
                 pl.active = new_active;
                 pl.bench[b_idx as usize] = old_active;
+                state.players[player as usize].active.moved_to_active_turn = state.turn;
                 state.pending.push(PendingStep::RunCheckState);
             }
         }
@@ -2032,6 +2033,9 @@ pub fn on_bench_placed(state: &mut GameState, player: PlayerId, slot: SlotRef, d
 
 /// Active <-> Bench switch reactions (Iron Valiant ex, Magcargo).
 pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: SlotRef) {
+    if to == SlotRef::Active {
+        state.players[player as usize].active.moved_to_active_turn = state.turn;
+    }
     // Iron Valiant ex: moving to the Active Spot puts 2 counters on the opponent.
     if to == SlotRef::Active {
         let moved_in = get_slot(state, player, SlotRef::Active)

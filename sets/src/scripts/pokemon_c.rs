@@ -2355,6 +2355,7 @@ fn swap_with_active(state: &mut GameState, p: PlayerId, slot: SlotRef) {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
+    state.players[p as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
 }
 
@@ -2930,6 +2931,7 @@ fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
+    state.players[opp as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
     true
 }

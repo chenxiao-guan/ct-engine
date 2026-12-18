@@ -170,6 +170,7 @@ const CARD_OGRES_MASK: CardDefId = 1315;
 const CARD_TRANSFORMATION_TOME: CardDefId = 2879;
 const CARD_PALAFIN: CardDefId = 1216;
 const CARD_PALAFIN_EX: CardDefId = 1217;
+const CARD_PALAFIN_OBF_62: CardDefId = 637;
 const CARD_OGERPON_EX: CardDefId = 1181;
 const CARD_FEZANDIPITI: CardDefId = 1252;
 const CARD_TM_EVOLUTION: CardDefId = 948;
@@ -265,6 +266,7 @@ fn gengar_ability_switches_active_with_bench() {
 
     let active = g.players[0].active.top_card().unwrap();
     assert_eq!(card_def(g.cards[active as usize].def_id).id, CARD_PIDGEY_OBF);
+    assert_eq!(g.players[0].active.moved_to_active_turn, g.turn);
     assert_eq!(
         g.players[0].bench[0].top_card().unwrap(),
         gengar_cid,
@@ -2444,4 +2446,33 @@ fn fan_rotom_fan_call_filters_colorless_pokemon_up_to_100_hp() {
     assert!(!ct_core::effect::matches_card_filter(CARD_NOCTOWL_110, filter));
     assert!(!ct_core::effect::matches_card_filter(CARD_BOUFFALANT_120, filter));
     assert!(!ct_core::effect::matches_card_filter(CARD_VAROOM_70, filter));
+}
+
+#[test]
+fn palafin_justice_kick_requires_bench_move() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Palafin started in the Active Spot: Justice Kick does nothing.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PALAFIN_OBF_62);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_WATER_ENERGY;
+        g.players[0].active.energies.push(c);
+    }
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PALAFIN_OBF_62, 1));
+    assert_eq!(g.players[1].active.damage, 0, "no Bench move = no damage");
+
+    // Moved from the Bench to the Active Spot this turn: full 210 damage.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PALAFIN_OBF_62);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_WATER_ENERGY;
+        g.players[0].active.energies.push(c);
+    }
+    g.players[0].active.moved_to_active_turn = g.turn;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PALAFIN_OBF_62, 1));
+    assert_eq!(g.players[1].active.damage, 210);
 }
