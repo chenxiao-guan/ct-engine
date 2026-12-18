@@ -186,8 +186,9 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
 6. **场景矩阵与激活覆盖**：`cargo test --release -p ct-sets --features coverage --test scenario_matrix`
    会在边界盘面上尝试每张脚本卡并检查不变量；改动脚本后确认对应卡被真正激活。
 7. **差分对拍**：`tools/diff_twinleaf`（需要本地 twinleafgg checkout）。
-   `npx tsx card_oracle.ts --check` 会与 `baseline.json` 比较：新增 mismatch、
-   或新增「一边弹提示一边静默」的交互形状差异都会失败；确认是修好之后用
+   `npx tsx card_oracle.ts --check` 会与活动基线 `baseline.json` 比较：新增 mismatch、
+   或新增「一边弹提示一边静默」的交互形状差异都会失败；已定性为 twinleaf 参考侧
+   问题的条目记录在 `reference_issues.json`，不计入活动基线。确认是修好之后用
    `--update-baseline` 收缩基线。整局差分 `npx tsx diff_test.ts 500` 由 nightly
    `oracle` workflow 运行；
 8. **Fuzz**：`cargo run --release --example fuzz_all_pool -- 10000`；

@@ -64,26 +64,30 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 
 ### 2.3 差分对拍
 
-- 单卡：`tools/diff_twinleaf/card_oracle.ts --check`，对照 `baseline.json`。
+- 单卡：`tools/diff_twinleaf/card_oracle.ts --check`，对照活动基线 `baseline.json`，
+  并单独报告 `reference_issues.json` 中已定性的参考引擎/参考数据问题。
 - 整局：`tools/diff_twinleaf/diff_test.ts 500`，同一 seed/卡组/动作驱动两个引擎，
   每回合比对状态；任何分歧直接失败。该门禁已在 nightly `oracle` workflow 中运行。
 
-单卡基线里的已知 mismatch 仍是技术债：它让“参考引擎不一致”长期存在，但至少新
-增分歧会被拦截。下一步应逐条定性（ct 错 / 参考错 / 规则模糊）并把基线清零。
+单卡差异已逐条定性并分离：与卡牌文本 / TCGdex 数据及 twinleaf 源码核对后，
+确认为 ct 侧缺陷的条目已经修复；剩余条目均为参考引擎实现、参考卡牌数据或
+对拍夹具问题，记录在 `reference_issues.json`（含 category 与 reason），不再算作
+活动基线。活动基线 `baseline.json` 当前已清零，新出现的未定性差异仍会直接失败。
 
 两个数字的含义：
 
-- **mismatch（25 条、去重后 23 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
-  这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
-  “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
-  盘面语义不同，需要逐条定性。
-- **interaction shape（基线 182 条，当前 7 条）**：两边最终状态可能相同，但一边停下来要求玩家做
-  选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
-  对应选择原语或脚本还在贪心自动选牌。
+- **mismatch（活动基线 0 条；参考问题 25 条、去重后 23 个 id）**：在逐卡对拍的
+  固定盘面上，两边都执行了这张卡，但可观察状态不同。这 25 条均已在
+  `reference_issues.json` 中逐条定性为参考侧问题（如伤害/属性数据错误、攻击索引
+  错位、错误伤害公式、对拍夹具未初始化字段等），并附有对应 reason。
+- **interaction shape（活动基线 0 条；参考问题 7 条）**：两边对“这张卡是否要求
+  玩家选择”的判断不同。剩余 7 条均位于 `reference_issues.json`，且已对照 twinleaf
+  源码确认是参考实现错误（攻击索引错位、按原始伤害而非伤害指示物数计算加成等）。
 
-`baseline.json` 是**允许清单**而不是“通过标准”：nightly 只对新增 id 失败；清单
-里的条目依然是不一致的。要达到“全卡无 bug”，必须把这些 id 逐条修掉并用
-`--update-baseline` 收缩清单。
+`baseline.json` 现在只记录**活动基线**（ct 侧仍需修复的条目），当前为 0；nightly
+对任何未在 `reference_issues.json` 中定性的新增差异都会失败。若某条参考问题在
+之后不再复现，oracle 会提示从 `reference_issues.json` 清理；若确认为 ct 侧回归，
+则不得加入参考清单，必须修复。
 
 ### 2.4 文本模板统计
 
@@ -226,15 +230,17 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
   基线 10 → 7。
 - 新增 `PokemonSlot::moved_to_active_turn` 并在切换/撤退/后备补位路径记录；
   Palafin `Justice Kick` 仅在当回合从后备移动到 Active 时结算伤害，mismatch 26 → 25。
+- 逐条对照卡牌文本、TCGdex 数据与 twinleaf 源码，完成剩余 25 条 mismatch 与
+  7 条 interaction shape 的定性，并新增 `reference_issues.json` 记录 category 与
+  reason；`card_oracle.ts` 将参考侧差异与活动基线分离。活动基线已清零
+  （`mismatchIds=[]`、`interactionIds=[]`），参考问题 25 条 / 7 条单独报告。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 25 个 mismatch（去重后 23 个 id）与 7 个
-交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
-剩余 7 个交互形状均已对照 twinleaf 源码确认为参考引擎实现问题（601 Charmander、
-394 Floragato、112 Gengar、216 Arcanine ex、213 Scovillain、1188 Monferno、
-2545 Paldean Tauros，原因包括攻击索引错位、按错误基数计算伤害等）；25 条 mismatch
-多数也来自 twinleaf 卡牌数据/实现差异或双方卡牌数据不一致，仍需逐条归档定性。
-这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
-出牌/攻击效果，并逐条定性剩余 mismatch。
+当前全局债务状态：活动基线为 0。twinleaf 逐卡对拍的剩余差异已全部进入
+`reference_issues.json`：25 条 mismatch（23 个 id，参考数据/实现/夹具问题）与
+7 条 interaction shape（601 Charmander、394 Floragato、112 Gengar、216 Arcanine ex、
+213 Scovillain、1188 Monferno、2545 Paldean Tauros）。这些条目保留可审计的
+category 与 reason，并在每次 oracle 运行时单独汇总；若之后确认某项其实是 ct 侧
+问题，应将其从参考清单移除并修复，而不是留在允许清单中。
 
 ## 4. 门禁清单
 
