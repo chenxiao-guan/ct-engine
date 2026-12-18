@@ -5,7 +5,8 @@ use ct_core::action::Action;
 use ct_core::cards::{AttackCostModifier, CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::effect::can_play_trainer;
 use ct_core::pending::{
-    CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+    CardFilter, OpponentHandDest, OptionPurpose, PendingStep, SearchDest, SlotFilter,
+    SlotPurpose,
 };
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
@@ -169,6 +170,7 @@ const CARD_OGRES_MASK: CardDefId = 1315;
 const CARD_TRANSFORMATION_TOME: CardDefId = 2879;
 const CARD_PALAFIN: CardDefId = 1216;
 const CARD_PALAFIN_EX: CardDefId = 1217;
+const CARD_PALAFIN_OBF_62: CardDefId = 637;
 const CARD_OGERPON_EX: CardDefId = 1181;
 const CARD_FEZANDIPITI: CardDefId = 1252;
 const CARD_TM_EVOLUTION: CardDefId = 948;
@@ -264,6 +266,7 @@ fn gengar_ability_switches_active_with_bench() {
 
     let active = g.players[0].active.top_card().unwrap();
     assert_eq!(card_def(g.cards[active as usize].def_id).id, CARD_PIDGEY_OBF);
+    assert_eq!(g.players[0].active.moved_to_active_turn, g.turn);
     assert_eq!(
         g.players[0].bench[0].top_card().unwrap(),
         gengar_cid,
@@ -1953,6 +1956,11 @@ fn evolve_reactions_and_attack_lock() {
     g.players[1].bench[0].energies.push(e);
     let deck_before = g.players[1].deck.len();
     assert!((hooks.execute_attack)(&mut g, 0, CARD_ILLUMISE, 0));
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ShuffleBenchToDeck { .. })
+    ));
+    g.step(Action::SelectBench(0)).unwrap();
     assert!(g.players[1].bench[0].is_empty());
     assert_eq!(g.players[1].deck.len(), deck_before + 2);
 }
@@ -2162,13 +2170,39 @@ fn blipbug_prize_look_and_tyme_guess() {
     let view = g.observe_view(0);
     assert!(view.opp_revealed_prizes[0].is_some());
 
-    // Tyme: random opponent guess; one side draws 4.
+    // Tyme: choose a Pokémon, then the opponent guesses its HP; one side draws 4.
     let mut g = setup_turn2_p0();
     let p0_hand = g.players[0].hand.len();
     let p1_hand = g.players[1].hand.len();
     let idx = give_to_hand(&mut g, 0, CARD_TYME);
     assert!((hooks.can_play_trainer)(&g, 0, CARD_TYME));
     g.step(Action::SelectHand(idx)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::TymeChoosePokemon { .. })
+    ));
+    let mon_idx = (0..g.players[0].hand.len() as u8)
+        .find(|&i| g.legal_mask()[Action::SelectHand(i).encode()])
+        .expect("a Pokémon in hand to show");
+    g.step(Action::SelectHand(mon_idx)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ChooseOption {
+            player: 1,
+            purpose: OptionPurpose::TymeGuessGroup { .. },
+            count: 5,
+        })
+    ));
+    g.step(Action::SelectNumber(0)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ChooseOption {
+            player: 1,
+            purpose: OptionPurpose::TymeGuess { .. },
+            count: 10,
+        })
+    ));
+    g.step(Action::SelectNumber(0)).unwrap();
     let d0 = g.players[0].hand.len() as i32 - p0_hand as i32;
     let d1 = g.players[1].hand.len() as i32 - p1_hand as i32;
     assert!(d0 + d1 == 4, "expected one player to draw 4, got {d0}/{d1}");
@@ -2412,4 +2446,33 @@ fn fan_rotom_fan_call_filters_colorless_pokemon_up_to_100_hp() {
     assert!(!ct_core::effect::matches_card_filter(CARD_NOCTOWL_110, filter));
     assert!(!ct_core::effect::matches_card_filter(CARD_BOUFFALANT_120, filter));
     assert!(!ct_core::effect::matches_card_filter(CARD_VAROOM_70, filter));
+}
+
+#[test]
+fn palafin_justice_kick_requires_bench_move() {
+    init_standard();
+    let hooks = script_hooks().expect("standard hooks");
+
+    // Palafin started in the Active Spot: Justice Kick does nothing.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PALAFIN_OBF_62);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_WATER_ENERGY;
+        g.players[0].active.energies.push(c);
+    }
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PALAFIN_OBF_62, 1));
+    assert_eq!(g.players[1].active.damage, 0, "no Bench move = no damage");
+
+    // Moved from the Bench to the Active Spot this turn: full 210 damage.
+    let mut g = setup_turn2_p0();
+    set_active(&mut g, 0, CARD_PALAFIN_OBF_62);
+    for _ in 0..2 {
+        let c = g.players[0].deck.pop().unwrap();
+        g.cards[c as usize].def_id = CARD_WATER_ENERGY;
+        g.players[0].active.energies.push(c);
+    }
+    g.players[0].active.moved_to_active_turn = g.turn;
+    assert!((hooks.execute_attack)(&mut g, 0, CARD_PALAFIN_OBF_62, 1));
+    assert_eq!(g.players[1].active.damage, 210);
 }

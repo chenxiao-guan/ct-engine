@@ -850,7 +850,11 @@ fn is_optional_prompt(step: PendingStep) -> bool {
         PendingStep::SearchDeck { allow_fail_to_find: true, .. }
             | PendingStep::SearchDiscard { allow_done: true, .. }
             | PendingStep::SearchTopDeck { .. }
+            | PendingStep::OpponentTopToBench { .. }
             | PendingStep::DiscardHandFiltered { allow_done: true, .. }
+            | PendingStep::DiscardHandForDamage { allow_done: true, .. }
+            | PendingStep::AttachHandEnergy { allow_done: true, .. }
+            | PendingStep::DiscardEnergyForDamage { allow_done: true, .. }
             | PendingStep::MoveDamageTarget { .. }
             | PendingStep::DiscardBasicEnergyFromPlay { .. }
             | PendingStep::ChooseOpponentHandCard { allow_done: true, .. }
@@ -863,8 +867,13 @@ fn is_optional_prompt(step: PendingStep) -> bool {
             | PendingStep::ChooseRevealedAttackIndex { .. }
             | PendingStep::MoveEnergyAny { .. }
             | PendingStep::MoveEnergyChoice { allow_done: true, .. }
+            | PendingStep::MoveOpponentEnergyChoice { allow_done: true, .. }
             | PendingStep::MoveDamageAny { .. }
             | PendingStep::EvolveFromDeckChoose { .. }
+            | PendingStep::RevealHandPokemonForDamage { .. }
+            | PendingStep::ShuffleBenchToDeck { allow_done: true, .. }
+            | PendingStep::MultiTargetDamage { .. }
+            | PendingStep::ChooseAttachedEnergyToHand { .. }
     )
 }
 

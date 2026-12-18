@@ -61,6 +61,9 @@ pub enum ModifierKind {
     /// This Pokémon cannot use the given attack during the next turn.
     AttackLockedNextTurn { attack_idx: u8 },
     AttackDamageBonus(i16),
+    /// Attacks by this player's Pokémon do this much more damage to the
+    /// opponent's Active ex/V Pokémon this turn (Kieran).
+    AttackDamageBonusVsEx(i16),
     CannotRetreat,
     CannotAttack,
     CannotPlayItems,
@@ -206,6 +209,9 @@ pub struct PokemonSlot {
     /// Turn on which this Pokémon was last healed (Miltank / Maractus conditions).
     #[serde(default)]
     pub healed_turn: u16,
+    /// Turn on which this Pokémon last moved from the Bench to the Active Spot.
+    #[serde(default)]
+    pub moved_to_active_turn: u16,
     /// Last attack index used by this Pokémon (`0xFF` = none).
     #[serde(default)]
     pub last_attack: u8,
@@ -234,6 +240,7 @@ impl PokemonSlot {
             played_turn: 0,
             ability_used_turn: 0,
             healed_turn: 0,
+            moved_to_active_turn: 0,
             last_attack: 0xFF,
             last_attack_turn: 0,
             modifiers: ModList::new(),

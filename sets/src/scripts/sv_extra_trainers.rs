@@ -1225,34 +1225,8 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_ACCOMPANYING_FLUTE => {
-            let deck_len = state.players[opp as usize].deck.len();
-            let look = deck_len.min(5);
-            if look == 0 {
-                return true;
-            }
-            let start = deck_len - look;
-            let mut buf = [0u8; 5];
-            let mut n = 0usize;
-            for i in start..deck_len {
-                buf[n] = state.players[opp as usize].deck.get(i).unwrap();
-                n += 1;
-            }
-            for k in 0..n {
-                let c = buf[k];
-                let def = card_def(state.cards[c as usize].def_id);
-                if def.kind != CardKind::Pokemon || def.stage != Stage::Basic {
-                    continue;
-                }
-                if let Some(b) = state.players[opp as usize].first_empty_bench() {
-                    state.players[opp as usize].deck.remove_item(c);
-                    let slot = &mut state.players[opp as usize].bench[b];
-                    slot.pokemon_stack.push(c);
-                    slot.played_turn = state.turn;
-                } else {
-                    break;
-                }
-            }
-            shuffle_deck(state, opp);
+            let look = state.players[opp as usize].deck.len().min(5) as u8;
+            primitives::opponent_top_to_bench(state, player, look, CardFilter::BasicPokemon);
             true
         }
         CARD_HYPER_AROMA => {
@@ -1516,34 +1490,45 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                     let new = po.bench[b];
                     po.active = new;
                     po.bench[b] = old;
+                    state.players[opp as usize].active.moved_to_active_turn = state.turn;
                     state.pending.push(PendingStep::RunCheckState);
                 }
             }
             true
         }
         CARD_GIOVANNIS_CHARISMA => {
-            let mut moved = false;
-            if let Some((sref, idx)) = slot_energy_index(state, opp, false) {
-                if let Some(card) = get_slot_mut(state, opp, sref).energies.remove_at(idx) {
-                    state.players[opp as usize].hand.push(card);
-                    moved = true;
+            let has_opp_energy = !get_slot(state, opp, SlotRef::Active)
+                .energies
+                .is_empty();
+            if has_opp_energy {
+                let has_hand_energy = state.players[player as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| {
+                        card_def(state.cards[c as usize].def_id).kind == CardKind::Energy
+                    });
+                if has_hand_energy && !state.players[player as usize].active.is_empty() {
+                    state.pending.push(PendingStep::AttachHandEnergy {
+                        player,
+                        filter: CardFilter::Energy,
+                        remaining: 1,
+                        slot_filter: SlotFilter::ActiveOnly,
+                        allow_done: true,
+                        count_into_last_count: false,
+                    });
                 }
-            }
-            if moved && !state.players[player as usize].active.is_empty() {
-                let mut found = None;
-                for (i, &c) in state.players[player as usize].hand.as_slice().iter().enumerate() {
-                    if card_def(state.cards[c as usize].def_id).kind == CardKind::Energy {
-                        found = Some(i);
-                        break;
-                    }
-                }
-                if let Some(i) = found {
-                    if let Some(card) = state.players[player as usize].hand.remove_at(i) {
-                        get_slot_mut(state, player, SlotRef::Active)
-                            .energies
-                            .push(card);
-                    }
-                }
+                state.pending.push(PendingStep::ChooseAttachedCard {
+                    chooser: player,
+                    target_player: opp,
+                    slot: SlotRef::Active,
+                    include_tools: false,
+                    include_basic_energy: true,
+                    include_special_energy: true,
+                    energy_type: None,
+                    allow_done: false,
+                    dest: AttachedCardDest::Hand,
+                });
             }
             true
         }
@@ -1755,21 +1740,22 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_KIERAN => {
-            if !state.players[player as usize].active.is_empty() {
-                let modifier = TimedModifier {
-                    kind: ModifierKind::AttackDamageBonus(0),
-                    expiry: Expiry::EndOfTurn {
-                        player,
-                        turns_remaining: 1,
-                    },
-                    source_card: CARD_KIERAN,
-                };
-                state.players[player as usize].active.modifiers.push(modifier);
-            }
+            state.pending.push(PendingStep::ChooseOption {
+                player,
+                purpose: OptionPurpose::Kieran,
+                count: 2,
+            });
             true
         }
         CARD_LANAS_AID => {
-            discard_take_hand(state, player, Sel::NonRuleBoxPokemonOrBasicEnergy, 3);
+            state.pending.push(PendingStep::SearchDiscard {
+                player,
+                filter: CardFilter::NonRuleBoxPokemonOrBasicEnergy,
+                remaining: 3,
+                dest: DiscardDest::Hand,
+                allow_done: true,
+                shuffle_after: false,
+            });
             true
         }
         CARD_PERRIN => {
@@ -1854,10 +1840,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_KOFU => {
-            let n = hand_to_bottom(state, player, 2);
-            if n >= 2 {
-                primitives::draw_cards(state, player, 4);
-            }
+            state.pending.push(PendingStep::HandToBottom {
+                player,
+                remaining: 2,
+                draw_after: 4,
+            });
             true
         }
         CARD_CYRANO => {
@@ -1902,25 +1889,13 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_LISIAS_APPEAL => {
-            let mut target = None;
-            for b in 0..MAX_BENCH {
-                let sref = SlotRef::Bench(b as u8);
-                if let Some(top) = get_slot(state, opp, sref).top_card() {
-                    if card_def(state.cards[top as usize].def_id).stage == Stage::Basic {
-                        target = Some(b);
-                        break;
-                    }
-                }
-            }
-            if let Some(b) = target {
-                let po = &mut state.players[opp as usize];
-                let mut old = po.active;
-                old.clear_on_leave_active_or_evolve();
-                let new = po.bench[b];
-                po.active = new;
-                po.bench[b] = old;
-                po.active.conditions.apply(SC::CONFUSED);
-                state.pending.push(PendingStep::RunCheckState);
+            if opp_bench_has_basic(state, opp) {
+                state.pending.push(PendingStep::GustSwitchFiltered {
+                    chooser: player,
+                    target_player: opp,
+                    slot_filter: SlotFilter::BasicPokemon,
+                    confuse: true,
+                });
             }
             true
         }
@@ -2005,6 +1980,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                         pl.active = new;
                         pl.bench[b] = old;
                     }
+                    state.players[player as usize].active.moved_to_active_turn = state.turn;
                     let mut opp_target = None;
                     for b in 0..MAX_BENCH {
                         if !get_slot(state, opp, SlotRef::Bench(b as u8)).is_empty() {
@@ -2020,6 +1996,7 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
                         po.active = new;
                         po.bench[ob] = old;
                     }
+                    state.players[opp as usize].active.moved_to_active_turn = state.turn;
                     state.pending.push(PendingStep::RunCheckState);
                 }
             }

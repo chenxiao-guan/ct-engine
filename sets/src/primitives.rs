@@ -7,7 +7,7 @@ use ct_core::pending::{
     AttachedCardDest, CardFilter, DiscardDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
 };
 use ct_core::cards::{card_def};
-use ct_core::effect::{get_slot, matches_slot_filter};
+use ct_core::effect::{get_slot, matches_card_filter, matches_slot_filter};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{CardDefId, EnergyType, MAX_SLOTS, PlayerId, SlotRef, opponent};
 
@@ -100,6 +100,178 @@ pub fn move_energy_choice(
         include_basic_energy: true,
         include_special_energy: true,
         energy_type,
+    });
+    true
+}
+
+/// Push `MoveOpponentEnergyChoice` to move Energy on `target_player`'s side.
+/// If the source (or any target slot when `source == None`) has no Energy, no
+/// prompt is pushed.
+#[inline]
+pub fn move_opponent_energy_choice(
+    state: &mut GameState,
+    chooser: PlayerId,
+    target_player: PlayerId,
+    source: Option<SlotRef>,
+    destination: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+) -> bool {
+    let has_energy = match source {
+        Some(slot) => !get_slot(state, target_player, slot).energies.is_empty(),
+        None => (0..MAX_SLOTS).any(|i| {
+            let sref = SlotRef::from_index(i).unwrap();
+            !get_slot(state, target_player, sref).energies.is_empty()
+        }),
+    };
+    if !has_energy {
+        return false;
+    }
+    state.pending.push(PendingStep::MoveOpponentEnergyChoice {
+        chooser,
+        target_player,
+        source,
+        destination,
+        remaining,
+        allow_done,
+    });
+    true
+}
+
+/// Push `AttachHandEnergy` when there is at least one matching card in hand and
+/// one matching own slot. Returns `true` when the prompt was pushed.
+#[inline]
+pub fn attach_hand_energy(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    remaining: u8,
+    slot_filter: SlotFilter,
+    allow_done: bool,
+) -> bool {
+    let has_card = state.players[player as usize]
+        .hand
+        .as_slice()
+        .iter()
+        .any(|&c| matches_card_filter(state.cards[c as usize].def_id, filter));
+    let has_slot = (0..MAX_SLOTS).any(|i| {
+        let sref = SlotRef::from_index(i).unwrap();
+        !get_slot(state, player, sref).is_empty()
+            && matches_slot_filter(state, player, sref, slot_filter)
+    });
+    if !has_card || !has_slot {
+        return false;
+    }
+    state.pending.push(PendingStep::AttachHandEnergy {
+        player,
+        filter,
+        remaining,
+        slot_filter,
+        allow_done,
+        count_into_last_count: false,
+    });
+    true
+}
+
+/// Push `DiscardEnergyForDamage` when at least one matching attached Energy is
+/// present on the allowed own Pokémon (`fixed_source == None` means any own
+/// Pokémon). Returns `true` when the prompt was pushed.
+#[inline]
+pub fn discard_energy_for_damage(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    fixed_source: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    base: u16,
+    per_count: u16,
+) -> bool {
+    push_discard_energy_for_effect(
+        state,
+        player,
+        filter,
+        fixed_source,
+        remaining,
+        allow_done,
+        base,
+        per_count,
+        0,
+        0,
+    )
+}
+
+/// Push `DiscardEnergyForDamage` with an optional follow-up: Paralyze the
+/// opponent's Active after discarding at least `then_paralyze_at` Energy, and/or
+/// snipe an opponent Bench target for `then_snipe_damage`.
+#[inline]
+pub fn discard_energy_for_effect(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    fixed_source: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    then_paralyze_at: u8,
+    then_snipe_damage: u16,
+) -> bool {
+    push_discard_energy_for_effect(
+        state,
+        player,
+        filter,
+        fixed_source,
+        remaining,
+        allow_done,
+        0,
+        0,
+        then_paralyze_at,
+        then_snipe_damage,
+    )
+}
+
+#[inline]
+fn push_discard_energy_for_effect(
+    state: &mut GameState,
+    player: PlayerId,
+    filter: CardFilter,
+    fixed_source: Option<SlotRef>,
+    remaining: u8,
+    allow_done: bool,
+    base: u16,
+    per_count: u16,
+    then_paralyze_at: u8,
+    then_snipe_damage: u16,
+) -> bool {
+    let has = match fixed_source {
+        Some(src) => get_slot(state, player, src)
+            .energies
+            .as_slice()
+            .iter()
+            .any(|&e| matches_card_filter(state.cards[e as usize].def_id, filter)),
+        None => (0..MAX_SLOTS).any(|i| {
+            let sref = SlotRef::from_index(i).unwrap();
+            get_slot(state, player, sref)
+                .energies
+                .as_slice()
+                .iter()
+                .any(|&e| matches_card_filter(state.cards[e as usize].def_id, filter))
+        }),
+    };
+    if !has {
+        return false;
+    }
+    state.pending.push(PendingStep::DiscardEnergyForDamage {
+        player,
+        filter,
+        fixed_source,
+        source: fixed_source,
+        remaining,
+        allow_done,
+        base,
+        per_count,
+        discarded: 0,
+        then_paralyze_at,
+        then_snipe_damage,
     });
     true
 }
@@ -470,6 +642,8 @@ pub fn snipe_any_target(state: &mut GameState, attacker: PlayerId, damage: u16) 
         target_player: opponent(attacker),
         damage,
         bench_only: false,
+        per_damage_counter: 0,
+        target_filter: None,
     });
 }
 
@@ -482,5 +656,63 @@ pub fn snipe_bench_target(state: &mut GameState, attacker: PlayerId, damage: u16
         target_player: opponent(attacker),
         damage,
         bench_only: true,
+        per_damage_counter: 0,
+        target_filter: None,
     });
+}
+
+/// Interactive bench-only snipe whose damage is `per_counter` for each damage
+/// counter already on the chosen Benched Pokémon.
+#[inline]
+pub fn snipe_bench_per_counter(state: &mut GameState, attacker: PlayerId, per_counter: u16) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage: 0,
+        bench_only: true,
+        per_damage_counter: per_counter,
+        target_filter: None,
+    });
+}
+
+/// Interactive bench-only snipe restricted to targets matching `filter`.
+#[inline]
+pub fn snipe_bench_filtered(
+    state: &mut GameState,
+    attacker: PlayerId,
+    damage: u16,
+    filter: CardFilter,
+) {
+    state.pending.push(PendingStep::SnipeChooseTarget {
+        attacker,
+        target_player: opponent(attacker),
+        damage,
+        bench_only: true,
+        per_damage_counter: 0,
+        target_filter: Some(filter),
+    });
+}
+
+/// Reveal the top `look_count` cards of the opponent's deck and let the chooser
+/// put matching Basic Pokémon onto the opponent's Bench (Sableye / Accompanying
+/// Flute). Returns `true` when the prompt was pushed.
+#[inline]
+pub fn opponent_top_to_bench(
+    state: &mut GameState,
+    chooser: PlayerId,
+    look_count: u8,
+    filter: CardFilter,
+) -> bool {
+    let owner = opponent(chooser);
+    if state.players[owner as usize].deck.is_empty() {
+        return false;
+    }
+    state.pending.push(PendingStep::OpponentTopToBench {
+        chooser,
+        owner,
+        look_count,
+        remaining: look_count,
+        filter,
+    });
+    true
 }

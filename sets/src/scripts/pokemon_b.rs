@@ -10,7 +10,10 @@ use ct_core::effect::{
     has_outgoing_attack_bonus, matches_card_filter, matches_slot_filter,
     query_max_hp as core_query_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, OpponentHandDest, OptionPurpose, PendingStep, SearchDest,
+    SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, PlayerId,
@@ -1025,6 +1028,7 @@ pub fn use_ability(
                 new_active.conditions.apply(SpecialConditions::POISONED);
                 state.players[player as usize].active = new_active;
                 state.players[player as usize].bench[b_idx] = old_active;
+                state.players[player as usize].active.moved_to_active_turn = state.turn;
             }
             true
         }
@@ -1178,6 +1182,7 @@ pub fn on_bench(
                     let new_active = state.players[player as usize].bench[b_idx as usize];
                     state.players[player as usize].active = new_active;
                     state.players[player as usize].bench[b_idx as usize] = old_active;
+                    state.players[player as usize].active.moved_to_active_turn = state.turn;
                 }
             }
             true
@@ -1401,22 +1406,16 @@ pub fn execute_attack(
         }
         // 828 Mewtwo ex — Transfer Charge & Photon Kinesis
         (828, 0) => {
-            if player_has_discard_match(
+            primitives::accelerate_energy_from_discard(
                 state,
                 attacker,
                 CardFilter::BasicEnergyOfType(EnergyType::Psychic),
-            ) {
-                primitives::accelerate_energy_from_discard(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergyOfType(EnergyType::Psychic),
-                    SlotFilter::Any,
-                    2,
-                    0,
-                    0,
-                    true,
-                );
-            }
+                SlotFilter::Any,
+                2,
+                0,
+                0,
+                true,
+            );
             true
         }
         (828, 1) => {
@@ -1490,12 +1489,14 @@ pub fn execute_attack(
         // 844 Deoxys — Psychokinesis: 120, move all Energy to bench
         (844, 1) => {
             state.deal_active_damage(attacker, 120);
-            if let Some(b) = first_occupied_bench(state, attacker) {
-                while let Some(e) = state.players[attacker as usize].active.energies.pop() {
-                    state.players[attacker as usize].bench[b as usize]
-                        .energies
-                        .push(e);
-                }
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[attacker as usize].bench[b].is_empty());
+            if has_bench && !state.players[attacker as usize].active.energies.is_empty() {
+                state.pending.push(PendingStep::MoveEnergyAny {
+                    player: attacker,
+                    source: Some(SlotRef::Active),
+                    fixed_source: Some(SlotRef::Active),
+                });
             }
             true
         }
@@ -1725,13 +1726,10 @@ pub fn execute_attack(
         // 882 Crobat — 50, opp can't play Items (or Supporters) next turn
         (882, 0) => {
             state.deal_active_damage(attacker, 50);
-            state.players[defender as usize].modifiers.push(TimedModifier {
-                kind: ModifierKind::CannotPlayItems,
-                expiry: Expiry::EndOfTurn {
-                    player: defender,
-                    turns_remaining: 1,
-                },
-                source_card: def_id,
+            state.pending.push(PendingStep::ChooseOption {
+                player: attacker,
+                purpose: OptionPurpose::CrobatEchoingMadness,
+                count: 2,
             });
             true
         }
@@ -1767,19 +1765,16 @@ pub fn execute_attack(
         }
         // 887 Garbodor — discard up to all Tools from hand, 50x
         (887, 0) => {
-            let mut cnt = 0u16;
-            let mut i = 0;
-            while i < state.players[attacker as usize].hand.len() {
-                let c = state.players[attacker as usize].hand.as_slice()[i];
-                if matches_card_filter(state.cards[c as usize].def_id, CardFilter::Tool) {
-                    let rem = state.players[attacker as usize].hand.remove_at(i).unwrap();
-                    state.players[attacker as usize].discard.push(rem);
-                    cnt += 1;
-                } else {
-                    i += 1;
-                }
-            }
-            state.deal_active_damage(attacker, cnt.saturating_mul(50));
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Tool,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 50,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         // 888 Yveltal — 30 + 60 if opp Active is Evolution
@@ -1946,19 +1941,16 @@ pub fn execute_attack(
         }
         // 909 Gholdengo ex — Make It Rain: discard any Basic Energy from hand, 50x
         (909, 0) => {
-            let mut cnt = 0u16;
-            let mut i = 0;
-            while i < state.players[attacker as usize].hand.len() {
-                let c = state.players[attacker as usize].hand.as_slice()[i];
-                if matches_card_filter(state.cards[c as usize].def_id, CardFilter::BasicEnergy) {
-                    let rem = state.players[attacker as usize].hand.remove_at(i).unwrap();
-                    state.players[attacker as usize].discard.push(rem);
-                    cnt += 1;
-                } else {
-                    i += 1;
-                }
-            }
-            state.deal_active_damage(attacker, cnt.saturating_mul(50));
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergy,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 50,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         // 910 Altaria ex — Light Pulse: 140
@@ -2068,17 +2060,22 @@ pub fn execute_attack(
         }
         // 928 Iron Jugulis — 50 to up to 3 damaged opp Pokémon
         (928, 0) => {
-            let mut hits = 0u8;
-            for s in 0..MAX_SLOTS {
-                if hits >= 3 {
-                    break;
-                }
-                let sref = SlotRef::from_index(s).unwrap();
-                let sl = get_slot(state, defender, sref);
-                if !sl.is_empty() && sl.damage > 0 {
-                    snipe_slot_put_damage(state, attacker, defender, sref, 50);
-                    hits += 1;
-                }
+            let any_damaged = (0..MAX_SLOTS).any(|s| {
+                let sl = get_slot(state, defender, SlotRef::from_index(s).unwrap());
+                !sl.is_empty() && sl.damage > 0
+            });
+            if any_damaged {
+                state.pending.push(PendingStep::MultiTargetDamage {
+                    attacker,
+                    target_player: defender,
+                    remaining: 3,
+                    damage: 50,
+                    bench_only: false,
+                    target_filter: None,
+                    require_damage: true,
+                    ignore_effects: false,
+                    chosen_mask: 0,
+                });
             }
             true
         }
@@ -2798,18 +2795,17 @@ pub fn execute_attack(
         }
         // 1077 Iron Crown ex — Twin Shotels: 50 to 2 opp Pokémon (PutCounters-like, ignores W/R & effects)
         (1077, 0) => {
-            let mut hits = 0u8;
-            for s in 0..MAX_SLOTS {
-                if hits >= 2 {
-                    break;
-                }
-                let sref = SlotRef::from_index(s).unwrap();
-                let sl = get_slot_mut(state, defender, sref);
-                if !sl.is_empty() {
-                    sl.damage = sl.damage.saturating_add(50);
-                    hits += 1;
-                }
-            }
+            state.pending.push(PendingStep::MultiTargetDamage {
+                attacker,
+                target_player: defender,
+                remaining: 2,
+                damage: 50,
+                bench_only: false,
+                target_filter: None,
+                require_damage: false,
+                ignore_effects: true,
+                chosen_mask: 0,
+            });
             true
         }
         // 1083 Golett / 1084 Golurk — coin flip prevent damage
@@ -2956,13 +2952,15 @@ pub fn execute_attack(
         // 1100 Gengar ex — 160 + move 1 Energy from opp Active to opp Bench
         (1100, 0) => {
             state.deal_active_damage(attacker, 160);
-            if let Some(b) = first_occupied_bench(state, defender) {
-                if let Some(e) = state.players[defender as usize].active.energies.pop() {
-                    state.players[defender as usize].bench[b as usize]
-                        .energies
-                        .push(e);
-                }
-            }
+            primitives::move_opponent_energy_choice(
+                state,
+                attacker,
+                defender,
+                Some(SlotRef::Active),
+                None,
+                1,
+                true,
+            );
             true
         }
         // 1102 Mightyena — 50 + opp switches
@@ -3137,10 +3135,15 @@ pub fn execute_attack(
         // 1131 Unfezant — 70, put 2 Energy from opp Active into opp hand
         (1131, 0) => {
             state.deal_active_damage(attacker, 70);
-            for _ in 0..2 {
-                if let Some(e) = state.players[defender as usize].active.energies.pop() {
-                    state.players[defender as usize].hand.push(e);
-                }
+            if !state.players[defender as usize].active.energies.is_empty() {
+                state.pending.push(PendingStep::ChooseAttachedEnergyToHand {
+                    chooser: attacker,
+                    target_player: defender,
+                    slot: SlotRef::Active,
+                    remaining: 2,
+                    allow_done: true,
+                    chosen: 0,
+                });
             }
             true
         }
@@ -3289,14 +3292,16 @@ pub fn execute_attack(
             true
         }
         (1178, 1) => {
-            let n = discard_n_energy_of_type_from_slot(
+            primitives::discard_energy_for_damage(
                 state,
                 attacker,
-                SlotRef::Active,
-                EnergyType::Grass,
+                CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                None,
                 3,
+                true,
+                0,
+                70,
             );
-            state.deal_active_damage(attacker, n.saturating_mul(70));
             true
         }
         // 1179 Sinistcha ex — Re-Brew (2 counters per Basic {G} in discard, shuffle into deck) & Matcha Splash (120 + heal 30 all)
@@ -3509,14 +3514,11 @@ pub fn execute_attack(
         }
         // 1219 Walking Wake — put up to 9 counters on self without KO, 20x
         (1219, 1) => {
-            let max_hp = core_query_max_hp(state, attacker, SlotRef::Active);
-            let cur_dmg = state.players[attacker as usize].active.damage;
-            let safe_counters = (max_hp.saturating_sub(cur_dmg).saturating_sub(10) / 10).min(9);
-            if safe_counters > 0 {
-                state.players[attacker as usize].active.damage =
-                    cur_dmg.saturating_add(safe_counters * 10);
-                state.deal_active_damage(attacker, safe_counters.saturating_mul(20));
-            }
+            state.pending.push(PendingStep::ChooseOption {
+                player: attacker,
+                purpose: OptionPurpose::WalkingWakeUndulatingSlice,
+                count: 10,
+            });
             true
         }
         // 1220 Wellspring Mask Ogerpon ex — Torrential Pump: 100 + shuffle 3 Energy to deck for 120 bench
@@ -3548,10 +3550,15 @@ pub fn execute_attack(
         // 1224 Luxray ex — 120 + discard 1 from opp hand; 250 + discard all Energy
         (1224, 0) => {
             state.deal_active_damage(attacker, 120);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
             if !state.players[defender as usize].hand.is_empty() {
-                let r = state.rng.gen_range(state.players[defender as usize].hand.len());
-                let c = state.players[defender as usize].hand.remove_at(r).unwrap();
-                state.players[defender as usize].discard.push(c);
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
             }
             true
         }
@@ -3629,8 +3636,12 @@ pub fn execute_attack(
         // 1239 Girafarig — 30 + 10 to 1 own bench
         (1239, 0) => {
             state.deal_active_damage(attacker, 30);
-            if let Some(b) = first_occupied_bench(state, attacker) {
-                snipe_slot_put_damage(state, attacker, attacker, SlotRef::Bench(b), 10);
+            if first_occupied_bench(state, attacker).is_some() {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::DamageOwnBench { amount: 10 },
+                });
             }
             true
         }
@@ -4027,11 +4038,13 @@ pub fn execute_attack(
         }
         // 1289 Chansey — attach Basic Energy from hand
         (1289, 0) => {
-            attach_first_basic_energy_from_hand(
+            primitives::attach_hand_energy(
                 state,
                 attacker,
                 CardFilter::BasicEnergy,
-                SlotRef::Active,
+                1,
+                SlotFilter::Any,
+                false,
             );
             true
         }
@@ -4129,16 +4142,8 @@ pub fn execute_attack(
                     cnt += 1;
                 }
             }
-            if cnt > 0 {
-                if let Some(b) = first_occupied_bench(state, defender) {
-                    snipe_slot_put_damage(
-                        state,
-                        attacker,
-                        defender,
-                        SlotRef::Bench(b),
-                        cnt.saturating_mul(10),
-                    );
-                }
+            if first_occupied_bench(state, defender).is_some() {
+                primitives::snipe_bench_target(state, attacker, cnt.saturating_mul(10));
             }
             true
         }
@@ -4148,26 +4153,16 @@ pub fn execute_attack(
             true
         }
         (1328, 1) => {
-            let mut found = None;
-            for (i, &c) in state.players[attacker as usize]
-                .hand
-                .as_slice()
-                .iter()
-                .enumerate()
-            {
-                if matches_card_filter(
-                    state.cards[c as usize].def_id,
-                    CardFilter::BasicEnergyOfType(EnergyType::Grass),
-                ) {
-                    found = Some(i);
-                    break;
-                }
-            }
-            if let Some(idx) = found {
-                let c = state.players[attacker as usize].hand.remove_at(idx).unwrap();
-                state.players[attacker as usize].discard.push(c);
-                state.deal_active_damage(attacker, 170);
-            }
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Grass),
+                remaining: 1,
+                allow_done: true,
+                base: 0,
+                per_count: 170,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         // 1331 Houndoom — 100 + -100 on opp Active next turn
@@ -4407,38 +4402,16 @@ pub fn execute_attack(
         }
         // 1359 Okidogi ex — Poisonous Musculature & Chain-Crazed
         (1359, 0) => {
-            let mut attached = false;
-            for _ in 0..2 {
-                let mut found = None;
-                for (i, &c) in state.players[attacker as usize]
-                    .deck
-                    .as_slice()
-                    .iter()
-                    .enumerate()
-                {
-                    if matches_card_filter(
-                        state.cards[c as usize].def_id,
-                        CardFilter::BasicEnergyOfType(EnergyType::Darkness),
-                    ) {
-                        found = Some(i);
-                        break;
-                    }
-                }
-                if let Some(idx) = found {
-                    let c = state.players[attacker as usize].deck.remove_at(idx).unwrap();
-                    state.players[attacker as usize].active.energies.push(c);
-                    attached = true;
-                } else {
-                    break;
-                }
-            }
-            state.pending.push(PendingStep::ShuffleDeck { player: attacker });
-            if attached {
-                state.players[attacker as usize]
-                    .active
-                    .conditions
-                    .apply(SpecialConditions::POISONED);
-            }
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Darkness),
+                remaining: 2,
+                dest: SearchDest::AttachToSlotPoisonSelf {
+                    slot: SlotRef::Active,
+                },
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (1359, 1) => {
@@ -4667,23 +4640,21 @@ pub fn execute_attack(
         }
         // 1416 Lapras ex — Larimar Rain: look top 20, attach Energy, shuffle rest
         (1416, 1) => {
-            let look = state.players[attacker as usize].deck.len().min(20);
-            let mut others = [0u8; 20];
-            let mut o_len = 0usize;
-            for _ in 0..look {
-                if let Some(c) = state.players[attacker as usize].deck.pop() {
-                    if card_def(state.cards[c as usize].def_id).kind == CardKind::Energy {
-                        state.players[attacker as usize].active.energies.push(c);
-                    } else {
-                        others[o_len] = c;
-                        o_len += 1;
-                    }
-                }
+            let look = state.players[attacker as usize].deck.len().min(20) as u8;
+            if look > 0 {
+                state.pending.push(PendingStep::SearchTopDeck {
+                    player: attacker,
+                    look_count: look,
+                    filter: CardFilter::Energy,
+                    remaining: look,
+                    dest: SearchDest::AttachToOwnPokemon {
+                        slot_filter: SlotFilter::Any,
+                    },
+                    shuffle_remainder: true,
+                    discard_remainder: false,
+                    then_filter: None,
+                });
             }
-            for i in 0..o_len {
-                state.players[attacker as usize].deck.push(others[i]);
-            }
-            state.pending.push(PendingStep::ShuffleDeck { player: attacker });
             true
         }
         // 1420 Lumineon — 20 + draw up to 6
@@ -5522,6 +5493,36 @@ pub fn execute_attack(
                 EnergyType::Lightning,
             );
             state.deal_active_damage(attacker, 40u16.saturating_add(n.saturating_mul(40)));
+            true
+        }
+        // 1058 Iron Thorns — Destructo-Press: reveal top 5, 70 per Future card,
+        // discard Future cards, shuffle the rest.
+        (1058, 0) => {
+            let mut future = 0u16;
+            let mut keep = [0u8; 5];
+            let mut k = 0usize;
+            for _ in 0..5 {
+                let Some(card) = state.players[attacker as usize].deck.pop() else {
+                    break;
+                };
+                let def = card_def(state.cards[card as usize].def_id);
+                if def.kind == CardKind::Pokemon && def.flags.contains(CardFlags::IS_FUTURE) {
+                    state.players[attacker as usize].discard.push(card);
+                    future += 1;
+                } else {
+                    keep[k] = card;
+                    k += 1;
+                }
+            }
+            for &card in &keep[..k] {
+                state.players[attacker as usize].deck.push(card);
+            }
+            state
+                .rng
+                .shuffle(state.players[attacker as usize].deck.as_mut_slice());
+            if future > 0 {
+                state.deal_active_damage(attacker, future.saturating_mul(70));
+            }
             true
         }
         _ => false,

@@ -801,13 +801,46 @@ async function main() {
 
   ct.close();
 
+  // Known reference-engine / reference-data issues are tracked separately so
+  // the active baseline can stay at zero without hiding triaged history.
+  const referencePath = path.resolve(__dirname, 'reference_issues.json');
+  const reference = fs.existsSync(referencePath)
+    ? JSON.parse(fs.readFileSync(referencePath, 'utf8'))
+    : { mismatches: {}, interactions: {} };
+  const referenceMismatchIds = new Set(Object.keys(reference.mismatches || {}));
+  const referenceInteractionIds = new Set(Object.keys(reference.interactions || {}));
+  const idOf = (r: { category: string; ctId: number }) => `${r.category}:${r.ctId}`;
+  const interactionIdOf = (c: { detail: string; ctId: number }) => {
+    const m = /^atk\[/.test(c.detail) ? 'attack' : 'trainer';
+    return `${m}:${c.ctId}`;
+  };
+  const activeMismatchRecords = mismatches.filter((m) => !referenceMismatchIds.has(idOf(m)));
+  const referenceMismatchRecords = mismatches.filter((m) => referenceMismatchIds.has(idOf(m)));
+  const activeInteractionCases = interactionCases.filter(
+    (c) => !referenceInteractionIds.has(interactionIdOf(c))
+  );
+  const referenceInteractionCases = interactionCases.filter((c) =>
+    referenceInteractionIds.has(interactionIdOf(c))
+  );
+  const activeMismatchIds = [...new Set(activeMismatchRecords.map(idOf))].sort();
+  const activeInteractionIds = [...new Set(activeInteractionCases.map(interactionIdOf))].sort();
+  const rawMismatchIds = [...new Set(mismatches.map(idOf))].sort();
+  const rawInteractionIds = [...new Set(interactionCases.map(interactionIdOf))].sort();
+
   const comparable = passed + mismatches.length;
   const pct = comparable > 0 ? ((passed / comparable) * 100).toFixed(1) : '0.0';
   console.log('\n=== PER-CARD TWINLEAFGG ORACLE DIFF SUMMARY ===');
   console.log(`Total cases probed : ${tested}`);
-  console.log(`Comparable (determ): ${comparable}  (PASS=${passed} [${pct}%], MISMATCH=${mismatches.length})`);
+  console.log(
+    `Comparable (determ): ${comparable}  (PASS=${passed} [${pct}%], MISMATCH=${mismatches.length} raw / ${activeMismatchRecords.length} active)`
+  );
   console.log(`Skipped            : coin_flip=${skippedCoin}, interactive=${skippedInteractive}, unplayable=${skippedUnplayable}`);
-  console.log(`Interaction shape  : ${interactionShape} (engines disagree on whether the card asks)`);
+  console.log(
+    `Interaction shape  : ${interactionShape} raw / ${activeInteractionCases.length} active (engines disagree on whether the card asks)`
+  );
+  console.log(
+    `Known reference    : ${referenceMismatchRecords.length} mismatches, ${referenceInteractionCases.length} interactions (see reference_issues.json)`
+  );
 
   const reportPath = path.resolve(__dirname, 'oracle_report.json');
   fs.writeFileSync(
@@ -818,10 +851,14 @@ async function main() {
         comparable,
         passed,
         mismatchCount: mismatches.length,
+        activeMismatchCount: activeMismatchRecords.length,
+        referenceMismatchCount: referenceMismatchRecords.length,
         skippedCoin,
         skippedInteractive,
         skippedUnplayable,
         interactionShape,
+        activeInteractionShape: activeInteractionCases.length,
+        referenceInteractionShape: referenceInteractionCases.length,
         interactionCases,
         mismatches,
       },
@@ -835,27 +872,27 @@ async function main() {
   // The oracle needs a twinleafgg checkout, so it runs nightly in CI (see
   // .github/workflows/oracle.yml). Regressions are detected against a committed
   // baseline: a new mismatch id or a new interaction-shape id fails the run.
+  // Entries in reference_issues.json are triaged twinleaf reference bugs/data
+  // errors and are reported separately, not treated as active regressions.
   const baselinePath = path.resolve(__dirname, 'baseline.json');
-  const idOf = (r: { category: string; ctId: number }) => `${r.category}:${r.ctId}`;
   const current = {
     engine: engineVersion,
     tested,
-    mismatchCount: mismatches.length,
-    interactionShape,
-    mismatchIds: [...new Set(mismatches.map(idOf))].sort(),
-    interactionIds: [
-      ...new Set(
-        interactionCases.map((c) => {
-          const m = /^atk\[/.test(c.detail) ? 'attack' : 'trainer';
-          return `${m}:${c.ctId}`;
-        })
-      ),
-    ].sort(),
+    mismatchCount: activeMismatchRecords.length,
+    interactionShape: activeInteractionCases.length,
+    mismatchIds: activeMismatchIds,
+    interactionIds: activeInteractionIds,
+    rawMismatchCount: mismatches.length,
+    rawInteractionShape: interactionShape,
+    referenceMismatchCount: referenceMismatchRecords.length,
+    referenceInteractionShape: referenceInteractionCases.length,
   };
 
   if (updateBaseline) {
     fs.writeFileSync(baselinePath, JSON.stringify(current, null, 2) + '\n');
-    console.log(`Baseline written to ${baselinePath}`);
+    console.log(
+      `Baseline written to ${baselinePath} (active mismatches=${activeMismatchRecords.length}, interactions=${activeInteractionCases.length}; known-reference mismatches=${referenceMismatchRecords.length}, interactions=${referenceInteractionCases.length})`
+    );
   } else if (checkMode) {
     if (!fs.existsSync(baselinePath)) {
       console.error(`No baseline at ${baselinePath}; run with --update-baseline once.`);
@@ -863,7 +900,7 @@ async function main() {
     }
     const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
     const known = new Set([...(baseline.mismatchIds || []), ...(baseline.interactionIds || [])]);
-    const now = [...current.mismatchIds, ...current.interactionIds];
+    const now = [...activeMismatchIds, ...activeInteractionIds];
     const added = now.filter((id) => !known.has(id));
     if (added.length > 0) {
       console.error(
@@ -877,8 +914,16 @@ async function main() {
         `Note: ${fixed.length} baseline entries no longer reproduce (${fixed.join(', ')}); run --update-baseline to shrink it.`
       );
     }
+    const staleReference = [...referenceMismatchIds, ...referenceInteractionIds].filter(
+      (id) => !rawMismatchIds.includes(id) && !rawInteractionIds.includes(id)
+    );
+    if (staleReference.length > 0) {
+      console.log(
+        `Note: ${staleReference.length} reference-issue entries no longer reproduce (${staleReference.join(', ')}); consider pruning reference_issues.json.`
+      );
+    }
     console.log(
-      `Oracle check OK: mismatches=${current.mismatchCount}/${baseline.mismatchCount}, interaction-shape=${current.interactionShape}/${baseline.interactionShape}`
+      `Oracle check OK: active mismatches=${activeMismatchRecords.length}/${baseline.mismatchCount}, active interaction-shape=${activeInteractionCases.length}/${baseline.interactionShape}; known-reference mismatches=${referenceMismatchRecords.length} (${new Set(referenceMismatchRecords.map(idOf)).size} ids), interactions=${referenceInteractionCases.length}`
     );
   }
 

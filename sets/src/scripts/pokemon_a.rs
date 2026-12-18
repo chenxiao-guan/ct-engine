@@ -20,7 +20,10 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_query_max_hp,
     query_retreat_cost as core_query_retreat_cost, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, OptionPurpose, PendingStep,
+    SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef, Stage,
@@ -2008,6 +2011,18 @@ pub fn execute_attack(
             primitives::snipe_bench_target(state, attacker, 30);
             true
         }
+        // Justice Kick: does nothing unless this Pokémon moved from the Bench
+        // to the Active Spot this turn.
+        (PALAFIN_OBF_62, 1) => {
+            if state.players[attacker as usize]
+                .active
+                .moved_to_active_turn
+                == state.turn
+            {
+                state.deal_active_damage(attacker, base);
+            }
+            true
+        }
         (1104, 0) => {
             state.deal_active_damage(attacker, base);
             primitives::snipe_bench_target(state, attacker, 30);
@@ -2069,28 +2084,16 @@ pub fn execute_attack(
             true
         }
         (BLASTOISE_EX_MEW_9, 0) => {
-            let mut n = 0u8;
-            loop {
-                if n >= 2 {
-                    break;
-                }
-                let mut idx: Option<usize> = None;
-                for (i, &c) in state.players[attacker as usize].hand.as_slice().iter().enumerate() {
-                    if matches_card_filter(
-                        state.cards[c as usize].def_id,
-                        CardFilter::BasicEnergyOfType(EnergyType::Water),
-                    ) {
-                        idx = Some(i);
-                        break;
-                    }
-                }
-                let Some(i) = idx else { break };
-                if let Some(c) = state.players[attacker as usize].hand.remove_at(i) {
-                    state.players[attacker as usize].discard.push(c);
-                    n += 1;
-                }
-            }
-            state.deal_active_damage(attacker, base * (n as u16));
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Water),
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 140,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (CATERPIE_MEW_10, 0) => {
@@ -2700,7 +2703,15 @@ pub fn execute_attack(
         }
         (TOEDSCRUEL_SVI_26, 0) => {
             state.deal_active_damage(attacker, base);
-            move_opp_active_energy_to_bench(state, defender);
+            primitives::move_opponent_energy_choice(
+                state,
+                attacker,
+                defender,
+                Some(SlotRef::Active),
+                None,
+                1,
+                true,
+            );
             true
         }
         (CAPSAKID_SVI_28, 0) => {
@@ -3292,9 +3303,10 @@ pub fn execute_attack(
         }
         (WO_CHIEN_EX_PAL_27, 0) => {
             let taken = (6usize).saturating_sub(state.players[defender as usize].prizes_left());
-            let counters = (6 * taken).min(60) as u8;
-            if counters > 0 {
-                primitives::place_damage_counters(state, attacker, defender, counters, true);
+            if (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b].is_empty())
+            {
+                primitives::snipe_bench_target(state, attacker, (60 * taken) as u16);
             }
             true
         }
@@ -3332,25 +3344,16 @@ pub fn execute_attack(
         }
         (CHI_YU_EX_PAL_40, 1) => {
             state.deal_active_damage(attacker, base);
-            let mut attached = 0u8;
-            for b in 0..MAX_BENCH {
-                if attached >= 3 {
-                    break;
-                }
-                if state.players[attacker as usize].bench[b].is_empty() {
-                    continue;
-                }
-                if attach_from_deck_to_slot(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergyOfType(EnergyType::Fire),
-                    SlotRef::Bench(b as u8),
-                    1,
-                ) > 0
-                {
-                    attached += 1;
-                }
-            }
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                remaining: 3,
+                dest: SearchDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::BenchOnly,
+                },
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (PALDEAN_TAUROS_PAL_41, 1) => {
@@ -3417,29 +3420,16 @@ pub fn execute_attack(
             true
         }
         (CHIEN_PAO_EX_PAL_61, 0) => {
-            let n = total_energy_of_type_in_play(state, attacker, EnergyType::Water);
-            let mut i = 0u16;
-            while i < n {
-                if !discard_energy_from(state, attacker, SlotRef::Active) {
-                    // Discard from any other slot.
-                    let mut done = false;
-                    let mut s = 1usize;
-                    while s < MAX_SLOTS {
-                        let sref = SlotRef::from_index(s).unwrap();
-                        if energy_type_len(state, attacker, sref, EnergyType::Water) > 0 {
-                            discard_energy_from(state, attacker, sref);
-                            done = true;
-                            break;
-                        }
-                        s += 1;
-                    }
-                    if !done {
-                        break;
-                    }
-                }
-                i += 1;
-            }
-            state.deal_active_damage(attacker, base * n);
+            primitives::discard_energy_for_damage(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Water),
+                None,
+                60,
+                true,
+                0,
+                60,
+            );
             true
         }
         (PIKACHU_PAL_62, 0) => {
@@ -3491,13 +3481,16 @@ pub fn execute_attack(
         }
         (BELLIBOLT_EX_PAL_79, 1) => {
             state.deal_active_damage(attacker, base);
-            if energy_type_len(state, attacker, SlotRef::Active, EnergyType::Lightning) >= 2 {
-                discard_n_energy_from(state, attacker, SlotRef::Active, 2);
-                state.players[defender as usize]
-                    .active
-                    .conditions
-                    .apply(SC::PARALYZED);
-            }
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                Some(SlotRef::Active),
+                2,
+                true,
+                2,
+                0,
+            );
             true
         }
         (WATTREL_PAL_80, 1) => {
@@ -3531,17 +3524,34 @@ pub fn execute_attack(
         }
         (GOTHITELLE_PAL_92, 0) => {
             state.deal_active_damage(attacker, base);
-            discard_random_from_hand(state, defender, 1);
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
+            }
             true
         }
         (DEDENNE_EX_PAL_93, 0) => {
             // Move all damage counters from 1 of your Benched Pokémon to the opponent's Active.
-            if let Some(sref) = bench_most_damaged_slot(state, attacker) {
-                let dmg = get_slot(state, attacker, sref).damage;
-                if dmg > 0 {
-                    get_slot_mut(state, attacker, sref).damage = 0;
-                    add_damage(state, defender, SlotRef::Active, dmg);
-                }
+            let has_damaged_bench = (1..MAX_SLOTS).any(|s| {
+                get_slot(
+                    state,
+                    attacker,
+                    SlotRef::from_index(s).unwrap(),
+                )
+                .damage
+                    >= 10
+            });
+            if has_damaged_bench {
+                state.pending.push(PendingStep::MoveCountersToActive {
+                    player: attacker,
+                    source_owner: attacker,
+                    move_all: true,
+                });
             }
             true
         }
@@ -3767,14 +3777,27 @@ pub fn execute_attack(
         }
         (SQUAWKABILLY_EX_PAL_169, 0) => {
             state.deal_active_damage(attacker, base);
-            if let Some(b) = bench_first_occupied(state, attacker) {
-                attach_from_discard_to_slot(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergy,
-                    SlotRef::Bench(b),
-                    2,
-                );
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[attacker as usize].bench[b].is_empty());
+            let has_discard_energy = state.players[attacker as usize]
+                .discard
+                .as_slice()
+                .iter()
+                .any(|&c| {
+                    matches_card_filter(
+                        state.cards[c as usize].def_id,
+                        CardFilter::BasicEnergy,
+                    )
+                });
+            if has_bench && has_discard_energy {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::AttachDiscardEnergyToSlot {
+                        filter: CardFilter::BasicEnergy,
+                        remaining: 2,
+                    },
+                });
             }
             true
         }
@@ -4134,7 +4157,15 @@ pub fn execute_attack(
             true
         }
         (TOGEPI_OBF_83, 0) => {
-            shuffle_random_from_hand(state, defender);
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::ShuffleIntoDeck,
+                    allow_done: false,
+                });
+            }
             true
         }
         (TOGETIC_OBF_84, 0) => {
@@ -4266,8 +4297,12 @@ pub fn execute_attack(
         }
         (PUPITAR_OBF_106, 1) => {
             state.deal_active_damage(attacker, base);
-            if let Some(b) = bench_first_occupied(state, attacker) {
-                add_damage(state, attacker, SlotRef::Bench(b), 20);
+            if bench_first_occupied(state, attacker).is_some() {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::DamageOwnBench { amount: 20 },
+                });
             }
             true
         }
@@ -4389,7 +4424,14 @@ pub fn execute_attack(
             }
             true
         }
-        (ABSOL_EX_OBF_135, 0) => true,
+        (ABSOL_EX_OBF_135, 0) => {
+            state.pending.push(PendingStep::ChooseOption {
+                player: attacker,
+                purpose: OptionPurpose::AbsolFutureSight,
+                count: 2,
+            });
+            true
+        }
         (ABSOL_EX_OBF_135, 1) => {
             let bonus = if state.players[defender as usize].hand.len() <= 3 {
                 120
@@ -4749,25 +4791,17 @@ pub fn execute_attack(
         }
         (GARCHOMP_EX_PAR_38, 0) => {
             state.deal_active_damage(attacker, base);
-            let mut attached = 0u8;
-            for b in 0..MAX_BENCH {
-                if attached >= 3 {
-                    break;
-                }
-                if state.players[attacker as usize].bench[b].is_empty() {
-                    continue;
-                }
-                if attach_from_discard_to_slot(
-                    state,
-                    attacker,
-                    CardFilter::BasicEnergyOfType(EnergyType::Fighting),
-                    SlotRef::Bench(b as u8),
-                    1,
-                ) > 0
-                {
-                    attached += 1;
-                }
-            }
+            state.pending.push(PendingStep::SearchDiscard {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Fighting),
+                remaining: 3,
+                dest: DiscardDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::BenchOnly,
+                    damage_counters_after: 0,
+                },
+                allow_done: true,
+                shuffle_after: false,
+            });
             true
         }
         (GARCHOMP_EX_PAR_38, 1) => {
@@ -4805,15 +4839,11 @@ pub fn execute_attack(
             true
         }
         (TSAREENA_EX_PAR_46, 0) => {
-            let hp = core_query_max_hp(state, defender, SlotRef::Active);
-            let dmg = state.players[defender as usize].active.damage;
-            let remaining = hp.saturating_sub(dmg);
-            if remaining > 30 {
-                let counters = ((remaining - 30) / 10) as u16;
-                if counters > 0 {
-                    add_damage(state, defender, SlotRef::Active, counters * 10);
-                }
-            }
+            state.pending.push(PendingStep::PutCountersUntilRemainingHp {
+                attacker,
+                target_player: defender,
+                remaining_hp: 30,
+            });
             true
         }
         (TSAREENA_EX_PAR_46, 1) => {
@@ -4849,6 +4879,18 @@ pub fn execute_attack(
         (VELUZA_PAR_54, 0) => {
             let n = energy_type_len(state, attacker, SlotRef::Active, EnergyType::Water);
             state.deal_active_damage(attacker, base + 20 * n);
+            true
+        }
+        (FINIZEN_OBF_60, 0) => {
+            if (0..MAX_BENCH)
+                .any(|b| !state.players[attacker as usize].bench[b].is_empty())
+            {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::SwitchSelfThenEvolve,
+                });
+            }
             true
         }
         _ => false,

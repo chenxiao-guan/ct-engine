@@ -1,0 +1,127 @@
+{
+  "description": "Triage of remaining twinleaf per-card oracle differences. Every entry here was checked against card text / TCGdex data and the twinleaf source; CT behavior is the rules-correct one, while twinleaf's reference implementation, reference card data, or the oracle fixture diverges. The oracle reports these separately and excludes them from the active baseline.",
+  "mismatches": {
+    "attack:19": {
+      "category": "reference-logic",
+      "reason": "Bulbasaur Leech Seed: card text / TCGdex heal 20; twinleaf heals 30 (HealEffect(...,30)), leaving attacker at 0 instead of 10. CT heals 20."
+    },
+    "attack:133": {
+      "category": "reference-behavior",
+      "reason": "Kangaskhan ex Triple Draw: card draws 3; CT ends at 6 cards (3 initial + 3). Twinleaf ends at 9 in the oracle despite the same draw-3 code; CT matches card text."
+    },
+    "attack:786": {
+      "category": "reference-logic",
+      "reason": "Toedscool Kick/Absorb: twinleaf registers Heal 20 on attack 0 (Kick) instead of attack 1 (Absorb). CT heals only on Absorb."
+    },
+    "attack:787": {
+      "category": "reference-logic",
+      "reason": "Toedscruel Mushroom Drain: twinleaf has no Heal 30 implementation; card text / CT heal 30."
+    },
+    "attack:887": {
+      "category": "reference-data",
+      "reason": "Garbodor Venomous Hit: twinleaf card data damage 30; TCGdex PAR 117 damage 80. CT uses 80 (plus poison tick: 90 vs 40)."
+    },
+    "attack:1196": {
+      "category": "reference-logic",
+      "reason": "Hearthflame Mask Ogerpon ex Dynamic Blaze: twinleaf discards all Energy unconditionally; card text only discards if the opponent's Active is an Evolution. CT keeps Energy against Basic Kangaskhan."
+    },
+    "attack:1279": {
+      "category": "reference-logic",
+      "reason": "Heatran Steel Burst: twinleaf discards all attached Energy and computes (discarded-1)*50; card text discards only [M] Energy and deals 50 per discarded card. CT discards 1 Metal and deals 50."
+    },
+    "attack:1581": {
+      "category": "reference-logic",
+      "reason": "Chien-Pao Icicle Loop: card says put 1 Energy into hand; CT does so (2 energy / 4 hand). Twinleaf's ChooseEnergyPrompt([C,C]) resolves to no transfer in the oracle (3 / 3)."
+    },
+    "attack:1632": {
+      "category": "reference-data",
+      "reason": "Gastrodon Mud Shot: TCGdex/CT card type is Fighting; twinleaf data is Water. Against Kangaskhan (Fighting weakness) CT deals 160 vs twinleaf 80."
+    },
+    "attack:1875": {
+      "category": "reference-logic",
+      "reason": "N's Klang Twirling Gear / Confront: twinleaf applies Confused on attack 1 (Confront) instead of attack 0 (Twirling Gear); CT applies it on attack 0."
+    },
+    "attack:1935": {
+      "category": "reference-data",
+      "reason": "Mow Rotom Trimming Mower: twinleaf card data damage 0; TCGdex DRI 009 damage 20; CT 20."
+    },
+    "attack:203": {
+      "category": "reference-logic",
+      "reason": "Spidops ex Wire Hang: CT uses the opponent Active's current Retreat Cost including Spidops's Trap Territory (+1 Colorless => 3; 90+90=180); twinleaf uses printed retreat 2 (150). CT matches the rules."
+    },
+    "attack:2081": {
+      "category": "reference-data",
+      "reason": "Taillow Wing Attack: twinleaf card data damage 10; TCGdex DRI 156 damage 20; CT 20."
+    },
+    "attack:2255": {
+      "category": "reference-logic",
+      "reason": "Zweilous Pitch-Black Fangs: twinleaf runs Double Hit's flip-2-coins logic on attack 1, producing 40*heads (40 in fixture); card text / CT deal 100."
+    },
+    "attack:2377": {
+      "category": "reference-logic",
+      "reason": "Tangrowth Pumped-Up Whip: twinleaf checks attack 0's cost and adds 80 instead of checking attack 1's cost and adding 140; CT stays at 120 with 4 attached (no extra Energy)."
+    },
+    "attack:2404": {
+      "category": "reference-logic",
+      "reason": "Kyogre Riptide: no Water Energy in fixture discard => CT 0; twinleaf early-returns before setting damage, leaving the printed 20."
+    },
+    "attack:2453": {
+      "category": "reference-data",
+      "reason": "Naclstack Rock Hurl: twinleaf card data damage 0; printed / TCGdex damage 50; CT 50 x Fighting weakness = 100."
+    },
+    "attack:2558": {
+      "category": "reference-logic",
+      "reason": "Mega Sharpedo ex Greedy Fang: card says draw 2; twinleaf code draws 1; CT draws 2 (hand 5 vs 4)."
+    },
+    "attack:2697": {
+      "category": "reference-logic",
+      "reason": "Delcatty Energy Crush: card counts Energy on all opponent's Pokemon; twinleaf iterates own Pokemon; CT counts opponent (1 energy => 40 vs twinleaf 80)."
+    },
+    "attack:2726": {
+      "category": "reference-data",
+      "reason": "Dartrix Leafage: twinleaf card data damage 10; TCGdex POR 011 damage 20; CT 20."
+    },
+    "attack:2991": {
+      "category": "reference-behavior",
+      "reason": "Mantine Make Waves: card says each player shuffles hand and draws 4; CT ends with 4 cards; twinleaf ends with 5 (hand-shuffle/draw reference anomaly)."
+    },
+    "attack:3019": {
+      "category": "reference-data",
+      "reason": "Groudon Brutal Lands: twinleaf card data damage 0; printed / TCGdex damage 100; CT 100 x Fighting weakness = 200."
+    },
+    "attack:3196": {
+      "category": "reference-fixture",
+      "reason": "Weavile Claws of Retribution: twinleaf checks player.active.hp <= 50; the oracle fixture leaves PokemonCardList.hp = 0, so it adds 170. CT computes remaining HP 90-30=60 and deals 20."
+    }
+  },
+  "interactions": {
+    "attack:112": {
+      "category": "reference-logic",
+      "reason": "Gengar Poltergeist / Hollow Dive: twinleaf registers Hollow Dive's interactive bench placement on attack 0 and Poltergeist on attack 1; CT attack 0 is Poltergeist and is silent."
+    },
+    "attack:1188": {
+      "category": "reference-logic",
+      "reason": "Monferno Chop / Heat Blow: TCGdex gives the discard effect only to attack 1 (Heat Blow); twinleaf also puts discard on attack 0 (Chop) and handles it there, so it prompts on attack 0 while CT does not."
+    },
+    "attack:213": {
+      "category": "reference-logic",
+      "reason": "Scovillain Super Spicy Breath: twinleaf adds 90 per Fire Energy (two Colorless fixtures map to Fire => 270) causing a KO/promotion prompt; card says +90 once if any Fire Energy; CT adds 90 once (180)."
+    },
+    "attack:216": {
+      "category": "reference-logic",
+      "reason": "Arcanine ex Raging Claws: twinleaf adds damage*10 (raw HP damage 30*10=300) causing a KO/promotion prompt; card adds 10 per damage counter; CT adds 30 (3 counters) for 60."
+    },
+    "attack:2545": {
+      "category": "reference-logic",
+      "reason": "Paldean Tauros Raging Charge: twinleaf multiplies raw damage by 40 (30*40=1200) causing a KO/promotion prompt; card uses 40 per damage counter; CT deals 120."
+    },
+    "attack:394": {
+      "category": "reference-logic",
+      "reason": "Floragato Seed Bomb / Magic Whip: twinleaf uses AFTER_ATTACK(effect, 0) for the switch-out effect, attaching it to attack 0 (Seed Bomb) and prompting the opponent; the card has switch on attack 1 (Magic Whip); CT does not prompt on attack 0."
+    },
+    "attack:601": {
+      "category": "reference-fixture",
+      "reason": "Charmander Heat Tackle: deterministic self-damage 10; twinleaf's DealDamageEffect path triggers an interactive prompt in the oracle fixture, while CT applies SelfRecoil silently; final state matches."
+    }
+  }
+}

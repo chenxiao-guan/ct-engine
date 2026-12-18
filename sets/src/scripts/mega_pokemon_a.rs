@@ -21,7 +21,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, matches_card_filter, query_max_hp as core_max_hp,
     resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef,
@@ -303,7 +305,6 @@ const ROTOM_NAME_IDS: [u16; 7] = [227, 636, 840, 884, 1071, 1235, 1372];
 const BEEDRILL_NAME_IDS: [u16; 2] = [34, 1323];
 const HONEDGE_LINE_NAME_IDS: [u16; 3] = [614, 615, 616];
 const ERIKAS_NAME_IDS: [u16; 7] = [1245, 1246, 1247, 1248, 1249, 1250, 1251];
-const TEAM_ROCKET_SUPPORTER_NAME_IDS: [u16; 5] = [2094, 2095, 2098, 2100, 2101];
 const HOPS_NAME_IDS: [u16; 13] = [1006, 1007, 1017, 1018, 1019, 1025, 1031, 1032, 1033, 1034, 1269, 1273, 1274];
 const LARRYS_NAME_IDS: [u16; 8] = [1295, 1296, 1298, 1299, 1300, 1302, 1303, 1304];
 const ROSAS_ENCOURAGEMENT_NAME_ID: u16 = 2792;
@@ -1180,57 +1181,6 @@ fn discard_all_attached(state: &mut GameState, owner: PlayerId, slot: SlotRef) -
     discard_attached_n(state, owner, slot, n)
 }
 
-fn discard_typed_energy_n(
-    state: &mut GameState,
-    owner: PlayerId,
-    slot: SlotRef,
-    et: EnergyType,
-    max: u8,
-) -> u8 {
-    let mut k = 0u8;
-    while k < max {
-        let mut idx = None;
-        for (i, &e) in get_slot(state, owner, slot).energies.as_slice().iter().enumerate() {
-            if card_def(state.cards[e as usize].def_id).energy_type == et {
-                idx = Some(i);
-                break;
-            }
-        }
-        let Some(i) = idx else { break };
-        let e = get_slot_mut(state, owner, slot).energies.remove_at(i).unwrap();
-        state.players[owner as usize].discard.push(e);
-        k += 1;
-    }
-    k
-}
-
-/// Discard every Basic Energy of one type from all of `p`'s Pokémon; returns the count.
-fn discard_basic_energy_typed_all(state: &mut GameState, p: PlayerId, et: EnergyType) -> u8 {
-    let mut k = 0u8;
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let sref = SlotRef::from_index(s).unwrap();
-        loop {
-            let mut found = None;
-            for (i, &e) in get_slot(state, p, sref).energies.as_slice().iter().enumerate() {
-                if matches_card_filter(
-                    state.cards[e as usize].def_id,
-                    CardFilter::BasicEnergyOfType(et),
-                ) {
-                    found = Some(i);
-                    break;
-                }
-            }
-            let Some(i) = found else { break };
-            let e = get_slot_mut(state, p, sref).energies.remove_at(i).unwrap();
-            state.players[p as usize].discard.push(e);
-            k += 1;
-        }
-        s += 1;
-    }
-    k
-}
-
 fn discard_opp_energy(state: &mut GameState, chooser: PlayerId) -> bool {
     let opp = opponent(chooser);
     if let Some(e) = get_slot_mut(state, opp, SlotRef::Active).energies.pop() {
@@ -1269,41 +1219,6 @@ fn move_energy_active_to_bench(state: &mut GameState, p: PlayerId) -> bool {
     let Some(e) = get_slot_mut(state, p, SlotRef::Active).energies.pop() else {
         return false;
     };
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        if !get_slot(state, p, SlotRef::Bench(b)).is_empty() {
-            get_slot_mut(state, p, SlotRef::Bench(b)).energies.push(e);
-            return true;
-        }
-        b += 1;
-    }
-    get_slot_mut(state, p, SlotRef::Active).energies.push(e);
-    false
-}
-
-/// Move 1 Energy of one type from the player's Active to the first occupied Bench slot.
-fn move_energy_typed_active_to_bench(
-    state: &mut GameState,
-    p: PlayerId,
-    et: EnergyType,
-) -> bool {
-    let mut idx = None;
-    for (i, &e) in get_slot(state, p, SlotRef::Active)
-        .energies
-        .as_slice()
-        .iter()
-        .enumerate()
-    {
-        if card_def(state.cards[e as usize].def_id).energy_type == et {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let e = get_slot_mut(state, p, SlotRef::Active)
-        .energies
-        .remove_at(i)
-        .unwrap();
     let mut b = 0u8;
     while b < MAX_BENCH as u8 {
         if !get_slot(state, p, SlotRef::Bench(b)).is_empty() {
@@ -1542,24 +1457,6 @@ fn discard_hand_basic_energy(
     k
 }
 
-fn discard_hand_energy(state: &mut GameState, p: PlayerId, n: u8) -> u8 {
-    let mut k = 0u8;
-    while k < n {
-        let mut idx = None;
-        for (i, &c) in state.players[p as usize].hand.as_slice().iter().enumerate() {
-            if card_def(state.cards[c as usize].def_id).kind == CardKind::Energy {
-                idx = Some(i);
-                break;
-            }
-        }
-        let Some(i) = idx else { break };
-        let card = state.players[p as usize].hand.remove_at(i).unwrap();
-        state.players[p as usize].discard.push(card);
-        k += 1;
-    }
-    k
-}
-
 /// Discard the top `n` cards of a player's deck.
 fn mill(state: &mut GameState, owner: PlayerId, n: u8) {
     if ct_core::cards::script_hooks()
@@ -1714,6 +1611,7 @@ fn swap_with_active(state: &mut GameState, p: PlayerId, slot: SlotRef) {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
+    state.players[p as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
 }
 
@@ -2736,19 +2634,16 @@ pub fn execute_attack(
             true
         }
         (MEGA_GARDEVOIR_EX, 0) => {
-            let mut b = 0u8;
-            while b < MAX_BENCH as u8 {
-                if !get_slot(state, attacker, SlotRef::Bench(b)).is_empty() {
-                    attach_basic_from_deck(
-                        state,
-                        attacker,
-                        SlotRef::Bench(b),
-                        Some(EnergyType::Psychic),
-                        1,
-                    );
-                }
-                b += 1;
-            }
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Psychic),
+                remaining: 5,
+                dest: SearchDest::AttachToOwnPokemon {
+                    slot_filter: SlotFilter::BenchOnly,
+                },
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (MEGA_GARDEVOIR_EX, 1) => {
@@ -2852,7 +2747,16 @@ pub fn execute_attack(
         }
         (MEGA_ABSOL_EX, 1) => {
             hit(state, attacker, 200);
-            discard_random_opp(state, attacker);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
+            }
             true
         }
         (THIEVUL, 0) => {
@@ -3010,8 +2914,16 @@ pub fn execute_attack(
             true
         }
         (MEGA_CHARIZARD_X_EX, 0) => {
-            let n = discard_basic_energy_typed_all(state, attacker, EnergyType::Fire);
-            hit(state, attacker, 90 * n as u16);
+            primitives::discard_energy_for_damage(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                None,
+                60,
+                true,
+                0,
+                90,
+            );
             true
         }
         (MOLTRES, 0) => {
@@ -3403,9 +3315,18 @@ pub fn execute_attack(
             true
         }
         (REGICE_EX, 1) => {
-            discard_attached_n(state, attacker, SlotRef::Active, 2);
             hit(state, attacker, 140);
             status(state, defender, SC::PARALYZED);
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::Energy,
+                Some(SlotRef::Active),
+                2,
+                false,
+                0,
+                0,
+            );
             true
         }
         (N_S_VANILLITE, 0) => {
@@ -3491,10 +3412,16 @@ pub fn execute_attack(
         }
         (MEGA_EELEKTROSS_EX, 1) => {
             hit(state, attacker, 190);
-            if n_energy_typed(state, attacker, SlotRef::Active, EnergyType::Lightning) >= 2 {
-                discard_typed_energy_n(state, attacker, SlotRef::Active, EnergyType::Lightning, 2);
-                status(state, defender, SC::PARALYZED);
-            }
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Lightning),
+                Some(SlotRef::Active),
+                2,
+                true,
+                2,
+                0,
+            );
             true
         }
         (STUNFISK, 0) => {
@@ -3668,24 +3595,16 @@ pub fn execute_attack(
             true
         }
         (TEAM_ROCKET_S_HONCHKROW, 0) => {
-            let mut n = 0u8;
-            loop {
-                let mut idx = None;
-                for (i, &c) in state.players[attacker as usize].hand.as_slice().iter().enumerate()
-                {
-                    if TEAM_ROCKET_SUPPORTER_NAME_IDS
-                        .contains(&card_def(state.cards[c as usize].def_id).name_id)
-                    {
-                        idx = Some(i);
-                        break;
-                    }
-                }
-                let Some(i) = idx else { break };
-                let c = state.players[attacker as usize].hand.remove_at(i).unwrap();
-                state.players[attacker as usize].discard.push(c);
-                n += 1;
-            }
-            hit(state, attacker, 60 * n as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::TeamRocketsSupporter,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 60,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (SCRAGGY, 0) => {
@@ -3824,8 +3743,16 @@ pub fn execute_attack(
         }
         (LARRY_S_STARAPTOR, 1) => {
             hit(state, attacker, 150);
-            discard_attached_n(state, attacker, SlotRef::Active, 2);
-            damage_first_bench(state, attacker, 50);
+            primitives::discard_energy_for_effect(
+                state,
+                attacker,
+                CardFilter::Energy,
+                Some(SlotRef::Active),
+                2,
+                false,
+                0,
+                50,
+            );
             true
         }
         (MEGA_AUDINO_EX, 0) => {
@@ -3994,13 +3921,29 @@ pub fn execute_attack(
             true
         }
         (MEGA_CLEFABLE_EX, 0) => {
-            let k = discard_hand_energy(state, attacker, 4);
-            hit(state, attacker, 120 + 40 * k as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Energy,
+                remaining: 4,
+                allow_done: true,
+                base: 120,
+                per_count: 40,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (MAWILE_1, 0) => {
-            let k = discard_hand_energy(state, attacker, 2);
-            hit(state, attacker, 60 * k as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Energy,
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 60,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (MEOWSTIC, 1) => {

@@ -11,7 +11,9 @@
 
 use ct_core::cards::{CardDef, card_def};
 use ct_core::effect::{first_occupied_bench, get_slot, get_slot_mut};
-use ct_core::pending::{CardFilter, PendingStep, SearchDest, SlotFilter, SlotPurpose};
+use ct_core::pending::{
+    CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, PokemonSlot, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PlayerId, SlotRef,
@@ -830,6 +832,7 @@ fn swap_active_with_bench(state: &mut GameState, player: PlayerId, bench_idx: u8
     let new_active = pl.bench[bench_idx as usize];
     pl.active = new_active;
     pl.bench[bench_idx as usize] = old_active;
+    state.players[player as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
 }
 
@@ -1262,9 +1265,14 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
 
         // ---------------- POR ----------------
         CARD_ENERGY_SWATTER => {
-            if let Some(card) = hand_take_random(state, opp, is_any_energy) {
-                state.push_to_deck_bottom(opp, &[card]);
-            }
+            state.players[player as usize].revealed_opp_hand_turn = state.turn;
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player,
+                filter: CardFilter::Energy,
+                remaining: 1,
+                dest: OpponentHandDest::BottomDeck,
+                allow_done: false,
+            });
             true
         }
         CARD_HOLE_DIGGING_SHOVEL => {
@@ -1287,8 +1295,17 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_NAVEEN => {
-            // Partial: the optional pre-draw discard ("any number") is not modelled.
             primitives::draw_up_to(state, player, 5);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player,
+                filter: CardFilter::Any,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 0,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         CARD_ROSAS_ENCOURAGEMENT => {
@@ -1398,18 +1415,16 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_GWYNN => {
-            let mut discarded = 0u8;
-            for _ in 0..2 {
-                if let Some(c) = hand_take_random(state, player, is_no_rule_box_pokemon) {
-                    state.players[player as usize].discard.push(c);
-                    discarded = discarded.saturating_add(1);
-                } else {
-                    break;
-                }
-            }
-            if discarded > 0 {
-                primitives::draw_cards(state, player, discarded.saturating_mul(3));
-            }
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player,
+                filter: CardFilter::NonRuleBoxPokemon,
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 0,
+                draw_per: 3,
+                discarded: 0,
+            });
             true
         }
         CARD_JETT => {

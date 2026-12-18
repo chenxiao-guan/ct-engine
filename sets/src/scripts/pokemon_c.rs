@@ -19,9 +19,10 @@ use ct_core::effect::{
     resolve_put_damage_hooks,
 };
 use ct_core::pending::{
-    AttachedCardDest, CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter,
+    AttachedCardDest, CardFilter, DiscardDest, OpponentHandDest, PendingStep, SearchDest,
+    SlotFilter,
 };
-use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, PokemonSlot, TimedModifier};
+use ct_core::state::{Expiry, GameOutcome, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, PlayerId, SlotRef, SpecialConditions as SC, Stage,
     MAX_BENCH, MAX_SLOTS, PRIZE_COUNT, opponent,
@@ -1679,16 +1680,6 @@ fn slot_has_tool(state: &GameState, p: PlayerId, slot: SlotRef) -> bool {
 }
 
 #[inline]
-fn hand_basic_energy_n(state: &GameState, p: PlayerId) -> u16 {
-    state.players[p as usize]
-        .hand
-        .as_slice()
-        .iter()
-        .filter(|&&c| matches_card_filter(state.cards[c as usize].def_id, CardFilter::BasicEnergy))
-        .count() as u16
-}
-
-#[inline]
 fn hand_basic_energy_n_typed(state: &GameState, p: PlayerId, et: EnergyType) -> u16 {
     state.players[p as usize]
         .hand
@@ -2364,6 +2355,7 @@ fn swap_with_active(state: &mut GameState, p: PlayerId, slot: SlotRef) {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
+    state.players[p as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
 }
 
@@ -2608,24 +2600,6 @@ fn damage_bench_to_remaining(state: &mut GameState, attacker: PlayerId, leave_hp
     }
 }
 
-/// Knock Out the first opponent Pokémon (Active first, then Bench) with exactly `counters`
-/// damage counters on it.
-fn ko_exact_counters(state: &mut GameState, attacker: PlayerId, counters: u16) -> bool {
-    let opp = opponent(attacker);
-    let want = counters.saturating_mul(10);
-    let mut s = 0usize;
-    while s < MAX_SLOTS {
-        let sref = SlotRef::from_index(s).unwrap();
-        let slot = get_slot(state, opp, sref);
-        if !slot.is_empty() && slot.damage == want {
-            ko_slot(state, opp, sref);
-            return true;
-        }
-        s += 1;
-    }
-    false
-}
-
 /// Knock Out the first opponent Benched Pokémon with `damage` > 0 (used with a filter flag).
 fn ko_bench_matching(state: &mut GameState, attacker: PlayerId, basic_only: bool) -> bool {
     let opp = opponent(attacker);
@@ -2691,23 +2665,6 @@ fn damage_first_bench(state: &mut GameState, attacker: PlayerId, dmg: u16) {
 }
 
 /// Move 1 Energy from the opponent's Active Pokémon to the first occupied slot of their Bench.
-fn move_opp_energy_to_bench(state: &mut GameState, chooser: PlayerId) -> bool {
-    let opp = opponent(chooser);
-    let Some(e) = get_slot_mut(state, opp, SlotRef::Active).energies.pop() else {
-        return false;
-    };
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        if !get_slot(state, opp, SlotRef::Bench(b)).is_empty() {
-            get_slot_mut(state, opp, SlotRef::Bench(b)).energies.push(e);
-            return true;
-        }
-        b += 1;
-    }
-    get_slot_mut(state, opp, SlotRef::Active).energies.push(e);
-    false
-}
-
 /// Draw `n` cards from the bottom of the deck.
 fn draw_bottom(state: &mut GameState, p: PlayerId, n: u8) {
     let mut k = 0u8;
@@ -2757,24 +2714,6 @@ fn damage_own_bench_all(state: &mut GameState, p: PlayerId, dmg: u16) {
 }
 
 /// Deal `20 * counters` to the opponent Bench slot holding the most damage counters.
-fn damage_bench_by_its_counters(state: &mut GameState, attacker: PlayerId, per_counter: u16) {
-    let opp = opponent(attacker);
-    let mut best = 0u8;
-    let mut best_dmg = 0u16;
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        let d = get_slot(state, opp, SlotRef::Bench(b)).damage;
-        if d > best_dmg {
-            best_dmg = d;
-            best = b;
-        }
-        b += 1;
-    }
-    if best_dmg > 0 {
-        damage_bench_slot(state, attacker, best, per_counter * (best_dmg / 10));
-    }
-}
-
 /// Deal `dmg` to each Benched Pokémon (both players) that already has damage counters.
 fn damage_damaged_bench_both(state: &mut GameState, attacker: PlayerId, dmg: u16) {
     for owner in 0..2u8 {
@@ -2979,23 +2918,6 @@ fn opponent_has_bench(state: &GameState, p: PlayerId) -> bool {
 }
 
 /// Put the first Trainer card found in the discard pile into hand.
-fn recover_first_trainer_to_hand(state: &mut GameState, p: PlayerId) -> bool {
-    let mut idx = None;
-    for (i, &c) in state.players[p as usize].discard.as_slice().iter().enumerate() {
-        if card_def(state.cards[c as usize].def_id).kind == CardKind::Trainer {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let c = state.players[p as usize].discard.remove_at(i).unwrap();
-    let ok = state.players[p as usize].hand.push(c);
-    if !ok {
-        state.players[p as usize].discard.push(c);
-    }
-    true
-}
-
 /// Put up to `max_bench` Pokémon from the top `look` cards of the deck onto the Bench.
 /// Switch the opponent's Active Pokémon with their first Benched Pokémon (deterministic choice).
 fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
@@ -3009,33 +2931,7 @@ fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
-    state.pending.push(PendingStep::RunCheckState);
-    true
-}
-
-/// Evolve a slot using a card found in the deck (Ascension-style).
-fn evolve_from_deck(state: &mut GameState, p: PlayerId, slot: SlotRef) -> bool {
-    let Some(top) = get_slot(state, p, slot).top_card() else {
-        return false;
-    };
-    let cur_name = card_def(state.cards[top as usize].def_id).name_id;
-    let mut idx = None;
-    for (i, &c) in state.players[p as usize].deck.as_slice().iter().enumerate() {
-        if card_def(state.cards[c as usize].def_id).evolves_from == Some(cur_name) {
-            idx = Some(i);
-            break;
-        }
-    }
-    let Some(i) = idx else { return false };
-    let card = state.players[p as usize].deck.remove_at(i).unwrap();
-    state
-        .rng
-        .shuffle(state.players[p as usize].deck.as_mut_slice());
-    let cur_turn = state.turn;
-    let s = get_slot_mut(state, p, slot);
-    s.pokemon_stack.push(card);
-    s.played_turn = cur_turn;
-    s.clear_on_leave_active_or_evolve();
+    state.players[opp as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
     true
 }
@@ -3066,35 +2962,6 @@ fn in_play_count_defs(state: &GameState, p: PlayerId, ids: &[CardDefId]) -> u16 
     n
 }
 
-/// Put up to `n` Pokémon from the deck whose functional name id is in `names` onto the Bench.
-fn bench_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n: u8) -> u8 {
-    let mut placed = 0u8;
-    while placed < n {
-        let mut idx = None;
-        for (i, &c) in state.players[p as usize].deck.as_slice().iter().enumerate() {
-            if names.contains(&card_def(state.cards[c as usize].def_id).name_id) {
-                idx = Some(i);
-                break;
-            }
-        }
-        let Some(i) = idx else { break };
-        let Some(b) = state.players[p as usize].first_empty_bench() else {
-            break;
-        };
-        let card = state.players[p as usize].deck.remove_at(i).unwrap();
-        let slot = &mut state.players[p as usize].bench[b];
-        slot.pokemon_stack.push(card);
-        slot.played_turn = state.turn;
-        placed += 1;
-    }
-    if placed > 0 {
-        state
-            .rng
-            .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    placed
-}
-
 /// Put up to `n` cards from the deck whose functional name id is in `names` into hand.
 fn hand_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n: u8) -> u8 {
     let mut taken = 0u8;
@@ -3122,36 +2989,6 @@ fn hand_from_deck_by_names(state: &mut GameState, p: PlayerId, names: &[u16], n:
     taken
 }
 
-/// Evolve every occupied Bench slot using a matching card from the deck (best effort).
-fn evolve_bench_from_deck(state: &mut GameState, p: PlayerId) -> u8 {
-    let mut n = 0u8;
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        if !get_slot(state, p, SlotRef::Bench(b)).is_empty() && evolve_from_deck(state, p, SlotRef::Bench(b)) {
-            n += 1;
-        }
-        b += 1;
-    }
-    n
-}
-
-/// Evolve up to `n` of the player's in-play Pokémon of one type using the deck (best effort).
-fn evolve_typed_from_deck(state: &mut GameState, p: PlayerId, et: EnergyType, n: u8) -> u8 {
-    let mut done = 0u8;
-    let mut s = 0usize;
-    while s < MAX_SLOTS && done < n {
-        let sref = SlotRef::from_index(s).unwrap();
-        if let Some(top) = get_slot(state, p, sref).top_card() {
-            if card_def(state.cards[top as usize].def_id).energy_type == et
-                && evolve_from_deck(state, p, sref)
-            {
-                done += 1;
-            }
-        }
-        s += 1;
-    }
-    done
-}
 pub fn can_use_ability(
     state: &GameState,
     player: PlayerId,
@@ -3363,6 +3200,7 @@ pub fn use_ability(
             state.pending.push(PendingStep::MoveEnergyAny {
                 player,
                 source: None,
+                fixed_source: None,
             });
             true
         }
@@ -3865,22 +3703,13 @@ pub fn execute_attack(
         // the effect of a Supporter found there.
         (MR_MIME_TWM, 0) => {
             state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
-            let opp = opponent(attacker);
-            let supp = state.players[opp as usize]
-                .hand
-                .as_slice()
-                .iter()
-                .find(|&&c| {
-                    card_def(state.cards[c as usize].def_id).trainer_kind
-                        == Some(ct_core::types::TrainerKind::Supporter)
-                })
-                .copied();
-            if let Some(c) = supp {
-                let sid = state.cards[c as usize].def_id;
-                if let Some(h) = ct_core::cards::script_hooks() {
-                    (h.play_trainer)(state, attacker, sid);
-                }
-            }
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player: attacker,
+                filter: CardFilter::Supporter,
+                remaining: 1,
+                dest: OpponentHandDest::UseSupporterEffect,
+                allow_done: true,
+            });
             true
         }
         // Eevee (SFA 50): search up to 3 Basic Energy of different types.
@@ -3931,34 +3760,16 @@ pub fn execute_attack(
         // Illumise (TWM 10) Slowing Perfume: bounce one of the opponent's
         // Benched Pokémon and all attached cards into their deck.
         (ILLUMISE_TWM, 0) => {
-            let opp = opponent(attacker);
-            let b = (1..MAX_SLOTS).find(|&i| {
-                !get_slot(state, opp, SlotRef::from_index(i).unwrap()).is_empty()
-            });
-            if let Some(i) = b {
-                let sref = SlotRef::from_index(i).unwrap();
-                let mut cards = [0u8; 32];
-                let mut n = 0usize;
-                {
-                    let slot = get_slot_mut(state, opp, sref);
-                    while let Some(c) = slot.pokemon_stack.pop() {
-                        cards[n] = c;
-                        n += 1;
-                    }
-                    while let Some(c) = slot.energies.pop() {
-                        cards[n] = c;
-                        n += 1;
-                    }
-                    while let Some(c) = slot.tools.pop() {
-                        cards[n] = c;
-                        n += 1;
-                    }
-                    *slot = PokemonSlot::empty();
-                }
-                for &c in &cards[..n] {
-                    state.players[opp as usize].deck.push(c);
-                }
-                state.rng.shuffle(state.players[opp as usize].deck.as_mut_slice());
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b].is_empty());
+            if has_bench {
+                state.pending.push(PendingStep::ShuffleBenchToDeck {
+                    chooser: attacker,
+                    target_player: defender,
+                    remaining: 1,
+                    allow_done: false,
+                    chosen: 0,
+                });
             }
             true
         }
@@ -3983,6 +3794,8 @@ pub fn execute_attack(
         (SABLEYE_PAF, 1) => {
             state.pending.push(PendingStep::MoveCountersToActive {
                 player: attacker,
+                source_owner: defender,
+                move_all: false,
             });
             true
         }
@@ -4454,7 +4267,17 @@ pub fn execute_attack(
             true
         }
         (SYLVEON_EX_SSP, 1) => {
-            shuffle_opp_bench_to_deck(state, attacker, 2);
+            let has_bench = (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b].is_empty());
+            if has_bench {
+                state.pending.push(PendingStep::ShuffleBenchToDeck {
+                    chooser: attacker,
+                    target_player: defender,
+                    remaining: 2,
+                    allow_done: true,
+                    chosen: 0,
+                });
+            }
             true
         }
         (ORICORIO_SSP, 0) => {
@@ -4638,8 +4461,14 @@ pub fn execute_attack(
         }
         (ALOLAN_EXEGGUTOR_EX_SSP, 0) => {
             hit(state, attacker, 150);
-            let n = hand_basic_energy_n(state, attacker) as u8;
-            attach_basic_from_hand(state, attacker, SlotRef::Active, None, n);
+            primitives::attach_hand_energy(
+                state,
+                attacker,
+                CardFilter::BasicEnergy,
+                60,
+                SlotFilter::Any,
+                true,
+            );
             true
         }
         (ALOLAN_EXEGGUTOR_EX_SSP, 1) => {
@@ -4770,7 +4599,11 @@ pub fn execute_attack(
             true
         }
         (GLACEON_EX_PRE, 1) => {
-            ko_exact_counters(state, attacker, 6);
+            state.pending.push(PendingStep::KnockOutExactCounters {
+                attacker,
+                target_player: defender,
+                required_damage: 60,
+            });
             true
         }
         (JOLTEON_EX_PRE, 0) => {
@@ -4803,7 +4636,15 @@ pub fn execute_attack(
         }
         (TYRANITAR_EX_PRE, 1) => {
             hit(state, attacker, 150);
-            discard_random_opp(state, attacker);
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::Discard,
+                    allow_done: false,
+                });
+            }
             true
         }
         (LUGIA_EX_PRE, 0) => {
@@ -5082,7 +4923,16 @@ pub fn execute_attack(
         }
         (NS_PURRLOIN_JTG, 0) => {
             hit(state, attacker, 30);
-            shuffle_random_opp_hand_to_deck(state, attacker);
+            state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
+            if !state.players[defender as usize].hand.is_empty() {
+                state.pending.push(PendingStep::ChooseOpponentHandCard {
+                    player: attacker,
+                    filter: CardFilter::Any,
+                    remaining: 1,
+                    dest: OpponentHandDest::BottomDeck,
+                    allow_done: false,
+                });
+            }
             true
         }
         (BOMBIRDIER_JTG, 1) => {
@@ -5327,9 +5177,33 @@ pub fn execute_attack(
             true
         }
         (GOREBYSS_DRI, 0) => {
-            let n = hand_basic_energy_n_typed(state, attacker, EnergyType::Water) as u8;
-            attach_basic_from_hand(state, attacker, SlotRef::Active, Some(EnergyType::Water), n);
-            hit(state, attacker, 30 * n_energy_typed(state, attacker, SlotRef::Active, EnergyType::Water));
+            let current = n_energy_typed(state, attacker, SlotRef::Active, EnergyType::Water) as u8;
+            state.step_ctx.last_count = current;
+            let has_hand_water = state.players[attacker as usize]
+                .hand
+                .as_slice()
+                .iter()
+                .any(|&c| {
+                    matches_card_filter(
+                        state.cards[c as usize].def_id,
+                        CardFilter::BasicEnergyOfType(EnergyType::Water),
+                    )
+                });
+            state.pending.push(PendingStep::DealAccumulatedDamage {
+                attacker,
+                base: 0,
+                per_count: 30,
+            });
+            if has_hand_water {
+                state.pending.push(PendingStep::AttachHandEnergy {
+                    player: attacker,
+                    filter: CardFilter::BasicEnergyOfType(EnergyType::Water),
+                    remaining: 60,
+                    slot_filter: SlotFilter::ActiveOnly,
+                    allow_done: true,
+                    count_into_last_count: true,
+                });
+            }
             true
         }
         (FLOATZEL_DRI, 0) => {
@@ -5384,7 +5258,15 @@ pub fn execute_attack(
         }
         (TEAM_ROCKETS_ZAPDOS_DRI, 0) => {
             hit(state, attacker, 30);
-            move_opp_energy_to_bench(state, attacker);
+            primitives::move_opponent_energy_choice(
+                state,
+                attacker,
+                defender,
+                Some(SlotRef::Active),
+                None,
+                1,
+                true,
+            );
             true
         }
         (TEAM_ROCKETS_ZAPDOS_DRI, 1) => {
@@ -5412,15 +5294,22 @@ pub fn execute_attack(
         }
         (ZERAORA_DRI, 1) => {
             discard_attached_n(state, attacker, SlotRef::Active, 60);
-            let mut b = 0u8;
-            while b < MAX_BENCH as u8 {
-                if let Some(top) = get_slot(state, defender, SlotRef::Bench(b)).top_card() {
-                    if card_def(state.cards[top as usize].def_id).flags.contains(CardFlags::IS_EX) {
-                        damage_bench_slot(state, attacker, b, 210);
-                        break;
-                    }
-                }
-                b += 1;
+            let has_opp_ex = (0..MAX_SLOTS).any(|s| {
+                get_slot(state, defender, SlotRef::from_index(s).unwrap())
+                    .top_card()
+                    .map_or(false, |c| {
+                        card_def(state.cards[c as usize].def_id)
+                            .flags
+                            .contains(CardFlags::IS_EX)
+                    })
+            });
+            if has_opp_ex {
+                primitives::snipe_bench_filtered(
+                    state,
+                    attacker,
+                    210,
+                    CardFilter::PokemonEx,
+                );
             }
             true
         }
@@ -5584,7 +5473,11 @@ pub fn execute_attack(
             true
         }
         (TEAM_ROCKETS_SNEASEL_DRI, 1) => {
-            damage_bench_by_its_counters(state, attacker, 20);
+            if (0..MAX_BENCH)
+                .any(|b| !state.players[defender as usize].bench[b as usize].is_empty())
+            {
+                primitives::snipe_bench_per_counter(state, attacker, 20);
+            }
             true
         }
         (CYNTHIAS_SPIRITOMB_DRI, 0) => {
@@ -5754,7 +5647,9 @@ pub fn execute_attack(
             true
         }
         (ELGYEM_BLK, 0) => {
-            move_opp_energy_to_bench(state, attacker);
+            primitives::move_opponent_energy_choice(
+                state, attacker, defender, None, None, 1, false,
+            );
             true
         }
         (BEHEEYEM_BLK, 1) => {
@@ -6441,7 +6336,14 @@ pub fn execute_attack(
             true
         }
         (DEDENNE_SSP, 0) => {
-            recover_first_trainer_to_hand(state, attacker);
+            state.pending.push(PendingStep::SearchDiscard {
+                player: attacker,
+                filter: CardFilter::Trainer,
+                remaining: 1,
+                dest: DiscardDest::Hand,
+                allow_done: false,
+                shuffle_after: false,
+            });
             true
         }
         (TATSUGIRI_EX_SSP, 1) => {
@@ -6476,10 +6378,12 @@ pub fn execute_attack(
             true
         }
         (BANETTE_JTG, 0) => {
-            for _ in 0..3 {
-                if !shuffle_random_opp_hand_to_deck(state, attacker) {
-                    break;
-                }
+            let hand_len = state.players[defender as usize].hand.len();
+            if hand_len > 0 {
+                state.pending.push(PendingStep::ShuffleHandToDeck {
+                    player: defender,
+                    remaining: hand_len.min(3) as u8,
+                });
             }
             true
         }
@@ -6493,8 +6397,16 @@ pub fn execute_attack(
             true
         }
         (ETHANS_MAGCARGO_DRI, 0) => {
-            let k = discard_typed_energy_n(state, attacker, SlotRef::Active, EnergyType::Fire, 5);
-            hit(state, attacker, 70 * (k as u16));
+            primitives::discard_energy_for_damage(
+                state,
+                attacker,
+                CardFilter::BasicEnergyOfType(EnergyType::Fire),
+                Some(SlotRef::Active),
+                5,
+                true,
+                0,
+                70,
+            );
             true
         }
         (TEAM_ROCKETS_ORBEETLE_DRI, 0) => {
@@ -6530,7 +6442,14 @@ pub fn execute_attack(
             true
         }
         (MAUSHOLD_SSP, 0) => {
-            bench_from_deck_by_names(state, attacker, &[297, 630], 2);
+            state.pending.push(PendingStep::SearchDeck {
+                player: attacker,
+                filter: CardFilter::NameIdPair(297, 630),
+                remaining: 2,
+                dest: SearchDest::Bench,
+                allow_fail_to_find: true,
+                shuffle_after: true,
+            });
             true
         }
         (TEAM_ROCKETS_PORYGON2_DRI, 0) => {
@@ -6563,19 +6482,35 @@ pub fn execute_attack(
             true
         }
         (DUOSION_BLK, 0) => {
-            evolve_from_deck(state, attacker, SlotRef::Active);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 1,
+                include_active: true,
+            });
             true
         }
         (REUNICLUS_BLK, 0) => {
-            evolve_bench_from_deck(state, attacker);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 5,
+                include_active: false,
+            });
             true
         }
         (REUNICLUS_PRSV, 0) => {
-            evolve_bench_from_deck(state, attacker);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 5,
+                include_active: false,
+            });
             true
         }
         (TEAM_ROCKETS_NIDORINA_DRI, 0) => {
-            evolve_typed_from_deck(state, attacker, EnergyType::Darkness, 2);
+            state.pending.push(PendingStep::EvolveFromDeckChoose {
+                player: attacker,
+                remaining: 2,
+                include_active: true,
+            });
             true
         }
         _ => false,

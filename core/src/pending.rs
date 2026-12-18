@@ -24,6 +24,8 @@ pub enum CardFilter {
     Trainer,
     /// Any card whose `CardDef::name_id` equals this value (reprints share it).
     NameId(u16),
+    /// Any card matching either of two `name_id`s (e.g. Maushold / Maushold ex).
+    NameIdPair(u16, u16),
     /// Any Energy card (Basic or Special).
     Energy,
     /// Supporter or Stadium card.
@@ -60,6 +62,8 @@ pub enum CardFilter {
     EthanPokemonOrBasicFireEnergy,
     /// A Pokémon Tool whose name starts with "Technical Machine".
     TmTool,
+    /// A Pokémon without a Rule Box or a Basic Energy card.
+    NonRuleBoxPokemonOrBasicEnergy,
 }
 
 /// Where a card chosen from the opponent's hand goes.
@@ -68,6 +72,10 @@ pub enum OpponentHandDest {
     Discard,
     ShuffleIntoDeck,
     Bench,
+    BottomDeck,
+    /// Use the selected Supporter's effect without removing it from the
+    /// opponent's hand (Mr. Mime Look-Alike Show).
+    UseSupporterEffect,
 }
 
 /// Pure-data destination for cards selected via `SearchDeck`.
@@ -83,6 +91,9 @@ pub enum SearchDest {
     EvolveOnto { slot: SlotRef },
     /// Attach the selected card directly to a fixed slot.
     AttachToSlot { slot: SlotRef },
+    /// Attach to a fixed slot, then Poison the selecting player's Active
+    /// Pokémon if at least one card was attached (Okidogi ex).
+    AttachToSlotPoisonSelf { slot: SlotRef },
     /// Discard the selected card.
     Discard,
     /// Put the selected Basic Energy into hand, one per distinct type.
@@ -98,12 +109,15 @@ pub enum DiscardDest {
         slot_filter: SlotFilter,
         damage_counters_after: u8,
     },
+    /// Attach directly to a pre-selected slot (Squawkabilly ex).
+    AttachToFixedSlot { slot: SlotRef },
 }
 
 /// Pure-data board slot predicate.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SlotFilter {
     Any,
+    ActiveOnly,
     BenchOnly,
     HasDamage,
     BasicPokemon,
@@ -134,6 +148,17 @@ pub enum SlotPurpose {
     /// Switch the Active with the selected Benched Pokémon, then move any amount
     /// (or exactly one) Energy from the old Active to the new Active.
     SwitchSelfThenMoveEnergy { move_all: bool },
+    /// Switch the Active with the selected Benched Pokémon, then search the
+    /// deck to evolve the Pokémon that moved to the Bench (Finizen).
+    SwitchSelfThenEvolve,
+    /// Switch the Active with the selected Benched Pokémon.
+    SwitchSelf,
+    /// After choosing a Bench target, attach up to `remaining` cards matching
+    /// `filter` from the discard pile to that slot.
+    AttachDiscardEnergyToSlot { filter: CardFilter, remaining: u8 },
+    /// Deal `amount` damage to the selected own Benched Pokémon (attack text:
+    /// "also does X damage to 1 of your Benched Pokémon").
+    DamageOwnBench { amount: u16 },
 }
 
 /// Where a selected attached card is moved by `ChooseAttachedCard`.
@@ -151,6 +176,19 @@ pub enum OptionPurpose {
     BrockScouting,
     /// Deduction Kit: keep the top cards in order, or shuffle them to the bottom.
     DeductionKit,
+    /// Crobat PAR: choose Item cards or Supporter cards to lock next turn.
+    CrobatEchoingMadness,
+    /// Absol ex OBF: reorder the top 3 cards of either player's deck.
+    AbsolFutureSight,
+    /// Walking Wake TWM: choose 0..9 damage counters to place on self.
+    WalkingWakeUndulatingSlice,
+    /// Kieran TWM: switch Active with a Benched Pokémon, or attacks deal +30
+    /// to the opponent's Active ex/V this turn.
+    Kieran,
+    /// Tyme SSP: choose the hundreds-ish HP group (10–100, 110–200, ...).
+    TymeGuessGroup { hp: u16 },
+    /// Tyme SSP: choose the exact HP within the selected group.
+    TymeGuess { hp: u16, base: u16 },
 }
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
@@ -178,6 +216,55 @@ pub enum PendingStep {
         filter: CardFilter,
         remaining: u8,
         allow_done: bool,
+    },
+    /// Discard up to `remaining` cards from hand matching `filter` (optionally
+    /// ending early), then deal `base + per_count * discarded` damage to the
+    /// opponent's Active and optionally draw `draw_per * discarded` cards.
+    DiscardHandForDamage {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        allow_done: bool,
+        base: u16,
+        per_count: u16,
+        draw_per: u8,
+        discarded: u8,
+    },
+    /// Attach up to `remaining` cards from hand matching `filter` to own
+    /// Pokémon matching `slot_filter`. Choosing a card moves to a slot-choice
+    /// phase; `allow_done` permits stopping before selecting the next card.
+    AttachHandEnergy {
+        player: PlayerId,
+        filter: CardFilter,
+        remaining: u8,
+        slot_filter: SlotFilter,
+        allow_done: bool,
+        /// Increment `step_ctx.last_count` for each attached card (used by
+        /// `DealAccumulatedDamage` follow-ups such as Gorebyss).
+        #[serde(default)]
+        count_into_last_count: bool,
+    },
+    /// Discard up to `remaining` attached Energy cards matching `filter` from
+    /// the player's own Pokémon (`fixed_source` limits to one slot), then deal
+    /// `base + per_count * discarded` damage to the opponent's Active.
+    DiscardEnergyForDamage {
+        player: PlayerId,
+        filter: CardFilter,
+        fixed_source: Option<SlotRef>,
+        source: Option<SlotRef>,
+        remaining: u8,
+        allow_done: bool,
+        base: u16,
+        per_count: u16,
+        discarded: u8,
+        /// If nonzero and at least this many Energy were discarded, Paralyze
+        /// the opponent's Active Pokémon.
+        #[serde(default)]
+        then_paralyze_at: u8,
+        /// If nonzero, after discarding, choose an opponent Benched Pokémon and
+        /// deal this much damage to it.
+        #[serde(default)]
+        then_snipe_damage: u16,
     },
     /// Automatic step: draw `count` cards for `player` (no deck-out loss on effect draw).
     DrawCards {
@@ -250,10 +337,28 @@ pub enum PendingStep {
         #[serde(default)]
         then_filter: Option<CardFilter>,
     },
+    /// Reveal the top `look_count` cards of `owner`'s deck; `chooser` may put
+    /// Basic Pokémon matching `filter` onto `owner`'s Bench. Remaining cards
+    /// are shuffled back into `owner`'s deck (Sableye, Accompanying Flute).
+    OpponentTopToBench {
+        chooser: PlayerId,
+        owner: PlayerId,
+        look_count: u8,
+        remaining: u8,
+        filter: CardFilter,
+    },
     /// Interactive Gust / Switch: `chooser` picks a benched Pokémon of `target_player` to swap to Active.
     GustSwitch {
         chooser: PlayerId,
         target_player: PlayerId,
+    },
+    /// Filtered gust: `chooser` picks a Benched Pokémon of `target_player`
+    /// matching `slot_filter`, switches it in, then may Confuse it.
+    GustSwitchFiltered {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        slot_filter: SlotFilter,
+        confuse: bool,
     },
     /// Interactive selection of one of `player`'s own board slots.
     ChooseOwnSlot {
@@ -298,6 +403,12 @@ pub enum PendingStep {
         /// Benched Pokémon") instead of any of their Pokémon.
         #[serde(default)]
         bench_only: bool,
+        /// Additional damage per damage counter already on the chosen target.
+        #[serde(default)]
+        per_damage_counter: u16,
+        /// Optional filter restricting which target Pokémon may be chosen.
+        #[serde(default)]
+        target_filter: Option<CardFilter>,
     },
     /// Player must discard `remaining` attached energies from Active to pay retreat cost,
     /// then swap Active with `bench_idx`.
@@ -336,12 +447,80 @@ pub enum PendingStep {
         purpose: OptionPurpose,
         count: u8,
     },
+    /// Choose a Pokémon from hand to show face down for Tyme.
+    TymeChoosePokemon { player: PlayerId },
     /// Reveal up to `max` Pokemon from hand, put them into the deck, then search
     /// for up to that many Pokemon (Perrin).
     HandToDeck {
         player: PlayerId,
         max: u8,
         remaining: u8,
+    },
+    /// Put exactly `remaining` cards from hand on the bottom of the deck, then
+    /// draw `draw_after` cards (Kofu).
+    HandToBottom {
+        player: PlayerId,
+        remaining: u8,
+        draw_after: u8,
+    },
+    /// `player` chooses `remaining` cards from their own hand and shuffles
+    /// those cards into their deck (Banette).
+    ShuffleHandToDeck {
+        player: PlayerId,
+        remaining: u8,
+    },
+    /// Reveal any number of Pokémon from hand; the attack then deals
+    /// `per_type_damage` for each distinct Pokémon type revealed.
+    RevealHandPokemonForDamage {
+        player: PlayerId,
+        seen_types: u16,
+        per_type_damage: u16,
+    },
+    /// Choose one opponent Pokémon and place damage counters until its
+    /// remaining HP is `remaining_hp` (Tsareena ex Icicle Sole).
+    PutCountersUntilRemainingHp {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        remaining_hp: u16,
+    },
+    /// Choose one opponent Pokémon with exactly `required_damage` damage and
+    /// knock it out (Glaceon ex Euclase).
+    KnockOutExactCounters {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        required_damage: u16,
+    },
+    /// Choose up to `remaining` of `target_player`'s Benched Pokémon and shuffle
+    /// them (with all attached cards) into their deck (Illumise, Sylveon ex).
+    ShuffleBenchToDeck {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        remaining: u8,
+        allow_done: bool,
+        chosen: u8,
+    },
+    /// Choose up to `remaining` opponent Pokémon and deal `damage` to each
+    /// (Iron Crown ex Twin Shotels, Iron Jugulis Homing Headbutt).
+    MultiTargetDamage {
+        attacker: PlayerId,
+        target_player: PlayerId,
+        remaining: u8,
+        damage: u16,
+        bench_only: bool,
+        target_filter: Option<CardFilter>,
+        require_damage: bool,
+        ignore_effects: bool,
+        chosen_mask: u16,
+    },
+    /// Choose up to `remaining` attached Energy cards on `slot` and put them
+    /// into `target_player`'s hand (Unfezant Opposing Winds).
+    ChooseAttachedEnergyToHand {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        slot: SlotRef,
+        remaining: u8,
+        allow_done: bool,
+        chosen: u8,
     },
     /// Look at the top `look_count` cards and discard any number of them; the rest
     /// stay on top (Raifort).
@@ -367,6 +546,11 @@ pub enum PendingStep {
     /// Move damage counters from the opponent's Bench to their Active.
     MoveCountersToActive {
         player: PlayerId,
+        /// Whose Bench supplies the damage counters.
+        source_owner: PlayerId,
+        /// Move all counters from the chosen slot at once (otherwise one
+        /// counter per selection, repeatable).
+        move_all: bool,
     },
     /// Chooser picks one of `source_def`'s attacks; that attack is locked next turn.
     ChooseAttackLock {
@@ -377,11 +561,18 @@ pub enum PendingStep {
     EvolveFromDeckChoose {
         player: PlayerId,
         remaining: u8,
+        /// Also allow choosing the Active slot (not just Bench).
+        #[serde(default)]
+        include_active: bool,
     },
     /// Delcatty: move any amount of Energy between your Pokémon.
     MoveEnergyAny {
         player: PlayerId,
         source: Option<SlotRef>,
+        /// When set, only Energy on this slot may be moved, and all of it must
+        /// be distributed before the step ends (Deoxys).
+        #[serde(default)]
+        fixed_source: Option<SlotRef>,
     },
     /// Move up to `remaining` own Energy cards from one own slot to another.
     /// Phases: source slot -> destination slot -> specific attached Energy.
@@ -396,6 +587,16 @@ pub enum PendingStep {
         /// Optional Energy-type filter; affects both source and selected Energy.
         #[serde(default)]
         energy_type: Option<EnergyType>,
+    },
+    /// Move one or more Energy cards on `target_player`'s side, chosen by
+    /// `chooser`. Phases: source slot -> destination slot -> attached Energy.
+    MoveOpponentEnergyChoice {
+        chooser: PlayerId,
+        target_player: PlayerId,
+        source: Option<SlotRef>,
+        destination: Option<SlotRef>,
+        remaining: u8,
+        allow_done: bool,
     },
     /// Alakazam: move any number of damage counters between `target_player`'s
     /// Pokémon, one counter at a time. `source == None` selects the source slot.
@@ -485,6 +686,9 @@ impl PendingStep {
             | PendingStep::SetupMulliganDraw { player, .. }
             | PendingStep::DiscardHand { player, .. }
             | PendingStep::DiscardHandFiltered { player, .. }
+            | PendingStep::DiscardHandForDamage { player, .. }
+            | PendingStep::AttachHandEnergy { player, .. }
+            | PendingStep::DiscardEnergyForDamage { player, .. }
             | PendingStep::SearchDeck { player, .. }
             | PendingStep::SearchDiscard { player, .. }
             | PendingStep::LookTopDeckPick { player, .. }
@@ -499,26 +703,38 @@ impl PendingStep {
             | PendingStep::ChooseOpponentHandCard { player, .. }
             | PendingStep::ReorderTopDeck { player, .. }
             | PendingStep::ChooseOption { player, .. }
+            | PendingStep::TymeChoosePokemon { player }
             | PendingStep::HandToDeck { player, .. }
+            | PendingStep::HandToBottom { player, .. }
+            | PendingStep::ShuffleHandToDeck { player, .. }
+            | PendingStep::RevealHandPokemonForDamage { player, .. }
             | PendingStep::DiscardFromTop { player, .. }
             | PendingStep::TopCardToBottom { player, .. }
             | PendingStep::ShuffleOwnerDeck { player, .. }
             | PendingStep::ChooseAttack { player, .. }
-            | PendingStep::MoveCountersToActive { player }
+            | PendingStep::MoveCountersToActive { player, .. }
             | PendingStep::ChooseAttackLock { player, .. }
             | PendingStep::EvolveFromDeckChoose { player, .. }
             | PendingStep::MoveEnergyAny { player, .. }
             | PendingStep::MoveEnergyChoice { player, .. }
+            | PendingStep::MoveOpponentEnergyChoice { chooser: player, .. }
             | PendingStep::MoveDamageAny { player, .. }
             | PendingStep::LookAtOpponentPrize { player }
             | PendingStep::ChooseRevealedAttack { player }
             | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
             PendingStep::GustSwitch { chooser, .. }
+            | PendingStep::GustSwitchFiltered { chooser, .. }
+            | PendingStep::OpponentTopToBench { chooser, .. }
+            | PendingStep::ShuffleBenchToDeck { chooser, .. }
+            | PendingStep::ChooseAttachedEnergyToHand { chooser, .. }
             | PendingStep::PlaceDamageCounters { chooser, .. }
             | PendingStep::ChooseOpponentDiscardTarget { chooser, .. }
             | PendingStep::ChooseAttachedCard { chooser, .. } => Some(chooser),
             PendingStep::SnipeChooseTarget { attacker, .. } => Some(attacker),
+            PendingStep::PutCountersUntilRemainingHp { attacker, .. }
+            | PendingStep::KnockOutExactCounters { attacker, .. }
+            | PendingStep::MultiTargetDamage { attacker, .. } => Some(attacker),
             PendingStep::DrawCards { .. }
             | PendingStep::DrawUpTo { .. }
             | PendingStep::ShuffleDeck { .. }

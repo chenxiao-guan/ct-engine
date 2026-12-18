@@ -57,6 +57,7 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
         }
         CardFilter::Trainer => def.kind == CardKind::Trainer,
         CardFilter::NameId(id) => def.name_id == id,
+        CardFilter::NameIdPair(a, b) => def.name_id == a || def.name_id == b,
         CardFilter::Energy => def.kind == CardKind::Energy,
         CardFilter::SupporterOrStadium => {
             def.kind == CardKind::Trainer
@@ -115,6 +116,11 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
         CardFilter::TmTool => {
             def.kind == CardKind::Trainer && def.flags.contains(CardFlags::IS_TM_TOOL)
         }
+        CardFilter::NonRuleBoxPokemonOrBasicEnergy => {
+            (def.kind == CardKind::Pokemon && !def.flags.contains(CardFlags::IS_RULE_BOX))
+                || (def.kind == CardKind::Energy
+                    && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
+        }
         CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
     }
 }
@@ -133,6 +139,7 @@ pub fn matches_slot_filter(
     let def = card_def(state.cards[top_id as usize].def_id);
     match filter {
         SlotFilter::Any => true,
+        SlotFilter::ActiveOnly => matches!(slot_ref, SlotRef::Active),
         SlotFilter::BenchOnly => matches!(slot_ref, SlotRef::Bench(_)),
         SlotFilter::HasDamage => slot.damage > 0,
         SlotFilter::BasicPokemon => def.kind == CardKind::Pokemon && def.stage == Stage::Basic,
@@ -595,6 +602,24 @@ pub fn has_outgoing_attack_bonus(state: &GameState, attacker: PlayerId) -> i16 {
     for m in state.players[attacker as usize].active.modifiers.as_slice() {
         if let ModifierKind::AttackDamageBonus(b) = m.kind {
             bonus = bonus.saturating_add(b);
+        }
+    }
+    let defender = opponent(attacker);
+    let defender_is_ex_or_v = state.players[defender as usize]
+        .active
+        .top_card()
+        .map_or(false, |c| {
+            let def = card_def(state.cards[c as usize].def_id);
+            def.flags.contains(CardFlags::IS_EX)
+                || def.name.ends_with(" V")
+                || def.name.ends_with("VMAX")
+                || def.name.ends_with("VSTAR")
+        });
+    if defender_is_ex_or_v {
+        for m in state.players[attacker as usize].modifiers.as_slice() {
+            if let ModifierKind::AttackDamageBonusVsEx(b) = m.kind {
+                bonus = bonus.saturating_add(b);
+            }
         }
     }
     if let Some(hooks) = script_hooks() {

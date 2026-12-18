@@ -305,6 +305,107 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
+                PendingStep::DiscardHandForDamage {
+                    player,
+                    filter,
+                    remaining,
+                    allow_done,
+                    ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    let mut any = false;
+                    if remaining > 0 {
+                        for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::AttachHandEnergy {
+                    player,
+                    filter,
+                    remaining,
+                    slot_filter,
+                    allow_done,
+                    ..
+                } => {
+                    let mut any = false;
+                    if self.step_ctx.in_flight.is_some() {
+                        for s in 0..MAX_SLOTS {
+                            let sref = SlotRef::from_index(s).unwrap();
+                            if !get_slot(self, player, sref).is_empty()
+                                && matches_slot_filter(self, player, sref, slot_filter)
+                            {
+                                mask[Action::SelectSlot(s as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    } else if remaining > 0 {
+                        let pl = &self.players[player as usize];
+                        for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectHand(i as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    filter,
+                    source,
+                    remaining,
+                    allow_done,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        match source {
+                            Some(src) => {
+                                let energies = get_slot(self, player, src).energies.as_slice();
+                                for i in 0..energies.len().min(MAX_ENERGY_SELECT) {
+                                    if matches_card_filter(
+                                        self.cards[energies[i] as usize].def_id,
+                                        filter,
+                                    ) {
+                                        mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                            None => {
+                                for s in 0..MAX_SLOTS {
+                                    let sref = SlotRef::from_index(s).unwrap();
+                                    let has = get_slot(self, player, sref)
+                                        .energies
+                                        .as_slice()
+                                        .iter()
+                                        .any(|&e| {
+                                            matches_card_filter(
+                                                self.cards[e as usize].def_id,
+                                                filter,
+                                            )
+                                        });
+                                    if has {
+                                        mask[Action::SelectSlot(s as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::SearchDeck {
                     player,
                     filter,
@@ -330,7 +431,8 @@ impl GameState {
                         SearchDest::EvolveOnto { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
-                        SearchDest::AttachToSlot { slot } => {
+                        SearchDest::AttachToSlot { slot }
+                        | SearchDest::AttachToSlotPoisonSelf { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
                     };
@@ -387,6 +489,9 @@ impl GameState {
                                 )
                             })
                         }
+                        DiscardDest::AttachToFixedSlot { slot } => {
+                            get_slot(self, player, slot).top_card().is_some()
+                        }
                     };
                     let mut any_match = false;
                     if can_dest {
@@ -436,7 +541,8 @@ impl GameState {
                             )
                         }),
                         SearchDest::EvolveOnto { .. } => false,
-                        SearchDest::AttachToSlot { slot } => {
+                        SearchDest::AttachToSlot { slot }
+                        | SearchDest::AttachToSlotPoisonSelf { slot } => {
                             get_slot(self, player, slot).top_card().is_some()
                         }
                     };
@@ -449,6 +555,65 @@ impl GameState {
                                 mask[Action::SelectDeck(i as u8).encode()] = true;
                             }
                         }
+                    }
+                }
+                PendingStep::OpponentTopToBench {
+                    owner,
+                    look_count,
+                    remaining,
+                    filter,
+                    ..
+                } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let pl = &self.players[owner as usize];
+                    if remaining > 0 && pl.first_empty_bench().is_some() && !pl.deck.is_empty()
+                    {
+                        let len = pl.deck.len();
+                        let start = len.saturating_sub(look_count as usize);
+                        for i in start..len {
+                            let c = pl.deck.get(i).unwrap();
+                            if matches_card_filter(self.cards[c as usize].def_id, filter) {
+                                mask[Action::SelectDeck(i as u8).encode()] = true;
+                            }
+                        }
+                    }
+                }
+                PendingStep::ShuffleBenchToDeck {
+                    target_player,
+                    remaining,
+                    allow_done,
+                    chosen,
+                    ..
+                } => {
+                    let pl = &self.players[target_player as usize];
+                    let mut any_bench = false;
+                    if remaining > 0 {
+                        for b in 0..MAX_BENCH {
+                            if !pl.bench[b].is_empty() {
+                                mask[Action::SelectBench(b as u8).encode()] = true;
+                                any_bench = true;
+                            }
+                        }
+                    }
+                    if remaining == 0 || !any_bench || (allow_done && chosen > 0) {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::GustSwitchFiltered {
+                    target_player,
+                    slot_filter,
+                    ..
+                } => {
+                    let mut any = false;
+                    for b in 0..MAX_BENCH {
+                        let sref = SlotRef::Bench(b as u8);
+                        if matches_slot_filter(self, target_player, sref, slot_filter) {
+                            mask[Action::SelectBench(b as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
                     }
                 }
                 PendingStep::GustSwitch { target_player, .. } => {
@@ -558,11 +723,31 @@ impl GameState {
                 PendingStep::SnipeChooseTarget {
                     target_player,
                     bench_only,
+                    target_filter,
                     ..
                 } => {
                     let mut any = false;
                     let start = if bench_only { 1 } else { 0 };
                     for s in start..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        let slot = get_slot(self, target_player, sref);
+                        let matches = target_filter.map_or(true, |f| {
+                            slot.top_card().map_or(false, |c| {
+                                matches_card_filter(self.cards[c as usize].def_id, f)
+                            })
+                        });
+                        if !slot.is_empty() && matches {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::PutCountersUntilRemainingHp { target_player, .. } => {
+                    let mut any = false;
+                    for s in 0..MAX_SLOTS {
                         let sref = SlotRef::from_index(s).unwrap();
                         if !get_slot(self, target_player, sref).is_empty() {
                             mask[Action::SelectSlot(s as u8).encode()] = true;
@@ -570,6 +755,86 @@ impl GameState {
                         }
                     }
                     if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::KnockOutExactCounters {
+                    target_player,
+                    required_damage,
+                    ..
+                } => {
+                    let mut any = false;
+                    for s in 0..MAX_SLOTS {
+                        let sref = SlotRef::from_index(s).unwrap();
+                        let slot = get_slot(self, target_player, sref);
+                        if !slot.is_empty() && slot.damage == required_damage {
+                            mask[Action::SelectSlot(s as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::MultiTargetDamage {
+                    target_player,
+                    remaining,
+                    bench_only,
+                    target_filter,
+                    require_damage,
+                    chosen_mask,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        let start = if bench_only { 1 } else { 0 };
+                        for s in start..MAX_SLOTS {
+                            if chosen_mask & (1u16 << s) != 0 {
+                                continue;
+                            }
+                            let sref = SlotRef::from_index(s).unwrap();
+                            let slot = get_slot(self, target_player, sref);
+                            if slot.is_empty() {
+                                continue;
+                            }
+                            if require_damage && slot.damage == 0 {
+                                continue;
+                            }
+                            let matches = target_filter.map_or(true, |f| {
+                                slot.top_card().map_or(false, |c| {
+                                    matches_card_filter(self.cards[c as usize].def_id, f)
+                                })
+                            });
+                            if matches {
+                                mask[Action::SelectSlot(s as u8).encode()] = true;
+                                any = true;
+                            }
+                        }
+                    }
+                    if chosen_mask != 0 || !any || remaining == 0 {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::ChooseAttachedEnergyToHand {
+                    target_player,
+                    slot,
+                    remaining,
+                    allow_done,
+                    chosen,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        let len = get_slot(self, target_player, slot)
+                            .energies
+                            .len()
+                            .min(crate::action::MAX_ENERGY_SELECT);
+                        for i in 0..len {
+                            mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if allow_done || chosen > 0 || !any || remaining == 0 {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
@@ -654,6 +919,52 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::HandToBottom {
+                    player, remaining, ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    if remaining > 0 && !pl.hand.is_empty() {
+                        for i in 0..pl.hand.len() {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
+                    } else {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::ShuffleHandToDeck {
+                    player, remaining, ..
+                } => {
+                    let pl = &self.players[player as usize];
+                    if remaining > 0 && !pl.hand.is_empty() {
+                        for i in 0..pl.hand.len() {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
+                    } else {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::RevealHandPokemonForDamage { player, .. } => {
+                    mask[Action::EndOrDone.encode()] = true;
+                    let pl = &self.players[player as usize];
+                    for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                        if card_def(self.cards[c as usize].def_id).kind == CardKind::Pokemon {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                        }
+                    }
+                }
+                PendingStep::TymeChoosePokemon { player } => {
+                    let pl = &self.players[player as usize];
+                    let mut any = false;
+                    for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                        if card_def(self.cards[c as usize].def_id).kind == CardKind::Pokemon {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::DiscardFromTop {
                     player, look_count, ..
                 } => {
@@ -672,12 +983,16 @@ impl GameState {
                     mask[Action::EndOrDone.encode()] = true;
                     mask[Action::SelectNumber(1).encode()] = true;
                 }
-                PendingStep::MoveCountersToActive { player } => {
+                PendingStep::MoveCountersToActive {
+                    player,
+                    source_owner,
+                    ..
+                } => {
                     mask[Action::EndOrDone.encode()] = true;
-                    let opp = opponent(player);
+                    let _ = player;
                     for i in 1..MAX_SLOTS {
                         let sref = SlotRef::from_index(i).unwrap();
-                        if get_slot(self, opp, sref).damage >= 10 {
+                        if get_slot(self, source_owner, sref).damage >= 10 {
                             mask[Action::SelectSlot(i as u8).encode()] = true;
                         }
                     }
@@ -706,25 +1021,48 @@ impl GameState {
                         }
                     }
                 }
-                PendingStep::MoveEnergyAny { player, source } => {
-                    mask[Action::EndOrDone.encode()] = true;
-                    for i in 0..MAX_SLOTS {
-                        let sref = SlotRef::from_index(i).unwrap();
-                        match source {
-                            None => {
-                                if !get_slot(self, player, sref).energies.is_empty() {
+                PendingStep::MoveEnergyAny {
+                    player,
+                    source,
+                    fixed_source,
+                } => match fixed_source {
+                    Some(fixed) => {
+                        if get_slot(self, player, fixed).energies.is_empty() {
+                            mask[Action::EndOrDone.encode()] = true;
+                        } else {
+                            let mut any = false;
+                            for i in 0..MAX_SLOTS {
+                                let sref = SlotRef::from_index(i).unwrap();
+                                if sref != fixed && !get_slot(self, player, sref).is_empty() {
                                     mask[Action::SelectSlot(i as u8).encode()] = true;
+                                    any = true;
                                 }
                             }
-                            Some(src) if sref != src => {
-                                if !get_slot(self, player, sref).is_empty() {
-                                    mask[Action::SelectSlot(i as u8).encode()] = true;
-                                }
+                            if !any {
+                                mask[Action::EndOrDone.encode()] = true;
                             }
-                            _ => {}
                         }
                     }
-                }
+                    None => {
+                        mask[Action::EndOrDone.encode()] = true;
+                        for i in 0..MAX_SLOTS {
+                            let sref = SlotRef::from_index(i).unwrap();
+                            match source {
+                                None => {
+                                    if !get_slot(self, player, sref).energies.is_empty() {
+                                        mask[Action::SelectSlot(i as u8).encode()] = true;
+                                    }
+                                }
+                                Some(src) if sref != src => {
+                                    if !get_slot(self, player, sref).is_empty() {
+                                        mask[Action::SelectSlot(i as u8).encode()] = true;
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                },
                 PendingStep::MoveEnergyChoice {
                     player,
                     source,
@@ -780,6 +1118,50 @@ impl GameState {
                                         mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
                                         any = true;
                                     }
+                                }
+                            }
+                        }
+                    }
+                    if allow_done || !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
+                PendingStep::MoveOpponentEnergyChoice {
+                    target_player,
+                    source,
+                    destination,
+                    remaining,
+                    allow_done,
+                    ..
+                } => {
+                    let mut any = false;
+                    if remaining > 0 {
+                        match (source, destination) {
+                            (None, _) => {
+                                for i in 0..MAX_SLOTS {
+                                    let sref = SlotRef::from_index(i).unwrap();
+                                    if !get_slot(self, target_player, sref).energies.is_empty() {
+                                        mask[Action::SelectSlot(i as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                            (Some(src), None) => {
+                                for i in 0..MAX_SLOTS {
+                                    let sref = SlotRef::from_index(i).unwrap();
+                                    if sref != src && !get_slot(self, target_player, sref).is_empty()
+                                    {
+                                        mask[Action::SelectSlot(i as u8).encode()] = true;
+                                        any = true;
+                                    }
+                                }
+                            }
+                            (Some(src), Some(_)) => {
+                                let energies =
+                                    get_slot(self, target_player, src).energies.as_slice();
+                                for i in 0..energies.len().min(MAX_ENERGY_SELECT) {
+                                    mask[Action::SelectActiveEnergy(i as u8).encode()] = true;
+                                    any = true;
                                 }
                             }
                         }
@@ -889,10 +1271,15 @@ impl GameState {
                         mask[Action::EndOrDone.encode()] = true;
                     }
                 }
-                PendingStep::EvolveFromDeckChoose { player, remaining } => {
+                PendingStep::EvolveFromDeckChoose {
+                    player,
+                    remaining,
+                    include_active,
+                } => {
                     mask[Action::EndOrDone.encode()] = true;
                     let deck = &self.players[player as usize].deck;
-                    for i in 1..MAX_SLOTS {
+                    let start = if include_active { 0 } else { 1 };
+                    for i in start..MAX_SLOTS {
                         let sref = SlotRef::from_index(i).unwrap();
                         let Some(top) = get_slot(self, player, sref).top_card() else {
                             continue;
@@ -1359,6 +1746,23 @@ impl GameState {
                 Ok(())
             }
             (
+                PendingStep::DiscardHandForDamage {
+                    player,
+                    base,
+                    per_count,
+                    draw_per,
+                    discarded,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.finish_discard_hand_for_damage(
+                    player, base, per_count, draw_per, discarded,
+                );
+                Ok(())
+            }
+            (
                 PendingStep::ChooseOpponentHandCard {
                     player,
                     remaining,
@@ -1389,6 +1793,20 @@ impl GameState {
                         slot.played_turn = self.turn;
                         let def = self.cards[card as usize].def_id;
                         self.notify_bench_placed(opp, SlotRef::Bench(b as u8), def);
+                    }
+                    OpponentHandDest::BottomDeck => {
+                        self.push_to_deck_bottom(opp, &[card]);
+                    }
+                    OpponentHandDest::UseSupporterEffect => {
+                        let sid = self.cards[card as usize].def_id;
+                        self.players[opp as usize].hand.push(card);
+                        self.pending.pop();
+                        if let Some(hooks) = script_hooks() {
+                            self.step_ctx.reset();
+                            self.step_ctx.source_card = Some(sid);
+                            (hooks.play_trainer)(self, player, sid);
+                        }
+                        return Ok(());
                     }
                 }
                 if remaining <= 1 {
@@ -1474,6 +1892,83 @@ impl GameState {
                             self.push_to_deck_bottom(player, &buf[..n_cards]);
                         }
                     }
+                    OptionPurpose::CrobatEchoingMadness => {
+                        let opp = opponent(player);
+                        let kind = if n == 0 {
+                            ModifierKind::CannotPlayItems
+                        } else {
+                            ModifierKind::CannotPlaySupporters
+                        };
+                        self.players[opp as usize].modifiers.push(TimedModifier {
+                            kind,
+                            expiry: Expiry::EndOfTurn {
+                                player: opp,
+                                turns_remaining: 1,
+                            },
+                            source_card: 0,
+                        });
+                    }
+                    OptionPurpose::AbsolFutureSight => {
+                        let owner = if n == 0 { player } else { opponent(player) };
+                        let count = self.players[owner as usize].deck.len().min(3) as u8;
+                        if count > 0 {
+                            self.pending.push(PendingStep::ReorderTopDeck {
+                                player,
+                                owner,
+                                count,
+                            });
+                        }
+                    }
+                    OptionPurpose::WalkingWakeUndulatingSlice => {
+                        let counters = n.min(9) as u16;
+                        if counters > 0 {
+                            let cur = get_slot(self, player, SlotRef::Active).damage;
+                            get_slot_mut(self, player, SlotRef::Active).damage =
+                                cur.saturating_add(counters * 10);
+                            self.deal_active_damage(player, counters * 20);
+                        }
+                    }
+                    OptionPurpose::Kieran => {
+                        if n == 0 {
+                            let has_bench = (0..MAX_BENCH).any(|b| {
+                                !self.players[player as usize].bench[b].is_empty()
+                            });
+                            if has_bench {
+                                self.pending.push(PendingStep::ChooseOwnSlot {
+                                    player,
+                                    filter: SlotFilter::BenchOnly,
+                                    purpose: SlotPurpose::SwitchSelf,
+                                });
+                            }
+                        } else {
+                            self.players[player as usize].modifiers.push(TimedModifier {
+                                kind: ModifierKind::AttackDamageBonusVsEx(30),
+                                expiry: Expiry::EndOfTurn {
+                                    player,
+                                    turns_remaining: 1,
+                                },
+                                source_card: 0,
+                            });
+                        }
+                    }
+                    OptionPurpose::TymeGuessGroup { hp } => {
+                        self.pending.push(PendingStep::ChooseOption {
+                            player,
+                            purpose: OptionPurpose::TymeGuess {
+                                hp,
+                                base: n as u16 * 100,
+                            },
+                            count: 10,
+                        });
+                    }
+                    OptionPurpose::TymeGuess { hp, base } => {
+                        let guess = base + (n as u16 + 1) * 10;
+                        let drawer = if guess == hp { player } else { opponent(player) };
+                        self.pending.push(PendingStep::DrawCards {
+                            player: drawer,
+                            count: 4,
+                        });
+                    }
                 }
                 Ok(())
             }
@@ -1510,6 +2005,144 @@ impl GameState {
                 Action::EndOrDone,
             ) => {
                 self.finish_hand_to_deck(player, max, remaining);
+                Ok(())
+            }
+            (
+                PendingStep::HandToBottom {
+                    player,
+                    draw_after,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                if draw_after > 0 {
+                    self.pending.push(PendingStep::DrawCards {
+                        player,
+                        count: draw_after,
+                    });
+                }
+                Ok(())
+            }
+            (
+                PendingStep::HandToBottom {
+                    player,
+                    remaining,
+                    draw_after,
+                },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.remove_at(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                self.push_to_deck_bottom(player, &[card]);
+                let left = remaining.saturating_sub(1);
+                let hand_empty = self.players[player as usize].hand.is_empty();
+                if left == 0 || hand_empty {
+                    self.pending.pop();
+                    if draw_after > 0 {
+                        self.pending.push(PendingStep::DrawCards {
+                            player,
+                            count: draw_after,
+                        });
+                    }
+                } else if let Some(PendingStep::HandToBottom { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = left;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleHandToDeck { player, .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.shuffle_player_deck(player);
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleHandToDeck {
+                    player,
+                    remaining,
+                },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.remove_at(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                self.players[player as usize].deck.push(card);
+                let left = remaining.saturating_sub(1);
+                let hand_empty = self.players[player as usize].hand.is_empty();
+                if left == 0 || hand_empty {
+                    self.pending.pop();
+                    self.shuffle_player_deck(player);
+                } else if let Some(PendingStep::ShuffleHandToDeck { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = left;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::RevealHandPokemonForDamage {
+                    player,
+                    seen_types,
+                    per_type_damage,
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                let total = seen_types.count_ones() as u16 * per_type_damage;
+                if total > 0 {
+                    self.deal_active_damage(player, total);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::RevealHandPokemonForDamage { player, .. },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.get(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                let def = card_def(self.cards[card as usize].def_id);
+                if def.kind != CardKind::Pokemon {
+                    return Err("only Pokemon can be revealed");
+                }
+                let bit = 1u16 << (def.energy_type as u8);
+                if let Some(PendingStep::RevealHandPokemonForDamage { seen_types, .. }) =
+                    self.pending.top_mut()
+                {
+                    *seen_types |= bit;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::TymeChoosePokemon { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::TymeChoosePokemon { player },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.get(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                let def = card_def(self.cards[card as usize].def_id);
+                if def.kind != CardKind::Pokemon {
+                    return Err("only Pokemon can be chosen");
+                }
+                let hp = def.hp;
+                self.pending.pop();
+                self.pending.push(PendingStep::ChooseOption {
+                    player: opponent(player),
+                    purpose: OptionPurpose::TymeGuessGroup { hp },
+                    count: 5,
+                });
                 Ok(())
             }
             (
@@ -1786,6 +2419,7 @@ impl GameState {
                 PendingStep::MoveEnergyAny {
                     player,
                     source: Some(src),
+                    fixed_source,
                 },
                 Action::SelectSlot(d_idx),
             ) => {
@@ -1793,7 +2427,13 @@ impl GameState {
                 if let Some(energy) = get_slot_mut(self, player, src).energies.pop() {
                     get_slot_mut(self, player, dst).energies.push(energy);
                 }
-                if let Some(PendingStep::MoveEnergyAny { source, .. }) = self.pending.top_mut() {
+                if fixed_source.is_some() {
+                    if get_slot(self, player, src).energies.is_empty() {
+                        self.pending.pop();
+                    }
+                } else if let Some(PendingStep::MoveEnergyAny { source, .. }) =
+                    self.pending.top_mut()
+                {
                     *source = None;
                 }
                 Ok(())
@@ -1884,13 +2524,80 @@ impl GameState {
                 }
                 Ok(())
             }
+            (PendingStep::MoveOpponentEnergyChoice { .. }, Action::EndOrDone) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::MoveOpponentEnergyChoice {
+                    source: None, ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if let Some(PendingStep::MoveOpponentEnergyChoice { source, .. }) =
+                    self.pending.top_mut()
+                {
+                    *source = Some(sref);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::MoveOpponentEnergyChoice {
+                    source: Some(_),
+                    destination: None,
+                    ..
+                },
+                Action::SelectSlot(d_idx),
+            ) => {
+                let dest = SlotRef::from_index(d_idx as usize).ok_or("bad slot")?;
+                if let Some(PendingStep::MoveOpponentEnergyChoice { destination, .. }) =
+                    self.pending.top_mut()
+                {
+                    *destination = Some(dest);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::MoveOpponentEnergyChoice {
+                    target_player,
+                    source: Some(src),
+                    destination: Some(dst),
+                    remaining,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot(self, target_player, src)
+                    .energies
+                    .get(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                let card = get_slot_mut(self, target_player, src)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                get_slot_mut(self, target_player, dst).energies.push(card);
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && !get_slot(self, target_player, src).energies.is_empty();
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::MoveOpponentEnergyChoice { remaining, .. }) =
+                    self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                }
+                Ok(())
+            }
             (PendingStep::EvolveFromDeckChoose { .. }, Action::EndOrDone) => {
                 self.pending.pop();
                 Ok(())
             }
             (
                 PendingStep::EvolveFromDeckChoose {
-                    player, remaining, ..
+                    player,
+                    remaining,
+                    include_active,
                 },
                 Action::SelectSlot(s_idx),
             ) => {
@@ -1904,6 +2611,7 @@ impl GameState {
                     self.pending.push(PendingStep::EvolveFromDeckChoose {
                         player,
                         remaining: remaining - 1,
+                        include_active,
                     });
                 }
                 self.pending.push(PendingStep::SearchDeck {
@@ -1945,14 +2653,31 @@ impl GameState {
                 self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
-            (PendingStep::MoveCountersToActive { player }, Action::SelectSlot(s_idx)) => {
+            (
+                PendingStep::MoveCountersToActive {
+                    player,
+                    source_owner,
+                    move_all,
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
                 let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
                 let opp = opponent(player);
-                let src = get_slot_mut(self, opp, sref);
-                if src.damage >= 10 {
-                    src.damage -= 10;
+                let mut moved = 0u16;
+                {
+                    let src = get_slot_mut(self, source_owner, sref);
+                    if src.damage >= 10 {
+                        moved = if move_all { src.damage } else { 10 };
+                        src.damage -= moved;
+                    }
+                }
+                if moved > 0 {
                     let dst = get_slot_mut(self, opp, SlotRef::Active);
-                    dst.damage = dst.damage.saturating_add(10);
+                    dst.damage = dst.damage.saturating_add(moved);
+                    if move_all {
+                        self.pending.pop();
+                        self.pending.push(PendingStep::RunCheckState);
+                    }
                 }
                 Ok(())
             }
@@ -2017,6 +2742,257 @@ impl GameState {
                     self.pending.top_mut()
                 {
                     *r -= 1;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::DiscardHandForDamage {
+                    player,
+                    filter,
+                    remaining,
+                    base,
+                    per_count,
+                    draw_per,
+                    discarded,
+                    ..
+                },
+                Action::SelectHand(h),
+            ) => {
+                let hand = self.players[player as usize].hand.as_slice();
+                let card = *hand.get(h as usize).ok_or("bad hand idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match discard filter");
+                }
+                let card = self.players[player as usize]
+                    .hand
+                    .remove_at(h as usize)
+                    .ok_or("bad hand idx")?;
+                self.players[player as usize].discard.push(card);
+                let discarded = discarded.saturating_add(1);
+                let still_matching = self.players[player as usize]
+                    .hand
+                    .as_slice()
+                    .iter()
+                    .any(|&c| matches_card_filter(self.cards[c as usize].def_id, filter));
+                if remaining <= 1 || !still_matching {
+                    self.pending.pop();
+                    self.finish_discard_hand_for_damage(
+                        player, base, per_count, draw_per, discarded,
+                    );
+                } else if let Some(PendingStep::DiscardHandForDamage {
+                    remaining: r,
+                    discarded: d,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *r -= 1;
+                    *d = discarded;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::AttachHandEnergy {
+                    player, ..
+                },
+                Action::EndOrDone,
+            ) => {
+                if let Some(card) = self.step_ctx.in_flight.take() {
+                    let pl = &mut self.players[player as usize];
+                    if !pl.hand.push(card) {
+                        pl.discard.push(card);
+                    }
+                }
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::AttachHandEnergy {
+                    player,
+                    filter,
+                    ..
+                },
+                Action::SelectHand(h),
+            ) => {
+                if self.step_ctx.in_flight.is_some() {
+                    return Err("cannot choose another hand card before attaching");
+                }
+                let hand = self.players[player as usize].hand.as_slice();
+                let card = *hand.get(h as usize).ok_or("bad hand idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match attach filter");
+                }
+                let card = self.players[player as usize]
+                    .hand
+                    .remove_at(h as usize)
+                    .ok_or("bad hand idx")?;
+                self.step_ctx.in_flight = Some(card);
+                Ok(())
+            }
+            (
+                PendingStep::AttachHandEnergy {
+                    player,
+                    filter,
+                    remaining,
+                    slot_filter,
+                    count_into_last_count,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if get_slot(self, player, sref).is_empty()
+                    || !matches_slot_filter(self, player, sref, slot_filter)
+                {
+                    return Err("slot does not match attach filter");
+                }
+                let card = self
+                    .step_ctx
+                    .in_flight
+                    .take()
+                    .ok_or("missing in-flight energy")?;
+                get_slot_mut(self, player, sref).energies.push(card);
+                if count_into_last_count {
+                    self.step_ctx.last_count = self.step_ctx.last_count.saturating_add(1);
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && self.players[player as usize]
+                        .hand
+                        .as_slice()
+                        .iter()
+                        .any(|&c| matches_card_filter(self.cards[c as usize].def_id, filter));
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::AttachHandEnergy {
+                    remaining,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    base,
+                    per_count,
+                    discarded,
+                    then_paralyze_at,
+                    then_snipe_damage,
+                    ..
+                },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.finish_discard_energy_for_damage(
+                    player,
+                    base,
+                    per_count,
+                    discarded,
+                    then_paralyze_at,
+                    then_snipe_damage,
+                );
+                Ok(())
+            }
+            (
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    filter,
+                    source: None,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let has = get_slot(self, player, sref)
+                    .energies
+                    .as_slice()
+                    .iter()
+                    .any(|&e| matches_card_filter(self.cards[e as usize].def_id, filter));
+                if !has {
+                    return Err("no matching energy on slot");
+                }
+                if let Some(PendingStep::DiscardEnergyForDamage { source, .. }) =
+                    self.pending.top_mut()
+                {
+                    *source = Some(sref);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::DiscardEnergyForDamage {
+                    player,
+                    filter,
+                    fixed_source,
+                    source: Some(src),
+                    remaining,
+                    base,
+                    per_count,
+                    discarded,
+                    then_paralyze_at,
+                    then_snipe_damage,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot(self, player, src)
+                    .energies
+                    .get(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("energy does not match discard filter");
+                }
+                let card = get_slot_mut(self, player, src)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                self.players[player as usize].discard.push(card);
+                let discarded = discarded.saturating_add(1);
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && if fixed_source.is_some() {
+                        get_slot(self, player, src)
+                            .energies
+                            .as_slice()
+                            .iter()
+                            .any(|&e| {
+                                matches_card_filter(self.cards[e as usize].def_id, filter)
+                            })
+                    } else {
+                        (0..MAX_SLOTS).any(|i| {
+                            let sref = SlotRef::from_index(i).unwrap();
+                            get_slot(self, player, sref)
+                                .energies
+                                .as_slice()
+                                .iter()
+                                .any(|&e| {
+                                    matches_card_filter(self.cards[e as usize].def_id, filter)
+                                })
+                        })
+                    };
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                    self.finish_discard_energy_for_damage(
+                        player,
+                        base,
+                        per_count,
+                        discarded,
+                        then_paralyze_at,
+                        then_snipe_damage,
+                    );
+                } else if let Some(PendingStep::DiscardEnergyForDamage {
+                    remaining,
+                    source,
+                    discarded: d,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                    *d = discarded;
+                    if fixed_source.is_none() {
+                        *source = None;
+                    }
                 }
                 Ok(())
             }
@@ -2158,6 +3134,13 @@ impl GameState {
                     SearchDest::AttachToSlot { slot } => {
                         get_slot_mut(self, player, slot).energies.push(card);
                     }
+                    SearchDest::AttachToSlotPoisonSelf { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
+                        let active = &mut self.players[player as usize].active;
+                        if !active.is_empty() {
+                            active.conditions.apply(SC::POISONED);
+                        }
+                    }
                 }
                 if done {
                     self.pending.pop();
@@ -2241,6 +3224,9 @@ impl GameState {
                             },
                         });
                         return Ok(());
+                    }
+                    DiscardDest::AttachToFixedSlot { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
                     }
                 }
                 if done {
@@ -2404,6 +3390,13 @@ impl GameState {
                     SearchDest::AttachToSlot { slot } => {
                         get_slot_mut(self, player, slot).energies.push(card);
                     }
+                    SearchDest::AttachToSlotPoisonSelf { slot } => {
+                        get_slot_mut(self, player, slot).energies.push(card);
+                        let active = &mut self.players[player as usize].active;
+                        if !active.is_empty() {
+                            active.conditions.apply(SC::POISONED);
+                        }
+                    }
                     SearchDest::Discard => {
                         self.players[player as usize].discard.push(card);
                     }
@@ -2486,8 +3479,170 @@ impl GameState {
                 }
                 Ok(())
             }
+            (
+                PendingStep::OpponentTopToBench { owner, .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.shuffle_player_deck(owner);
+                Ok(())
+            }
+            (
+                PendingStep::OpponentTopToBench {
+                    owner,
+                    look_count,
+                    remaining,
+                    filter,
+                    ..
+                },
+                Action::SelectDeck(d_idx),
+            ) => {
+                let len = self.players[owner as usize].deck.len();
+                let start = len.saturating_sub(look_count as usize);
+                if (d_idx as usize) < start || (d_idx as usize) >= len {
+                    return Err("bad deck idx");
+                }
+                let card = self.players[owner as usize]
+                    .deck
+                    .get(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                if !matches_card_filter(self.cards[card as usize].def_id, filter) {
+                    return Err("card does not match filter");
+                }
+                let Some(b_idx) = self.players[owner as usize].first_empty_bench() else {
+                    return Err("bench full");
+                };
+                let card = self.players[owner as usize]
+                    .deck
+                    .remove_at(d_idx as usize)
+                    .ok_or("bad deck idx")?;
+                {
+                    let slot = &mut self.players[owner as usize].bench[b_idx];
+                    slot.pokemon_stack.push(card);
+                    slot.played_turn = self.turn;
+                }
+                self.notify_bench_placed(
+                    owner,
+                    SlotRef::Bench(b_idx as u8),
+                    self.cards[card as usize].def_id,
+                );
+                let next_look = look_count.saturating_sub(1);
+                let next_remaining = remaining.saturating_sub(1);
+                let done = next_remaining == 0
+                    || next_look == 0
+                    || self.players[owner as usize].first_empty_bench().is_none();
+                if done {
+                    self.pending.pop();
+                    self.shuffle_player_deck(owner);
+                } else if let Some(PendingStep::OpponentTopToBench {
+                    look_count,
+                    remaining,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *look_count = next_look;
+                    *remaining = next_remaining;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleBenchToDeck { target_player, .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                self.shuffle_player_deck(target_player);
+                Ok(())
+            }
+            (
+                PendingStep::ShuffleBenchToDeck {
+                    target_player,
+                    remaining,
+                    chosen,
+                    ..
+                },
+                Action::SelectBench(b_idx),
+            ) => {
+                let sref = SlotRef::Bench(b_idx);
+                if get_slot(self, target_player, sref).is_empty() {
+                    return Err("empty bench slot");
+                }
+                let mut taken = *get_slot(self, target_player, sref);
+                get_slot_mut(self, target_player, sref).reset_empty();
+                {
+                    let pl = &mut self.players[target_player as usize];
+                    while let Some(c) = taken.tools.pop() {
+                        pl.deck.push(c);
+                    }
+                    while let Some(c) = taken.energies.pop() {
+                        pl.deck.push(c);
+                    }
+                    while let Some(c) = taken.pokemon_stack.pop() {
+                        pl.deck.push(c);
+                    }
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let next_chosen = chosen.saturating_add(1);
+                let any_bench = (0..MAX_BENCH)
+                    .any(|i| !self.players[target_player as usize].bench[i].is_empty());
+                if next_remaining == 0 || !any_bench {
+                    self.pending.pop();
+                    self.shuffle_player_deck(target_player);
+                } else if let Some(PendingStep::ShuffleBenchToDeck {
+                    remaining,
+                    chosen,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                    *chosen = next_chosen;
+                }
+                Ok(())
+            }
             (PendingStep::GustSwitch { .. }, Action::EndOrDone) => {
                 self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::GustSwitchFiltered { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::GustSwitchFiltered {
+                    target_player,
+                    slot_filter,
+                    confuse,
+                    ..
+                },
+                Action::SelectBench(b_idx),
+            ) => {
+                let sref = SlotRef::Bench(b_idx);
+                if !matches_slot_filter(self, target_player, sref, slot_filter) {
+                    return Err("bench slot does not match filter");
+                }
+                self.pending.pop();
+                {
+                    let pl = &mut self.players[target_player as usize];
+                    let mut old_active = pl.active;
+                    old_active.clear_on_leave_active_or_evolve();
+                    let new_active = pl.bench[b_idx as usize];
+                    pl.active = new_active;
+                    pl.bench[b_idx as usize] = old_active;
+                    if confuse && !pl.active.is_empty() {
+                        pl.active.conditions.apply(SC::CONFUSED);
+                    }
+                }
+                if let Some(hooks) = script_hooks() {
+                    (hooks.on_switch)(
+                        self,
+                        target_player,
+                        sref,
+                        SlotRef::Active,
+                    );
+                }
+                self.pending.push(PendingStep::RunCheckState);
                 Ok(())
             }
             (PendingStep::GustSwitch { target_player, .. }, Action::SelectBench(b_idx)) => {
@@ -2643,6 +3798,91 @@ impl GameState {
                             }
                         }
                     }
+                    SlotPurpose::SwitchSelfThenEvolve => {
+                        if let SlotRef::Bench(b) = sref {
+                            {
+                                let pl = &mut self.players[player as usize];
+                                let mut old = pl.active;
+                                old.clear_on_leave_active_or_evolve();
+                                let new_active = pl.bench[b as usize];
+                                pl.active = new_active;
+                                pl.bench[b as usize] = old;
+                            }
+                            if let Some(hooks) = script_hooks() {
+                                (hooks.on_switch)(
+                                    self,
+                                    player,
+                                    SlotRef::Bench(b),
+                                    SlotRef::Active,
+                                );
+                            }
+                            self.pending.push(PendingStep::RunCheckState);
+                            if let Some(top) =
+                                get_slot(self, player, SlotRef::Bench(b)).top_card()
+                            {
+                                let name_id = card_def(self.cards[top as usize].def_id).name_id;
+                                self.pending.push(PendingStep::SearchDeck {
+                                    player,
+                                    filter: CardFilter::EvolvesFrom(name_id),
+                                    remaining: 1,
+                                    dest: SearchDest::EvolveOnto {
+                                        slot: SlotRef::Bench(b),
+                                    },
+                                    allow_fail_to_find: true,
+                                    shuffle_after: true,
+                                });
+                            }
+                        }
+                    }
+                    SlotPurpose::SwitchSelf => {
+                        if let SlotRef::Bench(b) = sref {
+                            {
+                                let pl = &mut self.players[player as usize];
+                                let mut old = pl.active;
+                                old.clear_on_leave_active_or_evolve();
+                                let new_active = pl.bench[b as usize];
+                                pl.active = new_active;
+                                pl.bench[b as usize] = old;
+                            }
+                            if let Some(hooks) = script_hooks() {
+                                (hooks.on_switch)(
+                                    self,
+                                    player,
+                                    SlotRef::Bench(b),
+                                    SlotRef::Active,
+                                );
+                            }
+                            self.pending.push(PendingStep::RunCheckState);
+                        }
+                    }
+                    SlotPurpose::DamageOwnBench { amount } => {
+                        let slot = get_slot_mut(self, player, sref);
+                        if !slot.is_empty() {
+                            slot.damage = slot.damage.saturating_add(amount);
+                        }
+                    }
+                    SlotPurpose::AttachDiscardEnergyToSlot {
+                        filter,
+                        remaining,
+                    } => {
+                        let has = self.players[player as usize]
+                            .discard
+                            .as_slice()
+                            .iter()
+                            .any(|&c| {
+                                matches_card_filter(self.cards[c as usize].def_id, filter)
+                            });
+                        if has {
+                            self.pending.push(PendingStep::SearchDiscard {
+                                player,
+                                filter,
+                                remaining,
+                                dest: DiscardDest::AttachToFixedSlot { slot: sref },
+                                allow_done: true,
+                                shuffle_after: false,
+                            });
+                        }
+                    }
                 }
                 Ok(())
             }
@@ -2785,6 +4025,8 @@ impl GameState {
                     target_player,
                     damage,
                     bench_only,
+                    per_damage_counter,
+                    target_filter,
                 },
                 Action::SelectSlot(s_idx),
             ) => {
@@ -2793,11 +4035,217 @@ impl GameState {
                 if bench_only && sref == SlotRef::Active {
                     return Err("snipe target must be on the Bench");
                 }
+                if let Some(f) = target_filter {
+                    let ok = get_slot(self, target_player, sref)
+                        .top_card()
+                        .map_or(false, |c| {
+                            matches_card_filter(self.cards[c as usize].def_id, f)
+                        });
+                    if !ok {
+                        return Err("snipe target does not match filter");
+                    }
+                }
+                let damage = damage.saturating_add(
+                    (get_slot(self, target_player, sref).damage / 10)
+                        .saturating_mul(per_damage_counter),
+                );
                 if let Some(final_dmg) =
                     resolve_put_damage_hooks(self, attacker, target_player, sref, damage, true)
                 {
                     let slot = get_slot_mut(self, target_player, sref);
                     slot.damage = slot.damage.saturating_add(final_dmg);
+                }
+                Ok(())
+            }
+            (
+                PendingStep::PutCountersUntilRemainingHp { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::PutCountersUntilRemainingHp {
+                    target_player,
+                    remaining_hp,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                if get_slot(self, target_player, sref).is_empty() {
+                    return Err("empty target slot");
+                }
+                let hp = query_max_hp(self, target_player, sref);
+                let want = hp.saturating_sub(remaining_hp);
+                let cur = get_slot(self, target_player, sref).damage;
+                if want > cur {
+                    get_slot_mut(self, target_player, sref).damage = want;
+                }
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::KnockOutExactCounters { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::KnockOutExactCounters {
+                    target_player,
+                    required_damage,
+                    ..
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let sref = SlotRef::from_index(s_idx as usize).ok_or("bad slot")?;
+                let slot = get_slot(self, target_player, sref);
+                if slot.is_empty() || slot.damage != required_damage {
+                    return Err("target does not have the required damage counters");
+                }
+                let new_damage = slot.damage.saturating_add(999);
+                get_slot_mut(self, target_player, sref).damage = new_damage;
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::MultiTargetDamage { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::MultiTargetDamage {
+                    attacker,
+                    target_player,
+                    remaining,
+                    damage,
+                    bench_only,
+                    target_filter,
+                    require_damage,
+                    ignore_effects,
+                    chosen_mask,
+                },
+                Action::SelectSlot(s_idx),
+            ) => {
+                let s = s_idx as usize;
+                let sref = SlotRef::from_index(s).ok_or("bad slot")?;
+                if bench_only && sref == SlotRef::Active {
+                    return Err("target must be on the Bench");
+                }
+                if chosen_mask & (1u16 << s) != 0 {
+                    return Err("target already chosen");
+                }
+                let slot = get_slot(self, target_player, sref);
+                if slot.is_empty() {
+                    return Err("empty target slot");
+                }
+                if require_damage && slot.damage == 0 {
+                    return Err("target has no damage counters");
+                }
+                if let Some(f) = target_filter {
+                    let ok = slot.top_card().map_or(false, |c| {
+                        matches_card_filter(self.cards[c as usize].def_id, f)
+                    });
+                    if !ok {
+                        return Err("target does not match filter");
+                    }
+                }
+                if ignore_effects {
+                    let cur = get_slot(self, target_player, sref).damage;
+                    get_slot_mut(self, target_player, sref).damage =
+                        cur.saturating_add(damage);
+                } else if let Some(final_dmg) =
+                    resolve_put_damage_hooks(self, attacker, target_player, sref, damage, true)
+                {
+                    let cur = get_slot(self, target_player, sref).damage;
+                    get_slot_mut(self, target_player, sref).damage =
+                        cur.saturating_add(final_dmg);
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let next_mask = chosen_mask | (1u16 << s);
+                let mut any_more = false;
+                if next_remaining > 0 {
+                    let start = if bench_only { 1 } else { 0 };
+                    for i in start..MAX_SLOTS {
+                        if next_mask & (1u16 << i) != 0 {
+                            continue;
+                        }
+                        let sl = get_slot(
+                            self,
+                            target_player,
+                            SlotRef::from_index(i).unwrap(),
+                        );
+                        if sl.is_empty() {
+                            continue;
+                        }
+                        if require_damage && sl.damage == 0 {
+                            continue;
+                        }
+                        let matches = target_filter.map_or(true, |f| {
+                            sl.top_card().map_or(false, |c| {
+                                matches_card_filter(self.cards[c as usize].def_id, f)
+                            })
+                        });
+                        if matches {
+                            any_more = true;
+                            break;
+                        }
+                    }
+                }
+                if next_remaining == 0 || !any_more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::MultiTargetDamage {
+                    remaining,
+                    chosen_mask,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
+                    *chosen_mask = next_mask;
+                }
+                Ok(())
+            }
+            (
+                PendingStep::ChooseAttachedEnergyToHand { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::ChooseAttachedEnergyToHand {
+                    target_player,
+                    slot,
+                    remaining,
+                    ..
+                },
+                Action::SelectActiveEnergy(e_idx),
+            ) => {
+                let card = get_slot_mut(self, target_player, slot)
+                    .energies
+                    .remove_at(e_idx as usize)
+                    .ok_or("bad energy idx")?;
+                {
+                    let pl = &mut self.players[target_player as usize];
+                    if !pl.hand.push(card) {
+                        pl.discard.push(card);
+                    }
+                }
+                let next_remaining = remaining.saturating_sub(1);
+                let more = next_remaining > 0
+                    && !get_slot(self, target_player, slot).energies.is_empty();
+                if next_remaining == 0 || !more {
+                    self.pending.pop();
+                } else if let Some(PendingStep::ChooseAttachedEnergyToHand {
+                    remaining,
+                    ..
+                }) = self.pending.top_mut()
+                {
+                    *remaining = next_remaining;
                 }
                 Ok(())
             }
@@ -2879,6 +4327,7 @@ impl GameState {
                 let promoted = self.players[player as usize].bench[b_idx as usize];
                 self.players[player as usize].bench[b_idx as usize].reset_empty();
                 self.players[player as usize].active = promoted;
+                self.players[player as usize].active.moved_to_active_turn = self.turn;
                 Ok(())
             }
             _ => Err("action does not match pending step"),
@@ -3141,12 +4590,15 @@ impl GameState {
     }
 
     fn complete_retreat_swap(&mut self, player: PlayerId, bench_idx: u8) {
-        let pl = &mut self.players[player as usize];
-        let mut old_active = pl.active;
-        old_active.clear_on_leave_active_or_evolve();
-        let new_active = pl.bench[bench_idx as usize];
-        pl.active = new_active;
-        pl.bench[bench_idx as usize] = old_active;
+        {
+            let pl = &mut self.players[player as usize];
+            let mut old_active = pl.active;
+            old_active.clear_on_leave_active_or_evolve();
+            let new_active = pl.bench[bench_idx as usize];
+            pl.active = new_active;
+            pl.bench[bench_idx as usize] = old_active;
+        }
+        self.players[player as usize].active.moved_to_active_turn = self.turn;
         if let Some(hooks) = script_hooks() {
             (hooks.on_switch)(
                 self,
@@ -3500,27 +4952,35 @@ impl GameState {
                 });
             }
             AttackExtra::DiscardSelfEnergy(cnt) => {
-                for _ in 0..cnt {
-                    if let Some(e) = self.players[attacker as usize].active.energies.pop() {
-                        self.players[attacker as usize].discard.push(e);
-                    }
+                let available = self.players[attacker as usize]
+                    .active
+                    .energies
+                    .len()
+                    .min(cnt as usize);
+                for _ in 0..available {
+                    self.pending.push(PendingStep::ChooseAttachedCard {
+                        chooser: attacker,
+                        target_player: attacker,
+                        slot: SlotRef::Active,
+                        include_tools: false,
+                        include_basic_energy: true,
+                        include_special_energy: true,
+                        energy_type: None,
+                        allow_done: false,
+                        dest: AttachedCardDest::Discard,
+                    });
                 }
             }
             AttackExtra::SnipeBenchDamage(dmg) => {
-                if let Some(b_idx) = first_occupied_bench(self, defender) {
-                    if let Some(final_dmg) = resolve_put_damage_hooks(
-                        self,
+                if first_occupied_bench(self, defender).is_some() {
+                    self.pending.push(PendingStep::SnipeChooseTarget {
                         attacker,
-                        defender,
-                        SlotRef::Bench(b_idx),
-                        dmg,
-                        true,
-                    ) {
-                        self.players[defender as usize].bench[b_idx as usize].damage =
-                            self.players[defender as usize].bench[b_idx as usize]
-                                .damage
-                                .saturating_add(final_dmg);
-                    }
+                        target_player: defender,
+                        damage: dmg,
+                        bench_only: true,
+                        per_damage_counter: 0,
+                        target_filter: None,
+                    });
                 }
             }
             AttackExtra::SnipeBenchCounters(counters) => {
@@ -3618,6 +5078,63 @@ impl GameState {
             }
             AttachedCardDest::TopDeck => {
                 self.players[owner as usize].deck.push(card);
+            }
+        }
+    }
+
+    fn finish_discard_hand_for_damage(
+        &mut self,
+        player: PlayerId,
+        base: u16,
+        per_count: u16,
+        draw_per: u8,
+        discarded: u8,
+    ) {
+        let total = base.saturating_add(per_count.saturating_mul(discarded as u16));
+        if total > 0 {
+            self.deal_active_damage(player, total);
+        }
+        if draw_per > 0 && discarded > 0 {
+            self.pending.push(PendingStep::DrawCards {
+                player,
+                count: draw_per.saturating_mul(discarded),
+            });
+        }
+    }
+
+    fn finish_discard_energy_for_damage(
+        &mut self,
+        player: PlayerId,
+        base: u16,
+        per_count: u16,
+        discarded: u8,
+        then_paralyze_at: u8,
+        then_snipe_damage: u16,
+    ) {
+        let total = base.saturating_add(per_count.saturating_mul(discarded as u16));
+        if total > 0 {
+            self.deal_active_damage(player, total);
+        }
+        if then_paralyze_at > 0 && discarded >= then_paralyze_at {
+            let active = &mut self.players[opponent(player) as usize].active;
+            if !active.is_empty() {
+                active.conditions.apply(SC::PARALYZED);
+            }
+        }
+        if then_snipe_damage > 0 {
+            let target_player = opponent(player);
+            let has_bench = (1..MAX_SLOTS).any(|s| {
+                !get_slot(self, target_player, SlotRef::from_index(s).unwrap()).is_empty()
+            });
+            if has_bench {
+                self.pending.push(PendingStep::SnipeChooseTarget {
+                    attacker: player,
+                    target_player,
+                    damage: then_snipe_damage,
+                    bench_only: true,
+                    per_damage_counter: 0,
+                    target_filter: None,
+                });
             }
         }
     }

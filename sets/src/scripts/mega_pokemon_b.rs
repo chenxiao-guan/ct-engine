@@ -18,7 +18,9 @@ use ct_core::effect::{
     get_slot, get_slot_mut, has_outgoing_attack_bonus, matches_card_filter,
     query_max_hp as core_max_hp, resolve_put_damage_hooks,
 };
-use ct_core::pending::{AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter};
+use ct_core::pending::{
+    AttachedCardDest, CardFilter, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+};
 use ct_core::state::{Expiry, GameState, ModifierKind, TimedModifier};
 use ct_core::types::{
     CardDefId, CardFlags, CardKind, EnergyType, MAX_BENCH, MAX_SLOTS, PRIZE_COUNT,
@@ -1059,20 +1061,6 @@ fn distinct_basic_energy_types(state: &GameState, p: PlayerId) -> u16 {
     mask.count_ones() as u16
 }
 
-fn distinct_pokemon_types_in_hand(state: &GameState, p: PlayerId) -> u16 {
-    let hand = state.players[p as usize].hand.as_slice();
-    let mut mask = 0u16;
-    let mut i = 0usize;
-    while i < hand.len() {
-        let d = card_def(state.cards[hand[i] as usize].def_id);
-        if d.kind == CardKind::Pokemon {
-            mask |= 1u16 << (d.energy_type as u8);
-        }
-        i += 1;
-    }
-    mask.count_ones() as u16
-}
-
 fn energy_in_discard(state: &GameState, p: PlayerId) -> u16 {
     let discard = state.players[p as usize].discard.as_slice();
     let mut i = 0usize;
@@ -1360,18 +1348,6 @@ fn counters_active_to_remaining(state: &mut GameState, attacker: PlayerId, leave
         if get_slot(state, opp, SlotRef::Active).damage < want {
             add_damage(state, opp, SlotRef::Active, want - get_slot(state, opp, SlotRef::Active).damage);
         }
-    }
-}
-
-fn damage_own_bench_first(state: &mut GameState, p: PlayerId, dmg: u16) {
-    let mut b = 0u8;
-    while b < MAX_BENCH as u8 {
-        let s = get_slot_mut(state, p, SlotRef::Bench(b));
-        if !s.is_empty() {
-            s.damage = s.damage.saturating_add(dmg);
-            return;
-        }
-        b += 1;
     }
 }
 
@@ -1779,35 +1755,6 @@ fn attach_basic_from_hand(
     k
 }
 
-fn attach_all_basic_from_hand(state: &mut GameState, p: PlayerId, slot: SlotRef) -> u8 {
-    let mut k = 0u8;
-    loop {
-        let mut idx = None;
-        {
-            let hand = state.players[p as usize].hand.as_slice();
-            let mut i = 0usize;
-            while i < hand.len() {
-                if card_def(state.cards[hand[i] as usize].def_id)
-                    .flags
-                    .contains(CardFlags::IS_BASIC_ENERGY)
-                {
-                    idx = Some(i);
-                    break;
-                }
-                i += 1;
-            }
-        }
-        let Some(i) = idx else { break };
-        let card = state.players[p as usize].hand.remove_at(i).unwrap();
-        get_slot_mut(state, p, slot).energies.push(card);
-        if k == 200 {
-            break;
-        }
-        k += 1;
-    }
-    k
-}
-
 fn attach_basic_from_deck(
     state: &mut GameState,
     p: PlayerId,
@@ -1841,37 +1788,6 @@ fn attach_basic_from_deck(
         state
             .rng
             .shuffle(state.players[p as usize].deck.as_mut_slice());
-    }
-    k
-}
-
-fn discard_hand_basic_energy(
-    state: &mut GameState,
-    p: PlayerId,
-    et: Option<EnergyType>,
-    n: u8,
-) -> u8 {
-    let mut k = 0u8;
-    while k < n {
-        let mut idx = None;
-        {
-            let hand = state.players[p as usize].hand.as_slice();
-            let mut i = 0usize;
-            while i < hand.len() {
-                let d = card_def(state.cards[hand[i] as usize].def_id);
-                if d.flags.contains(CardFlags::IS_BASIC_ENERGY)
-                    && (et.is_none() || Some(d.energy_type) == et)
-                {
-                    idx = Some(i);
-                    break;
-                }
-                i += 1;
-            }
-        }
-        let Some(i) = idx else { break };
-        let card = state.players[p as usize].hand.remove_at(i).unwrap();
-        state.players[p as usize].discard.push(card);
-        k += 1;
     }
     k
 }
@@ -2106,6 +2022,7 @@ fn swap_with_active(state: &mut GameState, p: PlayerId, slot: SlotRef) {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
+    state.players[p as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
 }
 
@@ -2128,6 +2045,7 @@ fn switch_opp_active_direct(state: &mut GameState, attacker: PlayerId) -> bool {
     let new = pl.bench[b as usize];
     pl.active = new;
     pl.bench[b as usize] = old;
+    state.players[opp as usize].active.moved_to_active_turn = state.turn;
     state.pending.push(PendingStep::RunCheckState);
     true
 }
@@ -2382,46 +2300,6 @@ fn evolve_active_from_deck(state: &mut GameState, p: PlayerId) -> bool {
     s.clear_on_leave_active_or_evolve();
     state.pending.push(PendingStep::RunCheckState);
     true
-}
-
-/// Reveal the top `look` cards of the opponent's deck and Bench any Basic Pokémon
-/// found there; the rest are shuffled back in.
-fn opp_top_to_bench(state: &mut GameState, attacker: PlayerId, look: u8) {
-    let opp = opponent(attacker);
-    let take = state.players[opp as usize].deck.len().min(look as usize);
-    let mut buf = [0u8; 8];
-    let mut k = 0usize;
-    let mut i = 0usize;
-    while i < take {
-        let Some(c) = state.players[opp as usize].deck.pop() else {
-            break;
-        };
-        let is_basic = matches_card_filter(state.cards[c as usize].def_id, CardFilter::BasicPokemon);
-        let Some(b) = state.players[opp as usize].first_empty_bench() else {
-            buf[k] = c;
-            k += 1;
-            i += 1;
-            continue;
-        };
-        if is_basic {
-            let slot = &mut state.players[opp as usize].bench[b];
-            slot.pokemon_stack.push(c);
-            slot.played_turn = state.turn;
-        } else {
-            buf[k] = c;
-            k += 1;
-        }
-        i += 1;
-    }
-    // Non-benched revealed cards go back into the deck, then shuffle.
-    let mut j = 0usize;
-    while j < k {
-        state.players[opp as usize].deck.push(buf[j]);
-        j += 1;
-    }
-    state
-        .rng
-        .shuffle(state.players[opp as usize].deck.as_mut_slice());
 }
 
 // ---------------------------------------------------------------------------
@@ -3420,6 +3298,16 @@ pub fn execute_attack(
         }
         (SLOWPOKE_PBL_29, 0) => {
             // "Discard any number" — choosing zero is always legal.
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::Any,
+                remaining: 60,
+                allow_done: true,
+                base: 0,
+                per_count: 0,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (SLOWBRO_PBL_30, 0) => {
@@ -3482,7 +3370,12 @@ pub fn execute_attack(
         }
         (CRANIDOS_PBL_44, 0) => {
             hit(state, attacker, 70);
-            switch_opp_active_direct(state, attacker);
+            if first_bench_idx(state, defender).is_some() {
+                state.pending.push(PendingStep::GustSwitch {
+                    chooser: defender,
+                    target_player: defender,
+                });
+            }
             true
         }
         (RAMPARDOS_EX_PBL_45, 0) => {
@@ -3544,7 +3437,13 @@ pub fn execute_attack(
         }
         (ZARUDE_PBL_56, 0) => {
             hit(state, attacker, 30);
-            damage_own_bench_first(state, attacker, 30);
+            if bench_n(state, attacker) > 0 {
+                state.pending.push(PendingStep::ChooseOwnSlot {
+                    player: attacker,
+                    filter: SlotFilter::BenchOnly,
+                    purpose: SlotPurpose::DamageOwnBench { amount: 30 },
+                });
+            }
             true
         }
         (ZARUDE_PBL_56, 1) => {
@@ -3565,8 +3464,16 @@ pub fn execute_attack(
             true
         }
         (SKARMORY_PBL_60, 0) => {
-            let k = discard_hand_basic_energy(state, attacker, Some(EnergyType::Metal), 2);
-            hit(state, attacker, 40 * k as u16);
+            state.pending.push(PendingStep::DiscardHandForDamage {
+                player: attacker,
+                filter: CardFilter::BasicEnergyOfType(EnergyType::Metal),
+                remaining: 2,
+                allow_done: true,
+                base: 0,
+                per_count: 40,
+                draw_per: 0,
+                discarded: 0,
+            });
             true
         }
         (SHIELDON_PBL_61, 0) => {
@@ -3676,7 +3583,12 @@ pub fn execute_attack(
             true
         }
         (GROWLITHE_DLR_18, 0) => {
-            switch_opp_active_direct(state, attacker);
+            if first_bench_idx(state, defender).is_some() {
+                state.pending.push(PendingStep::GustSwitch {
+                    chooser: defender,
+                    target_player: defender,
+                });
+            }
             true
         }
         (ARCANINE_DLR_19, 0) => {
@@ -3826,7 +3738,8 @@ pub fn execute_attack(
             true
         }
         (SABLEYE_DLR_60, 0) => {
-            opp_top_to_bench(state, attacker, 5);
+            let look = state.players[defender as usize].deck.len().min(5) as u8;
+            primitives::opponent_top_to_bench(state, attacker, look, CardFilter::BasicPokemon);
             true
         }
         (SABLEYE_DLR_60, 1) => {
@@ -3875,14 +3788,25 @@ pub fn execute_attack(
             true
         }
         (DRUDDIGON_DLR_72, 0) => {
-            if switch_opp_active_direct(state, attacker) {
-                add_damage(state, defender, SlotRef::Active, 40);
+            if first_bench_idx(state, defender).is_some() {
+                state.pending.push(PendingStep::DealAccumulatedDamage {
+                    attacker,
+                    base: 40,
+                    per_count: 0,
+                });
+                state.pending.push(PendingStep::GustSwitch {
+                    chooser: attacker,
+                    target_player: defender,
+                });
             }
             true
         }
         (KECLEON_DLR_83, 0) => {
-            let d = 30u16.saturating_mul(distinct_pokemon_types_in_hand(state, attacker));
-            hit(state, attacker, d);
+            state.pending.push(PendingStep::RevealHandPokemonForDamage {
+                player: attacker,
+                seen_types: 0,
+                per_type_damage: 30,
+            });
             true
         }
         (MEGA_RAYQUAZA_EX_DLR_84, 0) => {
@@ -4061,7 +3985,14 @@ pub fn execute_attack(
             true
         }
         (PIKACHU_EX_30TH_54, 0) => {
-            attach_all_basic_from_hand(state, attacker, SlotRef::Active);
+            primitives::attach_hand_energy(
+                state,
+                attacker,
+                CardFilter::BasicEnergy,
+                60,
+                SlotFilter::Any,
+                true,
+            );
             true
         }
         (ZEKROM_30TH_56, 1) => {

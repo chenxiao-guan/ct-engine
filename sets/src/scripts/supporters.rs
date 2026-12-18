@@ -354,23 +354,9 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_TYME => {
-            let pos = state.players[player as usize]
-                .hand
-                .as_slice()
-                .iter()
-                .position(|&c| {
-                    card_def(state.cards[c as usize].def_id).kind == CardKind::Pokemon
-                });
-            if let Some(p) = pos {
-                let c = state.players[player as usize].hand.get(p).unwrap();
-                let hp = card_def(state.cards[c as usize].def_id).hp;
-                let guess = state.rng.gen_range(351) as u16;
-                if guess == hp {
-                    primitives::draw_cards(state, opponent(player), 4);
-                } else {
-                    primitives::draw_cards(state, player, 4);
-                }
-            }
+            state
+                .pending
+                .push(PendingStep::TymeChoosePokemon { player });
             true
         }
         CARD_AMARYS => {

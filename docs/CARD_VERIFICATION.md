@@ -64,26 +64,30 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 
 ### 2.3 差分对拍
 
-- 单卡：`tools/diff_twinleaf/card_oracle.ts --check`，对照 `baseline.json`。
+- 单卡：`tools/diff_twinleaf/card_oracle.ts --check`，对照活动基线 `baseline.json`，
+  并单独报告 `reference_issues.json` 中已定性的参考引擎/参考数据问题。
 - 整局：`tools/diff_twinleaf/diff_test.ts 500`，同一 seed/卡组/动作驱动两个引擎，
   每回合比对状态；任何分歧直接失败。该门禁已在 nightly `oracle` workflow 中运行。
 
-单卡基线里的已知 mismatch 仍是技术债：它让“参考引擎不一致”长期存在，但至少新
-增分歧会被拦截。下一步应逐条定性（ct 错 / 参考错 / 规则模糊）并把基线清零。
+单卡差异已逐条定性并分离：与卡牌文本 / TCGdex 数据及 twinleaf 源码核对后，
+确认为 ct 侧缺陷的条目已经修复；剩余条目均为参考引擎实现、参考卡牌数据或
+对拍夹具问题，记录在 `reference_issues.json`（含 category 与 reason），不再算作
+活动基线。活动基线 `baseline.json` 当前已清零，新出现的未定性差异仍会直接失败。
 
 两个数字的含义：
 
-- **mismatch（28 条、去重后 26 个 id）**：在逐卡对拍的固定盘面上，两边都执行了
-  这张卡，但可观察状态不同，例如一方 Active 掉血 100、另一方掉血 40。它表示
-  “实现/规则解释存在差异”，不自动等于 ct-engine 有错——也可能是参考引擎错或
-  盘面语义不同，需要逐条定性。
-- **interaction shape（基线 182 条，当前 121 条）**：两边最终状态可能相同，但一边停下来要求玩家做
-  选择，另一边静默自动选出结果。这类差异无法通过状态对比发现，通常对应引擎还没有
-  对应选择原语或脚本还在贪心自动选牌。
+- **mismatch（活动基线 0 条；参考问题 25 条、去重后 23 个 id）**：在逐卡对拍的
+  固定盘面上，两边都执行了这张卡，但可观察状态不同。这 25 条均已在
+  `reference_issues.json` 中逐条定性为参考侧问题（如伤害/属性数据错误、攻击索引
+  错位、错误伤害公式、对拍夹具未初始化字段等），并附有对应 reason。
+- **interaction shape（活动基线 0 条；参考问题 7 条）**：两边对“这张卡是否要求
+  玩家选择”的判断不同。剩余 7 条均位于 `reference_issues.json`，且已对照 twinleaf
+  源码确认是参考实现错误（攻击索引错位、按原始伤害而非伤害指示物数计算加成等）。
 
-`baseline.json` 是**允许清单**而不是“通过标准”：nightly 只对新增 id 失败；清单
-里的条目依然是不一致的。要达到“全卡无 bug”，必须把这些 id 逐条修掉并用
-`--update-baseline` 收缩清单。
+`baseline.json` 现在只记录**活动基线**（ct 侧仍需修复的条目），当前为 0；nightly
+对任何未在 `reference_issues.json` 中定性的新增差异都会失败。若某条参考问题在
+之后不再复现，oracle 会提示从 `reference_issues.json` 清理；若确认为 ct 侧回归，
+则不得加入参考清单，必须修复。
 
 ### 2.4 文本模板统计
 
@@ -153,11 +157,90 @@ cargo run --release -p ct-sets --features coverage --example card_activation -- 
 - 新增 `SnipeChooseTarget::bench_only` 与 `snipe_bench_target`；Mew ex（复制对手
   Active 招式）、Fezandipiti ex、Froslass ex、Orthworm、Decidueye ex、Palafin、
   Farigiraf ex、Marnie's Grimmsnarl ex 的狙击/复制效果改为玩家选择目标。
+- 纯数据 `AttackExtra::DiscardSelfEnergy` 改为经 `ChooseAttachedCard` 选择具体能量；
+  `AttackExtra::SnipeBenchDamage` 改为交互式 `SnipeChooseTarget { bench_only: true }`。
+  一次修复 30 条 interaction shape 与 1 条 mismatch（基线 121 → 88）。
+- 新增 `DiscardHandForDamage`：从手牌选择最多 N 张符合过滤的卡弃掉，按弃置数量结算
+  伤害（`base + per_count * discarded`）并可选抽牌（`draw_per * discarded`）。
+  Blastoise ex、Garbodor、Gholdengo ex、Team Rocket's Honchkrow、Mega Clefable ex、
+  Mawile、Skarmory、Slowpoke、Gwynn 已迁移。基线 88 → 79。
+- `ChooseOpponentHandCard` 新增 `BottomDeck` 去向，并修正 UI 对对手手牌的所有者解析；
+  Luxray ex、Mega Absol ex、N's Purrloin、Energy Swatter 改为先展示再选择对手手牌，
+  按卡面弃置或放到牌库底。基线 79 → 75。
+- 新增 `CardFilter::NonRuleBoxPokemonOrBasicEnergy`；Lana's Aid 改为交互式弃牌堆选取。
+  Naveen 现在可先选择任意张手牌弃置，再抽到 5 张。基线 75 → 73。
+- 新增 `PendingStep::MoveOpponentEnergyChoice` 与 `move_opponent_energy_choice`；
+  Elgyem、Team Rocket's Zapdos、Toedscruel、Gengar ex 的对手能量移动改为由攻击方
+  依次选择来源宝可梦、目标宝可梦与具体能量。基线 73 → 69。
+- 新增 `PendingStep::AttachHandEnergy` 与 `attach_hand_energy`；Chansey、
+  Alolan Exeggutor ex、Pikachu ex 改为先选手牌中的基本能量，再选目标宝可梦，
+  并可连续附着或提前结束。基线 69 → 66。
+- Garchomp ex 与 Mewtwo ex 的弃牌堆附能改为交互式 `SearchDiscard` 选取能量与
+  目标宝可梦（不再自动附到第一只后备）。基线 66 → 64。
+- 新增 `SlotPurpose::DamageOwnBench`；Pupitar、Girafarig、Zarude 的“对己方后备
+  宝可梦造成伤害”改为玩家选择目标。Cranidos、Growlithe 的对手主动换位改为由对手
+  选择新 Active；Druddigon 的 Drag Off 改为先选换上来的宝可梦再造成 40 伤害。
+  基线 64 → 58。
+- 新增 `PendingStep::DiscardEnergyForDamage` 与 `discard_energy_for_damage`；
+  Chien-Pao ex、Sinistcha、Mega Charizard X ex、Ethan's Magcargo 改为由玩家选择
+  要弃置的附着能量（可选来源宝可梦），按弃置数量结算伤害。基线 58 → 54。
+- `SnipeChooseTarget` 支持按目标已有伤害计数器缩放；Team Rocket's Sneasel、
+  Wo-Chien ex、Kilowattrel 改为玩家选择后备宝可梦，且即使当前伤害为 0 也保留
+  与参考引擎一致的提示流程。基线 54 → 51。
+- 新增 `PendingStep::HandToBottom`（Kofu：选择 2 张手牌置底后抽 4）与
+  `PendingStep::OpponentTopToBench`（Sableye、Accompanying Flute：展示对手牌库顶
+  5 张并选择基础宝可梦放到对手后备）；`EvolveFromDeckChoose` 支持包含 Active，
+  用于 Duosion；Dedenne 的弃牌堆训练家回收改为 `SearchDiscard`。基线 51 → 46。
+- `DiscardEnergyForDamage` 支持弃置后附加“麻痹对手 Active”（Bellibolt ex、
+  Mega Eelektross ex、Regice ex）与“狙击对手后备 50 伤害”（Larry's Staraptor）；
+  Decidueye 的 Power Shot 改为交互式选择弃置手牌基本草能量。基线 46 → 41。
+- Crobat 的 Item/Supporter 封锁改为 `ChooseOption` 二选一；Banette 改为由对手
+  选择 3 张手牌洗回牌库（新增 `ShuffleHandToDeck`）；Dedenne ex 的 Tail Swap
+  改为玩家选择己方后备宝可梦并移动全部伤害指示物；Gothitelle、Tyranitar ex
+  的随机弃手牌改为 `ChooseOpponentHandCard` 让攻击方选择；Zeraora 的 Thunder
+  Blitz 支持按 ex 过滤器选择对手后备宝可梦。基线 41 → 35。
+- Absol ex 改为选择任一玩家牌库顶并重排（`ChooseOption` + `ReorderTopDeck`）；
+  Walking Wake 改为选择 0–9 个自身伤害指示物；Togepi 的随机洗回手牌改为
+  `ChooseOpponentHandCard`；Maushold 支持 `CardFilter::NameIdPair` 选择
+  Maushold / Maushold ex；Kecleon 改为选择展示手牌宝可梦并按不同属性结算；
+  新增 `PutCountersUntilRemainingHp`（Tsareena ex）与 `KnockOutExactCounters`
+  （Glaceon ex）。基线 35 → 28。
+- 新增 `ShuffleBenchToDeck`（Illumise、Sylveon ex 选择对手后备宝可梦并洗回牌库）
+  与 `MultiTargetDamage`（Iron Crown ex、Iron Jugulis 选择多个对手目标并结算
+  伤害）。基线 28 → 24。
+- Reuniclus、Team Rocket's Nidorina 改用交互式 `EvolveFromDeckChoose`；
+  Gorebyss 改为先选择手中基本水能量附着到 Active 再按水能量数量结算伤害；
+  Giovanni's Charisma 改为选择对手 Active 能量并交互式附着己方手牌能量；
+  Okidogi ex 新增 `SearchDest::AttachToSlotPoisonSelf` 支持从牌库附着并自身中毒。
+  基线 24 → 18。
+- Deoxys 使用 `MoveEnergyAny` 的固定来源模式（`fixed_source`）逐张分配能量；
+  Lisia's Appeal 新增 `GustSwitchFiltered`（仅限无规则框基础后备）并附带混乱；
+  Finizen 新增 `SlotPurpose::SwitchSelfThenEvolve`；Squawkabilly ex 新增
+  `DiscardDest::AttachToFixedSlot` 与 `SlotPurpose::AttachDiscardEnergyToSlot`。
+  基线 18 → 14。
+- 新增 `ChooseAttachedEnergyToHand`（Unfezant）；Chi-Yu ex、Mega Gardevoir ex、
+  Lapras ex 改用交互式 `SearchDeck` / `SearchTopDeck` 从牌库选择并附着能量。
+  基线 14 → 10。
+- Iron Thorns `Destructo-Press` 补齐“展示牌库顶 5 张、按 Future 宝可梦数量结算
+  伤害、弃置 Future 宝可梦并洗回其余牌”的脚本；mismatch 27 → 26。
+- Kieran 新增 `OptionPurpose::Kieran`、`SlotPurpose::SwitchSelf` 与
+  `ModifierKind::AttackDamageBonusVsEx`；Tyme 新增 `TymeChoosePokemon` 及两段式
+  HP 猜测 `TymeGuessGroup` / `TymeGuess`；Mr. Mime 新增
+  `OpponentHandDest::UseSupporterEffect` 从对手手牌选择并发动支援者效果。
+  基线 10 → 7。
+- 新增 `PokemonSlot::moved_to_active_turn` 并在切换/撤退/后备补位路径记录；
+  Palafin `Justice Kick` 仅在当回合从后备移动到 Active 时结算伤害，mismatch 26 → 25。
+- 逐条对照卡牌文本、TCGdex 数据与 twinleaf 源码，完成剩余 25 条 mismatch 与
+  7 条 interaction shape 的定性，并新增 `reference_issues.json` 记录 category 与
+  reason；`card_oracle.ts` 将参考侧差异与活动基线分离。活动基线已清零
+  （`mismatchIds=[]`、`interactionIds=[]`），参考问题 25 条 / 7 条单独报告。
 
-仍未清零的全局债务：twinleaf 逐卡基线的 28 个 mismatch（去重后 26 个 id）与 121 个
-交互形状差异（修复 Alakazam/Murkrow/Klefki 与一批回复目标后，从 182 收缩）。
-这些是逐卡对拍允许清单中的已知分歧，不是“已通过”；后续优先迁移仍会自动代选的
-出牌/攻击效果，并逐条定性剩余 mismatch。
+当前全局债务状态：活动基线为 0。twinleaf 逐卡对拍的剩余差异已全部进入
+`reference_issues.json`：25 条 mismatch（23 个 id，参考数据/实现/夹具问题）与
+7 条 interaction shape（601 Charmander、394 Floragato、112 Gengar、216 Arcanine ex、
+213 Scovillain、1188 Monferno、2545 Paldean Tauros）。这些条目保留可审计的
+category 与 reason，并在每次 oracle 运行时单独汇总；若之后确认某项其实是 ct 侧
+问题，应将其从参考清单移除并修复，而不是留在允许清单中。
 
 ## 4. 门禁清单
 
