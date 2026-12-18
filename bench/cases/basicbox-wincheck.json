@@ -7,7 +7,7 @@
   "objective": "Win",
   "scenario": {
     "format": "ct-scenario/1",
-    "rule_hash": "be2dbcb00880a4e4",
+    "rule_hash": "3d758f1631d93e92",
     "name": "Basic Box vs Dragapult (win check)",
     "description": "Snapshot for evaluating a fresh external agent with a 96-step budget.",
     "source": "ct-engine",
@@ -594,6 +594,7 @@
             "played_turn": 0,
             "ability_used_turn": 0,
             "healed_turn": 0,
+            "moved_to_active_turn": 0,
             "last_attack": 255,
             "last_attack_turn": 0,
             "modifiers": []
@@ -610,6 +611,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -625,6 +627,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -640,6 +643,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -655,6 +659,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -670,6 +675,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -685,6 +691,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -700,6 +707,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -715,6 +723,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -748,65 +757,73 @@
           },
           "revealed_opp_hand_turn": 65535,
           "revealed_opp_prize": 255,
-          "revealed_opp_prize_turn": 65535
+          "revealed_opp_prize_turn": 65535,
+          "own_prizes_seen": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
         },
         {
           "deck": [
-            100,
-            106,
-            99,
-            101,
-            92,
-            75,
-            77,
-            85,
-            78,
-            112,
-            119,
             107,
-            83,
-            91,
-            61,
-            95,
-            109,
-            72,
-            103,
-            66,
-            67,
-            74,
-            80,
-            93,
-            63,
+            77,
             84,
-            65,
-            110,
-            115,
-            87,
-            98,
-            105,
-            89,
-            97,
-            62,
-            88,
-            113,
-            86,
-            94,
-            117,
-            64,
             90,
-            68,
+            119,
+            75,
+            100,
+            83,
+            99,
+            109,
+            74,
+            94,
+            87,
+            91,
+            115,
+            64,
+            66,
+            110,
+            67,
+            112,
+            106,
+            105,
+            88,
+            65,
+            89,
             82,
+            92,
+            98,
+            113,
+            68,
+            86,
+            117,
+            101,
+            63,
+            85,
+            71,
+            93,
+            103,
+            61,
+            69,
+            80,
+            78,
             81,
-            71
+            62,
+            95
           ],
           "hand": [
-            69
+            97,
+            72
           ],
           "discard": [
             116,
             104,
-            108,
-            76
+            76,
+            108
           ],
           "lost_zone": [],
           "prizes": [
@@ -848,6 +865,7 @@
             "played_turn": 0,
             "ability_used_turn": 0,
             "healed_turn": 0,
+            "moved_to_active_turn": 1,
             "last_attack": 255,
             "last_attack_turn": 0,
             "modifiers": []
@@ -866,6 +884,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -883,6 +902,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -898,6 +918,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -913,6 +934,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -928,6 +950,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -943,6 +966,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -958,6 +982,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -973,6 +998,7 @@
               "played_turn": 0,
               "ability_used_turn": 0,
               "healed_turn": 0,
+              "moved_to_active_turn": 0,
               "last_attack": 255,
               "last_attack_turn": 0,
               "modifiers": []
@@ -1006,7 +1032,15 @@
           },
           "revealed_opp_hand_turn": 65535,
           "revealed_opp_prize": 255,
-          "revealed_opp_prize_turn": 65535
+          "revealed_opp_prize_turn": 65535,
+          "own_prizes_seen": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
         }
       ],
       "stadium": null,
@@ -1017,18 +1051,18 @@
       "winner": null,
       "rng": {
         "s": [
-          15311183135982808192,
-          17474649592758025966,
-          10809413766409404879,
-          10768076980597564088
+          17568062010685409279,
+          17997033516227559201,
+          17910367978679862832,
+          16028374847168861278
         ]
       },
       "pending": [],
       "step_ctx": {
         "source_card": 378,
         "selected": [
-          108,
-          76
+          76,
+          108
         ],
         "top_deck_selected": [],
         "last_count": 0,
@@ -1037,7 +1071,7 @@
       },
       "ability_lock_counter": 0,
       "event_log": [
-        15,
+        16,
         [
           {
             "seq": 0,
@@ -1101,9 +1135,9 @@
             "seq": 5,
             "turn": 1,
             "actor": 1,
-            "kind": "ActionTaken",
+            "kind": "TurnStarted",
             "card_def": 0,
-            "value": 132,
+            "value": 1,
             "slot": 255,
             "visibility": "Public"
           },
@@ -1113,7 +1147,7 @@
             "actor": 1,
             "kind": "ActionTaken",
             "card_def": 0,
-            "value": 5,
+            "value": 132,
             "slot": 255,
             "visibility": "Public"
           },
@@ -1123,7 +1157,7 @@
             "actor": 1,
             "kind": "ActionTaken",
             "card_def": 0,
-            "value": 27,
+            "value": 5,
             "slot": 255,
             "visibility": "Public"
           },
@@ -1133,7 +1167,7 @@
             "actor": 1,
             "kind": "ActionTaken",
             "card_def": 0,
-            "value": 64,
+            "value": 27,
             "slot": 255,
             "visibility": "Public"
           },
@@ -1163,24 +1197,34 @@
             "actor": 1,
             "kind": "ActionTaken",
             "card_def": 0,
-            "value": 715,
+            "value": 63,
+            "slot": 255,
+            "visibility": "Public"
+          },
+          {
+            "seq": 12,
+            "turn": 1,
+            "actor": 1,
+            "kind": "ActionTaken",
+            "card_def": 0,
+            "value": 692,
             "slot": 255,
             "visibility": {
               "PlayerOnly": 1
             }
           },
           {
-            "seq": 12,
+            "seq": 13,
             "turn": 1,
             "actor": 1,
             "kind": "DeckShuffled",
             "card_def": 0,
-            "value": 46,
+            "value": 45,
             "slot": 255,
             "visibility": "Public"
           },
           {
-            "seq": 13,
+            "seq": 14,
             "turn": 1,
             "actor": 1,
             "kind": "ActionTaken",
@@ -1190,7 +1234,7 @@
             "visibility": "Public"
           },
           {
-            "seq": 14,
+            "seq": 15,
             "turn": 2,
             "actor": 0,
             "kind": "TurnStarted",
@@ -1212,35 +1256,35 @@
     168,
     663,
     0,
-    64,
-    6,
-    0,
-    68,
-    5,
-    67,
-    64,
-    64,
-    711,
     65,
-    13,
-    66,
-    66,
-    0,
-    0,
-    64,
-    701,
-    696,
-    673,
+    692,
+    724,
+    8,
     63,
-    5,
-    145,
+    692,
     0,
-    0,
-    5,
-    0,
+    63,
+    66,
+    66,
+    63,
+    709,
     65,
-    168,
-    0
+    16,
+    66,
+    123,
+    6,
+    27,
+    663,
+    0,
+    0,
+    663,
+    69,
+    69,
+    65,
+    63,
+    716,
+    689,
+    676
   ],
   "reference_score": 0
 }
