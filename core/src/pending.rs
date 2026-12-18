@@ -73,6 +73,9 @@ pub enum OpponentHandDest {
     ShuffleIntoDeck,
     Bench,
     BottomDeck,
+    /// Use the selected Supporter's effect without removing it from the
+    /// opponent's hand (Mr. Mime Look-Alike Show).
+    UseSupporterEffect,
 }
 
 /// Pure-data destination for cards selected via `SearchDeck`.
@@ -148,6 +151,8 @@ pub enum SlotPurpose {
     /// Switch the Active with the selected Benched Pokémon, then search the
     /// deck to evolve the Pokémon that moved to the Bench (Finizen).
     SwitchSelfThenEvolve,
+    /// Switch the Active with the selected Benched Pokémon.
+    SwitchSelf,
     /// After choosing a Bench target, attach up to `remaining` cards matching
     /// `filter` from the discard pile to that slot.
     AttachDiscardEnergyToSlot { filter: CardFilter, remaining: u8 },
@@ -177,6 +182,13 @@ pub enum OptionPurpose {
     AbsolFutureSight,
     /// Walking Wake TWM: choose 0..9 damage counters to place on self.
     WalkingWakeUndulatingSlice,
+    /// Kieran TWM: switch Active with a Benched Pokémon, or attacks deal +30
+    /// to the opponent's Active ex/V this turn.
+    Kieran,
+    /// Tyme SSP: choose the hundreds-ish HP group (10–100, 110–200, ...).
+    TymeGuessGroup { hp: u16 },
+    /// Tyme SSP: choose the exact HP within the selected group.
+    TymeGuess { hp: u16, base: u16 },
 }
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
@@ -435,6 +447,8 @@ pub enum PendingStep {
         purpose: OptionPurpose,
         count: u8,
     },
+    /// Choose a Pokémon from hand to show face down for Tyme.
+    TymeChoosePokemon { player: PlayerId },
     /// Reveal up to `max` Pokemon from hand, put them into the deck, then search
     /// for up to that many Pokemon (Perrin).
     HandToDeck {
@@ -689,6 +703,7 @@ impl PendingStep {
             | PendingStep::ChooseOpponentHandCard { player, .. }
             | PendingStep::ReorderTopDeck { player, .. }
             | PendingStep::ChooseOption { player, .. }
+            | PendingStep::TymeChoosePokemon { player }
             | PendingStep::HandToDeck { player, .. }
             | PendingStep::HandToBottom { player, .. }
             | PendingStep::ShuffleHandToDeck { player, .. }

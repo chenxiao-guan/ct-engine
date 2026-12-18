@@ -61,6 +61,9 @@ pub enum ModifierKind {
     /// This Pokémon cannot use the given attack during the next turn.
     AttackLockedNextTurn { attack_idx: u8 },
     AttackDamageBonus(i16),
+    /// Attacks by this player's Pokémon do this much more damage to the
+    /// opponent's Active ex/V Pokémon this turn (Kieran).
+    AttackDamageBonusVsEx(i16),
     CannotRetreat,
     CannotAttack,
     CannotPlayItems,

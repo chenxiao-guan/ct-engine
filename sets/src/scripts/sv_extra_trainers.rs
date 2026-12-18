@@ -1739,17 +1739,11 @@ pub fn play(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool 
             true
         }
         CARD_KIERAN => {
-            if !state.players[player as usize].active.is_empty() {
-                let modifier = TimedModifier {
-                    kind: ModifierKind::AttackDamageBonus(0),
-                    expiry: Expiry::EndOfTurn {
-                        player,
-                        turns_remaining: 1,
-                    },
-                    source_card: CARD_KIERAN,
-                };
-                state.players[player as usize].active.modifiers.push(modifier);
-            }
+            state.pending.push(PendingStep::ChooseOption {
+                player,
+                purpose: OptionPurpose::Kieran,
+                count: 2,
+            });
             true
         }
         CARD_LANAS_AID => {

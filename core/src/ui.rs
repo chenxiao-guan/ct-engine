@@ -426,6 +426,29 @@ impl UiAction {
                     }) => {
                         out.label = format!("Place {n} damage counters on self");
                     }
+                    Some(PendingStep::ChooseOption {
+                        purpose: OptionPurpose::Kieran,
+                        ..
+                    }) => {
+                        out.label = if n == 0 {
+                            "Switch Active with a Benched Pokémon".to_string()
+                        } else {
+                            "Attacks do 30 more to ex/V".to_string()
+                        };
+                    }
+                    Some(PendingStep::ChooseOption {
+                        purpose: OptionPurpose::TymeGuessGroup { .. },
+                        ..
+                    }) => {
+                        let base = n as u16 * 100;
+                        out.label = format!("Guess {}–{} HP", base + 10, base + 100);
+                    }
+                    Some(PendingStep::ChooseOption {
+                        purpose: OptionPurpose::TymeGuess { base, .. },
+                        ..
+                    }) => {
+                        out.label = format!("Guess {} HP", base + (n as u16 + 1) * 10);
+                    }
                     _ => {
                         out.label = format!("Choose {n}");
                     }
@@ -461,6 +484,9 @@ impl UiAction {
                     Some(PendingStep::RevealHandPokemonForDamage { .. }) => {
                         format!("Reveal {name}")
                     }
+                    Some(PendingStep::TymeChoosePokemon { .. }) => {
+                        format!("Show {name} face down")
+                    }
                     Some(PendingStep::ChooseOpponentHandCard { dest, .. }) => match dest {
                         OpponentHandDest::Discard => format!("Discard {name}"),
                         OpponentHandDest::ShuffleIntoDeck => {
@@ -469,6 +495,9 @@ impl UiAction {
                         OpponentHandDest::Bench => format!("Bench {name}"),
                         OpponentHandDest::BottomDeck => {
                             format!("Put {name} on bottom of deck")
+                        }
+                        OpponentHandDest::UseSupporterEffect => {
+                            format!("Use {name}'s effect")
                         }
                     },
                     Some(PendingStep::RareCandyChooseStage2 { .. }) => {
@@ -590,6 +619,10 @@ impl UiAction {
                         ..
                     }) => format!("Switch to {name}"),
                     Some(PendingStep::ChooseOwnSlot {
+                        purpose: SlotPurpose::SwitchSelf,
+                        ..
+                    }) => format!("Switch to {name}"),
+                    Some(PendingStep::ChooseOwnSlot {
                         purpose: SlotPurpose::DamageOwnBench { .. },
                         ..
                     }) => format!("Damage {name}"),
@@ -670,6 +703,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::MultiTargetDamage { .. } => "multi_target_damage",
         PendingStep::GustSwitchFiltered { .. } => "gust_switch_filtered",
         PendingStep::ChooseAttachedEnergyToHand { .. } => "choose_attached_energy_to_hand",
+        PendingStep::TymeChoosePokemon { .. } => "tyme_choose_pokemon",
         PendingStep::DrawCards { .. } => "draw_cards",
         PendingStep::DrawUpTo { .. } => "draw_up_to",
         PendingStep::ShuffleDeck { .. } => "shuffle_deck",
@@ -810,7 +844,8 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::ChooseRevealedAttackIndex { .. }
         | PendingStep::ExecuteCopiedAttack { .. }
         | PendingStep::RevealHandPokemonForDamage { .. }
-        | PendingStep::GustSwitchFiltered { .. } => (None, None),
+        | PendingStep::GustSwitchFiltered { .. }
+        | PendingStep::TymeChoosePokemon { .. } => (None, None),
         PendingStep::SetupChooseActive { .. }
         | PendingStep::SetupChooseBench { .. }
         | PendingStep::ShuffleDeck { .. }

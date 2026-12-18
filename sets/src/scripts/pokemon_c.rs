@@ -3701,22 +3701,13 @@ pub fn execute_attack(
         // the effect of a Supporter found there.
         (MR_MIME_TWM, 0) => {
             state.players[attacker as usize].revealed_opp_hand_turn = state.turn;
-            let opp = opponent(attacker);
-            let supp = state.players[opp as usize]
-                .hand
-                .as_slice()
-                .iter()
-                .find(|&&c| {
-                    card_def(state.cards[c as usize].def_id).trainer_kind
-                        == Some(ct_core::types::TrainerKind::Supporter)
-                })
-                .copied();
-            if let Some(c) = supp {
-                let sid = state.cards[c as usize].def_id;
-                if let Some(h) = ct_core::cards::script_hooks() {
-                    (h.play_trainer)(state, attacker, sid);
-                }
-            }
+            state.pending.push(PendingStep::ChooseOpponentHandCard {
+                player: attacker,
+                filter: CardFilter::Supporter,
+                remaining: 1,
+                dest: OpponentHandDest::UseSupporterEffect,
+                allow_done: true,
+            });
             true
         }
         // Eevee (SFA 50): search up to 3 Basic Energy of different types.

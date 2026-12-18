@@ -604,6 +604,24 @@ pub fn has_outgoing_attack_bonus(state: &GameState, attacker: PlayerId) -> i16 {
             bonus = bonus.saturating_add(b);
         }
     }
+    let defender = opponent(attacker);
+    let defender_is_ex_or_v = state.players[defender as usize]
+        .active
+        .top_card()
+        .map_or(false, |c| {
+            let def = card_def(state.cards[c as usize].def_id);
+            def.flags.contains(CardFlags::IS_EX)
+                || def.name.ends_with(" V")
+                || def.name.ends_with("VMAX")
+                || def.name.ends_with("VSTAR")
+        });
+    if defender_is_ex_or_v {
+        for m in state.players[attacker as usize].modifiers.as_slice() {
+            if let ModifierKind::AttackDamageBonusVsEx(b) = m.kind {
+                bonus = bonus.saturating_add(b);
+            }
+        }
+    }
     if let Some(hooks) = script_hooks() {
         bonus = (hooks.query_outgoing_damage_bonus)(state, attacker, bonus);
     }

@@ -952,6 +952,19 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::TymeChoosePokemon { player } => {
+                    let pl = &self.players[player as usize];
+                    let mut any = false;
+                    for (i, &c) in pl.hand.as_slice().iter().enumerate() {
+                        if card_def(self.cards[c as usize].def_id).kind == CardKind::Pokemon {
+                            mask[Action::SelectHand(i as u8).encode()] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        mask[Action::EndOrDone.encode()] = true;
+                    }
+                }
                 PendingStep::DiscardFromTop {
                     player, look_count, ..
                 } => {
@@ -1785,6 +1798,17 @@ impl GameState {
                     OpponentHandDest::BottomDeck => {
                         self.push_to_deck_bottom(opp, &[card]);
                     }
+                    OpponentHandDest::UseSupporterEffect => {
+                        let sid = self.cards[card as usize].def_id;
+                        self.players[opp as usize].hand.push(card);
+                        self.pending.pop();
+                        if let Some(hooks) = script_hooks() {
+                            self.step_ctx.reset();
+                            self.step_ctx.source_card = Some(sid);
+                            (hooks.play_trainer)(self, player, sid);
+                        }
+                        return Ok(());
+                    }
                 }
                 if remaining <= 1 {
                     self.pending.pop();
@@ -1904,6 +1928,47 @@ impl GameState {
                                 cur.saturating_add(counters * 10);
                             self.deal_active_damage(player, counters * 20);
                         }
+                    }
+                    OptionPurpose::Kieran => {
+                        if n == 0 {
+                            let has_bench = (0..MAX_BENCH).any(|b| {
+                                !self.players[player as usize].bench[b].is_empty()
+                            });
+                            if has_bench {
+                                self.pending.push(PendingStep::ChooseOwnSlot {
+                                    player,
+                                    filter: SlotFilter::BenchOnly,
+                                    purpose: SlotPurpose::SwitchSelf,
+                                });
+                            }
+                        } else {
+                            self.players[player as usize].modifiers.push(TimedModifier {
+                                kind: ModifierKind::AttackDamageBonusVsEx(30),
+                                expiry: Expiry::EndOfTurn {
+                                    player,
+                                    turns_remaining: 1,
+                                },
+                                source_card: 0,
+                            });
+                        }
+                    }
+                    OptionPurpose::TymeGuessGroup { hp } => {
+                        self.pending.push(PendingStep::ChooseOption {
+                            player,
+                            purpose: OptionPurpose::TymeGuess {
+                                hp,
+                                base: n as u16 * 100,
+                            },
+                            count: 10,
+                        });
+                    }
+                    OptionPurpose::TymeGuess { hp, base } => {
+                        let guess = base + (n as u16 + 1) * 10;
+                        let drawer = if guess == hp { player } else { opponent(player) };
+                        self.pending.push(PendingStep::DrawCards {
+                            player: drawer,
+                            count: 4,
+                        });
                     }
                 }
                 Ok(())
@@ -2052,6 +2117,33 @@ impl GameState {
                 {
                     *seen_types |= bit;
                 }
+                Ok(())
+            }
+            (
+                PendingStep::TymeChoosePokemon { .. },
+                Action::EndOrDone,
+            ) => {
+                self.pending.pop();
+                Ok(())
+            }
+            (
+                PendingStep::TymeChoosePokemon { player },
+                Action::SelectHand(h),
+            ) => {
+                let Some(card) = self.players[player as usize].hand.get(h as usize) else {
+                    return Err("bad hand idx");
+                };
+                let def = card_def(self.cards[card as usize].def_id);
+                if def.kind != CardKind::Pokemon {
+                    return Err("only Pokemon can be chosen");
+                }
+                let hp = def.hp;
+                self.pending.pop();
+                self.pending.push(PendingStep::ChooseOption {
+                    player: opponent(player),
+                    purpose: OptionPurpose::TymeGuessGroup { hp },
+                    count: 5,
+                });
                 Ok(())
             }
             (
@@ -3741,6 +3833,27 @@ impl GameState {
                                     shuffle_after: true,
                                 });
                             }
+                        }
+                    }
+                    SlotPurpose::SwitchSelf => {
+                        if let SlotRef::Bench(b) = sref {
+                            {
+                                let pl = &mut self.players[player as usize];
+                                let mut old = pl.active;
+                                old.clear_on_leave_active_or_evolve();
+                                let new_active = pl.bench[b as usize];
+                                pl.active = new_active;
+                                pl.bench[b as usize] = old;
+                            }
+                            if let Some(hooks) = script_hooks() {
+                                (hooks.on_switch)(
+                                    self,
+                                    player,
+                                    SlotRef::Bench(b),
+                                    SlotRef::Active,
+                                );
+                            }
+                            self.pending.push(PendingStep::RunCheckState);
                         }
                     }
                     SlotPurpose::DamageOwnBench { amount } => {

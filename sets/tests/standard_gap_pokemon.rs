@@ -5,7 +5,8 @@ use ct_core::action::Action;
 use ct_core::cards::{AttackCostModifier, CARD_FIRE_ENERGY, CARD_GRASS_ENERGY, card_def, script_hooks};
 use ct_core::effect::can_play_trainer;
 use ct_core::pending::{
-    CardFilter, OpponentHandDest, PendingStep, SearchDest, SlotFilter, SlotPurpose,
+    CardFilter, OpponentHandDest, OptionPurpose, PendingStep, SearchDest, SlotFilter,
+    SlotPurpose,
 };
 use ct_core::state::{GamePhase, GameState};
 use ct_core::types::{CardDefId, SlotRef, SpecialConditions as SC};
@@ -2167,13 +2168,39 @@ fn blipbug_prize_look_and_tyme_guess() {
     let view = g.observe_view(0);
     assert!(view.opp_revealed_prizes[0].is_some());
 
-    // Tyme: random opponent guess; one side draws 4.
+    // Tyme: choose a Pokémon, then the opponent guesses its HP; one side draws 4.
     let mut g = setup_turn2_p0();
     let p0_hand = g.players[0].hand.len();
     let p1_hand = g.players[1].hand.len();
     let idx = give_to_hand(&mut g, 0, CARD_TYME);
     assert!((hooks.can_play_trainer)(&g, 0, CARD_TYME));
     g.step(Action::SelectHand(idx)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::TymeChoosePokemon { .. })
+    ));
+    let mon_idx = (0..g.players[0].hand.len() as u8)
+        .find(|&i| g.legal_mask()[Action::SelectHand(i).encode()])
+        .expect("a Pokémon in hand to show");
+    g.step(Action::SelectHand(mon_idx)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ChooseOption {
+            player: 1,
+            purpose: OptionPurpose::TymeGuessGroup { .. },
+            count: 5,
+        })
+    ));
+    g.step(Action::SelectNumber(0)).unwrap();
+    assert!(matches!(
+        g.pending.top(),
+        Some(PendingStep::ChooseOption {
+            player: 1,
+            purpose: OptionPurpose::TymeGuess { .. },
+            count: 10,
+        })
+    ));
+    g.step(Action::SelectNumber(0)).unwrap();
     let d0 = g.players[0].hand.len() as i32 - p0_hand as i32;
     let d1 = g.players[1].hand.len() as i32 - p1_hand as i32;
     assert!(d0 + d1 == 4, "expected one player to draw 4, got {d0}/{d1}");
