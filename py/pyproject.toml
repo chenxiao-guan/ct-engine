@@ -5,12 +5,30 @@ build-backend = "maturin"
 [project]
 name = "ct-engine"
 version = "0.3.0"
-description = "High-performance deterministic Pokémon TCG rules, replay & CT-Bench research engine (Rust + PyO3)"
+description = "High-performance deterministic Pokémon TCG (PTCG) rules engine and RL research simulator (Rust + PyO3)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "ct-engine contributors" }]
-keywords = ["pokemon", "tcg", "reinforcement-learning", "game-engine", "replay", "benchmark"]
+keywords = [
+    "pokemon",
+    "pokemon-tcg",
+    "ptcg",
+    "pokemon-trading-card-game",
+    "trading-card-game",
+    "game-engine",
+    "rules-engine",
+    "simulation",
+    "reinforcement-learning",
+    "gymnasium",
+    "mcts",
+    "self-play",
+    "game-ai",
+    "pyo3",
+    "rust",
+    "replay",
+    "benchmark",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",

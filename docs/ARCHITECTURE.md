@@ -95,7 +95,7 @@ ct-engine/
 ## 2. 五条不可妥协的工程与合规红线
 
 1. **热路径零字符串比较（Zero String Lookup）**：运行期严禁使用卡名字符串匹配（如 `card.name == "..."`）。所有卡牌身份、属性、标签一律使用 `CardDefId(u16)` 与位掩码 `CardFlags(u64)`。
-2. **热路径零堆内存分配（Zero Heap Alloc per Step）**：一整局 PTCG 永远固定 `60 + 60 = 120` 张实体牌（`CardInstId: u8 ∈ 0..120`）。所有牌堆、手牌、叠放栈、修饰器列表、待办指令栈、`PlayerKnowledge` 与 `EventLog` 全部使用定长内联数组。整个 `GameState` 为紧凑纯数据结构体（当前 `7,408 bytes`，常驻 CPU L1 缓存），`game.clone()` 本质是一次 `memcpy`（门禁 `< 1 µs`，实测 `~0.166 µs`）。
+2. **热路径零堆内存分配（Zero Heap Alloc per Step）**：一整局 PTCG 永远固定 `60 + 60 = 120` 张实体牌（`CardInstId: u8 ∈ 0..120`）。所有牌堆、手牌、叠放栈、修饰器列表、待办指令栈、`PlayerKnowledge` 与 `EventLog` 全部使用定长内联数组。整个 `GameState` 为紧凑纯数据结构体（当前 `7,496 bytes`，常驻 CPU L1 缓存），`game.clone()` 本质是一次 `memcpy`（门禁 `< 1 µs`，实测 `~0.14 µs`）。
 3. **只读合法性判定与可变执行物理隔离**：
    - `can_play(&GameState, ...) -> bool` 与 `legal_mask(&GameState)` 只接收**不可变引用 `&GameState`**，由 Rust 编译器强制禁止在检查合法性时修改任何状态。
    - 严禁在 `GameState` 中存放任何函数指针闭包或协程挂起栈；多步卡牌交互一律通过可克隆、可序列化的 `PendingStep` 纯数据栈驱动，单卡脚本通过全局只读 `ScriptHooks` 函数指针表分发。
