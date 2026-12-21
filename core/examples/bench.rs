@@ -26,12 +26,17 @@ fn main() {
     let n_games: usize = 10_000;
     let mut total_steps: u64 = 0;
     let t_games = Instant::now();
+    let mut fastest_game_ns = u64::MAX;
+    let mut fastest_game_steps = 0u64;
+    let mut fastest_game_seed = 0u64;
 
     for i in 0..n_games {
         let seed = 10_000 + i as u64;
+        let t_game = Instant::now();
         let mut game = GameState::new(d0, d1, seed);
         let mut rng = Rng::from_seed(seed ^ 0xDEAD_BEEF);
         let mut legal = [0usize; ct_core::N_ACTIONS];
+        let mut game_steps = 0u64;
 
         while !game.is_over() {
             let mask = game.legal_mask();
@@ -45,8 +50,15 @@ fn main() {
             let pick = legal[rng.gen_range(count)];
             let _ = game.step_index(pick);
             total_steps += 1;
+            game_steps += 1;
         }
         black_box(game.winner);
+        let game_ns = t_game.elapsed().as_nanos() as u64;
+        if game_ns < fastest_game_ns {
+            fastest_game_ns = game_ns;
+            fastest_game_steps = game_steps;
+            fastest_game_seed = seed;
+        }
     }
 
     let secs = t_games.elapsed().as_secs_f64();
@@ -57,5 +69,12 @@ fn main() {
     println!(
         "full games (1 core): {} games ({} steps) in {:.3}s -> {:.0} games/s ({:.1} µs/game), {:.0} steps/s [gate: >= 5,000 games/s]",
         n_games, total_steps, secs, gps, us_per_game, sps
+    );
+    println!(
+        "fastest full game (1 core): {:.1} µs ({:.0} ns, seed {}, {} steps)",
+        fastest_game_ns as f64 / 1_000.0,
+        fastest_game_ns,
+        fastest_game_seed,
+        fastest_game_steps
     );
 }

@@ -8,7 +8,7 @@ that check card semantics live in
 
 The current support matrix — card categories, mechanics, card-pool coverage,
 Python APIs, replay and UI protocol — is maintained in
-[`README.md`](README.md#what-it-supports-today). Check it before opening a
+[`README.md`](README.md#support-scope). Check it before opening a
 card-implementation or feature issue so the scope is clear.
 
 ## Every change goes through an issue + PR

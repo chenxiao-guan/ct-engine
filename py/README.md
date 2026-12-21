@@ -1,10 +1,14 @@
 # ct_engine (Python)
 
-Deterministic Pokémon TCG Standard engine for Python: all 3,210 functional
-Standard cards implemented, fog-of-war observations, zero-copy NumPy buffers,
-deterministic replay, and `CT-Bench` scoring. The wheel bundles the Rust
-extension (`ct_engine._ct_engine`), so no Rust toolchain is required at install
-time.
+High-performance, deterministic Pokémon Trading Card Game (PTCG) engine for
+Python: all 3,210 functional Standard cards implemented, fog-of-war
+observations, zero-copy NumPy buffers, deterministic replay, and `CT-Bench`
+scoring. The wheel bundles the Rust extension (`ct_engine._ct_engine`), so no
+Rust toolchain is required at install time.
+
+> **Project status: research preview, not production-ready.** Expect bugs and
+> rule edge cases. The long-term card target is full support from Sun & Moon
+> (A mark) onward, plus new releases; historical backfill is in progress.
 
 ```bash
 pip install ct-engine
@@ -47,6 +51,9 @@ Built-in decks include `Charizard/Pidgeot`, `Dragapult`, `Gardevoir`,
 `Raging Bolt/Ogerpon`, plus the 20 LimitlessTCG archetypes captured in the
 tournament snapshot.
 
-See the repository root README for the full support matrix,
-[`docs/UI_PROTOCOL.md`](../docs/UI_PROTOCOL.md) for `ct-ui/1`, and
-[`docs/CT_BENCH.md`](../docs/CT_BENCH.md) for the replay/benchmark protocol.
+See the [repository README](https://github.com/chenxiao-guan/ct-engine#support-scope)
+for the full support matrix,
+[`docs/UI_PROTOCOL.md`](https://github.com/chenxiao-guan/ct-engine/blob/main/docs/UI_PROTOCOL.md)
+for `ct-ui/1`, and
+[`docs/CT_BENCH.md`](https://github.com/chenxiao-guan/ct-engine/blob/main/docs/CT_BENCH.md)
+for the replay/benchmark protocol.
