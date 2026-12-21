@@ -38,8 +38,8 @@ use ct_sets::attack_contract_generated::{
     BaseDamageAttack, StatusAttack, ATTACK_LOCK_ATTACKS, BASE_DAMAGE_ATTACKS, STATUS_ATTACKS,
 };
 use ct_sets::generated_cards::{
-    CARD_DARKNESS_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY, CARD_METAL_ENERGY,
-    NUM_STANDARD_CARDS,
+    CARD_DARKNESS_ENERGY, CARD_FAIRY_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY,
+    CARD_METAL_ENERGY, NUM_STANDARD_CARDS,
 };
 use ct_sets::init_standard;
 
@@ -93,6 +93,7 @@ fn basic_energy_for(ty: EnergyType) -> Option<CardDefId> {
         EnergyType::Fighting => Some(CARD_FIGHTING_ENERGY),
         EnergyType::Darkness => Some(CARD_DARKNESS_ENERGY),
         EnergyType::Metal => Some(CARD_METAL_ENERGY),
+        EnergyType::Fairy => Some(CARD_FAIRY_ENERGY),
         // There is no Basic Dragon / Colorless Energy; Colorless costs can be
         // paid by any Basic Energy, and Dragon attackers use typed costs.
         EnergyType::Dragon | EnergyType::Colorless => None,

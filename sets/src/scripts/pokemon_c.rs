@@ -6795,6 +6795,7 @@ mod tests {
                 EnergyType::Metal,
                 EnergyType::Dragon,
                 EnergyType::Colorless,
+                EnergyType::Fairy,
             ][t];
             let Some(def) = energy_def_for(et) else { continue };
             let mut k = 0u8;
@@ -6823,6 +6824,7 @@ mod tests {
                 EnergyType::Metal,
                 EnergyType::Dragon,
                 EnergyType::Colorless,
+                EnergyType::Fairy,
             ][t];
             let Some(def) = energy_def_for(et) else { continue };
             let mut k = 0u8;
@@ -6887,6 +6889,7 @@ mod tests {
                 EnergyType::Metal,
                 EnergyType::Dragon,
                 EnergyType::Colorless,
+                EnergyType::Fairy,
             ][t];
             let Some(def) = energy_def_for(et) else { continue };
             let mut k = 0u8;

@@ -62,6 +62,9 @@ pub struct AttackDef {
     pub name: &'static str,
     pub cost: &'static [EnergyType],
     pub damage: u16,
+    /// True for a GX attack (Sun & Moon era): each player may use only one
+    /// GX attack per game.
+    pub is_gx: bool,
     pub extra: AttackExtra,
 }
 
@@ -225,6 +228,7 @@ static ATK_EMBERLING: [AttackDef; 1] = [AttackDef {
     name: "Ember Tap",
     cost: &[EnergyType::Fire],
     damage: 30,
+    is_gx: false,
     extra: AttackExtra::None,
 }];
 
@@ -232,6 +236,7 @@ static ATK_BLAZEFOX: [AttackDef; 1] = [AttackDef {
     name: "Singe",
     cost: &[EnergyType::Fire, EnergyType::Colorless],
     damage: 60,
+    is_gx: false,
     extra: AttackExtra::ApplyCondition(SC::BURNED),
 }];
 
@@ -239,6 +244,7 @@ static ATK_PYRODRAKE: [AttackDef; 1] = [AttackDef {
     name: "Inferno Fang",
     cost: &[EnergyType::Fire, EnergyType::Fire, EnergyType::Colorless],
     damage: 120,
+    is_gx: false,
     extra: AttackExtra::None,
 }];
 
@@ -246,6 +252,7 @@ static ATK_AQUAFIN: [AttackDef; 1] = [AttackDef {
     name: "Lullaby Splash",
     cost: &[EnergyType::Water],
     damage: 30,
+    is_gx: false,
     extra: AttackExtra::ApplyCondition(SC::ASLEEP),
 }];
 
@@ -254,12 +261,14 @@ static ATK_VENOMBUG: [AttackDef; 2] = [
         name: "Poison Sting",
         cost: &[EnergyType::Grass],
         damage: 20,
+        is_gx: false,
         extra: AttackExtra::ApplyCondition(SC::POISONED),
     },
     AttackDef {
         name: "Dizzy Spore",
         cost: &[EnergyType::Grass, EnergyType::Colorless],
         damage: 30,
+        is_gx: false,
         extra: AttackExtra::ApplyCondition(SC::CONFUSED),
     },
 ];
@@ -269,6 +278,7 @@ static ATK_TITAN_EX: [AttackDef; 2] = [
         name: "Stun Slam",
         cost: &[EnergyType::Colorless, EnergyType::Colorless],
         damage: 90,
+        is_gx: false,
         extra: AttackExtra::CoinFlipCondition(SC::PARALYZED),
     },
     AttackDef {
@@ -279,6 +289,7 @@ static ATK_TITAN_EX: [AttackDef; 2] = [
             EnergyType::Colorless,
         ],
         damage: 150,
+        is_gx: false,
         extra: AttackExtra::None,
     },
 ];
@@ -288,12 +299,14 @@ static ATK_TERA_SHIELD: [AttackDef; 2] = [
         name: "Prism Snipe",
         cost: &[EnergyType::Colorless],
         damage: 40,
+        is_gx: false,
         extra: AttackExtra::SnipeBenchDamage(20),
     },
     AttackDef {
         name: "Phantom Counters",
         cost: &[EnergyType::Colorless],
         damage: 20,
+        is_gx: false,
         extra: AttackExtra::SnipeBenchCounters(2),
     },
 ];
@@ -302,6 +315,7 @@ static ATK_GUARD_SHELL: [AttackDef; 1] = [AttackDef {
     name: "Iron Guard",
     cost: &[EnergyType::Colorless],
     damage: 30,
+    is_gx: false,
     extra: AttackExtra::SelfDamageReductionNextTurn(30),
 }];
 

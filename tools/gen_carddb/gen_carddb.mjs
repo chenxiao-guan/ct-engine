@@ -45,6 +45,10 @@ const tcgdexSeries = [
   // Mega Evolution is a separate top-level series folder. Omitting it here is
   // what made a clean CI checkout generate only 2,371 cards instead of 3,229.
   'data/Mega Evolution',
+  // Sun & Moon series: only the base set ("Sun & Moon", code SUM) is part of
+  // the historical pilot. The remaining Sun & Moon sets live in the same
+  // folder but are intentionally not mapped or generated yet.
+  'data/Sun & Moon',
 ];
 
 function tcgdexMissingSeries() {
@@ -127,10 +131,19 @@ const MEGA_FOLDER_TO_CODE = {
   'MEP Black Star Promos': 'MEP',
 };
 
+// Sun & Moon series (legacy). Only the base Sun & Moon set is enabled for the
+// historical pilot; other Sun & Moon expansions are intentionally left out of
+// this map so they do not enter the generated database.
+const SUN_MOON_FOLDER_TO_CODE = {
+  'Sun & Moon': 'SUM',
+};
+
 // Marks parsed into the database. This set is intentionally *wider* than the
 // active rotation: Functional Card IDs must remain stable when a rotation
 // happens, so rotated cards stay in the table and are only flagged.
-const PARSE_REG_MARKS = new Set(['G', 'H', 'I', 'J']);
+// "A" is the legacy Sun & Moon regulation mark (tcgdex omits the field on
+// those cards; the parser assigns it for the Sun & Moon series).
+const PARSE_REG_MARKS = new Set(['A', 'G', 'H', 'I', 'J']);
 
 // Rotation profile configuration (see tools/gen_carddb/rotation.json).
 let rotationConfig = {
@@ -169,6 +182,7 @@ const ENERGY_MAP = {
   Metal: 'EnergyType::Metal',
   Dragon: 'EnergyType::Dragon',
   Colorless: 'EnergyType::Colorless',
+  Fairy: 'EnergyType::Fairy',
 };
 
 // Builtin M1 IDs 0..15 are reserved; IDs 0..3 are Fire, Water, Grass, Psychic Basic Energies.
@@ -191,6 +205,13 @@ const BASIC_ENERGY_NAME_TO_ID = {
   'Darkness Energy': 17,
   'Metal Energy': 18,
 };
+
+// Basic Energies that have no reserved builtin ID yet. They are appended as
+// regular append-only Functional Card IDs and flagged IS_BASIC_ENERGY in the
+// generated data. (Fairy Energy arrives with the Sun & Moon base set; tcgdex
+// occasionally mislabels a Special Energy as energyType "Normal", so this is an
+// explicit allow-list rather than "every Energy with energyType Normal".)
+const APPENDED_BASIC_ENERGY_NAMES = new Set(['Fairy Energy']);
 
 function parseCardTs(filePath) {
   const raw = fs.readFileSync(filePath, 'utf8');
@@ -247,15 +268,22 @@ function rustStr(s) {
   return JSON.stringify(s);
 }
 
-// Collect all cards across Scarlet & Violet FIRST (preserves IDs 19..2371!), then Mega Evolution (2371+)
+// Collect all cards across Scarlet & Violet FIRST (preserves existing IDs),
+// then Mega Evolution, then the Sun & Moon base set. New series always go at
+// the END so existing Functional Card IDs never move.
 const rawPrints = [];
 
 const SERIES_LIST = [
-  [path.join(tcgdexDir, 'data', 'Scarlet & Violet'), SET_FOLDER_TO_CODE],
-  [path.join(tcgdexDir, 'data', 'Mega Evolution'), MEGA_FOLDER_TO_CODE],
+  [path.join(tcgdexDir, 'data', 'Scarlet & Violet'), SET_FOLDER_TO_CODE, {}],
+  [path.join(tcgdexDir, 'data', 'Mega Evolution'), MEGA_FOLDER_TO_CODE, {}],
+  [
+    path.join(tcgdexDir, 'data', 'Sun & Moon'),
+    SUN_MOON_FOLDER_TO_CODE,
+    { defaultRegMark: 'A' },
+  ],
 ];
 
-for (const [seriesRoot, folderMap] of SERIES_LIST) {
+for (const [seriesRoot, folderMap, seriesOptions] of SERIES_LIST) {
   if (!fs.existsSync(seriesRoot)) continue;
   for (const [folder, setCode] of Object.entries(folderMap)) {
     const dir = path.join(seriesRoot, folder);
@@ -272,9 +300,11 @@ for (const [seriesRoot, folderMap] of SERIES_LIST) {
       if (!name) continue;
       const number = normalizeNum(file);
       const category = card.category;
-      const regMark = card.regulationMark || '';
+      // tcgdex omits regulationMark on legacy Sun & Moon cards; the series
+      // carries the legacy "A" mark instead.
+      const regMark = card.regulationMark || seriesOptions.defaultRegMark || '';
 
-      // Allow Basic Energies regardless of regMark, otherwise require G/H/I/J
+      // Allow Basic Energies regardless of regMark, otherwise require a parsed mark
       const isBasicEnergy =
         category === 'Energy' &&
         (card.energyType === 'Normal' || name in BASIC_ENERGY_NAME_TO_ID);
@@ -282,7 +312,15 @@ for (const [seriesRoot, folderMap] of SERIES_LIST) {
         continue;
       }
 
-      rawPrints.push({ setCode, number, name, card, isBasicEnergy, source: 'tcgdex' });
+      rawPrints.push({
+        setCode,
+        number,
+        name,
+        card,
+        isBasicEnergy,
+        mark: regMark,
+        source: 'tcgdex',
+      });
     }
   }
 }
@@ -327,8 +365,17 @@ for (const e of overlayEntries) {
   const isBasicEnergy =
     card.category === 'Energy' &&
     (card.energyType === 'Normal' || name in BASIC_ENERGY_NAME_TO_ID);
-  const next = { setCode, number, name, card, isBasicEnergy, source: e.source };
   const key = printKey(setCode, number);
+  const previousMark = rawByPrint.get(key)?.mark || '';
+  const next = {
+    setCode,
+    number,
+    name,
+    card,
+    isBasicEnergy,
+    mark: card.regulationMark || previousMark || '',
+    source: e.source,
+  };
   if (rawByPrint.has(key)) {
     const prev = rawByPrint.get(key);
     Object.assign(prev, next);
@@ -373,12 +420,20 @@ for (const p of rawPrints) {
 }
 
 for (const p of rawPrints) {
-  const { setCode, number, name, card, isBasicEnergy } = p;
+  const { setCode, number, card, isBasicEnergy } = p;
 
-  if (isBasicEnergy && name in BASIC_ENERGY_NAME_TO_ID) {
-    printIndex.push([setCode, number, BASIC_ENERGY_NAME_TO_ID[name]]);
+  if (isBasicEnergy && p.name in BASIC_ENERGY_NAME_TO_ID) {
+    printIndex.push([setCode, number, BASIC_ENERGY_NAME_TO_ID[p.name]]);
     continue;
   }
+
+  // A Basic Energy outside the reserved builtin IDs (currently Fairy Energy)
+  // is appended as a regular, append-only Functional Card ID so existing IDs
+  // never move. Use the same "Basic <Type> Energy" display-name convention as
+  // the builtin basic energies.
+  const isAppendedBasicEnergy =
+    isBasicEnergy && APPENDED_BASIC_ENERGY_NAMES.has(p.name);
+  const name = isAppendedBasicEnergy ? `Basic ${p.name}` : p.name;
 
   let sig;
   if (card.category === 'Trainer') {
@@ -408,13 +463,17 @@ for (const p of rawPrints) {
       number,
       name,
       card,
-      marks: new Set([card.regulationMark || '']),
+      isBasicEnergy: isAppendedBasicEnergy,
+      mark: p.mark || '',
+      marks: new Set([p.mark || '']),
       source: p.source,
     });
   } else {
     const fc = functionalCards.find((f) => f.defId === defId);
     if (fc) {
-      fc.marks.add(card.regulationMark || '');
+      fc.marks.add(p.mark || '');
+      fc.isBasicEnergy = fc.isBasicEnergy || isAppendedBasicEnergy;
+      if (!fc.mark && p.mark) fc.mark = p.mark;
       if (p.source && p.source !== 'tcgdex') fc.source = p.source;
     }
   }
@@ -426,13 +485,21 @@ console.log(
 );
 
 // Helper: detect flags from tcgdex data
-function computeFlags(card, name, needsScript, rotated) {
+function computeFlags(card, name, needsScript, rotated, isBasicEnergy) {
   const flags = [];
   if (needsScript) flags.push('CardFlags::NEEDS_SCRIPT');
   if (rotated) flags.push('CardFlags::IS_ROTATED');
+  if (isBasicEnergy) flags.push('CardFlags::IS_BASIC_ENERGY');
   const isEx = card.suffix === 'EX' || card.suffix === 'ex' || /\bex$/.test(name);
   if (isEx) {
     flags.push('CardFlags::IS_EX');
+    flags.push('CardFlags::IS_RULE_BOX');
+  }
+  // GX Pokémon (Sun & Moon era) are Rule Box Pokémon worth 2 Prizes, but they
+  // are *not* modern "ex" Pokémon (IS_EX stays false).
+  const isGx = card.suffix === 'GX' || /\bGX$/.test(name);
+  if (isGx) {
+    flags.push('CardFlags::IS_GX');
     flags.push('CardFlags::IS_RULE_BOX');
   }
   // Tera detection: tcgdex puts Tera in effect/abilities or stage or we check text
@@ -484,7 +551,9 @@ for (const fc of functionalCards) {
     if (!compileAttackExtra(a).handled) hasUnhandledAttack = true;
   }
   fc.needsScript =
-    fc.card.category !== 'Pokemon' || abilities > 0 || hasUnhandledAttack;
+    (!fc.isBasicEnergy && fc.card.category !== 'Pokemon') ||
+    abilities > 0 ||
+    hasUnhandledAttack;
   fc.rotated = ![...(fc.marks || new Set())].some((m) => m && activeMarks.has(m));
 }
 
@@ -641,7 +710,8 @@ for (const fc of functionalCards) {
         effect: getEn(a.effect).trim(),
         auto: compiled.handled,
       });
-      lines.push(`    AttackDef { name: ${rustStr(getEn(a.name) || 'Attack')}, cost: &[${cost}], damage: ${dmg}, extra: ${compiled.expr} },`);
+      const isGxAttack = /\sGX$/i.test(getEn(a.name) || '');
+      lines.push(`    AttackDef { name: ${rustStr(getEn(a.name) || 'Attack')}, cost: &[${cost}], damage: ${dmg}, is_gx: ${isGxAttack ? 'true' : 'false'}, extra: ${compiled.expr} },`);
     }
     lines.push('];');
   }
@@ -651,7 +721,9 @@ for (const fc of functionalCards) {
     effect: getEn(ab.effect).trim(),
   }));
   const needsScript =
-    fc.card.category !== 'Pokemon' || abilities.length > 0 || hasUnhandledAttack;
+    (!fc.isBasicEnergy && fc.card.category !== 'Pokemon') ||
+    abilities.length > 0 ||
+    hasUnhandledAttack;
   fc.needsScript = needsScript;
   fc.rotated = ![...(fc.marks || new Set())].some(
     (m) => m && activeMarks.has(m)
@@ -667,7 +739,7 @@ for (const fc of functionalCards) {
       hp: fc.card.hp || 0,
       stage: fc.card.stage || 'Basic',
       effect: getEn(fc.card.effect).trim(),
-      regulationMark: fc.card.regulationMark || '',
+      regulationMark: fc.mark || fc.card.regulationMark || '',
       rotated: !!fc.rotated,
       abilities,
       attacks: atkMeta.filter((x) => !x.auto),
@@ -713,7 +785,10 @@ for (const fc of functionalCards) {
   const efName = getEn(c.evolveFrom).trim();
   const evolvesFrom = efName && nameToNameId.has(efName) ? `Some(${nameToNameId.get(efName)})` : 'None';
   const etype =
-    c.category === 'Pokemon' && c.types && c.types[0] && ENERGY_MAP[c.types[0]]
+    (c.category === 'Pokemon' || c.category === 'Energy') &&
+    c.types &&
+    c.types[0] &&
+    ENERGY_MAP[c.types[0]]
       ? ENERGY_MAP[c.types[0]]
       : 'EnergyType::Colorless';
   const hp = c.category === 'Pokemon' ? Number(c.hp || 0) : 0;
@@ -728,8 +803,9 @@ for (const fc of functionalCards) {
   const retreat = c.category === 'Pokemon' ? Number(c.retreat ?? 0) : 0;
   const isEx = c.suffix === 'EX' || c.suffix === 'ex' || /\bex$/.test(fc.name);
   const isMegaEx = isEx && fc.name.startsWith('Mega ');
-  const prizeVal = c.category === 'Pokemon' ? (isMegaEx ? 3 : isEx ? 2 : 1) : 0;
-  const flags = computeFlags(c, fc.name, fc.needsScript, fc.rotated);
+  const isGx = c.suffix === 'GX' || /\bGX$/.test(fc.name);
+  const prizeVal = c.category === 'Pokemon' ? (isMegaEx ? 3 : isEx || isGx ? 2 : 1) : 0;
+  const flags = computeFlags(c, fc.name, fc.needsScript, fc.rotated, fc.isBasicEnergy);
   const atkRef = (c.attacks || []).length > 0 ? `&ATK_${fc.defId}` : '&[]';
 
   lines.push(
@@ -781,6 +857,8 @@ const KEY_CARDS = [
   ['DRIFLOON_SVI', 'SVI', '89'],
   ['SCREAM_TAIL_PAR', 'PAR', '86'],
   ['MUNKIDORI_TWM', 'TWM', '95'],
+  // Sun & Moon base set (historical pilot)
+  ['FAIRY_ENERGY', 'SUM', '172'],
   // Trainers
   ['BUDDY_BUDDY_POFFIN', 'TEF', '144'],
   ['NEST_BALL', 'SVI', '181'],

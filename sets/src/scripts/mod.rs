@@ -14,6 +14,7 @@ pub mod pokemon_a;
 pub mod pokemon_b;
 pub mod pokemon_c;
 pub mod special_mechanics;
+pub mod sun_moon;
 pub mod supporters;
 pub mod sv_extra_trainers;
 pub mod tools_stadiums;
@@ -30,6 +31,7 @@ pub const fn patch_all_scripts(cards: &mut [CardDef; NUM_STANDARD_CARDS]) {
     mega_pokemon_a::patch(cards);
     mega_pokemon_b::patch(cards);
     special_mechanics::patch(cards);
+    sun_moon::patch(cards);
 }
 
 pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) -> Option<bool> {
@@ -48,7 +50,10 @@ pub fn can_play_trainer(state: &GameState, player: PlayerId, def_id: CardDefId) 
     if let Some(v) = sv_extra_trainers::can_play(state, player, def_id) {
         return Some(v);
     }
-    mega_trainers::can_play(state, player, def_id)
+    if let Some(v) = mega_trainers::can_play(state, player, def_id) {
+        return Some(v);
+    }
+    sun_moon::can_play(state, player, def_id)
 }
 
 pub fn play_trainer(state: &mut GameState, player: PlayerId, def_id: CardDefId) -> bool {
@@ -58,6 +63,7 @@ pub fn play_trainer(state: &mut GameState, player: PlayerId, def_id: CardDefId) 
         || tools_stadiums::play(state, player, def_id)
         || sv_extra_trainers::play(state, player, def_id)
         || mega_trainers::play(state, player, def_id)
+        || sun_moon::play(state, player, def_id)
 }
 
 pub fn can_use_stadium(state: &GameState, player: PlayerId, def_id: CardDefId) -> bool {
@@ -83,6 +89,7 @@ pub fn can_use_ability(
         || pokemon_c::can_use_ability(state, player, slot, def_id)
         || mega_pokemon_a::can_use_ability(state, player, slot, def_id)
         || mega_pokemon_b::can_use_ability(state, player, slot, def_id)
+        || sun_moon::can_use_ability(state, player, slot, def_id)
 }
 
 pub fn use_ability(
@@ -96,6 +103,7 @@ pub fn use_ability(
         || pokemon_c::use_ability(state, player, slot, def_id)
         || mega_pokemon_a::use_ability(state, player, slot, def_id)
         || mega_pokemon_b::use_ability(state, player, slot, def_id)
+        || sun_moon::use_ability(state, player, slot, def_id)
 }
 
 pub fn on_evolve(
@@ -110,6 +118,7 @@ pub fn on_evolve(
         || pokemon_c::on_evolve(state, player, slot, def_id)
         || mega_pokemon_a::on_evolve(state, player, slot, def_id)
         || mega_pokemon_b::on_evolve(state, player, slot, def_id)
+        || sun_moon::on_evolve(state, player, slot, def_id)
 }
 
 pub fn on_bench(
@@ -123,6 +132,7 @@ pub fn on_bench(
         || pokemon_c::on_bench(state, player, slot, def_id)
         || mega_pokemon_a::on_bench(state, player, slot, def_id)
         || mega_pokemon_b::on_bench(state, player, slot, def_id)
+        || sun_moon::on_bench(state, player, slot, def_id)
 }
 
 pub fn execute_attack(
@@ -136,6 +146,7 @@ pub fn execute_attack(
         || pokemon_c::execute_attack(state, attacker, def_id, attack_idx)
         || mega_pokemon_a::execute_attack(state, attacker, def_id, attack_idx)
         || mega_pokemon_b::execute_attack(state, attacker, def_id, attack_idx)
+        || sun_moon::execute_attack(state, attacker, def_id, attack_idx)
 }
 
 pub fn query_heal_amount(state: &GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
@@ -189,6 +200,7 @@ pub fn on_bench_placed(state: &mut GameState, player: PlayerId, slot: SlotRef, d
 
 pub fn on_switch(state: &mut GameState, player: PlayerId, from: SlotRef, to: SlotRef) {
     special_mechanics::on_switch(state, player, from, to);
+    sun_moon::on_switch(state, player, from, to);
 }
 
 pub fn query_weakness(
@@ -219,7 +231,9 @@ pub fn on_incoming_damage_final(
     target_slot: SlotRef,
     damage: u16,
 ) -> u16 {
-    special_mechanics::on_incoming_damage_final(state, attacker, target_owner, target_slot, damage)
+    let damage =
+        special_mechanics::on_incoming_damage_final(state, attacker, target_owner, target_slot, damage);
+    sun_moon::on_incoming_damage_final(state, attacker, target_owner, target_slot, damage)
 }
 
 pub fn query_attack_extra_type(
@@ -279,7 +293,8 @@ pub fn query_retreat_cost(state: &GameState, player: PlayerId, cost: u8) -> u8 {
     let cost = pokemon_b::query_retreat_cost(state, player, cost);
     let cost = pokemon_c::query_retreat_cost(state, player, cost);
     let cost = mega_pokemon_a::query_retreat_cost(state, player, cost);
-    mega_pokemon_b::query_retreat_cost(state, player, cost)
+    let cost = mega_pokemon_b::query_retreat_cost(state, player, cost);
+    sun_moon::query_retreat_cost(state, player, cost)
 }
 
 pub fn query_outgoing_damage_bonus(state: &GameState, attacker: PlayerId, bonus: i16) -> i16 {
@@ -302,7 +317,8 @@ pub fn query_incoming_damage(
 ) -> Option<u16> {
     let d = special_mechanics::query_incoming_damage(state, attacker, target_owner, target_slot, damage)?;
     let d = sv_extra_trainers::query_incoming_damage(state, attacker, target_owner, target_slot, d)?;
-    mega_trainers::query_incoming_damage(state, attacker, target_owner, target_slot, d)
+    let d = mega_trainers::query_incoming_damage(state, attacker, target_owner, target_slot, d)?;
+    sun_moon::query_incoming_damage(state, attacker, target_owner, target_slot, d)
 }
 
 pub fn on_after_damage(
@@ -314,6 +330,7 @@ pub fn on_after_damage(
 ) {
     special_mechanics::on_after_damage(state, attacker, target_owner, target_slot, final_dmg);
     mega_trainers::on_after_damage(state, attacker, target_owner, target_slot, final_dmg);
+    sun_moon::on_after_damage(state, attacker, target_owner, target_slot, final_dmg);
 }
 
 pub fn query_special_energy(
@@ -324,7 +341,9 @@ pub fn query_special_energy(
     any_count: &mut u8,
 ) {
     if !mega_trainers::query_special_energy(state, slot, def_id, counts, any_count) {
-        special_mechanics::query_special_energy(state, slot, def_id, counts, any_count);
+        if !sun_moon::query_special_energy(state, slot, def_id, counts, any_count) {
+            special_mechanics::query_special_energy(state, slot, def_id, counts, any_count);
+        }
     }
 }
 
@@ -336,4 +355,5 @@ pub fn on_energy_attached(
 ) {
     special_mechanics::on_energy_attached(state, player, slot, def_id);
     mega_trainers::on_energy_attached(state, player, slot, def_id);
+    sun_moon::on_energy_attached(state, player, slot, def_id);
 }

@@ -923,5 +923,5 @@ fn hook_query_ability_locked(state: &GameState, owner: PlayerId, slot: SlotRef) 
             }
         }
     }
-    false
+    crate::scripts::sun_moon::query_ability_locked(state, owner, slot)
 }

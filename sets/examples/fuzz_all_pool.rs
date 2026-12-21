@@ -17,12 +17,12 @@ use ct_core::rng::Rng;
 use ct_core::state::GameState;
 use ct_core::types::{CardDefId, CardFlags, CardKind, DECK_SIZE, EnergyType, Stage};
 use ct_sets::generated_cards::{
-    CARD_DARKNESS_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY, CARD_METAL_ENERGY,
-    CARD_RARE_CANDY, NUM_STANDARD_CARDS,
+    CARD_DARKNESS_ENERGY, CARD_FAIRY_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY,
+    CARD_METAL_ENERGY, CARD_RARE_CANDY, NUM_STANDARD_CARDS,
 };
 use ct_sets::init_standard;
 
-const BASIC_ENERGIES: [CardDefId; 8] = [
+const BASIC_ENERGIES: [CardDefId; 9] = [
     CARD_GRASS_ENERGY,
     CARD_FIRE_ENERGY,
     CARD_WATER_ENERGY,
@@ -31,6 +31,7 @@ const BASIC_ENERGIES: [CardDefId; 8] = [
     CARD_FIGHTING_ENERGY,
     CARD_DARKNESS_ENERGY,
     CARD_METAL_ENERGY,
+    CARD_FAIRY_ENERGY,
 ];
 
 fn basic_energy_for_type(t: EnergyType) -> CardDefId {
@@ -43,6 +44,7 @@ fn basic_energy_for_type(t: EnergyType) -> CardDefId {
         EnergyType::Fighting => CARD_FIGHTING_ENERGY,
         EnergyType::Darkness => CARD_DARKNESS_ENERGY,
         EnergyType::Metal => CARD_METAL_ENERGY,
+        EnergyType::Fairy => CARD_FAIRY_ENERGY,
         EnergyType::Dragon | EnergyType::Colorless => CARD_FIRE_ENERGY,
     }
 }

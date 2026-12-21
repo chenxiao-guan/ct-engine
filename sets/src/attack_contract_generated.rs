@@ -28,7 +28,7 @@ pub struct StatusAttack {
     pub effect: &'static str,
 }
 
-/// 61 unconditional status attacks derived from printed text.
+/// 62 unconditional status attacks derived from printed text.
 pub const STATUS_ATTACKS: &[StatusAttack] = &[
     // 21 Venusaur ex — Dangerous Toxwhip (printed damage 150)
     //   defender: Confused + Poisoned; attacker: none
@@ -274,6 +274,10 @@ pub const STATUS_ATTACKS: &[StatusAttack] = &[
     //   defender: none; attacker: Asleep
     //   text: "This Pokémon is now Asleep."
     StatusAttack { card: 3183, attack_idx: 0, card_name: "Snorlax", attack_name: "Collapse", defender_conditions: 0, attacker_conditions: SC::ASLEEP, printed_damage: 130, effect: "This Pokémon is now Asleep." },
+    // 3280 Psyduck — Confusion Wave (printed damage 0)
+    //   defender: Confused; attacker: Confused
+    //   text: "Both Active Pokémon are now Confused."
+    StatusAttack { card: 3280, attack_idx: 0, card_name: "Psyduck", attack_name: "Confusion Wave", defender_conditions: SC::CONFUSED, attacker_conditions: SC::CONFUSED, printed_damage: 0, effect: "Both Active Pokémon are now Confused." },
 ];
 
 /// Interactive attack-lock contract.
@@ -319,7 +323,7 @@ pub struct BaseDamageAttack {
     pub effect: &'static str,
 }
 
-/// 228 fixed-damage attacks derived from printed text.
+/// 244 fixed-damage attacks derived from printed text.
 pub const BASE_DAMAGE_ATTACKS: &[BaseDamageAttack] = &[
     // 30 Butterfree — Whirlwind: expected 60
     //   text: "Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)"
@@ -1005,4 +1009,52 @@ pub const BASE_DAMAGE_ATTACKS: &[BaseDamageAttack] = &[
     // 3191 Drifblim — Balloon Return: expected 110
     //   text: "Put this Pokémon and all attached cards into your hand."
     BaseDamageAttack { card: 3191, attack_idx: 1, card_name: "Drifblim", attack_name: "Balloon Return", expected_damage: 110, effect: "Put this Pokémon and all attached cards into your hand." },
+    // 3244 Bewear — Bear Hug: expected 40
+    //   text: "The Defending Pokémon can’t retreat during your opponent’s next turn."
+    BaseDamageAttack { card: 3244, attack_idx: 0, card_name: "Bewear", attack_name: "Bear Hug", expected_damage: 40, effect: "The Defending Pokémon can’t retreat during your opponent’s next turn." },
+    // 3259 Lurantis GX — Flower Supply: expected 40
+    //   text: "Attach 2 basic Energy cards from your discard pile to your Pokémon in any way you like."
+    BaseDamageAttack { card: 3259, attack_idx: 0, card_name: "Lurantis GX", attack_name: "Flower Supply", expected_damage: 40, effect: "Attach 2 basic Energy cards from your discard pile to your Pokémon in any way you like." },
+    // 3260 Lapras GX — Blizzard Burn: expected 160
+    //   text: "This Pokémon can’t attack during your next turn."
+    BaseDamageAttack { card: 3260, attack_idx: 1, card_name: "Lapras GX", attack_name: "Blizzard Burn", expected_damage: 160, effect: "This Pokémon can’t attack during your next turn." },
+    // 3264 Umbreon GX — Strafe: expected 30
+    //   text: "You may switch this Pokémon with 1 of your Benched Pokémon."
+    BaseDamageAttack { card: 3264, attack_idx: 0, card_name: "Umbreon GX", attack_name: "Strafe", expected_damage: 30, effect: "You may switch this Pokémon with 1 of your Benched Pokémon." },
+    // 3274 Arcanine — Firestorm: expected 190
+    //   text: "Discard 3 Fire Energy from this Pokémon."
+    BaseDamageAttack { card: 3274, attack_idx: 1, card_name: "Arcanine", attack_name: "Firestorm", expected_damage: 190, effect: "Discard 3 Fire Energy from this Pokémon." },
+    // 3282 Butterfree — Whirlwind: expected 80
+    //   text: "Your opponent switches their Active Pokémon with 1 of their Benched Pokémon."
+    BaseDamageAttack { card: 3282, attack_idx: 1, card_name: "Butterfree", attack_name: "Whirlwind", expected_damage: 80, effect: "Your opponent switches their Active Pokémon with 1 of their Benched Pokémon." },
+    // 3295 Primarina GX — Roaring Seas: expected 120
+    //   text: "Discard an Energy from your opponent’s Active Pokémon."
+    BaseDamageAttack { card: 3295, attack_idx: 1, card_name: "Primarina GX", attack_name: "Roaring Seas", expected_damage: 120, effect: "Discard an Energy from your opponent’s Active Pokémon." },
+    // 3301 Bruxish — Psychic Fangs: expected 90
+    //   text: "This attack’s damage isn’t affected by any effects on your opponent’s Active Pokémon."
+    BaseDamageAttack { card: 3301, attack_idx: 1, card_name: "Bruxish", attack_name: "Psychic Fangs", expected_damage: 90, effect: "This attack’s damage isn’t affected by any effects on your opponent’s Active Pokémon." },
+    // 3321 Hariyama — Push Out: expected 60
+    //   text: "Your opponent switches their Active Pokémon with 1 of their Benched Pokémon."
+    BaseDamageAttack { card: 3321, attack_idx: 0, card_name: "Hariyama", attack_name: "Push Out", expected_damage: 60, effect: "Your opponent switches their Active Pokémon with 1 of their Benched Pokémon." },
+    // 3328 Sandygast — Sand Tomb: expected 30
+    //   text: "The Defending Pokémon can’t retreat during your opponent’s next turn."
+    BaseDamageAttack { card: 3328, attack_idx: 1, card_name: "Sandygast", attack_name: "Sand Tomb", expected_damage: 30, effect: "The Defending Pokémon can’t retreat during your opponent’s next turn." },
+    // 3334 Masquerain — Struggle Bug: expected 30
+    //   text: "Move an Energy from your opponent’s Active Pokémon to 1 of their Benched Pokémon."
+    BaseDamageAttack { card: 3334, attack_idx: 0, card_name: "Masquerain", attack_name: "Struggle Bug", expected_damage: 30, effect: "Move an Energy from your opponent’s Active Pokémon to 1 of their Benched Pokémon." },
+    // 3338 Krokorok — Knock Off: expected 20
+    //   text: "Discard a random card from your opponent’s hand."
+    BaseDamageAttack { card: 3338, attack_idx: 0, card_name: "Krokorok", attack_name: "Knock Off", expected_damage: 20, effect: "Discard a random card from your opponent’s hand." },
+    // 3339 Krookodile — Obsidian Fang: expected 120
+    //   text: "Before doing damage, discard all Pokémon Tool cards from your opponent’s Active Pokémon."
+    BaseDamageAttack { card: 3339, attack_idx: 1, card_name: "Krookodile", attack_name: "Obsidian Fang", expected_damage: 120, effect: "Before doing damage, discard all Pokémon Tool cards from your opponent’s Active Pokémon." },
+    // 3345 Granbull — Dark Clamp: expected 30
+    //   text: "The Defending Pokémon can’t retreat during your opponent’s next turn."
+    BaseDamageAttack { card: 3345, attack_idx: 0, card_name: "Granbull", attack_name: "Dark Clamp", expected_damage: 30, effect: "The Defending Pokémon can’t retreat during your opponent’s next turn." },
+    // 3350 Dragonite — Dragon Wave: expected 130
+    //   text: "Discard a Grass Energy and a Lightning Energy from this Pokémon."
+    BaseDamageAttack { card: 3350, attack_idx: 0, card_name: "Dragonite", attack_name: "Dragon Wave", expected_damage: 130, effect: "Discard a Grass Energy and a Lightning Energy from this Pokémon." },
+    // 3352 Fearow — Slashing Strike: expected 60
+    //   text: "This Pokémon can’t use Slashing Strike during your next turn."
+    BaseDamageAttack { card: 3352, attack_idx: 1, card_name: "Fearow", attack_name: "Slashing Strike", expected_damage: 60, effect: "This Pokémon can’t use Slashing Strike during your next turn." },
 ];

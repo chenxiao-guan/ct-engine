@@ -74,4 +74,5 @@ pub const DECK_CHOICE_TRAINERS: &[CardDefId] = &[
     2711, // Poké Pad
     2715, // Waitress
     2962, // Misty's Vitality
+    3256, // Timer Ball
 ];

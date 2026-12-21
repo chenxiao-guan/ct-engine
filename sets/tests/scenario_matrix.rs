@@ -48,7 +48,7 @@ use ct_sets::generated_cards::{
     CARD_ARTAZON, CARD_ARVEN, CARD_BOSS_ORDERS, CARD_BRAVERY_CHARM, CARD_BUDDY_BUDDY_POFFIN,
     CARD_CHARMANDER_OBF, CARD_CHARIZARD_EX_OBF, CARD_COUNTER_CATCHER, CARD_DARKNESS_ENERGY,
     CARD_DEFIANCE_BAND, CARD_DREEPY_TWM, CARD_EARTHEN_VESSEL, CARD_ENERGY_RETRIEVAL,
-    CARD_FIGHTING_ENERGY, CARD_HEROS_CAPE, CARD_IONO, CARD_JUDGE, CARD_LIGHTNING_ENERGY,
+    CARD_FAIRY_ENERGY, CARD_FIGHTING_ENERGY, CARD_HEROS_CAPE, CARD_IONO, CARD_JUDGE, CARD_LIGHTNING_ENERGY,
     CARD_METAL_ENERGY, CARD_NEST_BALL, CARD_NIGHT_STRETCHER, CARD_PIDGEOT_EX_OBF, CARD_PIDGEY_OBF,
     CARD_PROFESSORS_RESEARCH, CARD_RAGING_BOLT_EX_TEF, CARD_RARE_CANDY, CARD_RESCUE_BOARD,
     CARD_SCREAM_TAIL_PAR, CARD_SLITHER_WING_PAR, CARD_SPARKLING_CRYSTAL, CARD_SUPER_ROD,
@@ -120,6 +120,7 @@ fn basic_energy_for(et: EnergyType) -> CardDefId {
         EnergyType::Fighting => CARD_FIGHTING_ENERGY,
         EnergyType::Darkness => CARD_DARKNESS_ENERGY,
         EnergyType::Metal => CARD_METAL_ENERGY,
+        EnergyType::Fairy => CARD_FAIRY_ENERGY,
         EnergyType::Dragon | EnergyType::Colorless => CARD_FIRE_ENERGY,
     }
 }
@@ -1217,7 +1218,7 @@ fn run_energy(
 /// Attach enough Energy to `slot` to pay `cost` (and one of every Basic type so
 /// type-conditional attack text is reachable).
 fn attach_attack_energy(g: &mut GameState, slot: SlotRef, cost: &[EnergyType]) {
-    let mut have = [0u8; 10];
+    let mut have = [0u8; EnergyType::COUNT];
     for et in BASIC_TYPES {
         attach_basic(g, P0, slot, et);
         have[et.idx()] += 1;
@@ -1628,7 +1629,18 @@ fn targeted_ability_boards(boards: &Boards, card: CardDefId) -> Vec<(&'static st
     // top of the deck, so the required card is pinned at the bottom of the
     // pile, where it cannot be consumed).
     match card {
-        260 | 265 | 2638 => {
+        3267 => {
+            // Shiinotic Illuminate: a Grass Pokémon must be in the deck.
+            let mut g = boards.rich.clone();
+            set_deck_bottom(&mut g, P0, CARD_VENOMBUG);
+            push("deck_grass_pokemon", g);
+        }
+        3297 => {
+            // Wishiwashi Cowardice: cannot be used on the first turn or the
+            // turn it was put into play; use the late-turn fixture.
+            push("late_turn", boards.rare_candy_ready.clone());
+        }
+        260 | 265 | 2638 | 3306 => {
             let mut g = boards.rich.clone();
             set_deck_bottom(&mut g, P0, CARD_LIGHTNING_ENERGY);
             push("deck_lightning", g);
@@ -1910,12 +1922,7 @@ fn run_matrix() -> MatrixReport {
                 if has_bench_ability {
                     attempted |= run_bench_ability(&boards, card, &mut stats, &mut errors);
                 }
-                // A scripted Pokémon with none of the above would be passive;
-                // it is still placed on-board by the ability/evolve paths.
-                if !has_attack && !has_active_ability && !has_evolve_ability && !has_bench_ability {
-                    // Passive Pokémon: attempt a generic EndOrDone round so any
-                    // end-of-turn/checkup hooks are reached.
-                }
+
             }
         }
         if is_hook_only_tool(card)

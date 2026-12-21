@@ -6,8 +6,8 @@ use ct_core::cards::{
 use ct_core::types::{CardDefId, CardFlags, DECK_SIZE};
 
 use crate::generated_cards::{
-    CARD_DARKNESS_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY, CARD_METAL_ENERGY,
-    PRINT_INDEX,
+    CARD_DARKNESS_ENERGY, CARD_FAIRY_ENERGY, CARD_FIGHTING_ENERGY, CARD_LIGHTNING_ENERGY,
+    CARD_METAL_ENERGY, PRINT_INDEX,
 };
 
 /// Lookup a `(set_code, number)` pair in the sorted `PRINT_INDEX` (cold path only).
@@ -42,6 +42,8 @@ fn lookup_basic_energy_by_name(name: &str) -> Option<CardDefId> {
         Some(CARD_DARKNESS_ENERGY)
     } else if lower.contains("metal") || lower.contains("{m}") {
         Some(CARD_METAL_ENERGY)
+    } else if lower.contains("fairy") || lower.contains("{y}") {
+        Some(CARD_FAIRY_ENERGY)
     } else {
         None
     }

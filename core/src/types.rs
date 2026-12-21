@@ -30,10 +30,12 @@ pub enum EnergyType {
     Metal = 7,
     Dragon = 8,
     Colorless = 9,
+    /// Legacy Sun & Moon-era type, needed for the historical pool.
+    Fairy = 10,
 }
 
 impl EnergyType {
-    pub const COUNT: usize = 10;
+    pub const COUNT: usize = 11;
     #[inline]
     pub const fn idx(self) -> usize {
         self as usize
@@ -101,6 +103,9 @@ impl CardFlags {
     pub const IS_HOP_POKEMON: Self = Self(1 << 18);
     /// "Ethan's" Pokémon group.
     pub const IS_ETHAN_POKEMON: Self = Self(1 << 19);
+    /// GX Pokémon (Sun & Moon era). They are Rule Box Pokémon worth 2 Prizes,
+    /// but are distinct from modern `ex` Pokémon (IS_EX stays false).
+    pub const IS_GX: Self = Self(1 << 20);
 
     #[inline]
     pub const fn contains(self, other: Self) -> bool {

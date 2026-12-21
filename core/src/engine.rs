@@ -1021,6 +1021,13 @@ impl GameState {
                         }
                     }
                 }
+                PendingStep::LookAtOwnPrize { player } => {
+                    for i in 0..PRIZE_COUNT {
+                        if self.players[player as usize].prizes[i].card.is_some() {
+                            mask[Action::SelectNumber(i as u8).encode()] = true;
+                        }
+                    }
+                }
                 PendingStep::MoveEnergyAny {
                     player,
                     source,
@@ -1338,7 +1345,12 @@ impl GameState {
         mask[Action::EndOrDone.encode()] = true;
 
         // 2. Hand cards: Play Basic to bench, play Trainer, attach Tool, attach Energy, or Evolve
-        let can_attach_energy = pl.energy_attached_turn != self.turn;
+        let can_attach_energy = pl.energy_attached_turn != self.turn
+            || pl
+                .modifiers
+                .as_slice()
+                .iter()
+                .any(|m| m.kind == ModifierKind::UnlimitedEnergyAttachments);
         let can_bench_basic = pl.first_empty_bench().is_some();
 
         for (h_idx, &inst_id) in pl.hand.as_slice().iter().enumerate() {
@@ -1459,6 +1471,9 @@ impl GameState {
                 let def = card_def(self.cards[top_id as usize].def_id);
                 let (provided, any_e) = query_provided_energy_ext(self, &pl.active);
                 for (a_idx, atk) in def.attacks.iter().enumerate().take(3) {
+                    if atk.is_gx && pl.gx_used {
+                        continue;
+                    }
                     if let Some(hooks) = script_hooks() {
                         if !(hooks.query_can_use_attack)(self, p, SlotRef::Active, def.id, a_idx) {
                             continue;
@@ -1969,6 +1984,54 @@ impl GameState {
                             count: 4,
                         });
                     }
+                    OptionPurpose::OptionalSwitchSelf => {
+                        if n == 0 && self.players[player as usize].bench_count() > 0 {
+                            self.pending.push(PendingStep::GustSwitch {
+                                chooser: player,
+                                target_player: player,
+                            });
+                        }
+                    }
+                    OptionPurpose::OptionalExtraDamage {
+                        base,
+                        bonus,
+                        recoil,
+                    } => {
+                        if n == 0 {
+                            self.deal_active_damage(player, base.saturating_add(bonus));
+                            if recoil > 0 {
+                                self.players[player as usize].active.damage =
+                                    self.players[player as usize]
+                                        .active
+                                        .damage
+                                        .saturating_add(recoil);
+                            }
+                        } else {
+                            self.deal_active_damage(player, base);
+                        }
+                    }
+                    OptionPurpose::RemoveSpecialCondition { mask } => {
+                        const BITS: [u8; 5] = [
+                            SC::POISONED,
+                            SC::BURNED,
+                            SC::ASLEEP,
+                            SC::PARALYZED,
+                            SC::CONFUSED,
+                        ];
+                        let mut seen = 0u8;
+                        for cond in BITS {
+                            if mask & cond != 0 {
+                                if seen == n {
+                                    self.players[player as usize]
+                                        .active
+                                        .conditions
+                                        .remove(cond);
+                                    break;
+                                }
+                                seen = seen.saturating_add(1);
+                            }
+                        }
+                    }
                 }
                 Ok(())
             }
@@ -2247,6 +2310,17 @@ impl GameState {
                 let pl = &mut self.players[player as usize];
                 pl.revealed_opp_prize = n;
                 pl.revealed_opp_prize_turn = self.turn;
+                Ok(())
+            }
+            (PendingStep::LookAtOwnPrize { player }, Action::SelectNumber(n)) => {
+                self.pending.pop();
+                let idx = n as usize;
+                if idx < PRIZE_COUNT {
+                    if let Some(cid) = self.players[player as usize].prizes[idx].card {
+                        let def_id = self.cards[cid as usize].def_id;
+                        self.players[player as usize].own_prizes_seen[idx] = Some(def_id);
+                    }
+                }
                 Ok(())
             }
             (PendingStep::MoveEnergyAny { .. }, Action::EndOrDone) => {
@@ -4485,6 +4559,14 @@ impl GameState {
                 Ok(())
             }
             Action::Attack(a_idx) => {
+                if let Some(top_id) = self.players[p as usize].active.top_card() {
+                    let def_id = self.cards[top_id as usize].def_id;
+                    if let Some(atk) = card_def(def_id).attacks.get(a_idx as usize) {
+                        if atk.is_gx {
+                            self.players[p as usize].gx_used = true;
+                        }
+                    }
+                }
                 self.execute_attack(p, a_idx as usize);
                 Ok(())
             }
@@ -4756,6 +4838,14 @@ impl GameState {
         attack_idx: usize,
     ) {
         let def = card_def(source_def);
+        if let Some(atk) = def.attacks.get(attack_idx) {
+            if atk.is_gx {
+                if self.players[attacker as usize].gx_used {
+                    return;
+                }
+                self.players[attacker as usize].gx_used = true;
+            }
+        }
         if def.script != 0 {
             if let Some(hooks) = script_hooks() {
                 if (hooks.execute_attack)(self, attacker, source_def, attack_idx) {

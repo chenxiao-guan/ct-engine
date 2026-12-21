@@ -64,6 +64,11 @@ pub enum CardFilter {
     TmTool,
     /// A Pokémon without a Rule Box or a Basic Energy card.
     NonRuleBoxPokemonOrBasicEnergy,
+    /// A Basic Pokémon that is not a Pokémon-GX (Sun & Moon Lunala GX).
+    BasicPokemonNotGx,
+    /// A card that evolves from `name_id` and is of the given energy type
+    /// (Eevee Energy Evolution).
+    EvolvesFromOfType(u16, EnergyType),
 }
 
 /// Where a card chosen from the opponent's hand goes.
@@ -189,6 +194,17 @@ pub enum OptionPurpose {
     TymeGuessGroup { hp: u16 },
     /// Tyme SSP: choose the exact HP within the selected group.
     TymeGuess { hp: u16, base: u16 },
+    /// Umbreon GX Strafe: optionally switch this Pokémon with a Benched one.
+    OptionalSwitchSelf,
+    /// Bewear Superpower: optionally deal extra damage and take recoil.
+    OptionalExtraDamage {
+        base: u16,
+        bonus: u16,
+        recoil: u16,
+    },
+    /// Big Malasada: remove one of the present Special Conditions.
+    /// `mask` uses the `SpecialConditions` bit values.
+    RemoveSpecialCondition { mask: u8 },
 }
 
 /// Explicit, pure-data continuation steps (zero closures, 100% Clone & Serialize).
@@ -635,6 +651,10 @@ pub enum PendingStep {
     LookAtOpponentPrize {
         player: PlayerId,
     },
+    /// Look at one of your own face-down Prize cards.
+    LookAtOwnPrize {
+        player: PlayerId,
+    },
     /// Choose a Pokémon revealed in `top_deck_selected`.
     ChooseRevealedAttack {
         player: PlayerId,
@@ -720,6 +740,7 @@ impl PendingStep {
             | PendingStep::MoveOpponentEnergyChoice { chooser: player, .. }
             | PendingStep::MoveDamageAny { player, .. }
             | PendingStep::LookAtOpponentPrize { player }
+            | PendingStep::LookAtOwnPrize { player }
             | PendingStep::ChooseRevealedAttack { player }
             | PendingStep::ChooseRevealedAttackIndex { player, .. }
             | PendingStep::PromoteActive { player } => Some(player),
