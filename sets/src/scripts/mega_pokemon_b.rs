@@ -4520,7 +4520,7 @@ mod tests {
         None
     }
 
-    fn all_types() -> [EnergyType; 10] {
+    fn all_types() -> [EnergyType; 11] {
         [
             EnergyType::Grass,
             EnergyType::Fire,
@@ -4532,6 +4532,7 @@ mod tests {
             EnergyType::Metal,
             EnergyType::Dragon,
             EnergyType::Colorless,
+            EnergyType::Fairy,
         ]
     }
 

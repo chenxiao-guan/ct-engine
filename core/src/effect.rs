@@ -122,6 +122,14 @@ pub fn matches_card_filter(def_id: CardDefId, filter: CardFilter) -> bool {
                     && def.flags.contains(CardFlags::IS_BASIC_ENERGY))
         }
         CardFilter::EvolvesFrom(name_id) => def.evolves_from == Some(name_id),
+        CardFilter::BasicPokemonNotGx => {
+            def.kind == CardKind::Pokemon
+                && def.stage == Stage::Basic
+                && !def.flags.contains(CardFlags::IS_GX)
+        }
+        CardFilter::EvolvesFromOfType(name_id, et) => {
+            def.evolves_from == Some(name_id) && def.energy_type == et
+        }
     }
 }
 
@@ -553,6 +561,14 @@ pub fn apply_weakness_resistance(
 /// queried. Returns the amount actually healed.
 pub fn heal_slot(state: &mut GameState, owner: PlayerId, slot: SlotRef, amount: u16) -> u16 {
     if amount == 0 {
+        return 0;
+    }
+    if get_slot(state, owner, slot)
+        .modifiers
+        .as_slice()
+        .iter()
+        .any(|m| m.kind == ModifierKind::CannotBeHealed)
+    {
         return 0;
     }
     let mut amt = amount;

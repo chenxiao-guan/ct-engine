@@ -54551,5 +54551,3070 @@
         "auto": false
       }
     ]
+  },
+  {
+    "id": 3230,
+    "set": "SUM",
+    "num": "10",
+    "name": "Dartrix",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Sharp Blade Quill",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "This attack does 20 damage to 1 of your opponent’s Pokémon. (Don’t apply Weakness and Resistance for Benched Pokémon.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3231,
+    "set": "SUM",
+    "num": "100",
+    "name": "Tauros GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 180,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 2,
+        "name": "Mad Bull GX",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "30×",
+        "effect": "This attack does 30 damage for each damage counter on this Pokémon. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3232,
+    "set": "SUM",
+    "num": "101",
+    "name": "Eevee",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Energy Evolution",
+        "effect": "When you attach a basic Energy card from your hand to this Pokémon, you may search your deck for a card that evolves from this Pokémon that is the same type as that Energy card and put it onto this Pokémon. (This counts as evolving this Pokémon.) Shuffle your deck afterward."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Quick Draw",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Flip a coin. If heads, draw a card.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3233,
+    "set": "SUM",
+    "num": "102",
+    "name": "Spinda",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Teeter Punch",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Your opponent’s Active Pokémon is now Confused.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3234,
+    "set": "SUM",
+    "num": "103",
+    "name": "Lillipup",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Work Up",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "During your next turn, this Pokémon’s attacks do 20 more damage to your opponent’s Active Pokémon (before applying Weakness and Resistance).",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3235,
+    "set": "SUM",
+    "num": "104",
+    "name": "Herdier",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Treasure Hunt",
+        "effect": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may put an Item card from your discard pile into your hand."
+      }
+    ],
+    "attacks": []
+  },
+  {
+    "id": 3236,
+    "set": "SUM",
+    "num": "105",
+    "name": "Stoutland",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 150,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Ferocious Bellow",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 50,
+        "effect": "During your opponent’s next turn, the Defending Pokémon’s attacks do 50 less damage (before applying Weakness and Resistance).",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3239,
+    "set": "SUM",
+    "num": "108",
+    "name": "Toucannon",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 140,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Echoed Voice",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 60,
+        "effect": "During your next turn, this Pokémon’s Echoed Voice attack does 60 more damage (before applying Weakness and Resistance).",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Beak Blast",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 100,
+        "effect": "Flip a coin. If heads, your opponent’s Active Pokémon is now Burned.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3241,
+    "set": "SUM",
+    "num": "11",
+    "name": "Decidueye",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 140,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Brave Bird",
+        "cost": [
+          "Grass",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 120,
+        "effect": "This Pokémon does 20 damage to itself.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3242,
+    "set": "SUM",
+    "num": "110",
+    "name": "Gumshoos GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 210,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Search the Premises",
+        "effect": "Once during your turn (before your attack), you may have your opponent reveal their hand."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Gumshoe Chance GX",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "10+",
+        "effect": "This attack does 50 more damage times the amount of Energy attached to your opponent’s Active Pokémon. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3244,
+    "set": "SUM",
+    "num": "112",
+    "name": "Bewear",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Bear Hug",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 40,
+        "effect": "The Defending Pokémon can’t retreat during your opponent’s next turn.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Superpower",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "80+",
+        "effect": "You may do 40 more damage. If you do, this Pokémon does 20 damage to itself.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3245,
+    "set": "SUM",
+    "num": "113",
+    "name": "Oranguru",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 120,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Instruct",
+        "effect": "Once during your turn (before your attack), you may draw cards until you have 3 cards in your hand."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Psychic",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60+",
+        "effect": "This attack does 20 more damage times the amount of Energy attached to your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3246,
+    "set": "SUM",
+    "num": "114",
+    "name": "Big Malasada",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Heal 20 damage and remove a Special Condition from your Active Pokémon.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3247,
+    "set": "SUM",
+    "num": "12",
+    "name": "Decidueye GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 240,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Feather Arrow",
+        "effect": "Once during your turn (before your attack), you may put 2 damage counters on 1 of your opponent’s Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Hollow Hunt GX",
+        "cost": [
+          "Grass"
+        ],
+        "damage": 0,
+        "effect": "Put 3 cards from your discard pile into your hand. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3248,
+    "set": "SUM",
+    "num": "120",
+    "name": "Hau",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Draw 3 cards.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3249,
+    "set": "SUM",
+    "num": "121",
+    "name": "Ilima",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Each player shuffles their hand into their deck and flips a coin. If heads, that player draws 6 cards. If tails, they draw 3 cards.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3250,
+    "set": "SUM",
+    "num": "122",
+    "name": "Lillie",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Draw cards until you have 6 cards in your hand. If it’s your first turn, draw cards until you have 8 cards in your hand.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3251,
+    "set": "SUM",
+    "num": "124",
+    "name": "Poison Barb",
+    "category": "Trainer",
+    "trainerType": "Tool",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "If the Pokémon this card is attached to is your Active Pokémon and is damaged by an opponent’s attack (even if this Pokémon is Knocked Out), the Attacking Pokémon is now Poisoned.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3252,
+    "set": "SUM",
+    "num": "128",
+    "name": "Professor Kukui",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Draw 2 cards. During this turn, your Pokémon’s attacks do 20 more damage to your opponent’s Active Pokémon (before applying Weakness and Resistance).",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3254,
+    "set": "SUM",
+    "num": "131",
+    "name": "Rotom Dex",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "After counting your Prize cards, shuffle them into your deck. Then, take that many cards from the top of your deck and put them face down as your Prize cards.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3255,
+    "set": "SUM",
+    "num": "133",
+    "name": "Team Skull Grunt",
+    "category": "Trainer",
+    "trainerType": "Supporter",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Your opponent reveals their hand. Discard 2 Energy cards from it.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3256,
+    "set": "SUM",
+    "num": "134",
+    "name": "Timer Ball",
+    "category": "Trainer",
+    "trainerType": "Item",
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Flip 2 coins. For each heads, search your deck for an Evolution Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3257,
+    "set": "SUM",
+    "num": "136",
+    "name": "Double Colorless Energy",
+    "category": "Energy",
+    "trainerType": null,
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "Double Colorless Energy provides ColorlessColorless Energy.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3258,
+    "set": "SUM",
+    "num": "137",
+    "name": "Rainbow Energy",
+    "category": "Energy",
+    "trainerType": null,
+    "hp": 0,
+    "stage": "Basic",
+    "effect": "This card provides Colorless Energy. While in play, this card provides every type of Energy but provides only 1 Energy at a time. When you attach this card from your hand to 1 of your Pokémon, put 1 damage counter on that Pokémon.",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": []
+  },
+  {
+    "id": 3259,
+    "set": "SUM",
+    "num": "138",
+    "name": "Lurantis GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 210,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Flower Supply",
+        "cost": [
+          "Grass"
+        ],
+        "damage": 40,
+        "effect": "Attach 2 basic Energy cards from your discard pile to your Pokémon in any way you like.",
+        "auto": false
+      },
+      {
+        "idx": 2,
+        "name": "Chloroscythe GX",
+        "cost": [
+          "Grass"
+        ],
+        "damage": "50×",
+        "effect": "This attack does 50 damage times the amount of Grass Energy attached to this Pokémon. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3260,
+    "set": "SUM",
+    "num": "139",
+    "name": "Lapras GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 190,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Blizzard Burn",
+        "cost": [
+          "Water",
+          "Water",
+          "Water"
+        ],
+        "damage": 160,
+        "effect": "This Pokémon can’t attack during your next turn.",
+        "auto": false
+      },
+      {
+        "idx": 2,
+        "name": "Ice Beam GX",
+        "cost": [
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "damage": 100,
+        "effect": "Your opponent’s Active Pokémon is now Paralyzed. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3261,
+    "set": "SUM",
+    "num": "14",
+    "name": "Fomantis",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Synthesis",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Search your deck for a Grass Energy card and attach it to 1 of your Pokémon. Then, shuffle your deck.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3262,
+    "set": "SUM",
+    "num": "140",
+    "name": "Espeon GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 200,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Psybeam",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": 30,
+        "effect": "Your opponent’s Active Pokémon is now Confused.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Psychic",
+        "cost": [
+          "Psychic",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60+",
+        "effect": "This attack does 30 more damage times the amount of Energy attached to your opponent’s Active Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 2,
+        "name": "Divide GX",
+        "cost": [
+          "Psychic",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Put 10 damage counters on your opponent’s Pokémon in any way you like. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3263,
+    "set": "SUM",
+    "num": "141",
+    "name": "Lunala GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 250,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Psychic Transfer",
+        "effect": "As often as you like during your turn (before your attack), you may move a Psychic Energy from 1 of your Pokémon to another of your Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Moongeist Beam",
+        "cost": [
+          "Psychic",
+          "Psychic",
+          "Psychic",
+          "Psychic"
+        ],
+        "damage": 120,
+        "effect": "The Defending Pokémon can’t be healed during your opponent’s next turn.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Lunar Fall GX",
+        "cost": [
+          "Psychic",
+          "Psychic",
+          "Psychic"
+        ],
+        "damage": 0,
+        "effect": "Knock Out 1 of your opponent’s Basic Pokémon that isn’t a Pokémon-GX. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3264,
+    "set": "SUM",
+    "num": "142",
+    "name": "Umbreon GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 200,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Strafe",
+        "cost": [
+          "Darkness"
+        ],
+        "damage": 30,
+        "effect": "You may switch this Pokémon with 1 of your Benched Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Shadow Bullet",
+        "cost": [
+          "Darkness",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 90,
+        "effect": "This attack does 30 damage to 1 of your opponent’s Benched Pokémon. (Don’t apply Weakness and Resistance for Benched Pokémon.)",
+        "auto": false
+      },
+      {
+        "idx": 2,
+        "name": "Dark Call GX",
+        "cost": [
+          "Darkness",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Discard 2 Energy from your opponent’s Pokémon. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3265,
+    "set": "SUM",
+    "num": "143",
+    "name": "Solgaleo GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 250,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Ultra Road",
+        "effect": "Once during your turn (before your attack), you may switch your Active Pokémon with 1 of your Benched Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Sunsteel Strike",
+        "cost": [
+          "Metal",
+          "Metal",
+          "Colorless"
+        ],
+        "damage": 230,
+        "effect": "Discard all Energy from this Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Sol Burst GX",
+        "cost": [
+          "Metal"
+        ],
+        "damage": 0,
+        "effect": "Search your deck for up to 5 Energy cards and attach them to your Pokémon in any way you like. Then, shuffle your deck. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3266,
+    "set": "SUM",
+    "num": "16",
+    "name": "Morelull",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Flickering Spores",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Your opponent’s Active Pokémon is now Asleep.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3267,
+    "set": "SUM",
+    "num": "17",
+    "name": "Shiinotic",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 100,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Illuminate",
+        "effect": "Once during your turn (before your attack), you may search your deck for a Grass Pokémon, reveal it, and put it into your hand. Then, shuffle your deck."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Flickering Spores",
+        "cost": [
+          "Grass",
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Your opponent’s Active Pokémon is now Asleep.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3269,
+    "set": "SUM",
+    "num": "18",
+    "name": "Bounsweet",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Sweet Scent",
+        "cost": [
+          "Grass"
+        ],
+        "damage": 0,
+        "effect": "Heal 30 damage from 1 of your Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3270,
+    "set": "SUM",
+    "num": "19",
+    "name": "Steenee",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Sweet Scent",
+        "cost": [
+          "Grass"
+        ],
+        "damage": 0,
+        "effect": "Heal 30 damage from 1 of your Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3271,
+    "set": "SUM",
+    "num": "2",
+    "name": "Metapod",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Iron Defense",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Flip a coin. If heads, prevent all damage done to this Pokémon by attacks during your opponent’s next turn.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3272,
+    "set": "SUM",
+    "num": "20",
+    "name": "Tsareena",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 140,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Queenly Majesty",
+        "effect": "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may have your opponent reveal their hand. Then, discard a card from it."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Trop Kick",
+        "cost": [
+          "Grass",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 80,
+        "effect": "Heal 20 damage and remove all Special Conditions from this Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3273,
+    "set": "SUM",
+    "num": "21",
+    "name": "Growlithe",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Take Down",
+        "cost": [
+          "Fire",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 60,
+        "effect": "This Pokémon does 20 damage to itself.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3274,
+    "set": "SUM",
+    "num": "22",
+    "name": "Arcanine",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Searing Flame",
+        "cost": [
+          "Fire",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 60,
+        "effect": "Your opponent’s Active Pokémon is now Burned.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Firestorm",
+        "cost": [
+          "Fire",
+          "Fire",
+          "Fire",
+          "Colorless"
+        ],
+        "damage": 190,
+        "effect": "Discard 3 Fire Energy from this Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3275,
+    "set": "SUM",
+    "num": "23",
+    "name": "Torkoal",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Singe",
+        "cost": [
+          "Fire"
+        ],
+        "damage": 0,
+        "effect": "Your opponent’s Active Pokémon is now Burned.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Body Slam",
+        "cost": [
+          "Fire",
+          "Colorless"
+        ],
+        "damage": 50,
+        "effect": "Flip a coin. If heads, your opponent’s Active Pokémon is now Paralyzed.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3278,
+    "set": "SUM",
+    "num": "26",
+    "name": "Incineroar",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 160,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Fire Fang",
+        "cost": [
+          "Fire",
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Your opponent’s Active Pokémon is now Burned.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3279,
+    "set": "SUM",
+    "num": "27",
+    "name": "Incineroar GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 250,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Hustling Strike",
+        "cost": [
+          "Fire"
+        ],
+        "damage": "10+",
+        "effect": "This attack does 20 more damage for each of your Benched Fire Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Tiger Swing",
+        "cost": [
+          "Fire",
+          "Fire",
+          "Colorless"
+        ],
+        "damage": "80+",
+        "effect": "Flip 2 coins. This attack does 50 more damage for each heads.",
+        "auto": false
+      },
+      {
+        "idx": 2,
+        "name": "Burning Slam GX",
+        "cost": [
+          "Fire",
+          "Fire",
+          "Colorless"
+        ],
+        "damage": 200,
+        "effect": "Your opponent’s Active Pokémon is now Burned. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3280,
+    "set": "SUM",
+    "num": "28",
+    "name": "Psyduck",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Confusion Wave",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Both Active Pokémon are now Confused.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3281,
+    "set": "SUM",
+    "num": "29",
+    "name": "Golduck",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Double Jet",
+        "cost": [
+          "Water"
+        ],
+        "damage": "60×",
+        "effect": "Discard up to 2 Water Energy cards from your hand. This attack does 60 damage for each card you discarded in this way.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3282,
+    "set": "SUM",
+    "num": "3",
+    "name": "Butterfree",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Psy Bolt",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Flip a coin. If heads, your opponent’s Active Pokémon is now Paralyzed.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Whirlwind",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 80,
+        "effect": "Your opponent switches their Active Pokémon with 1 of their Benched Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3283,
+    "set": "SUM",
+    "num": "30",
+    "name": "Poliwag",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Hydro Pump",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "30+",
+        "effect": "This attack does 10 more damage times the amount of Water Energy attached to this Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3285,
+    "set": "SUM",
+    "num": "32",
+    "name": "Poliwrath",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 150,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Split Spiral Punch",
+        "cost": [
+          "Water"
+        ],
+        "damage": 30,
+        "effect": "Your opponent’s Active Pokémon is now Confused.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Wake-Up Slap",
+        "cost": [
+          "Water",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "80+",
+        "effect": "If your opponent’s Active Pokémon is affected by a Special Condition, this attack does 80 more damage. Then, remove all Special Conditions from that Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3287,
+    "set": "SUM",
+    "num": "34",
+    "name": "Cloyster",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 120,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Headlock",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "damage": "30+",
+        "effect": "Flip a coin. If heads, this attack does 30 more damage. If tails, your opponent’s Active Pokémon is now Paralyzed.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Guard Press",
+        "cost": [
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "damage": 80,
+        "effect": "During your opponent’s next turn, this Pokémon takes 20 less damage from attacks (after applying Weakness and Resistance).",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3288,
+    "set": "SUM",
+    "num": "36",
+    "name": "Corsola",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Call for Family",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3289,
+    "set": "SUM",
+    "num": "37",
+    "name": "Wingull",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Roost",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Heal 30 damage from this Pokémon. It can’t retreat during your next turn.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3290,
+    "set": "SUM",
+    "num": "38",
+    "name": "Pelipper",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 100,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Courier",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Put 1 of your Benched Pokémon and all cards attached to it into your hand.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Fly",
+        "cost": [
+          "Water",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 60,
+        "effect": "Flip a coin. If tails, this attack does nothing. If heads, prevent all effects of attacks, including damage, done to this Pokémon during your opponent’s next turn.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3293,
+    "set": "SUM",
+    "num": "40",
+    "name": "Brionne",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Disarming Voice",
+        "cost": [
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "damage": 50,
+        "effect": "Your opponent’s Active Pokémon is now Confused.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3294,
+    "set": "SUM",
+    "num": "41",
+    "name": "Primarina",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 150,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Disarming Voice",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Your opponent’s Active Pokémon is now Confused.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3295,
+    "set": "SUM",
+    "num": "42",
+    "name": "Primarina GX",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 250,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Bubble Beat",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "10+",
+        "effect": "This attack does 20 more damage times the amount of Water Energy attached to your Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Roaring Seas",
+        "cost": [
+          "Water",
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "damage": 120,
+        "effect": "Discard an Energy from your opponent’s Active Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 2,
+        "name": "Grand Echo GX",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Heal all damage from all of your Pokémon. (You can’t use more than 1 GX attack in a game.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3296,
+    "set": "SUM",
+    "num": "43",
+    "name": "Crabominable",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 140,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Avalanche",
+        "cost": [
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "damage": 80,
+        "effect": "This attack does 10 damage to each of your opponent’s Benched Pokémon. (Don’t apply Weakness and Resistance for Benched Pokémon.)",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3297,
+    "set": "SUM",
+    "num": "44",
+    "name": "Wishiwashi",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 30,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Cowardice",
+        "effect": "Once during your turn (before your attack), you may discard all cards attached to this Pokémon and return it to your hand. You can’t use this Ability during your first turn or on the turn this Pokémon was put into play."
+      }
+    ],
+    "attacks": []
+  },
+  {
+    "id": 3298,
+    "set": "SUM",
+    "num": "45",
+    "name": "Dewpider",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Bubble",
+        "cost": [
+          "Water"
+        ],
+        "damage": 10,
+        "effect": "Flip a coin. If heads, your opponent’s Active Pokémon is now Paralyzed.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3299,
+    "set": "SUM",
+    "num": "46",
+    "name": "Araquanid",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 100,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Water Bubble",
+        "effect": "Prevent all damage done to this Pokémon by attacks from your opponent’s Fire Pokémon."
+      }
+    ],
+    "attacks": []
+  },
+  {
+    "id": 3300,
+    "set": "SUM",
+    "num": "47",
+    "name": "Pyukumuku",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Innards Out",
+        "effect": "If this Pokémon is your Active Pokémon and is Knocked Out by damage from an opponent’s attack, put 6 damage counters on the Attacking Pokémon."
+      }
+    ],
+    "attacks": []
+  },
+  {
+    "id": 3301,
+    "set": "SUM",
+    "num": "48",
+    "name": "Bruxish",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Vivid Charge",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Search your deck for up to 3 basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Psychic Fangs",
+        "cost": [
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "damage": 90,
+        "effect": "This attack’s damage isn’t affected by any effects on your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3302,
+    "set": "SUM",
+    "num": "49",
+    "name": "Chinchou",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Searching Light",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Look at 1 of your face-down Prize cards.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3303,
+    "set": "SUM",
+    "num": "5",
+    "name": "Parasect",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Fury Cutter",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "10+",
+        "effect": "Flip 3 coins. If 1 of them is heads, this attack does 20 more damage. If 2 of them are heads, this attack does 60 more damage. If all of them are heads, this attack does 120 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3304,
+    "set": "SUM",
+    "num": "50",
+    "name": "Lanturn",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Confuse Ray",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Your opponent’s Active Pokémon is now Confused.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Aqua Spark",
+        "cost": [
+          "Lightning",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60+",
+        "effect": "If this Pokémon has any Water Energy attached to it, this attack does 60 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3305,
+    "set": "SUM",
+    "num": "51",
+    "name": "Charjabug",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Shocking Jaws",
+        "cost": [
+          "Lightning",
+          "Colorless"
+        ],
+        "damage": 20,
+        "effect": "Flip a coin. If heads, your opponent’s Active Pokémon is now Paralyzed.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3306,
+    "set": "SUM",
+    "num": "52",
+    "name": "Vikavolt",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 150,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Strong Charge",
+        "effect": "Once during your turn (before your attack), you may search your deck for a Grass Energy card and a Lightning Energy card and attach them to your Pokémon in any way you like. Then, shuffle your deck."
+      }
+    ],
+    "attacks": []
+  },
+  {
+    "id": 3307,
+    "set": "SUM",
+    "num": "53",
+    "name": "Togedemaru",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Defense Curl",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Flip a coin. If heads, prevent all damage done to this Pokémon by attacks during your opponent’s next turn.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Discharge",
+        "cost": [
+          "Lightning"
+        ],
+        "damage": "30×",
+        "effect": "Discard all Lightning Energy from this Pokémon. This attack does 30 damage for each card you discarded in this way.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3308,
+    "set": "SUM",
+    "num": "54",
+    "name": "Zubat",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 50,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Astonish",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": 0,
+        "effect": "Choose a random card from your opponent’s hand. Your opponent reveals that card and shuffles it into their deck.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3309,
+    "set": "SUM",
+    "num": "55",
+    "name": "Golbat",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Super Poison Breath",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": 0,
+        "effect": "Your opponent’s Active Pokémon is now Poisoned.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Acrobatics",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "10+",
+        "effect": "Flip 2 coins. This attack does 20 more damage for each heads.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3310,
+    "set": "SUM",
+    "num": "56",
+    "name": "Crobat",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Triple Poison",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": 0,
+        "effect": "Your opponent’s Active Pokémon is now Poisoned. Put 3 damage counters instead of 1 on that Pokémon between turns.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Surprise Strike",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60+",
+        "effect": "If this Pokémon was on the Bench and became your Active Pokémon this turn, this attack does 60 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3311,
+    "set": "SUM",
+    "num": "57",
+    "name": "Alolan Grimer",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Super Poison Breath",
+        "cost": [],
+        "damage": 0,
+        "effect": "Flip a coin. If heads, your opponent’s Active Pokémon is now Poisoned.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3312,
+    "set": "SUM",
+    "num": "58",
+    "name": "Alolan Muk",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 120,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Power of Alchemy",
+        "effect": "Each Basic Pokémon in play, in each player’s hand, and in each player’s discard pile has no Abilities."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Crunch",
+        "cost": [
+          "Psychic",
+          "Psychic",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 90,
+        "effect": "Flip a coin. If heads, discard an Energy from your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3313,
+    "set": "SUM",
+    "num": "59",
+    "name": "Drowzee",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Psychic Boom",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": "10×",
+        "effect": "This attack does 10 damage times the amount of Energy attached to your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3314,
+    "set": "SUM",
+    "num": "6",
+    "name": "Pinsir",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Roof Fling",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Flip a coin. If heads, put your opponent’s Active Pokémon and all cards attached to it into your opponent’s hand.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3315,
+    "set": "SUM",
+    "num": "60",
+    "name": "Hypno",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Meditate",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "20+",
+        "effect": "This attack does 10 more damage for each damage counter on your opponent’s Active Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Hypnoblast",
+        "cost": [
+          "Psychic",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 70,
+        "effect": "Your opponent’s Active Pokémon is now Asleep.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3316,
+    "set": "SUM",
+    "num": "62",
+    "name": "Mareanie",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Poison Sting",
+        "cost": [
+          "Psychic"
+        ],
+        "damage": 0,
+        "effect": "Your opponent’s Active Pokémon is now Poisoned.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3317,
+    "set": "SUM",
+    "num": "63",
+    "name": "Toxapex",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Toxic Spikes",
+        "effect": "Whenever your opponent’s Active Pokémon retreats, their new Active Pokémon is Poisoned."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Venoshock",
+        "cost": [
+          "Psychic",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "50+",
+        "effect": "If your opponent’s Active Pokémon is Poisoned, this attack does 50 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3321,
+    "set": "SUM",
+    "num": "68",
+    "name": "Hariyama",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Push Out",
+        "cost": [
+          "Fighting",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 60,
+        "effect": "Your opponent switches their Active Pokémon with 1 of their Benched Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3322,
+    "set": "SUM",
+    "num": "69",
+    "name": "Roggenrola",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Smack Down",
+        "cost": [
+          "Fighting",
+          "Colorless"
+        ],
+        "damage": "20+",
+        "effect": "If your opponent’s Active Pokémon has Fighting Resistance, this attack does 50 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3324,
+    "set": "SUM",
+    "num": "70",
+    "name": "Boldore",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Rock Hurl",
+        "cost": [
+          "Fighting",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 50,
+        "effect": "This attack’s damage isn’t affected by Resistance.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3325,
+    "set": "SUM",
+    "num": "71",
+    "name": "Gigalith",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 160,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Rock Artillery",
+        "cost": [
+          "Fighting",
+          "Colorless"
+        ],
+        "damage": "50×",
+        "effect": "Discard any amount of Fighting Energy from your Pokémon. This attack does 50 damage for each card you discarded in this way.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Rock Tumble",
+        "cost": [
+          "Fighting",
+          "Fighting",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 120,
+        "effect": "This attack’s damage isn’t affected by Resistance.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3327,
+    "set": "SUM",
+    "num": "73",
+    "name": "Passimian",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Fling",
+        "cost": [
+          "Fighting"
+        ],
+        "damage": 0,
+        "effect": "This attack does 30 damage to 1 of your opponent’s Benched Pokémon. (Don’t apply Weakness and Resistance for Benched Pokémon.)",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Team Play",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "10+",
+        "effect": "This attack does 30 more damage for each of your Benched Passimian.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3328,
+    "set": "SUM",
+    "num": "74",
+    "name": "Sandygast",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 80,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Shore Up",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Attach a Fighting Energy card from your discard pile to this Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Sand Tomb",
+        "cost": [
+          "Fighting",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "The Defending Pokémon can’t retreat during your opponent’s next turn.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3329,
+    "set": "SUM",
+    "num": "75",
+    "name": "Palossand",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Wall of Sand",
+        "effect": "This Pokémon takes 20 less damage from attacks (after applying Weakness and Resistance)."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Absorb Vitality",
+        "cost": [
+          "Fighting",
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 50,
+        "effect": "Heal from this Pokémon the same amount of damage you did to your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3331,
+    "set": "SUM",
+    "num": "77",
+    "name": "Alolan Raticate",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 120,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Evil Orders",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Search your deck for a number of cards up to the number of your Benched Pokémon and put them into your hand. Then, shuffle your deck.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Endeavor",
+        "cost": [
+          "Darkness",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60+",
+        "effect": "Flip 2 coins. This attack does 30 more damage for each heads.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3333,
+    "set": "SUM",
+    "num": "79",
+    "name": "Alolan Persian",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Taunt",
+        "cost": [],
+        "damage": 0,
+        "effect": "Switch 1 of your opponent’s Benched Pokémon with their Active Pokémon.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Claw Rend",
+        "cost": [
+          "Darkness"
+        ],
+        "damage": "30+",
+        "effect": "If your opponent’s Active Pokémon already has any damage counters on it, this attack does 30 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3334,
+    "set": "SUM",
+    "num": "8",
+    "name": "Masquerain",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Struggle Bug",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Move an Energy from your opponent’s Active Pokémon to 1 of their Benched Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3335,
+    "set": "SUM",
+    "num": "81",
+    "name": "Carvanha",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Gnaw Through",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Discard all Pokémon Tool cards from your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3336,
+    "set": "SUM",
+    "num": "82",
+    "name": "Sharpedo",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Rough Skin",
+        "effect": "If this Pokémon is your Active Pokémon and is damaged by an opponent’s attack (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Aqua Impact",
+        "cost": [
+          "Darkness",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "60+",
+        "effect": "This attack does 20 more damage for each Colorless in your opponent’s Active Pokémon’s Retreat Cost.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3337,
+    "set": "SUM",
+    "num": "83",
+    "name": "Sandile",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 1,
+        "name": "Crunch",
+        "cost": [
+          "Darkness",
+          "Darkness",
+          "Colorless"
+        ],
+        "damage": 30,
+        "effect": "Flip a coin. If heads, discard an Energy from your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3338,
+    "set": "SUM",
+    "num": "84",
+    "name": "Krokorok",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Knock Off",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 20,
+        "effect": "Discard a random card from your opponent’s hand.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3339,
+    "set": "SUM",
+    "num": "85",
+    "name": "Krookodile",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 150,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "False Accusation",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "20+",
+        "effect": "This attack does 20 more damage for each card in your opponent’s hand.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Obsidian Fang",
+        "cost": [
+          "Darkness",
+          "Darkness",
+          "Colorless"
+        ],
+        "damage": 120,
+        "effect": "Before doing damage, discard all Pokémon Tool cards from your opponent’s Active Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3340,
+    "set": "SUM",
+    "num": "86",
+    "name": "Alolan Diglett",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 50,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Spelunk",
+        "cost": [],
+        "damage": 0,
+        "effect": "Look at the top 3 cards of your deck and put them back in any order.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3341,
+    "set": "SUM",
+    "num": "87",
+    "name": "Alolan Dugtrio",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 100,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Tangling Hair",
+        "effect": "Your opponent’s Active Pokémon’s Retreat Cost is Colorless more."
+      }
+    ],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Dig Under",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "This attack does 50 damage to 1 of your opponent’s Pokémon. This damage isn’t affected by Weakness or Resistance.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3342,
+    "set": "SUM",
+    "num": "88",
+    "name": "Skarmory",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Metallic Sound",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Discard all Special Energy from each Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3344,
+    "set": "SUM",
+    "num": "90",
+    "name": "Snubbull",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 70,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Reckless Charge",
+        "cost": [
+          "Fairy"
+        ],
+        "damage": 20,
+        "effect": "Flip a coin. If tails, this Pokémon does 10 damage to itself.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3345,
+    "set": "SUM",
+    "num": "91",
+    "name": "Granbull",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 110,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Dark Clamp",
+        "cost": [
+          "Fairy"
+        ],
+        "damage": 30,
+        "effect": "The Defending Pokémon can’t retreat during your opponent’s next turn.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Fight Back",
+        "cost": [
+          "Fairy",
+          "Colorless",
+          "Colorless"
+        ],
+        "damage": "50+",
+        "effect": "If this Pokémon has any damage counters on it, this attack does 80 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3346,
+    "set": "SUM",
+    "num": "92",
+    "name": "Cutiefly",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 30,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Fly Around",
+        "cost": [
+          "Fairy"
+        ],
+        "damage": 10,
+        "effect": "If any damage is done to this Pokémon by attacks during your opponent’s next turn, flip a coin. If heads, prevent that damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3347,
+    "set": "SUM",
+    "num": "93",
+    "name": "Ribombee",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [
+      {
+        "name": "Curative Pollen",
+        "effect": "Once during your turn (before your attack), you may heal 20 damage from 1 of your Pokémon."
+      }
+    ],
+    "attacks": []
+  },
+  {
+    "id": 3348,
+    "set": "SUM",
+    "num": "94",
+    "name": "Dratini",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Signs of Evolution",
+        "cost": [
+          "Grass"
+        ],
+        "damage": 0,
+        "effect": "Search your deck for a Dratini, a Dragonair, and a Dragonite, reveal them, and put them into your hand. Then, shuffle your deck.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3349,
+    "set": "SUM",
+    "num": "95",
+    "name": "Dragonair",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Dragon’s Wish",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "During your next turn, you may attach any number of Energy cards from your hand to your Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3350,
+    "set": "SUM",
+    "num": "96",
+    "name": "Dragonite",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 160,
+    "stage": "Stage2",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Dragon Wave",
+        "cost": [
+          "Grass",
+          "Lightning"
+        ],
+        "damage": 130,
+        "effect": "Discard a Grass Energy and a Lightning Energy from this Pokémon.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3351,
+    "set": "SUM",
+    "num": "97",
+    "name": "Spearow",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 60,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Peck Bugs",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "10+",
+        "effect": "If your opponent’s Active Pokémon is a Grass Pokémon, this attack does 30 more damage.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3352,
+    "set": "SUM",
+    "num": "98",
+    "name": "Fearow",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 90,
+    "stage": "Stage1",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Devastating Wind",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 0,
+        "effect": "Your opponent shuffles their hand into their deck and draws 3 cards.",
+        "auto": false
+      },
+      {
+        "idx": 1,
+        "name": "Slashing Strike",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": 60,
+        "effect": "This Pokémon can’t use Slashing Strike during your next turn.",
+        "auto": false
+      }
+    ]
+  },
+  {
+    "id": 3353,
+    "set": "SUM",
+    "num": "99",
+    "name": "Kangaskhan",
+    "category": "Pokemon",
+    "trainerType": null,
+    "hp": 130,
+    "stage": "Basic",
+    "effect": "",
+    "regulationMark": "A",
+    "rotated": true,
+    "abilities": [],
+    "attacks": [
+      {
+        "idx": 0,
+        "name": "Cross-Cut",
+        "cost": [
+          "Colorless"
+        ],
+        "damage": "30+",
+        "effect": "If your opponent’s Active Pokémon is an Evolution Pokémon, this attack does 30 more damage.",
+        "auto": false
+      }
+    ]
   }
 ]

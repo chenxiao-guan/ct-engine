@@ -63,4 +63,6 @@ pub const DRAW_TRAINERS: &[(CardDefId, u8)] = &[
     (2270, 3), // Cheren — draw 3
     (2714, 3), // Urbain — draw 3
     (3064, 2), // Tate & Liza's Training — draw 2; conditional self-return — fixture keeps it off
+    (3248, 3), // Hau — draw 3
+    (3252, 2), // Professor Kukui — draw 2
 ];

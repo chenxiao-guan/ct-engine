@@ -17,7 +17,7 @@ use crate::types::{CardKind, EnergyType, PlayerId, Stage, TrainerKind};
 
 /// Semantic version of the core ruleset. Bump whenever a rules behaviour change
 /// invalidates previously recorded replays even though card data is unchanged.
-pub const RULESET_VERSION: u32 = 6;
+pub const RULESET_VERSION: u32 = 7;
 
 /// On-disk replay format identifier.
 pub const REPLAY_FORMAT: &str = "ct-replay/1";
@@ -138,6 +138,7 @@ pub fn hash_card(h: &mut u64, d: &CardDef) {
             mix(h, energy_tag(*c));
         }
         mix(h, a.damage as u64);
+        mix(h, a.is_gx as u64);
         mix(h, extra_tag(a.extra));
     }
 }

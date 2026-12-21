@@ -4,31 +4,31 @@
 
 Deterministic mining of the printed English effect text in `tools/gen_carddb/manifest.json` into reusable text templates, for planning a declarative effect DSL. This is pure text mining: no LLM, no network, no cache.
 
-- Manifest: `tools/gen_carddb/manifest.json` (2,156 card records)
-- Manifest SHA-256: `add705218dfd313210ee2d8f0b8e3abd39129e50ad8b8b78a4a3360c5174aa9b`
+- Manifest: `tools/gen_carddb/manifest.json` (2,260 card records)
+- Manifest SHA-256: `14c6c0d9e91cbdcbe4a2bfe4924556d48aa541d539972785f8eb2b75af2ce556`
 - Normalization version: 1
 - Report schema: `ct-card-text-clusters/v1`
 - Regenerate with: `node tools/gen_carddb/card_text_clusters.mjs`
 
 ## Headline numbers
 
-The manifest yields **2,531 non-empty effect texts** (Trainer 332, Attack 1,696, Ability 481, Energy 22) across 2,156 cards, with **1,828 distinct raw texts**.
+The manifest yields **2,682 non-empty effect texts** (Trainer 341, Attack 1,817, Ability 500, Energy 24) across 2,260 cards, with **1,946 distinct raw texts**.
 
-They normalize into **1,360 templates** (categories mined separately). **1,498 texts (59.2%)** sit in templates that occur at least twice; **1,015 texts (40.1%)** sit in repeated templates that cover two or more distinct raw texts.
+They normalize into **1,438 templates** (categories mined separately). **1,581 texts (58.9%)** sit in templates that occur at least twice; **1,170 texts (43.6%)** sit in repeated templates that cover two or more distinct raw texts.
 
-The manifest's `effect` field carries printed text for both Trainer cards and Special Energy cards. To cover all printed effect text, the 22 Energy-card `effect` texts are mined as their own **Energy** category rather than being folded into Trainer effects; Attack and Ability texts come from `attacks[].effect` and `abilities[].effect`.
+The manifest's `effect` field carries printed text for both Trainer cards and Special Energy cards. To cover all printed effect text, the 24 Energy-card `effect` texts are mined as their own **Energy** category rather than being folded into Trainer effects; Attack and Ability texts come from `attacks[].effect` and `abilities[].effect`.
 
 ### Coverage by category
 
 | Category | Texts | Unique raw texts | Templates | Repeated templates (≥ 2) | Texts in repeated templates | Repeat coverage |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Trainer | 332 | 315 | 286 | 24 | 70 | 21.1% |
-| Attack | 1,696 | 1,103 | 689 | 242 | 1,249 | 73.6% |
-| Ability | 481 | 404 | 365 | 59 | 175 | 36.4% |
-| Energy | 22 | 22 | 20 | 2 | 4 | 18.2% |
-| **Total (sum of categories)** | **2,531** | **1,828** | **1,360** | **327** | **1,498** | **59.2%** |
+| Trainer | 341 | 322 | 293 | 25 | 73 | 21.4% |
+| Attack | 1,817 | 1,194 | 741 | 251 | 1,327 | 73.0% |
+| Ability | 500 | 422 | 382 | 59 | 177 | 35.4% |
+| Energy | 24 | 24 | 22 | 2 | 4 | 16.7% |
+| **Total (sum of categories)** | **2,682** | **1,946** | **1,438** | **337** | **1,581** | **58.9%** |
 
-Global unique raw texts across all categories: **1,828** (16 texts appear in more than one category and are mined once per category, so category unique counts do not sum to the global unique count).
+Global unique raw texts across all categories: **1,946** (16 texts appear in more than one category and are mined once per category, so category unique counts do not sum to the global unique count).
 
 ### How much is genuine slot generalization?
 
@@ -36,11 +36,11 @@ Repeat coverage alone can be inflated by identical text printed on several cards
 
 | Category | Slot-parameterized templates (≥ 2 raw texts) | Texts in them | Exact-duplicate-only templates | Texts in them | Singleton templates | Texts in them | Slot-parameterized coverage |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Trainer | 21 | 50 | 3 | 20 | 262 | 262 | 15.1% |
-| Attack | 153 | 860 | 89 | 389 | 447 | 447 | 50.7% |
-| Ability | 31 | 101 | 28 | 74 | 306 | 306 | 21.0% |
-| Energy | 2 | 4 | 0 | 0 | 18 | 18 | 18.2% |
-| **Total** | **207** | **1,015** | **120** | **483** | **1,033** | **1,033** | **40.1%** |
+| Trainer | 21 | 50 | 4 | 23 | 268 | 268 | 14.7% |
+| Attack | 165 | 1,013 | 86 | 314 | 490 | 490 | 55.8% |
+| Ability | 31 | 103 | 28 | 74 | 323 | 323 | 20.6% |
+| Energy | 2 | 4 | 0 | 0 | 20 | 20 | 16.7% |
+| **Total** | **219** | **1,170** | **118** | **411** | **1,101** | **1,101** | **43.6%** |
 
 ## Normalization method
 
@@ -71,13 +71,13 @@ Slot values (in the JSON output and in the priority section below) are canonical
 | Contains raw HTML markup (e.g. `<em>`, `<p>`, energy `<span>`) | 30 | Energy spans canonicalized to type tokens; other tags stripped, text kept |
 | HTML energy spans (`<span class="energy-symbol …">`) | 13 | Canonicalized to the matching type token |
 | Alternate energy notation `[R]`, `[L]`, `[C]` | 2 | Canonicalized to `{R}`, `{L}`, `{C}` |
-| Spelled-out type name before Energy/Pokémon ("Fire Energy", "Dragon Pokémon") | 13 | Canonicalized to the matching type token |
+| Spelled-out type name before Energy/Pokémon ("Fire Energy", "Dragon Pokémon") | 30 | Canonicalized to the matching type token |
 | Line breaks (multi-clause or bulleted effects) | 48 | Collapsed to single spaces; bullet character kept |
 | Bullet character `•` | 2 | Kept as a literal character |
 
 ## Top 20 templates per category
 
-### Trainer effects (top 20 of 286)
+### Trainer effects (top 20 of 293)
 
 Source: Trainer card `effect` text. Count = number of effect texts matching the template; Raw variants = distinct raw texts; examples are distinct card names, sorted.
 
@@ -86,7 +86,7 @@ Source: Trainer card `effect` text. Count = number of effect texts matching the 
 | 1 | 10 | 1 | `Play this card as if it were a {NUM}-HP {POKEMON}. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.` | Antique Armor Fossil, Antique Cover Fossil, Antique Dome Fossil |
 | 2 | 6 | 6 | `If {TARGET} is damaged by an attack from {TARGET}, it takes {NUM} less damage (after applying Weakness and Resistance), and discard this card.` | Babiri Berry, Colbur Berry, Haban Berry |
 | 3 | 6 | 1 | `{TARGET} can use the attack on this card. (You still need the necessary {ENERGY_CARD} to use this attack.) If this card is attached to {NUM} of {TARGET}, discard it at the end of your turn.` | Technical Machine: Blindside, Technical Machine: Crisis Punch, Technical Machine: Devolution |
-| 4 | 4 | 1 | `Draw {NUM} cards.` | Cheren, Friends in Paldea, Nemona |
+| 4 | 5 | 1 | `Draw {NUM} cards.` | Cheren, Friends in Paldea, Hau |
 | 5 | 3 | 3 | `Put up to {NUM} in any combination of {POKEMON} and {ENERGY_CARD} from your discard pile into your hand.` | Max Rod, Tarragon, Tulip |
 | 6 | 3 | 3 | `Search your deck for a {POKEMON}, reveal it, and put it into your hand. Then, shuffle your deck.` | Master Ball, Mega Signal, Tera Orb |
 | 7 | 3 | 3 | `Search your deck for up to {NUM} {POKEMON}, reveal them, and put them into your hand. Then, shuffle your deck.` | Cyrano, Hyper Aroma, Jacq |
@@ -97,59 +97,59 @@ Source: Trainer card `effect` text. Count = number of effect texts matching the 
 | 12 | 2 | 2 | `Draw a card for each of {TARGET} in play.` | Awakening Drum, Jett |
 | 13 | 2 | 2 | `During this turn, attacks used by {TARGET} do {NUM} more damage to {TARGET} (before applying Weakness and Resistance).` | Black Belt's Training, Premium Power Pro |
 | 14 | 2 | 2 | `During your opponent's next turn, all of {TARGET} take {NUM} less damage from attacks from {TARGET} (after applying Weakness and Resistance). (This includes new {POKEMON} that come into play.)` | Iron Defender, Jasmine's Gaze |
-| 15 | 2 | 2 | `Heal {NUM} damage from each of {TARGET}.` | Clemont's Quick Wit, Fennel |
-| 16 | 2 | 2 | `Heal {NUM} damage from {NUM} of {TARGET}.` | Jacinthe, Potion |
-| 17 | 2 | 2 | `Heal {NUM} damage from {TARGET}.` | Cook, Dragon Elixir |
-| 18 | 2 | 2 | `Put {NUM} of {TARGET} and all attached cards into your hand.` | Penny, Scoop Up Cyclone |
-| 19 | 2 | 2 | `The attacks of {TARGET} do {NUM} more damage to {TARGET} (before applying Weakness and Resistance).` | Choice Belt, Vitality Band |
-| 20 | 2 | 2 | `You can use this card only if any of {TARGET} were Knocked Out during your opponent's last turn. Each player shuffles their hand into their deck. Then, you draw {NUM} cards, and your opponent draws {NUM} cards.` | Team Rocket's Archer, Unfair Stamp |
+| 15 | 2 | 1 | `Heal {NUM} damage and remove a Special Condition from {TARGET}.` | Big Malasada, Lumiose Galette |
+| 16 | 2 | 2 | `Heal {NUM} damage from each of {TARGET}.` | Clemont's Quick Wit, Fennel |
+| 17 | 2 | 2 | `Heal {NUM} damage from {NUM} of {TARGET}.` | Jacinthe, Potion |
+| 18 | 2 | 2 | `Heal {NUM} damage from {TARGET}.` | Cook, Dragon Elixir |
+| 19 | 2 | 2 | `Put {NUM} of {TARGET} and all attached cards into your hand.` | Penny, Scoop Up Cyclone |
+| 20 | 2 | 2 | `The attacks of {TARGET} do {NUM} more damage to {TARGET} (before applying Weakness and Resistance).` | Choice Belt, Vitality Band |
 
-### Attack effects (top 20 of 689)
+### Attack effects (top 20 of 741)
 
 Source: Attack `effect` text. Count = number of effect texts matching the template; Raw variants = distinct raw texts; examples are distinct card names, sorted.
 
 | # | Count | Raw variants | Template | Example cards |
 | ---: | ---: | ---: | :--- | :--- |
 | 1 | 37 | 21 | `This attack does {NUM} more damage for each {ENERGY_CARD} attached to {TARGET}.` | Alakazam, Armarouge ex, Azumarill ex |
-| 2 | 35 | 1 | `Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to {TARGET}.` | Barboach, Barraskewda, Charcadet |
-| 3 | 29 | 23 | `If {TARGET} is a {POKEMON}, this attack does {NUM} more damage.` | Arcanine, Bouffalant ex, Bronzor |
-| 4 | 28 | 15 | `This attack does {NUM} damage to {NUM} of {TARGET}. (Don't apply Weakness and Resistance for {TARGET}.)` | Bellibolt ex, Cacturne, Cinderace ex |
-| 5 | 23 | 8 | `Discard a {ENERGY_CARD} from {TARGET}.` | Armarouge ex, Cobalion, Decidueye ex |
-| 6 | 23 | 1 | `Flip a coin. If heads, discard a {ENERGY_CARD} from {TARGET}.` | Accelgor, Arcanine, Croconaw |
-| 7 | 22 | 7 | `{TARGET} is now {STATUSES}.` | Annihilape, Arbok, Chandelure |
-| 8 | 21 | 4 | `Search your deck for up to {NUM} {POKEMON} and put them onto your Bench. Then, shuffle your deck.` | Chatot, Drilbur, Electabuzz |
-| 9 | 18 | 1 | `Discard all {ENERGY_CARD} from {TARGET}.` | Ceruledge ex, Chandelure, Clawitzer |
-| 10 | 18 | 2 | `Switch out {TARGET} to the Bench. (Your opponent chooses {TARGET}.)` | Bayleef, Butterfree, Cranidos |
-| 11 | 18 | 1 | `This attack's damage isn't affected by any effects on {TARGET}.` | Aegislash, Bellibolt, Crustle |
-| 12 | 16 | 2 | `Search your deck for a {POKEMON} and put it onto your Bench. Then, shuffle your deck.` | Bombirdier, Eevee, Fidough |
-| 13 | 16 | 6 | `This attack also does {NUM} damage to each of {TARGET}. (Don't apply Weakness and Resistance for {TARGET}.)` | Articuno, Centiskorch, Cetitan |
-| 14 | 15 | 4 | `Search your deck for up to {NUM} {ENERGY_CARD}, reveal them, and put them into your hand. Then, shuffle your deck.` | Axew, Bruxish, Charcadet |
-| 15 | 15 | 1 | `This attack's damage isn't affected by Resistance.` | Clobbopus, Cynthia's Gible, Excadrill ex |
-| 16 | 14 | 10 | `Heal {NUM} damage from {NUM} of {TARGET}.` | Applin, Combee, Comfey |
-| 17 | 14 | 9 | `If {TARGET} already has any damage counters on it, this attack does {NUM} more damage.` | Bisharp, Drednaw, Granbull |
+| 2 | 36 | 11 | `{TARGET} is now {STATUSES}.` | Annihilape, Arbok, Arcanine |
+| 3 | 35 | 1 | `Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to {TARGET}.` | Barboach, Barraskewda, Charcadet |
+| 4 | 31 | 25 | `If {TARGET} is a {POKEMON}, this attack does {NUM} more damage.` | Arcanine, Bouffalant ex, Bronzor |
+| 5 | 31 | 17 | `This attack does {NUM} damage to {NUM} of {TARGET}. (Don't apply Weakness and Resistance for {TARGET}.)` | Bellibolt ex, Cacturne, Cinderace ex |
+| 6 | 25 | 2 | `Flip a coin. If heads, discard a {ENERGY_CARD} from {TARGET}.` | Accelgor, Alolan Muk, Arcanine |
+| 7 | 24 | 9 | `Discard a {ENERGY_CARD} from {TARGET}.` | Armarouge ex, Cobalion, Decidueye ex |
+| 8 | 22 | 4 | `Search your deck for up to {NUM} {POKEMON} and put them onto your Bench. Then, shuffle your deck.` | Chatot, Corsola, Drilbur |
+| 9 | 19 | 1 | `Discard all {ENERGY_CARD} from {TARGET}.` | Ceruledge ex, Chandelure, Clawitzer |
+| 10 | 19 | 2 | `This attack's damage isn't affected by any effects on {TARGET}.` | Aegislash, Bellibolt, Bruxish |
+| 11 | 18 | 2 | `Switch out {TARGET} to the Bench. (Your opponent chooses {TARGET}.)` | Bayleef, Butterfree, Cranidos |
+| 12 | 17 | 2 | `This attack's damage isn't affected by Resistance.` | Boldore, Clobbopus, Cynthia's Gible |
+| 13 | 16 | 10 | `Heal {NUM} damage from {NUM} of {TARGET}.` | Applin, Bounsweet, Combee |
+| 14 | 16 | 2 | `Search your deck for a {POKEMON} and put it onto your Bench. Then, shuffle your deck.` | Bombirdier, Eevee, Fidough |
+| 15 | 16 | 6 | `This attack also does {NUM} damage to each of {TARGET}. (Don't apply Weakness and Resistance for {TARGET}.)` | Articuno, Centiskorch, Cetitan |
+| 16 | 15 | 10 | `If {TARGET} already has any damage counters on it, this attack does {NUM} more damage.` | Alolan Persian, Bisharp, Drednaw |
+| 17 | 15 | 4 | `Search your deck for up to {NUM} {ENERGY_CARD}, reveal them, and put them into your hand. Then, shuffle your deck.` | Axew, Bruxish, Charcadet |
 | 18 | 14 | 13 | `If {TARGET} has any {ENERGY_CARD} attached, this attack does {NUM} more damage.` | Cetitan, Ferrothorn, Galvantula |
 | 19 | 13 | 4 | `Search your deck for a {TRAINER}, reveal it, and put it into your hand. Then, shuffle your deck.` | Hop's Silicobra, Inkay, Jigglypuff |
 | 20 | 13 | 9 | `This attack does {NUM} damage for each of {TARGET} in play.` | Alcremie, Beheeyem, Dudunsparce ex |
 
-### Ability effects (top 20 of 365)
+### Ability effects (top 20 of 382)
 
 Source: Ability `effect` text. Count = number of effect texts matching the template; Raw variants = distinct raw texts; examples are distinct card names, sorted.
 
 | # | Count | Raw variants | Template | Example cards |
 | ---: | ---: | ---: | :--- | :--- |
-| 1 | 15 | 2 | `{TARGET} takes {NUM} less damage from attacks (after applying Weakness and Resistance).` | Antique Dome Fossil, Blastoise ex, Bouffalant |
+| 1 | 16 | 2 | `{TARGET} takes {NUM} less damage from attacks (after applying Weakness and Resistance).` | Antique Dome Fossil, Blastoise ex, Bouffalant |
 | 2 | 7 | 2 | `If {TARGET} is in the Active Spot and is damaged by an attack from {TARGET} (even if {TARGET} is Knocked Out), {TARGET} is now {STATUSES}.` | Armarouge, Heatran, Numel |
 | 3 | 5 | 5 | `Attacks used by {TARGET} do {NUM} more damage to {TARGET} (before applying Weakness and Resistance).` | Carracosta, Cynthia's Roserade, Garganacl |
 | 4 | 5 | 1 | `If {TARGET} is in the Active Spot and is damaged by an attack from {TARGET} (even if {TARGET} is Knocked Out), put {NUM} damage counters on {TARGET}.` | Bruxish, Cacnea, Cacturne |
-| 5 | 5 | 1 | `Prevent all effects of attacks used by {TARGET} done to {TARGET}. (Damage is not an effect.)` | Antique Cover Fossil, Charmeleon, Empoleon ex |
-| 6 | 4 | 2 | `As long as {TARGET} is in the Active Spot, attacks used by {TARGET} do {NUM} less damage (before applying Weakness and Resistance).` | Antique Jaw Fossil, Entei, Pikachu |
-| 7 | 4 | 3 | `As often as you like during your turn, you may attach a {ENERGY_CARD} from your hand to {NUM} of {TARGET}.` | Baxcalibur, Emboar, Iono's Bellibolt ex |
-| 8 | 4 | 1 | `If Festival Grounds is in play, {TARGET} may use an attack it has twice. If the first attack Knocks Out {TARGET}, you may attack again after your opponent chooses a new {TARGET}.` | Dipplin, Goldeen, Seaking |
-| 9 | 4 | 1 | `If any damage is done to {TARGET} by attacks, flip a coin. If heads, prevent that damage.` | Cinccino ex, Jumpluff, Kecleon |
-| 10 | 4 | 1 | `If you have Tornadus, Thundurus, Landorus, and Enamorus in play, ignore all {ENERGY_CARD} in the costs of attacks used by {TARGET}.` | Enamorus, Landorus, Thundurus |
-| 11 | 4 | 4 | `If {TARGET} has any {ENERGY_CARD} attached, it has no Retreat Cost.` | Articuno, Latias, Moltres |
-| 12 | 4 | 2 | `If {TARGET} is in the Active Spot and is damaged by an attack from {TARGET} (even if {TARGET} is Knocked Out), place {NUM} damage counters on {TARGET}.` | Antique Skull Fossil, Hop's Pincurchin ex, Mega Scrafty ex |
-| 13 | 4 | 3 | `Prevent all damage done to {TARGET} by attacks from {TARGET}.` | Bellibolt, Crustle, Farigiraf ex |
+| 5 | 5 | 4 | `Prevent all damage done to {TARGET} by attacks from {TARGET}.` | Araquanid, Bellibolt, Crustle |
+| 6 | 5 | 1 | `Prevent all effects of attacks used by {TARGET} done to {TARGET}. (Damage is not an effect.)` | Antique Cover Fossil, Charmeleon, Empoleon ex |
+| 7 | 4 | 2 | `As long as {TARGET} is in the Active Spot, attacks used by {TARGET} do {NUM} less damage (before applying Weakness and Resistance).` | Antique Jaw Fossil, Entei, Pikachu |
+| 8 | 4 | 3 | `As often as you like during your turn, you may attach a {ENERGY_CARD} from your hand to {NUM} of {TARGET}.` | Baxcalibur, Emboar, Iono's Bellibolt ex |
+| 9 | 4 | 1 | `If Festival Grounds is in play, {TARGET} may use an attack it has twice. If the first attack Knocks Out {TARGET}, you may attack again after your opponent chooses a new {TARGET}.` | Dipplin, Goldeen, Seaking |
+| 10 | 4 | 1 | `If any damage is done to {TARGET} by attacks, flip a coin. If heads, prevent that damage.` | Cinccino ex, Jumpluff, Kecleon |
+| 11 | 4 | 1 | `If you have Tornadus, Thundurus, Landorus, and Enamorus in play, ignore all {ENERGY_CARD} in the costs of attacks used by {TARGET}.` | Enamorus, Landorus, Thundurus |
+| 12 | 4 | 4 | `If {TARGET} has any {ENERGY_CARD} attached, it has no Retreat Cost.` | Articuno, Latias, Moltres |
+| 13 | 4 | 2 | `If {TARGET} is in the Active Spot and is damaged by an attack from {TARGET} (even if {TARGET} is Knocked Out), place {NUM} damage counters on {TARGET}.` | Antique Skull Fossil, Hop's Pincurchin ex, Mega Scrafty ex |
 | 14 | 4 | 1 | `Prevent all effects of {TARGET}'s attacks and Abilities done to {TARGET}. (Damage is not an effect.)` | Banette, Poltchageist, Shuppet |
 | 15 | 3 | 2 | `As long as {TARGET} is in play, it is {ENERGY} and {ENERGY} type.` | Carbink, Scovillain, Scovillain ex |
 | 16 | 3 | 2 | `As long as {TARGET} is in the Active Spot, attacks used by {TARGET} cost {ENERGY} more.` | Antique Root Fossil, Espathra ex, Seismitoad |
@@ -158,7 +158,7 @@ Source: Ability `effect` text. Count = number of effect texts matching the templ
 | 19 | 3 | 1 | `If you have Simisage, Simisear, and Simipour in play, ignore all {ENERGY_CARD} in the costs of attacks used by {TARGET}.` | Simipour, Simisage, Simisear |
 | 20 | 3 | 1 | `If {TARGET} has no {ENERGY_CARD} attached, it has no Retreat Cost.` | Charmander, Ethan's Magcargo, Morpeko |
 
-### Energy effects (top 20 of 20)
+### Energy effects (top 20 of 22)
 
 Source: Special Energy card `effect` text (the `effect` field is also used by Energy cards). Count = number of effect texts matching the template; Raw variants = distinct raw texts; examples are distinct card names, sorted.
 
@@ -182,8 +182,8 @@ Source: Special Energy card `effect` text (the `effect` field is also used by En
 | 16 | 1 | 1 | `As long as this card is attached to a {POKEMON}, it provides {ENERGY_CARD}. {TARGET} has no Retreat Cost.` | Magnetic Metal Energy |
 | 17 | 1 | 1 | `As long as this card is attached to a {POKEMON}, it provides {ENERGY_CARD}. {TARGET} recovers from all Special Conditions and can't be affected by any Special Conditions.` | Bubbly Water Energy |
 | 18 | 1 | 1 | `As long as this card is attached to a {POKEMON}, it provides {ENERGY_CARD}. {TARGET} recovers from being {STATUSES}, or {STATUSES} and can't be affected by those Special Conditions.` | Therapeutic Energy |
-| 19 | 1 | 1 | `If this card is attached to {NUM} of {TARGET}, discard it at the end of your turn. As long as this card is attached to a {POKEMON}, it provides {ENERGY_CARD}. If this card is attached to a {POKEMON}, it provides {ENERGY_CARD} instead.` | Ignition Energy |
-| 20 | 1 | 1 | `This card can only be attached to a {POKEMON}. If this card is attached to anything other than a {POKEMON}, discard this card. As long as this card is attached to a {POKEMON}, it provides {NUM} in any combination of {ENERGY_CARD} and {ENERGY_CARD}.` | Team Rocket's Energy |
+| 19 | 1 | 1 | `Double {ENERGY_CARD} provides ColorlessColorless {ENERGY_CARD}.` | Double Colorless Energy |
+| 20 | 1 | 1 | `If this card is attached to {NUM} of {TARGET}, discard it at the end of your turn. As long as this card is attached to a {POKEMON}, it provides {ENERGY_CARD}. If this card is attached to a {POKEMON}, it provides {ENERGY_CARD} instead.` | Ignition Energy |
 
 ## Priority templates for a declarative DSL
 
@@ -191,34 +191,34 @@ Families are selected by simple, documented predicates over the **raw** text (so
 
 | Effect family | Predicate | Texts | % of all texts | Distinct templates | Most common template (count) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Deck search / tutoring | raw text contains "search(s) your/their/a/the deck" | 297 | 11.7% | 150 | `Search your deck for up to {NUM} {POKEMON} and put them onto your Bench. Then, shuffle your deck.` (22×) |
-| Drawing cards | raw text contains "draw", "draws", or "drawing" | 129 | 5.1% | 100 | `You may draw cards until you have {NUM} cards in your hand.` (8×) |
-| Discarding | raw text contains "discard", "discards", "discarded", or "discarding" | 526 | 20.8% | 300 | `Discard a {ENERGY_CARD} from {TARGET}.` (23×) |
-| Attaching / moving Energy | raw text mentions attach/move within 100 characters before an "Energy" mention | 201 | 7.9% | 128 | `Move a {ENERGY_CARD} from {TARGET} to {NUM} of {TARGET}.` (11×) |
-| Special Conditions / status | raw text contains Asleep, Burned, Confused, Poisoned, Paralyzed, or Special Condition(s) | 182 | 7.2% | 97 | `{TARGET} is now {STATUSES}.` (23×) |
-| Coin flips | raw text contains "flip" followed within 30 characters by "coin(s)" | 239 | 9.4% | 120 | `Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to {TARGET}.` (35×) |
-| Damage counters | raw text contains "damage counter(s)" | 195 | 7.7% | 123 | `If {TARGET} already has any damage counters on it, this attack does {NUM} more damage.` (14×) |
-| Damage modifiers | raw text contains "more damage" or "less damage" | 466 | 18.4% | 197 | `This attack does {NUM} more damage for each {ENERGY_CARD} attached to {TARGET}.` (37×) |
-| Prize cards | raw text contains "Prize card(s)" | 75 | 3.0% | 60 | `If you have more Prize cards remaining than your opponent, this attack does {NUM} more damage.` (5×) |
+| Deck search / tutoring | raw text contains "search(s) your/their/a/the deck" | 307 | 11.4% | 157 | `Search your deck for up to {NUM} {POKEMON} and put them onto your Bench. Then, shuffle your deck.` (23×) |
+| Drawing cards | raw text contains "draw", "draws", or "drawing" | 136 | 5.1% | 105 | `You may draw cards until you have {NUM} cards in your hand.` (8×) |
+| Discarding | raw text contains "discard", "discards", "discarded", or "discarding" | 548 | 20.4% | 312 | `Flip a coin. If heads, discard a {ENERGY_CARD} from {TARGET}.` (25×) |
+| Attaching / moving Energy | raw text mentions attach/move within 100 characters before an "Energy" mention | 207 | 7.7% | 132 | `Move a {ENERGY_CARD} from {TARGET} to {NUM} of {TARGET}.` (12×) |
+| Special Conditions / status | raw text contains Asleep, Burned, Confused, Poisoned, Paralyzed, or Special Condition(s) | 213 | 7.9% | 104 | `{TARGET} is now {STATUSES}.` (37×) |
+| Coin flips | raw text contains "flip" followed within 30 characters by "coin(s)" | 261 | 9.7% | 129 | `Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to {TARGET}.` (35×) |
+| Damage counters | raw text contains "damage counter(s)" | 205 | 7.6% | 131 | `If {TARGET} already has any damage counters on it, this attack does {NUM} more damage.` (15×) |
+| Damage modifiers | raw text contains "more damage" or "less damage" | 497 | 18.5% | 213 | `This attack does {NUM} more damage for each {ENERGY_CARD} attached to {TARGET}.` (37×) |
+| Prize cards | raw text contains "Prize card(s)" | 77 | 2.9% | 62 | `If you have more Prize cards remaining than your opponent, this attack does {NUM} more damage.` (5×) |
 
 ### Concrete first targets for a declarative DSL
 
 One high-frequency template per family above, with the observed slot values for that template aggregated across categories. These are textual templates only: they describe structure, not whether the current engine scripts implement the effect correctly.
 
 - **Deck search / tutoring** — `Search your deck for up to {NUM} {POKEMON} and put them onto your Bench. Then, shuffle your deck.`
-  22 texts (5 distinct raw texts). Slots: `{NUM}` → `2`, `3`; `{POKEMON}` → `Basic Hop's Pokémon`, `Basic Pokémon`, `Basic Steven's Pokémon`, `Basic {P} Pokémon`.
+  23 texts (5 distinct raw texts). Slots: `{NUM}` → `2`, `3`; `{POKEMON}` → `Basic Hop's Pokémon`, `Basic Pokémon`, `Basic Steven's Pokémon`, `Basic {P} Pokémon`.
 - **Drawing cards** — `You may draw cards until you have {NUM} cards in your hand.`
   8 texts (2 distinct raw texts). Slots: `{NUM}` → `5`, `6`.
-- **Discarding** — `Discard a {ENERGY_CARD} from {TARGET}.`
-  23 texts (8 distinct raw texts). Slots: `{TARGET}` → `this Pokémon`, `your opponent's Active Pokémon`, `your opponent's Active Pokémon ex`; `{ENERGY_CARD}` → `Energy`, `Special Energy`, `{G} Energy`, `{L} Energy`, `{R} Energy`, `{W} Energy`.
+- **Discarding** — `Flip a coin. If heads, discard a {ENERGY_CARD} from {TARGET}.`
+  25 texts (2 distinct raw texts). Slots: `{TARGET}` → `your opponent's Active Pokémon`; `{ENERGY_CARD}` → `Energy`.
 - **Attaching / moving Energy** — `Move a {ENERGY_CARD} from {TARGET} to {NUM} of {TARGET}.`
-  11 texts (3 distinct raw texts). Slots: `{NUM}` → `1`; `{TARGET}` → `this Pokémon`, `your Benched Pokémon`; `{ENERGY_CARD}` → `Basic Energy`, `Energy`, `{W} Energy`.
+  12 texts (4 distinct raw texts). Slots: `{NUM}` → `1`; `{TARGET}` → `their Benched Pokémon`, `this Pokémon`, `your Benched Pokémon`, `your opponent's Active Pokémon`; `{ENERGY_CARD}` → `Basic Energy`, `Energy`, `{W} Energy`.
 - **Special Conditions / status** — `{TARGET} is now {STATUSES}.`
-  23 texts (7 distinct raw texts). Slots: `{STATUSES}` → `Asleep`, `Asleep and Poisoned`, `Burned`, `Burned and Confused`, `Burned, Confused, and Poisoned`, `Confused`, … (7 total); `{TARGET}` → `this Pokémon`, `your opponent's Active Pokémon`.
+  37 texts (11 distinct raw texts). Slots: `{STATUSES}` → `Asleep`, `Asleep and Poisoned`, `Burned`, `Burned and Confused`, `Burned, Confused, and Poisoned`, `Confused`, … (8 total); `{TARGET}` → `this Pokémon`, `your opponent's Active Pokémon`.
 - **Coin flips** — `Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to {TARGET}.`
   35 texts (1 distinct raw text). Slots: `{TARGET}` → `this Pokémon`.
 - **Damage counters** — `If {TARGET} already has any damage counters on it, this attack does {NUM} more damage.`
-  14 texts (9 distinct raw texts). Slots: `{NUM}` → `100`, `120`, `140`, `160`, `180`, `200`, … (9 total); `{TARGET}` → `your opponent's Active Pokémon`.
+  15 texts (10 distinct raw texts). Slots: `{NUM}` → `100`, `120`, `140`, `160`, `180`, `200`, … (10 total); `{TARGET}` → `your opponent's Active Pokémon`.
 - **Damage modifiers** — `This attack does {NUM} more damage for each {ENERGY_CARD} attached to {TARGET}.`
   37 texts (21 distinct raw texts). Slots: `{NUM}` → `10`, `20`, `30`, `40`, `50`, `80`, … (7 total); `{TARGET}` → `this Pokémon`, `your opponent's Active Pokémon`; `{ENERGY_CARD}` → `Energy`, `{D} Energy`, `{G} Energy`, `{L} Energy`, `{M} Energy`, `{P} Energy`, … (8 total).
 - **Prize cards** — `If you have more Prize cards remaining than your opponent, this attack does {NUM} more damage.`
@@ -226,9 +226,9 @@ One high-frequency template per family above, with the observed slot values for 
 
 ## Caveats and limits
 
-1. **Coverage is text-level, not card-level.** Counts are effect texts: a text shared by several cards (or several attacks/Abilities) counts once per occurrence. 2,531 texts come from 2,156 cards in the manifest; the 1,498 texts in repeated templates equal 59.2% of texts.
+1. **Coverage is text-level, not card-level.** Counts are effect texts: a text shared by several cards (or several attacks/Abilities) counts once per occurrence. 2,682 texts come from 2,260 cards in the manifest; the 1,581 texts in repeated templates equal 58.9% of texts.
 2. **The most common templates are not the whole story.** The full template list (including singletons) is available through `--json`; the Markdown report only lists the top templates per category.
-3. **Repeat coverage mixes duplicate reuse and slot generalization.** Of the 1,498 texts in repeated templates, 483 are in templates with a single raw text (the same wording printed more than once) and 1,015 are in templates covering at least two distinct raw texts (the wording differs only in placeholder slots). The second group is the measure of what placeholder normalization contributes; as a share of all texts it is 40.1%.
+3. **Repeat coverage mixes duplicate reuse and slot generalization.** Of the 1,581 texts in repeated templates, 411 are in templates with a single raw text (the same wording printed more than once) and 1,170 are in templates covering at least two distinct raw texts (the wording differs only in placeholder slots). The second group is the measure of what placeholder normalization contributes; as a share of all texts it is 43.6%.
 4. **Deliberate under-merging.** Placeholders cover only the categories documented above. The normalizer does not merge different verbs or conditions (`shuffle into your deck` vs `put on the bottom of your deck` vs `attach`), does not decompose multi-clause or multi-paragraph effects into separate primitives (so a repeated clause inside otherwise unique texts, such as the first sentence of several Energy cards, does not become a shared template), leaves card names and named-mechanic references literal (`Ancient Booster Energy Capsule`, `Pokémon Checkup`, `Rule Box`, `Special Conditions`), does not normalize most singular/plural forms, and does not spell out number words. These cases stay as separate templates even when they are semantically similar.
 5. **Known false-merge risks.** A repeated template can group effects whose only difference is a slot value; the slot values must be read to see the actual filter. In particular:
    - `{POKEMON}` merges category filters such as `Basic Pokémon`, `Evolution Pokémon`, `Pokémon ex`, `{G} Pokémon`, and owner-qualified phrases such as `Team Rocket's Pokémon`; owner names and type symbols survive only in the slot value.

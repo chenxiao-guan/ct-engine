@@ -64,6 +64,14 @@ pub enum ModifierKind {
     /// Attacks by this player's Pokémon do this much more damage to the
     /// opponent's Active ex/V Pokémon this turn (Kieran).
     AttackDamageBonusVsEx(i16),
+    /// Cutiefly Fly Around: when this Pokémon would be damaged by an attack
+    /// this turn, flip a coin and prevent the damage on heads.
+    CoinFlipPreventDamageNextTurn,
+    /// Lunala GX Moongeist Beam: this Pokémon cannot be healed this turn.
+    CannotBeHealed,
+    /// Dragonair Dragon's Wish: this player may attach any number of Energy
+    /// cards from hand during their next turn.
+    UnlimitedEnergyAttachments,
     CannotRetreat,
     CannotAttack,
     CannotPlayItems,
@@ -313,6 +321,9 @@ pub struct PlayerState {
     /// Observation only exposes a slot while it still holds the same card.
     #[serde(default)]
     pub own_prizes_seen: [Option<CardDefId>; PRIZE_COUNT],
+    /// True once this player has used their one GX attack for the game.
+    #[serde(default)]
+    pub gx_used: bool,
 }
 
 impl Default for PlayerState {
@@ -358,6 +369,7 @@ impl PlayerState {
             revealed_opp_prize: 0xFF,
             revealed_opp_prize_turn: u16::MAX,
             own_prizes_seen: [None; PRIZE_COUNT],
+            gx_used: false,
         }
     }
 

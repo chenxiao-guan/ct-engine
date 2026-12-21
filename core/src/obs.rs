@@ -322,6 +322,7 @@ pub fn pending_step_code(step: Option<PendingStep>) -> u8 {
         Some(PendingStep::ChooseOpponentDiscardTarget { .. }) => 47,
         Some(PendingStep::ChooseAttachedCard { .. }) => 48,
         Some(PendingStep::LookAtOpponentPrize { .. }) => 38,
+        Some(PendingStep::LookAtOwnPrize { .. }) => 65,
         Some(PendingStep::ChooseRevealedAttack { .. }) => 39,
         Some(PendingStep::ChooseRevealedAttackIndex { .. }) => 41,
         Some(PendingStep::ExecuteCopiedAttack { .. }) => 40,

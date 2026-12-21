@@ -1,4 +1,4 @@
-//! Machine-readable Standard coverage-gap report.
+//! Machine-readable generated card pool coverage-gap report.
 //!
 //! The list is authoritative: it comes from the live `CardDef` table after
 //! `init_standard()` applied every script shard, so `unimplemented == 0` is
@@ -43,7 +43,7 @@ fn main() {
     }
 
     println!(
-        "Standard behavioural coverage: {}/{} implemented, {} missing",
+        "Generated card pool behavioural coverage: {}/{} implemented, {} missing",
         implemented_card_count(),
         total_card_count(),
         cards.len()

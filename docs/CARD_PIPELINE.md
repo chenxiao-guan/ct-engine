@@ -4,17 +4,18 @@
 
 当前卡池状态：
 
-| 分类 | 标准卡数量 | 已实现行为 |
+| 分类 | 生成卡数量 | 已实现行为 |
 | :--- | ---: | ---: |
-| 宝可梦 | 2,856 | 2,856 |
-| 物品 | 107 | 107 |
-| 支援者 | 121 | 121 |
+| 宝可梦 | 2,969 | 2,969 |
+| 物品 | 110 | 110 |
+| 支援者 | 126 | 126 |
 | 竞技场 | 44 | 44 |
-| 宝可梦道具 | 60 | 60 |
-| 特殊能量 | 22 | 22 |
-| **功能卡合计** | **3,210** | **3,210（100%）** |
+| 宝可梦道具 | 61 | 61 |
+| 特殊能量 | 24 | 24 |
+| 基础能量（功能卡） | 1 | 1 |
+| **功能卡合计** | **3,335** | **3,335（100%）** |
 
-另有 19 个内置探针卡 / 基础能量 ID，共 `3,229` 个 `CardDefId`。全部 ID 中 2,158 张有手写脚本，481 张带特性，共 4,320 个招式定义。
+另有 19 个内置探针卡 / 基础能量 ID，共 `3,354` 个 `CardDefId`。全部 ID 中 2,262 张有手写脚本，490 张带特性，共 4,504 个招式定义。
 
 ```
 tcgdex/cards-database (sparse checkout)
@@ -35,7 +36,7 @@ sets/src/generated_cards.rs  ──  CardFlags::NEEDS_SCRIPT / IS_ROTATED
 
 ```bash
 # 首次会按 tools/gen_carddb/tcgdex.lock.json 固定 revision
-# sparse clone Scarlet & Violet + Mega Evolution 两个 series 到 .cache/tcgdex
+# sparse clone Scarlet & Violet + Mega Evolution + Sun & Moon series 到 .cache/tcgdex
 node tools/gen_carddb/gen_carddb.mjs
 
 # 指定轮替 profile（只影响 IS_ROTATED 标志）
@@ -57,7 +58,7 @@ node tools/gen_carddb/gen_carddb.mjs --out /tmp/cards.rs --manifest /tmp/manifes
 - 已发布卡牌的签名与印刷顺序不变 → ID 不变；
 - 新系列通过 Overlay 追加到 `rawPrints` 末尾 → 只追加新 ID；
 - 轮替只改 `IS_ROTATED` → ID 完全不变；
-- `tcgdex.lock.json` 固定上游 revision 与两个 series 目录，CI 新克隆必须逐字节复现
+- `tcgdex.lock.json` 固定上游 revision 与三个 series 目录，CI 新克隆必须逐字节复现
   `generated_cards.rs`；升级数据请用 `node tools/gen_carddb/sync.mjs --pull` 并 review diff。
 
 `tools/gen_carddb/rotation_drill.mjs` 在 CI 中强制检查以上三条。
@@ -77,7 +78,8 @@ node tools/gen_carddb/gen_carddb.mjs --out /tmp/cards.rs --manifest /tmp/manifes
 }
 ```
 
-- 解析阶段仍读取 G–J 全部印刷版本（保证 ID 稳定）；
+- 解析阶段仍读取 A 标与 G–J 全部印刷版本（保证 ID 稳定）；
+- Sun & Moon series 目前只映射基础包 `Sun & Moon`（SUM，按旧 A 标解析）；其他 S&M 扩展刻意不进入生成结果；
 - 某功能卡的所有印刷版本都不在当前 profile → `IS_ROTATED`；
 - 卡表合法性使用 `FormatProfile::RotatedFiltered` 才会拒绝轮替卡；
 - 回放/评测的 `rule_hash` 会随 `IS_ROTATED` 改变，因为它是卡库状态的一部分。
@@ -164,7 +166,7 @@ script != 0  ||  !CardFlags::NEEDS_SCRIPT
 
 即：有手写脚本，或所有文本都已降为纯数据招式且无特性。钩子型反应卡（Rocky Helmet、Misty Energy、Lillie's Pearl 等）在 `special_mechanics` 中标记为脚本。
 
-当前门禁：`unimplemented == 0`（Standard 全量 3,210 张功能卡，无容忍度）。最新赛事快照为 7 场 / 1,591 套卡表 / 20 流派。
+当前门禁：`unimplemented == 0`（全量 3,335 张功能卡，无容忍度）。最新赛事快照为 7 场 / 1,591 套卡表 / 20 流派。
 
 赛事快照仍按使用量降序生成未实现队列；当前全量实现，队列为空。
 

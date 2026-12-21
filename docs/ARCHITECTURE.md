@@ -206,7 +206,7 @@ ct-engine/
 
 ### 5.4 当前覆盖实测
 
-- 标准卡定义 `3,229`（`3,210` 张功能卡 + 19 个内置探针/基础能量 ID），功能卡行为实现 `3,210 / 3,210`（100%），`unimplemented == 0`；
+- 标准卡定义 `3,354`（`3,335` 张功能卡 + 19 个内置探针/基础能量 ID），功能卡行为实现 `3,335 / 3,335`（100%），`unimplemented == 0`；
 - LimitlessTCG 7 场赛事 / 1,591 套卡表 / 20 个代表流派，赛事卡位覆盖率 `100%`（`1,200 / 1,200`），赛事不同卡牌覆盖 `701 / 701`；
 - 全卡池 10 万局 Fuzz 门禁：0 Panic、0 死锁、0 守恒破坏；
 - `cargo test --release`、CT-Bench 黄金用例、`pip install` Wheel 与 Python 示例由 CI 逐项校验。
@@ -243,7 +243,7 @@ ct-engine/
 
 ### 7.2 卡池、轮替与覆盖率
 
-1. Standard 卡库 `unimplemented == 0`（全量 3,210 张功能卡）；20 个代表流派卡表全部通过 60 张、4 张上限与 ACE SPEC 合法性检查。
+1. 卡库 `unimplemented == 0`（全量 3,335 张功能卡）；20 个代表流派卡表全部通过 60 张、4 张上限与 ACE SPEC 合法性检查。
 2. `rotation_drill.mjs` 完成一次“新系列 Overlay 追加 + standard-2026 轮替”演练，所有既有 `CardDefId` 保持不变。
 3. 全卡池 10 万局 Fuzz 通过；`ct-replay/1` 可逐步验证并拒绝摘要/规则哈希/非法动作篡改；`ct-bench/1` 黄金用例可复现。
 4. `maturin build` + `pip install` 通过，10 行 Python 示例可驱动标准 60 张对局、残局快照与 CT-Bench 评分。

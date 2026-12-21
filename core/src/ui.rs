@@ -744,6 +744,7 @@ pub fn pending_kind_name(step: PendingStep) -> &'static str {
         PendingStep::ChooseOpponentDiscardTarget { .. } => "choose_opponent_discard_target",
         PendingStep::ChooseAttachedCard { .. } => "choose_attached_card",
         PendingStep::LookAtOpponentPrize { .. } => "look_at_opponent_prize",
+        PendingStep::LookAtOwnPrize { .. } => "look_at_own_prize",
         PendingStep::ChooseRevealedAttack { .. } => "choose_revealed_attack",
         PendingStep::ChooseRevealedAttackIndex { .. } => "choose_revealed_attack_index",
         PendingStep::ExecuteCopiedAttack { .. } => "execute_copied_attack",
@@ -840,6 +841,7 @@ pub fn pending_descriptor(state: &GameState) -> Option<UiPending> {
         | PendingStep::ChooseOpponentDiscardTarget { .. }
         | PendingStep::ChooseAttachedCard { .. }
         | PendingStep::LookAtOpponentPrize { .. }
+        | PendingStep::LookAtOwnPrize { .. }
         | PendingStep::ChooseRevealedAttack { .. }
         | PendingStep::ChooseRevealedAttackIndex { .. }
         | PendingStep::ExecuteCopiedAttack { .. }

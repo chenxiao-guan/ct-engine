@@ -18,27 +18,29 @@ The engine owns the rules; it does not ship card artwork, a client, or any game-
 
 ### Card pool
 
-| Category | Standard cards | Behaviour implemented |
+| Category | Generated cards | Behaviour implemented |
 | :--- | ---: | ---: |
-| Pokémon (Basic / Stage 1 / Stage 2) | 2,856 | 2,856 |
-| Trainer — Item | 107 | 107 |
-| Trainer — Supporter | 121 | 121 |
+| Pokémon (Basic / Stage 1 / Stage 2) | 2,969 | 2,969 |
+| Trainer — Item | 110 | 110 |
+| Trainer — Supporter | 126 | 126 |
 | Trainer — Stadium | 44 | 44 |
-| Trainer — Tool | 60 | 60 |
-| Special Energy | 22 | 22 |
-| **Total functional cards** | **3,210** | **3,210 (100%)** |
+| Trainer — Tool | 61 | 61 |
+| Special Energy | 24 | 24 |
+| Basic Energy (functional) | 1 | 1 |
+| **Total functional cards** | **3,335** | **3,335 (100%)** |
 
-3,229 `CardDefId`s in total: 3,210 functional Standard cards plus 19 built-in probe / basic-energy IDs.
+3,354 `CardDefId`s in total: 3,335 functional cards plus 19 built-in probe / basic-energy IDs.
 
 Card data is generated from [`tcgdex/cards-database`](https://github.com/tcgdex/cards-database) and flagged with `NEEDS_SCRIPT` / `IS_ROTATED`. Across the full ID set:
 
-- **2,158 cards have hand-written scripts**; the rest are pure-data attacks and vanilla Pokémon lowered into `AttackExtra` variants.
-- **481 cards have abilities**, **4,320 attacks** are registered.
-- Notable card classes present: 336 `ex`, 45 three-prize Mega ex, 5 Tera, 29 ACE SPEC, 8 TM Tools, 11 Fossil cards, 22 Ancient, 24 Future, 2 ability lockers.
+- **2,262 cards have hand-written scripts**; the rest are pure-data attacks and vanilla Pokémon lowered into `AttackExtra` variants.
+- **490 cards have abilities**, **4,504 attacks** are registered.
+- Notable card classes present: 336 `ex`, 45 three-prize Mega ex, 11 GX (2-prize Rule Box), 5 Tera, 29 ACE SPEC, 8 TM Tools, 11 Fossil cards, 22 Ancient, 24 Future, 2 ability lockers.
+- The Sun & Moon base set (SUM, legacy A mark) is included as a rotated historical pilot: 125 new functional cards, including the Fairy type and four Fairy-type Pokémon.
 
 ### Tournament coverage
 
-The full Standard pool is implemented: **3,210 / 3,210 functional cards**, with `meta_report` enforcing `unimplemented == 0`.
+The full generated card pool is implemented: **3,335 / 3,335 functional cards**, with `coverage_report` / `meta_report` enforcing `unimplemented == 0`.
 
 A reproducible LimitlessTCG snapshot (7 recent Standard events, 1,591 decklists, 20 representative archetypes) is kept as a regression baseline:
 
@@ -55,11 +57,11 @@ Built-in playable decks include `Charizard/Pidgeot`, `Dragapult`, `Gardevoir`, `
 | Format | Two-player Standard, 60-card decks, 6 prizes |
 | Setup | Coin flip, mulligans + bonus draws, active/bench placement, prize layout |
 | Turn flow | Draw → main → attack → end; no draw on turn 1; deck-out loss; Pokémon Checkup |
-| Card types | Basic / Stage 1 / Stage 2 Pokémon, `ex` / Mega ex / Tera / Ancient / Future / Fossil, Item, Supporter, Stadium, Tool (incl. ACE SPEC, TM), Basic and Special Energy |
+| Card types | Basic / Stage 1 / Stage 2 Pokémon, `ex` / Mega ex / GX (Sun & Moon) / Tera / Ancient / Future / Fossil, Item, Supporter, Stadium, Tool (incl. ACE SPEC, TM), Basic and Special Energy (incl. Fairy) |
 | Main-phase actions | Bench Basics, evolve (incl. Rare Candy), attach Basic Energy, attach Tools, play Items / Supporters / Stadiums, use abilities, retreat with energy discard, attack, use Stadium once per turn |
 | Damage pipeline | Three isolated layers: attack damage → post-weakness / bench snipe damage → damage counters; weakness ×2, resistance −30; Tera bench shield; incoming damage shields and prevention; recoil |
 | Special conditions | Poison, burn, sleep, paralysis, confusion, with checkup order and automatic clearing on retreat / evolve |
-| Prizes and win | ex 2 prizes, Mega ex 3 prizes, prize-count modifiers, sudden death, no-Pokémon and deck-out wins |
+| Prizes and win | ex / GX 2 prizes, Mega ex 3 prizes, one GX attack per player per game, prize-count modifiers, sudden death, no-Pokémon and deck-out wins |
 | Effect toolkit | Deck / discard search, top-N look, mill, shuffle-and-draw, gust / switch, energy acceleration, damage-counter placement and movement, discard recovery, Rare Candy, item lock, ability lock, bench-limit changes, TM attacks |
 | Modifiers | Explicit lifetime tags: `EndOfTurn`, `WhileActive`, `UntilLeaveActiveOrEvolve`, `WhileInPlay` |
 | Rotation | Profiles `current` = G+H+I+J, `standard-2026` = H+I+J, `standard-2027` = I+J; rotation only flips flags, IDs never move |
